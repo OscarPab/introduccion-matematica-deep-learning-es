@@ -1,0 +1,147 @@
+\documentclass[11pt,a4paper,oneside,openany]{book}
+
+% Paquetes esenciales de idioma y codificación
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern} % Fuente de matemáticas de alta calidad (Computer Modern)
+\usepackage[spanish,es-tabla]{babel}
+
+% Paquetes de matemáticas
+\usepackage{amsmath, amssymb, amsthm, mathtools}
+\usepackage{mathrsfs}
+
+% Paquetes de formato y diseño
+\usepackage{geometry}
+\geometry{a4paper, margin=1in}
+\usepackage{graphicx}
+\usepackage{xcolor}
+
+% -------------------------------------------------------------------
+% ENCABEZADOS Y PIES DE PÁGINA (ESTILO ORIGINAL)
+% -------------------------------------------------------------------
+\usepackage{fancyhdr}
+
+% Elimina la palabra "Capítulo X" y el número, dejando solo el nombre
+\renewcommand{\chaptermark}[1]{\markboth{#1}{}}
+
+\pagestyle{fancy}
+\fancyhf{} % Limpia los valores predeterminados
+\fancyhead[L]{\nouppercase{\leftmark}} % Nombre del capítulo a la izquierda en páginas normales
+\fancyfoot[C]{\thepage} % Número de página centrado en la parte inferior
+\renewcommand{\headrulewidth}{0.4pt} % Grosor de la línea superior
+
+% Redefine el estilo 'plain' (usado en las páginas donde inicia un capítulo)
+% para que muestre la línea superior y el número, pero SIN el texto redundante.
+\fancypagestyle{plain}{
+	\fancyhf{}
+	\fancyfoot[C]{\thepage}
+	\renewcommand{\headrulewidth}{0.4pt}
+}
+
+% Paquetes para código fuente
+\usepackage{listings}
+\lstset{
+	language=Python,
+	basicstyle=\ttfamily\small,
+	keywordstyle=\color{blue},
+	stringstyle=\color{red},
+	commentstyle=\color{gray},
+	showstringspaces=false,
+	numbers=left,
+	numberstyle=\tiny\color{gray},
+	breaklines=true,
+	frame=single
+}
+
+% PARCHE PARA FLUJO CONTINUO (Elimina páginas en blanco)
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd{\part}{\cleardoublepage}{\clearpage}{}{}
+\patchcmd{\chapter}{\cleardoublepage}{\clearpage}{}{}
+\patchcmd{\@endpart}{\vfil\newpage}{\vfil\clearpage}{}{}
+\makeatother
+
+% Hipervínculos
+\usepackage[colorlinks=true, linkcolor=blue, urlcolor=blue, citecolor=blue]{hyperref}
+
+\begin{document}
+	
+	% ===================================================
+	% PÁGINAS LIMPIAS (SIN LÍNEA NI NÚMERO)
+	% ===================================================
+	\pagestyle{empty} 
+	
+	% --- PORTADA ---
+	\input{00_portada}
+	
+	% --- AUTORES Y AFILIACIONES ---
+	\input{00_autores}
+	\clearpage
+	
+	% ===================================================
+	% INICIO DEL FORMATO DEL LIBRO (LÍNEA Y NÚMEROS)
+	% ===================================================
+	\pagestyle{fancy}
+	
+	% --- PRELIMINARES ---
+	\frontmatter
+	
+	% Iniciar la numeración en arábigos y fijar el Prefacio en la página 3
+	\pagenumbering{arabic}
+	\setcounter{page}{3}
+	
+	\input{00_prefacio}
+	\input{00_introduccion}
+	
+	\tableofcontents
+	\clearpage
+	
+	% --- CONTENIDO PRINCIPAL ---
+	\mainmatter
+	
+	\part{Redes Neuronales Artificiales (RNA)}
+	\input{01_capitulo1}
+	\input{02_capitulo2}
+	
+	\part{Aproximación}
+	\input{03_capitulo3}
+	\input{04_capitulo4}
+	
+	\part{Optimización}
+	\input{05_capitulo5}
+	\input{06_capitulo6}
+	\input{07_capitulo7}
+	\input{08_capitulo8}
+	\input{09_capitulo9}
+	\input{10_capitulo10}
+	\input{11_capitulo11}
+	
+	\part{Generalización}
+	\input{12_capitulo12}
+	\input{13_capitulo13}
+	
+	\part{Análisis de error compuesto}
+	\input{14_capitulo14}
+	\input{15_capitulo15}
+	
+	\part{Aprendizaje profundo para ecuaciones diferenciales parciales (EDP)}
+	\input{16_capitulo16}
+	\input{17_capitulo17}
+	\input{18_capitulo18}
+	
+	% --- ÍNDICES FINALES Y BIBLIOGRAFÍA ---
+	\backmatter
+	\input{19_abreviaturas}
+	
+	\addcontentsline{toc}{chapter}{\listfigurename}
+	\listoffigures
+	
+	\renewcommand{\lstlistlistingname}{Índice de códigos fuente}
+	\addcontentsline{toc}{chapter}{\lstlistlistingname}
+	\lstlistoflistings
+	
+	\input{20_indice_definiciones}
+	\input{21_indice_ejercicios}
+	\input{22_bibliografia}
+	
+\end{document}

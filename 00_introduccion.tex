@@ -1,0 +1,62 @@
+\chapter*{Introducción}
+\addcontentsline{toc}{chapter}{Introducción}
+\markboth{Introducción}{Introducción}
+
+En términos muy generales, el campo del Deep Learning se puede dividir en tres subcampos: aprendizaje supervisado profundo, aprendizaje no supervisado profundo y aprendizaje por refuerzo profundo. Los algoritmos en el aprendizaje supervisado profundo a menudo parecen ser los más accesibles para un análisis matemático. A continuación, esbozamos brevemente en una situación simplificada algunas ideas del aprendizaje supervisado profundo.
+
+Sean $d,M\in\mathbb{N}=\{1,2,3,\dots\}$, $\mathcal{E}\in C(\mathbb{R}^{d},\mathbb{R}),x_{1},x_{2},\dots,x_{M+1}\in\mathbb{R}^{d},y_{1},y_{2},\dots,y_{M}\in\mathbb{R}$ que satisfacen para todo $m\in\{1,2,\dots,M\}$ que
+\[
+y_{m}=\mathcal{E}(x_{m}). \tag{1}
+\]
+
+En el marco descrito en la oración anterior pensamos en $M\in\mathbb{N}$ como el número de pares de datos de entrada-salida conocidos disponibles, pensamos en $d\in\mathbb{N}$ como la dimensión de los datos de entrada, pensamos en $\mathcal{E}\colon\mathbb{R}^{d}\rightarrow\mathbb{R}$ como una función desconocida que relaciona los datos de entrada y salida a través de (1), pensamos en $x_{1},x_{2},\dots,x_{M+1}\in\mathbb{R}^{d}$ como los datos de entrada conocidos disponibles, y pensamos en $y_{1},y_{2},\dots,y_{M}\in\mathbb{R}$ como los datos de salida conocidos disponibles.
+
+En el contexto de un problema de aprendizaje del tipo (1), el objetivo es calcular aproximadamente la salida $\mathcal{E}(x_{M+1})$ del $(M+1)$-ésimo dato de entrada $x_{M+1}$ sin utilizar el conocimiento explícito de la función $\mathcal{E}\colon\mathbb{R}^{d}\rightarrow\mathbb{R}$, sino mediante el conocimiento de los $M$ pares de datos de entrada-salida
+\[
+(x_{1},y_{1})=(x_{1},\mathcal{E}(x_{1})), \quad (x_{2},y_{2})=(x_{2},\mathcal{E}(x_{2})),\dots,(x_{M},y_{M})=(x_{M},\mathcal{E}(x_{M}))\in\mathbb{R}^{d}\times\mathbb{R}. \tag{2}
+\]
+
+Para lograr esto, se considera el problema de optimización de calcular minimizadores aproximados de la función $\mathfrak{L}\colon C(\mathbb{R}^{d},\mathbb{R})\rightarrow[0,\infty)$ que satisface para todo $\phi\in C(\mathbb{R}^{d},\mathbb{R})$ que
+\[
+\mathfrak{L}(\phi)=\frac{1}{M}\left[\sum_{m=1}^{M}|\phi(x_{m})-y_{m}|^{2}\right]. \tag{3}
+\]
+
+Observe que (1) asegura que $\mathfrak{L}(\mathcal{E})=0$ y, en particular, tenemos que la función desconocida $\mathcal{E}\colon\mathbb{R}^{d}\rightarrow\mathbb{R}$ en (1) anterior es un minimizador de la función $\mathfrak{L}\colon C(\mathbb{R}^{d},\mathbb{R})\rightarrow[0,\infty)$.
+
+El problema de optimización de calcular minimizadores aproximados de la función $\mathfrak{L}$ no es adecuado para cálculos numéricos discretos en una computadora ya que la función $\mathfrak{L}$ está definida en el espacio vectorial de dimensión infinita $C(\mathbb{R}^{d},\mathbb{R})$.
+
+Para superar esto, introducimos una versión discretizada espacialmente de este problema de optimización. Más específicamente, sea $\mathfrak{d}\in\mathbb{N}$, sea $\psi=(\psi_{\theta})_{\theta\in\mathbb{R}^{\mathfrak{d}}}\colon\mathbb{R}^{\mathfrak{d}}\rightarrow C(\mathbb{R}^{d},\mathbb{R})$ una función, y sea $\mathcal{Z}\colon\mathbb{R}^{\mathfrak{d}}\rightarrow[0,\infty)$ que satisfaga
+\[
+\mathcal{Z}=\mathfrak{L}\circ\psi. \tag{5}
+\]
+
+Pensamos en el conjunto
+\[
+\{\psi_{\theta}:\theta\in\mathbb{R}^{\mathfrak{d}}\}\subseteq C(\mathbb{R}^{d},\mathbb{R}) \tag{6}
+\]
+como un conjunto parametrizado de funciones que empleamos para aproximar el espacio vectorial de dimensión infinita $C(\mathbb{R}^{d},\mathbb{R})$ y pensamos en la función
+\[
+\mathbb{R}^{\mathfrak{d}}\ni\theta\mapsto\psi_{\theta}\in C(\mathbb{R}^{d},\mathbb{R}) \tag{7}
+\]
+como la función de parametrización asociada a este conjunto. Por ejemplo, en el caso $d=1$ se podría pensar en (7) como la función de parametrización asociada a polinomios en el sentido de que para todo $\theta=(\theta_{1},\dots,\theta_{\mathfrak{d}})\in\mathbb{R}^{\mathfrak{d}}$, $x\in\mathbb{R}$ se cumple que
+\[
+\psi_{\theta}(x)=\sum_{k=0}^{\mathfrak{d}-1}\theta_{k+1}x^{k} \tag{8}
+\]
+o se podría pensar en (7) como la parametrización asociada a polinomios trigonométricos. Sin embargo, en el contexto del aprendizaje supervisado profundo, no se elige (7) como parametrización de polinomios ni de polinomios trigonométricos, sino que se elige (7) como una parametrización asociada a RNA profundas. En el Capítulo 1 de la Parte I, presentamos diferentes tipos de tales funciones de parametrización de RNA profundas con todos los detalles matemáticos.
+
+Tomando en cuenta el conjunto en (6) y su función de parametrización en (7), pretendemos entonces calcular minimizadores aproximados de la función $\mathfrak{L}$ restringida al conjunto $\{\psi_{\theta}:\theta\in\mathbb{R}^{\mathfrak{d}}\}$, es decir, consideramos el problema de optimización de calcular minimizadores aproximados de la función
+\[
+\{\psi_{\theta}:\theta\in\mathbb{R}^{\mathfrak{d}}\}\ni\phi\mapsto\mathfrak{L}(\phi)=\frac{1}{M}\left[\sum_{m=1}^{M}|\phi(x_{m})-y_{m}|^{2}\right]\in[0,\infty). \tag{9}
+\]
+
+Empleando la función de parametrización en (7), también se puede reformular el problema de optimización en (9) como el problema de optimización de calcular minimizadores aproximados de la función
+\[
+\mathbb{R}^{\mathfrak{d}}\ni\theta\mapsto\mathcal{Z}(\theta)=\mathfrak{L}(\psi_{\theta})=\frac{1}{M}\left[\sum_{m=1}^{M}|\psi_{\theta}(x_{m})-y_{m}|^{2}\right]\in[0,\infty) \tag{10}
+\]
+y este problema de optimización ahora tiene el potencial de ser susceptible a cálculos numéricos discretos. En el contexto del aprendizaje supervisado profundo, donde se elige la función de parametrización en (7) como parametrizaciones de RNA profundas, se aplicaría un algoritmo de optimización tipo SGD al problema de optimización en (10) para calcular minimizadores aproximados de (10). En el Capítulo 7 de la Parte III presentamos las variantes más comunes de dichos algoritmos de optimización tipo SGD. Si $\vartheta\in\mathbb{R}^{\mathfrak{d}}$ es un minimizador aproximado de (10) en el sentido de que $\mathcal{Z}(\vartheta)\approx\inf_{\theta\in\mathbb{R}^{\mathfrak{d}}}\mathcal{Z}(\theta)$, entonces se considera a $\psi_{\vartheta}(x_{M+1})$ como una aproximación
+\[
+\psi_{\vartheta}(x_{M+1})\approx\mathcal{E}(x_{M+1}) \tag{11}
+\]
+de la salida desconocida $\mathcal{E}(x_{M+1})$ del $(M+1)$-ésimo dato de entrada $x_{M+1}$. Notamos que en los algoritmos de aprendizaje supervisado profundo típicamente se busca calcular un minimizador aproximado $\vartheta\in\mathbb{R}^{\mathfrak{d}}$ de (10) en el sentido de que $\mathcal{Z}(\vartheta)\approx\inf_{\theta\in\mathbb{R}^{\mathfrak{d}}}\mathcal{Z}(\theta)$ el cual, sin embargo, típicamente no es un minimizador de (10) en el sentido de que $\mathcal{Z}(\vartheta)=\inf_{\theta\in\mathbb{R}^{\mathfrak{d}}}\mathcal{Z}(\theta)$ (cf. Sección 9.15).
+
+En (3) anterior, hemos configurado un problema de optimización para el problema de aprendizaje utilizando la función de error cuadrático medio estándar para medir la pérdida. Esta función de pérdida de error cuadrático medio es solo un ejemplo posible en la formulación de problemas de optimización de Deep Learning. En particular, en los problemas de clasificación de imágenes a menudo se utilizan otras funciones de pérdida, como la función de pérdida de entropía cruzada, y remitimos al Capítulo 5 de la Parte III para un estudio de las funciones de pérdida comúnmente utilizadas en los algoritmos de Deep Learning (ver Sección 5.4.2). También remitimos al Capítulo 9 para los resultados de convergencia en el marco anterior, donde la función de parametrización en (7) corresponde a RNA prealimentadas totalmente conectadas (ver Sección 9.15).
