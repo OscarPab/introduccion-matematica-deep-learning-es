@@ -1,0 +1,238 @@
+% ==============================================================================
+% CAPÍTULO 14: DESCOMPOSICIÓN DEL ERROR GLOBAL
+% ==============================================================================
+\chapter{Descomposición del error global}
+\label{cap:14}
+
+En el Capítulo~\ref{cap:15} a continuación combinamos partes de las estimaciones del error de aproximación de la Parte~II, partes de las estimaciones del error de optimización de la Parte~III, y partes de las estimaciones del error de generalización de la Parte~IV para establecer estimaciones para el error global en el entrenamiento de RNA en la situación específica de métodos de optimización de tipo GD con muchas inicializaciones aleatorias independientes. Para tal análisis de error combinado empleamos una descomposición adecuada del error global para problemas de aprendizaje supervisado. Es el tema de este capítulo revisar y derivar esta descomposición del error global (véase la Proposición~\ref{prop:14.2.1} a continuación).
+
+En la literatura, tales tipos de descomposiciones del error se pueden encontrar, por ejemplo, en [25, 35, 36, 90, 243]. La presentación específica de este capítulo se basa fuertemente en [25, Sección 4.1] y [243, Sección 6.1].
+
+% ==============================================================================
+\section{Descomposición sesgo-varianza}
+\label{sec:14.1}
+% ==============================================================================
+
+\begin{thmbox}
+	\textbf{Lema 14.1.1 (Descomposición sesgo-varianza).}
+	\label{lem:14.1.1}
+	Sea $(\Omega, \mathcal{F}, \mathbb{P})$ un espacio de probabilidad, sea $(S, \mathcal{S})$ un espacio medible, sean $X : \Omega \to S$ y $Y : \Omega \to \mathbb{R}$ variables aleatorias con $\mathbb{E}[|Y|^2] < \infty$, y sea $\mathbf{r} : \mathcal{L}^2(\mathbb{P}_X; \mathbb{R}) \to [0, \infty)$ que satisface para todo $f \in \mathcal{L}^2(\mathbb{P}_X; \mathbb{R})$ que
+	\begin{equation}
+		\label{eq:14.1}
+		\mathbf{r}(f) = \mathbb{E}[|f(X) - Y|^2].
+	\end{equation}
+	Entonces
+	\begin{enumerate}
+		\item[(i)] se cumple para todo $f \in \mathcal{L}^2(\mathbb{P}_X; \mathbb{R})$ que
+		\begin{equation}
+			\label{eq:14.2}
+			\mathbf{r}(f) = \mathbb{E}[|f(X) - \mathbb{E}[Y|X]|^2] + \mathbb{E}[|Y - \mathbb{E}[Y|X]|^2],
+		\end{equation}
+		\item[(ii)] se cumple para todo $f, g \in \mathcal{L}^2(\mathbb{P}_X; \mathbb{R})$ que
+		\begin{equation}
+			\label{eq:14.3}
+			\mathbf{r}(f) - \mathbf{r}(g) = \mathbb{E}[|f(X) - \mathbb{E}[Y|X]|^2] - \mathbb{E}[|g(X) - \mathbb{E}[Y|X]|^2],
+		\end{equation}
+		y
+		\item[(iii)] se cumple para todo $f, g \in \mathcal{L}^2(\mathbb{P}_X; \mathbb{R})$ que
+		\begin{equation}
+			\label{eq:14.4}
+			\mathbb{E}[|f(X) - \mathbb{E}[Y|X]|^2] = \mathbb{E}[|g(X) - \mathbb{E}[Y|X]|^2] + (\mathbf{r}(f) - \mathbf{r}(g)).
+		\end{equation}
+	\end{enumerate}
+\end{thmbox}
+
+\begin{proof}[Demostración del Lema~\ref{lem:14.1.1}]
+	En primer lugar, note que~\eqref{eq:14.1} muestra que para todo $f \in \mathcal{L}^2(\mathbb{P}_X; \mathbb{R})$ se cumple que
+	\begin{align}
+		\mathbf{r}(f) & = \mathbb{E}[|f(X) - Y|^2] = \mathbb{E}[|(f(X) - \mathbb{E}[Y|X]) + (\mathbb{E}[Y|X] - Y)|^2] \notag \\
+		& = \mathbb{E}[|f(X) - \mathbb{E}[Y|X]|^2] + 2\mathbb{E}[(f(X) - \mathbb{E}[Y|X])(\mathbb{E}[Y|X] - Y)] \notag \\
+		& \quad + \mathbb{E}[|\mathbb{E}[Y|X] - Y|^2] \label{eq:14.5}
+	\end{align}
+	Además, observe que la regla de la torre demuestra que para todo $f \in \mathcal{L}^2(\mathbb{P}_X; \mathbb{R})$ se cumple que
+	\begin{align}
+		& \mathbb{E}[(f(X) - \mathbb{E}[Y|X])(\mathbb{E}[Y|X] - Y)] \notag \\
+		& = \mathbb{E}[\mathbb{E}[(f(X) - \mathbb{E}[Y|X])(\mathbb{E}[Y|X] - Y)|X]] \notag \\
+		& = \mathbb{E}[(f(X) - \mathbb{E}[Y|X])\mathbb{E}[(\mathbb{E}[Y|X] - Y)|X]] \notag \\
+		& = \mathbb{E}[(f(X) - \mathbb{E}[Y|X])(\mathbb{E}[Y|X] - \mathbb{E}[Y|X])] = 0. \label{eq:14.6}
+	\end{align}
+	Combinando esto con~\eqref{eq:14.5} se prueba que para todo $f \in \mathcal{L}^2(\mathbb{P}_X; \mathbb{R})$ se cumple que
+	\begin{equation}
+		\label{eq:14.7}
+		\mathbf{r}(f) = \mathbb{E}[|f(X) - \mathbb{E}[Y|X]|^2] + \mathbb{E}[|\mathbb{E}[Y|X] - Y|^2].
+	\end{equation}
+	Esto implica que para todo $f, g \in \mathcal{L}^2(\mathbb{P}_X; \mathbb{R})$ se cumple que
+	\begin{equation}
+		\label{eq:14.8}
+		\mathbf{r}(f) - \mathbf{r}(g) = \mathbb{E}[|f(X) - \mathbb{E}[Y|X]|^2] - \mathbb{E}[|g(X) - \mathbb{E}[Y|X]|^2].
+	\end{equation}
+	Por lo tanto, obtenemos que para todo $f, g \in \mathcal{L}^2(\mathbb{P}_X; \mathbb{R})$ se cumple que
+	\begin{equation}
+		\label{eq:14.9}
+		\mathbb{E}[|f(X) - \mathbb{E}[Y|X]|^2] = \mathbb{E}[|g(X) - \mathbb{E}[Y|X]|^2] + \mathbf{r}(f) - \mathbf{r}(g).
+	\end{equation}
+	Combinando esto con~\eqref{eq:14.7} y~\eqref{eq:14.8} se establecen los ítems (i), (ii) y (iii). La demostración del Lema~\ref{lem:14.1.1} queda así completa. \qed
+\end{proof}
+
+\subsection{Minimización del riesgo para funciones medibles}
+\label{sec:14.1.1}
+
+\begin{thmbox}
+	\textbf{Proposición 14.1.2.}
+	\label{prop:14.1.2}
+	Sea $(\Omega, \mathcal{F}, \mathbb{P})$ un espacio de probabilidad, sea $(S, \mathcal{S})$ un espacio medible, sean $X : \Omega \to S$ y $Y : \Omega \to \mathbb{R}$ variables aleatorias, supóngase que $\mathbb{E}[|Y|^2] < \infty$, sea $\mathcal{E} : \mathcal{L}^2(\mathbb{P}_X; \mathbb{R}) \to [0, \infty)$ que satisface para todo $f \in \mathcal{L}^2(\mathbb{P}_X; \mathbb{R})$ que
+	\begin{equation}
+		\label{eq:14.10}
+		\mathcal{E}(f) = \mathbb{E}[|f(X) - Y|^2].
+	\end{equation}
+	Entonces
+	\begin{align}
+		& \{f \in \mathcal{L}^2(\mathbb{P}_X; \mathbb{R}) : \mathcal{E}(f) = \inf_{g \in \mathcal{L}^2(\mathbb{P}_X; \mathbb{R})} \mathcal{E}(g)\} \notag \\
+		& = \{f \in \mathcal{L}^2(\mathbb{P}_X; \mathbb{R}) : \mathcal{E}(f) = \mathbb{E}[|\mathbb{E}[Y|X] - Y|^2]\} \notag \\
+		& = \{f \in \mathcal{L}^2(\mathbb{P}_X; \mathbb{R}) : f(X) = \mathbb{E}[Y|X] \ \mathbb{P}\text{-c.s.}\}. \label{eq:14.11}
+	\end{align}
+\end{thmbox}
+
+\begin{proof}[Demostración de la Proposición~\ref{prop:14.1.2}]
+	Note que el Lema~\ref{lem:14.1.1} asegura que para todo $g \in \mathcal{L}^2(\mathbb{P}_X; \mathbb{R})$ se cumple que
+	\begin{equation}
+		\label{eq:14.12}
+		\mathcal{E}(g) = \mathbb{E}[|g(X) - \mathbb{E}[Y|X]|^2] + \mathbb{E}[|\mathbb{E}[Y|X] - Y|^2].
+	\end{equation}
+	Por lo tanto, obtenemos que para todo $g \in \mathcal{L}^2(\mathbb{P}_X; \mathbb{R})$ se cumple que
+	\begin{equation}
+		\label{eq:14.13}
+		\mathcal{E}(g) \geq \mathbb{E}[|\mathbb{E}[Y|X] - Y|^2].
+	\end{equation}
+	Además, observe que~\eqref{eq:14.12} muestra que
+	\begin{align}
+		& \{f \in \mathcal{L}^2(\mathbb{P}_X; \mathbb{R}) : \mathcal{E}(f) = \mathbb{E}[|\mathbb{E}[Y|X] - Y|^2]\} \notag \\
+		& = \{f \in \mathcal{L}^2(\mathbb{P}_X; \mathbb{R}) : \mathbb{E}[|f(X) - \mathbb{E}[Y|X]|^2] = 0\} \notag \\
+		& = \{f \in \mathcal{L}^2(\mathbb{P}_X; \mathbb{R}) : f(X) = \mathbb{E}[Y|X] \ \mathbb{P}\text{-c.s.}\}. \label{eq:14.14}
+	\end{align}
+	Combinando esto con~\eqref{eq:14.13} se prueba~\eqref{eq:14.11}. La demostración de la Proposición~\ref{prop:14.1.2} queda así completa. \qed
+\end{proof}
+
+\begin{thmbox}
+	\textbf{Corolario 14.1.3.}
+	\label{cor:14.1.3}
+	Sea $(\Omega, \mathcal{F}, \mathbb{P})$ un espacio de probabilidad, sea $(S, \mathcal{S})$ un espacio medible, sea $X : \Omega \to S$ una variable aleatoria, sea $\mathcal{M} = \{(f : S \to \mathbb{R}) : f \text{ es } \mathcal{S}/\mathcal{B}(\mathbb{R})\text{-medible}\}$, sea $\phi \in \mathcal{M}$, y sea $\mathcal{E} : \mathcal{M} \to [0, \infty)$ que satisface para todo $f \in \mathcal{M}$ que
+	\begin{equation}
+		\label{eq:14.15}
+		\mathcal{E}(f) = \mathbb{E}[|f(X) - \phi(X)|^2].
+	\end{equation}
+	Entonces
+	\begin{align}
+		\{f \in \mathcal{M} : \mathcal{E}(f) = \inf_{g \in \mathcal{M}} \mathcal{E}(g)\} & = \{f \in \mathcal{M} : \mathcal{E}(f) = 0\} \notag \\
+		& = \{f \in \mathcal{M} : \mathbb{P}(f(X) = \phi(X)) = 1\}. \label{eq:14.16}
+	\end{align}
+\end{thmbox}
+
+\begin{proof}[Demostración del Corolario~\ref{cor:14.1.3}]
+	Note que~\eqref{eq:14.15} demuestra que $\mathcal{E}(\phi) = 0$. Por lo tanto, obtenemos que
+	\begin{equation}
+		\label{eq:14.17}
+		\inf_{g \in \mathcal{M}} \mathcal{E}(g) = 0.
+	\end{equation}
+	Además, observe que
+	\begin{align}
+		\{f \in \mathcal{M} : \mathcal{E}(f) = 0\} & = \{f \in \mathcal{M} : \mathbb{E}[|f(X) - \phi(X)|^2] = 0\} \notag \\
+		& = \{f \in \mathcal{M} : \mathbb{P}(\{\omega \in \Omega : f(X(\omega)) \neq \phi(X(\omega))\}) = 0\} \notag \\
+		& = \{f \in \mathcal{M} : \mathbb{P}(X^{-1}(\{x \in S : f(x) \neq \phi(x)\})) = 0\} \notag \\
+		& = \{f \in \mathcal{M} : \mathbb{P}_X(\{x \in S : f(x) \neq \phi(x)\}) = 0\}. \label{eq:14.18}
+	\end{align}
+	La demostración del Corolario~\ref{cor:14.1.3} queda así completa. \qed
+\end{proof}
+
+% ==============================================================================
+\section{Descomposición del error global}
+\label{sec:14.2}
+% ==============================================================================
+
+\begin{thmbox}
+	\textbf{Proposición 14.2.1.}
+	\label{prop:14.2.1}
+	Sea $(\Omega, \mathcal{F}, \mathbb{P})$ un espacio de probabilidad, sean $M, d \in \mathbb{N}$, $D \subseteq \mathbb{R}^d$, $u \in \mathbb{R}$, $v \in (u, \infty)$, para cada $j \in \{1, 2, \ldots, M\}$ sean $X_j : \Omega \to D$ y $Y_j : \Omega \to [u, v]$ variables aleatorias, sea $\mathbf{R} : \mathbb{R}^d \to \mathbb{R}$ que satisface para todo $\theta \in \mathbb{R}^d$ que
+	\begin{equation}
+		\label{eq:14.19}
+		\mathbf{R}(\theta) = \mathbb{E}[|\mathcal{N}_{u, v}^{\theta, 1}(X_1) - Y_1|^2],
+	\end{equation}
+	sean $\mathbf{d}, \mathbf{L} \in \mathbb{N}$, $\mathbf{l} = (\mathbf{l}_0, \mathbf{l}_1, \ldots, \mathbf{l}_{\mathbf{L}}) \in \mathbb{N}^{\mathbf{L}+1}$ que satisfacen
+	\begin{equation}
+		\label{eq:14.20}
+		\mathbf{l}_0 = d, \qquad \mathbf{l}_{\mathbf{L}} = 1, \qquad \text{y} \qquad \mathbf{d} \geq \sum_{i=1}^{\mathbf{L}} \mathbf{l}_i (\mathbf{l}_{i-1} + 1),
+	\end{equation}
+	sea $\mathcal{R} : \mathbb{R}^d \times \Omega \to \mathbb{R}$ que satisface para todo $\theta \in \mathbb{R}^d$ que
+	\begin{equation}
+		\label{eq:14.21}
+		\mathcal{R}(\theta) = \frac{1}{M} \left[ \sum_{j=1}^M |\mathcal{N}_{u, v}^{\theta, 1}(X_j) - Y_j|^2 \right],
+	\end{equation}
+	sea $\mathcal{E} : D \to [u, v]$ $\mathcal{B}(D)/\mathcal{B}([u, v])$-medible, supóngase $\mathbb{P}$-c.s. que
+	\begin{equation}
+		\label{eq:14.22}
+		\mathcal{E}(X_1) = \mathbb{E}[Y_1|X_1],
+	\end{equation}
+	sea $B \in [0, \infty)$, para cada $k, n \in \mathbb{N}_0$ sea $\Theta_{k, n} : \Omega \to \mathbb{R}^d$ una función, sean $K, N \in \mathbb{N}$, $\mathbf{T} \subseteq \{0, 1, \ldots, N\}$, sea $\mathbf{k} : \Omega \to (\mathbb{N}_0)^2$ que satisface para todo $\omega \in \Omega$ que
+	\begin{equation}
+		\label{eq:14.23}
+		\mathbf{k}(\omega) \in \{(k, n) \in \{1, 2, \ldots, K\} \times \mathbf{T} : \| \Theta_{k, n}(\omega) \|_{\infty} \leq B\}
+	\end{equation}
+	\begin{equation}
+		\label{eq:14.24}
+		\mathcal{R}(\Theta_{\mathbf{k}(\omega)}(\omega)) = \min_{(k, n) \in \{1, 2, \ldots, K\} \times \mathbf{T}, \| \Theta_{k, n}(\omega) \|_{\infty} \leq B} \mathcal{R}(\Theta_{k, n}(\omega))
+	\end{equation}
+	(cf. Definiciones~\ref{def:3.3.4} y~\ref{def:4.4.1}). Entonces se cumple para todo $\theta \in [-B, B]^{\mathbf{d}}$ que
+	\begin{align}
+		& \int_D |\mathcal{N}_{u, v}^{\theta, \mathbf{l}}(x) - \mathcal{E}(x)|^2 \mathbb{P}_{X_1}(\mathrm{d}x) \notag \\
+		& \leq \left[ \sup_{x \in D} |\mathcal{N}_{u, v}^{\theta, \mathbf{l}}(x) - \mathcal{E}(x)|^2 \right] + 2 \left[ \sup_{\theta \in [-B, B]^{\mathbf{d}}} |\mathcal{R}(\theta) - \mathbf{R}(\theta)| \right] \notag \\
+		& \quad + \min_{(k, n) \in \{1, 2, \ldots, K\} \times \mathbf{T}, \| \Theta_{k, n} \|_{\infty} \leq B} [\mathcal{R}(\Theta_{k, n}) - \mathcal{R}(\theta)]. \label{eq:14.25}
+	\end{align}
+\end{thmbox}
+
+\begin{proof}[Demostración de la Proposición~\ref{prop:14.2.1}]
+	A lo largo de esta demostración, sea $\mathbf{r} : \mathcal{L}^2(\mathbb{P}_{X_1}; \mathbb{R}) \to [0, \infty)$ que satisface para todo $f \in \mathcal{L}^2(\mathbb{P}_{X_1}; \mathbb{R})$ que
+	\begin{equation}
+		\label{eq:14.26}
+		\mathbf{r}(f) = \mathbb{E}[|f(X_1) - Y_1|^2].
+	\end{equation}
+	Observe que la suposición de que para todo $\omega \in \Omega$ se cumple que $Y_1(\omega) \in [u, v]$ y el hecho de que para todo $\theta \in \mathbb{R}^{\mathbf{d}}$, $x \in \mathbb{R}^{\mathbf{d}}$ se cumple que $\mathcal{N}_{u, v}^{\theta, \mathbf{l}}(x) \in [u, v]$ implican que para todo $\theta \in \mathbb{R}^{\mathbf{d}}$ se cumple que $\mathbb{E}[|Y_1|^2] \leq \max\{u^2, v^2\} < \infty$ y
+	\begin{equation}
+		\label{eq:14.27}
+		\int_D |\mathcal{N}_{u, v}^{\theta, \mathbf{l}}(x)|^2 \mathbb{P}_{X_1}(\mathrm{d}x) = \mathbb{E}[|\mathcal{N}_{u, v}^{\theta, \mathbf{l}}(X_1)|^2] \leq \max\{u^2, v^2\} < \infty.
+	\end{equation}
+	El ítem (iii) en el Lema~\ref{lem:14.1.1} (aplicado con $(\Omega, \mathcal{F}, \mathbb{P}) \curvearrowleft (\Omega, \mathcal{F}, \mathbb{P})$, $(S, \mathcal{S}) \curvearrowleft (D, \mathcal{B}(D))$, $X \curvearrowleft X_1$, $Y \curvearrowleft (\Omega \ni \omega \mapsto Y_1(\omega) \in \mathbb{R})$, $\mathbf{r} \curvearrowleft \mathbf{r}$, $f \curvearrowleft \mathcal{N}_{u, v}^{\theta, \mathbf{l}}|_D$, $g \curvearrowleft \mathcal{N}_{u, v}^{\vartheta, \mathbf{l}}|_D$ para $\theta, \vartheta \in \mathbb{R}^{\mathbf{d}}$ en la notación del ítem (iii) en el Lema~\ref{lem:14.1.1}) por lo tanto establece que para todo $\theta, \vartheta \in \mathbb{R}^{\mathbf{d}}$ se cumple que
+	\begin{align}
+		& \int_D |\mathcal{N}_{u, v}^{\theta, \mathbf{l}}(x) - \mathcal{E}(x)|^2 \mathbb{P}_{X_1}(\mathrm{d}x) \notag \\
+		& = \mathbb{E}[|\mathcal{N}_{u, v}^{\theta, \mathbf{l}}(X_1) - \mathcal{E}(X_1)|^2] = \mathbb{E}[|\mathcal{N}_{u, v}^{\theta, \mathbf{l}}(X_1) - \mathbb{E}[Y_1|X_1]|^2] \notag \\
+		& = \mathbb{E}[|\mathcal{N}_{u, v}^{\theta, \mathbf{l}}(X_1) - \mathbb{E}[Y_1|X_1]|^2] + \mathbf{r}(\mathcal{N}_{u, v}^{\theta, \mathbf{l}}|_D) - \mathbf{r}(\mathcal{N}_{u, v}^{\vartheta, \mathbf{l}}|_D) \label{eq:14.28}
+	\end{align}
+	Combinando esto con~\eqref{eq:14.26} y~\eqref{eq:14.19} se asegura que para todo $\theta, \vartheta \in \mathbb{R}^{\mathbf{d}}$ se cumple que
+	\begin{align}
+		& \int_D |\mathcal{N}_{u, v}^{\theta, \mathbf{l}}(x) - \mathcal{E}(x)|^2 \mathbb{P}_{X_1}(\mathrm{d}x) \notag \\
+		& = \mathbb{E}[|\mathcal{N}_{u, v}^{\theta, \mathbf{l}}(X_1) - \mathcal{E}(X_1)|^2] + \mathbb{E}[|\mathcal{N}_{u, v}^{\vartheta, \mathbf{l}}(X_1) - Y_1|^2] - \mathbb{E}[|\mathcal{N}_{u, v}^{\vartheta, \mathbf{l}}(X_1) - Y_1|^2] \notag \\
+		& = \int_D |\mathcal{N}_{u, v}^{\vartheta, \mathbf{l}}(x) - \mathcal{E}(x)|^2 \mathbb{P}_{X_1}(\mathrm{d}x) + \mathbf{R}(\theta) - \mathbf{R}(\vartheta). \label{eq:14.29}
+	\end{align}
+	Por lo tanto, obtenemos que
+	\begin{align}
+		& \int_D |\mathcal{N}_{u, v}^{\theta, \mathbf{l}}(x) - \mathcal{E}(x)|^2 \mathbb{P}_{X_1}(\mathrm{d}x) \notag \\
+		& = \int_D |\mathcal{N}_{u, v}^{\vartheta, \mathbf{l}}(x) - \mathcal{E}(x)|^2 \mathbb{P}_{X_1}(\mathrm{d}x) - [\mathcal{R}(\theta) - \mathbf{R}(\theta)] + \mathcal{R}(\theta) - \mathbf{R}(\theta) \notag \\
+		& \quad + \mathcal{R}(\vartheta) - \mathcal{R}(\theta) \notag \\
+		& \leq \int_D |\mathcal{N}_{u, v}^{\vartheta, \mathbf{l}}(x) - \mathcal{E}(x)|^2 \mathbb{P}_{X_1}(\mathrm{d}x) + 2 \left[ \max_{\eta \in \{\theta, \vartheta\}} |\mathcal{R}(\eta) - \mathbf{R}(\eta)| \right] \notag \\
+		& \quad + \mathcal{R}(\vartheta) - \mathcal{R}(\theta). \label{eq:14.30}
+	\end{align}
+	Además, note que~\eqref{eq:14.23} implica que para todo $\omega \in \Omega$ se cumple que $\Theta_{\mathbf{k}(\omega)}(\omega) \in [-B, B]^{\mathbf{d}}$. Combinando~\eqref{eq:14.30} con~\eqref{eq:14.24} por lo tanto prueba que para todo $\theta \in [-B, B]^{\mathbf{d}}$ se cumple que
+	\begin{align}
+		& \int_D |\mathcal{N}_{u, v}^{\Theta_{\mathbf{k}}, \mathbf{l}}(x) - \mathcal{E}(x)|^2 \mathbb{P}_{X_1}(\mathrm{d}x) \notag \\
+		& \leq \int_D |\mathcal{N}_{u, v}^{\theta, \mathbf{l}}(x) - \mathcal{E}(x)|^2 \mathbb{P}_{X_1}(\mathrm{d}x) + 2 \left[ \sup_{\theta \in [-B, B]^{\mathbf{d}}} |\mathcal{R}(\theta) - \mathbf{R}(\theta)| \right] \notag \\
+		& \quad + \mathcal{R}(\Theta_{\mathbf{k}}) - \mathcal{R}(\theta) \notag \\
+		& = \int_D |\mathcal{N}_{u, v}^{\theta, \mathbf{l}}(x) - \mathcal{E}(x)|^2 \mathbb{P}_{X_1}(\mathrm{d}x) + 2 \left[ \sup_{\theta \in [-B, B]^{\mathbf{d}}} |\mathcal{R}(\theta) - \mathbf{R}(\theta)| \right] \notag \\
+		& \quad + \min_{(k, n) \in \{1, 2, \ldots, K\} \times \mathbf{T}, \| \Theta_{k, n} \|_{\infty} \leq B} [\mathcal{R}(\Theta_{k, n}) - \mathcal{R}(\theta)] \notag \\
+		& \leq \left[ \sup_{x \in D} |\mathcal{N}_{u, v}^{\theta, \mathbf{l}}(x) - \mathcal{E}(x)|^2 \right] + 2 \left[ \sup_{\theta \in [-B, B]^{\mathbf{d}}} |\mathcal{R}(\theta) - \mathbf{R}(\theta)| \right] \notag \\
+		& \quad + \min_{(k, n) \in \{1, 2, \ldots, K\} \times \mathbf{T}, \| \Theta_{k, n} \|_{\infty} \leq B} [\mathcal{R}(\Theta_{k, n}) - \mathcal{R}(\theta)]. \label{eq:14.31}
+	\end{align}
+	La demostración de la Proposición~\ref{prop:14.2.1} queda así completa. \qed
+\end{proof}
+
+% ==============================================================================
+% FIN DEL CAPÍTULO 14
+% ==============================================================================

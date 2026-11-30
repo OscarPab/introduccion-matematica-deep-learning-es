@@ -1,45 +1,76 @@
-\documentclass[11pt,a4paper,oneside,openany]{book}
+\documentclass[11pt,a4paper,twoside,openright]{book}
 
-% Paquetes esenciales de idioma y codificación
+% ===================================================
+% PAQUETES ESENCIALES DE IDIOMA Y CODIFICACIÓN
+% ===================================================
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
-\usepackage{lmodern} % Fuente de matemáticas de alta calidad (Computer Modern)
-\usepackage[spanish,es-tabla]{babel}
+\usepackage{lmodern}
+\usepackage[spanish,es-tabla,es-noquoting]{babel}
 
-% Paquetes de matemáticas
-\usepackage{amsmath, amssymb, amsthm, mathtools}
+% ===================================================
+% PAQUETES DE MATEMÁTICAS
+% (amsfonts, eufrak y mathrsfs son necesarios para
+%  \mathfrak, \mathbb, \mathcal, \mathscr)
+% ===================================================
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{amsfonts}
+\usepackage{amsthm}
+\usepackage{mathtools}
 \usepackage{mathrsfs}
+\usepackage{bbm}
+\usepackage{dsfont}
+\usepackage{bm}
 
-% Paquetes de formato y diseño
+% ===================================================
+% FORMATO Y DISEÑO
+% ===================================================
 \usepackage{geometry}
-\geometry{a4paper, margin=1in}
+\geometry{
+	paper=a4paper,
+	inner=3.7cm,
+	outer=3.3cm,
+	top=3.45cm,
+	bottom=3.45cm,
+	headheight=15pt
+}
+
+\usepackage{emptypage}
 \usepackage{graphicx}
+\usepackage[font=small,labelfont=bf]{caption}
 \usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{multicol}
+\usepackage{setspace}
+\setstretch{1.15}
+\setlength{\parskip}{3pt plus 1pt minus 1pt}
 
-% -------------------------------------------------------------------
-% ENCABEZADOS Y PIES DE PÁGINA (ESTILO ORIGINAL)
-% -------------------------------------------------------------------
+% ===================================================
+% ENCABEZADOS Y PIES DE PÁGINA
+% ===================================================
 \usepackage{fancyhdr}
-
-% Elimina la palabra "Capítulo X" y el número, dejando solo el nombre
+\setlength{\headheight}{15pt}
 \renewcommand{\chaptermark}[1]{\markboth{#1}{}}
 
 \pagestyle{fancy}
-\fancyhf{} % Limpia los valores predeterminados
-\fancyhead[L]{\nouppercase{\leftmark}} % Nombre del capítulo a la izquierda en páginas normales
-\fancyfoot[C]{\thepage} % Número de página centrado en la parte inferior
-\renewcommand{\headrulewidth}{0.4pt} % Grosor de la línea superior
+\fancyhf{}
+\fancyhead[LE,RO]{\thepage}
+\fancyhead[LO]{\nouppercase{\rightmark}}
+\fancyhead[RE]{\nouppercase{\leftmark}}
+\renewcommand{\headrulewidth}{0.4pt}
 
-% Redefine el estilo 'plain' (usado en las páginas donde inicia un capítulo)
-% para que muestre la línea superior y el número, pero SIN el texto redundante.
 \fancypagestyle{plain}{
 	\fancyhf{}
-	\fancyfoot[C]{\thepage}
+	\fancyhead[LE,RO]{\thepage}
 	\renewcommand{\headrulewidth}{0.4pt}
 }
 
-% Paquetes para código fuente
+% ===================================================
+% CÓDIGO FUENTE
+% ===================================================
 \usepackage{listings}
+\renewcommand{\lstlistingname}{Código fuente}
 \lstset{
 	language=Python,
 	basicstyle=\ttfamily\small,
@@ -50,64 +81,101 @@
 	numbers=left,
 	numberstyle=\tiny\color{gray},
 	breaklines=true,
-	frame=single
+	frame=single,
+	inputencoding=utf8,
+	extendedchars=true,
+	literate={á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1
+	         {Á}{{\'A}}1 {É}{{\'E}}1 {Í}{{\'I}}1 {Ó}{{\'O}}1 {Ú}{{\'U}}1
+	         {ñ}{{\~n}}1 {Ñ}{{\~N}}1 {ü}{{\"u}}1 {Ü}{{\"U}}1
+	         {¿}{{?`}}1 {¡}{{!`}}1
 }
 
-% PARCHE PARA FLUJO CONTINUO (Elimina páginas en blanco)
-\usepackage{etoolbox}
-\makeatletter
-\patchcmd{\part}{\cleardoublepage}{\clearpage}{}{}
-\patchcmd{\chapter}{\cleardoublepage}{\clearpage}{}{}
-\patchcmd{\@endpart}{\vfil\newpage}{\vfil\clearpage}{}{}
-\makeatother
+% ===================================================
+% CARACTERES ESPECIALES
+% ===================================================
+\usepackage{newunicodechar}
+\newunicodechar{Ł}{\L{}}
 
-% Hipervínculos
+% ===================================================
+% HIPERVÍNCULOS
+% ===================================================
 \usepackage[colorlinks=true, linkcolor=blue, urlcolor=blue, citecolor=blue]{hyperref}
 
+% ===================================================
+% ENTORNOS DE DEFINICIONES, TEOREMAS Y EJEMPLOS
+% (Estilo académico limpio fiel al libro original)
+% ===================================================
+\usepackage{tcolorbox}
+\tcbuselibrary{skins, breakable}
+
+\newtcolorbox{defbox}[1][]{
+	blanker,
+	breakable,
+	before skip=10pt,
+	after skip=10pt,
+	top=2pt, bottom=2pt,
+	left=0pt, right=0pt,
+	#1
+}
+
+\newtcolorbox{thmbox}[1][]{
+	blanker,
+	breakable,
+	before skip=10pt,
+	after skip=10pt,
+	top=2pt, bottom=2pt,
+	left=0pt, right=0pt,
+	#1
+}
+
+\newtcolorbox{ejbox}[1][]{
+	blanker,
+	breakable,
+	before skip=10pt,
+	after skip=10pt,
+	top=2pt, bottom=2pt,
+	left=0pt, right=0pt,
+	#1
+}
+
+% ===================================================
+% COMIENZO DEL DOCUMENTO
+% ===================================================
 \begin{document}
 	
-	% ===================================================
-	% PÁGINAS LIMPIAS (SIN LÍNEA NI NÚMERO)
-	% ===================================================
-	\pagestyle{empty} 
+	% PÁGINAS LIMPIAS (sin numerar)
+	\pagestyle{empty}
+	\pagenumbering{gobble}
 	
-	% --- PORTADA ---
 	\input{00_portada}
-	
-	% --- AUTORES Y AFILIACIONES ---
+	\clearpage
 	\input{00_autores}
 	\clearpage
+	\input{00_traduccion}
 	
-	% ===================================================
-	% INICIO DEL FORMATO DEL LIBRO (LÍNEA Y NÚMEROS)
-	% ===================================================
+	% INICIO DEL FORMATO DEL LIBRO
+	\clearpage
 	\pagestyle{fancy}
-	
-	% --- PRELIMINARES ---
-	\frontmatter
-	
-	% Iniciar la numeración en arábigos y fijar el Prefacio en la página 3
 	\pagenumbering{arabic}
 	\setcounter{page}{3}
 	
 	\input{00_prefacio}
-	\input{00_introduccion}
-	
+	\clearpage
 	\tableofcontents
 	\clearpage
+	\input{00_introduccion}
 	
-	% --- CONTENIDO PRINCIPAL ---
-	\mainmatter
-	
-	\part{Redes Neuronales Artificiales (RNA)}
+	% CONTENIDO PRINCIPAL
+	\cleardoublepage
+	\part{Redes Neuronales Artificiales (RNA)}\label{part:I}
 	\input{01_capitulo1}
 	\input{02_capitulo2}
 	
-	\part{Aproximación}
+	\part{Aproximación}\label{part:II}
 	\input{03_capitulo3}
 	\input{04_capitulo4}
 	
-	\part{Optimización}
+	\part{Optimización}\label{part:III}
 	\input{05_capitulo5}
 	\input{06_capitulo6}
 	\input{07_capitulo7}
@@ -116,20 +184,19 @@
 	\input{10_capitulo10}
 	\input{11_capitulo11}
 	
-	\part{Generalización}
+	\part{Generalización}\label{part:IV}
 	\input{12_capitulo12}
 	\input{13_capitulo13}
 	
-	\part{Análisis de error compuesto}
+	\part{Análisis de error compuesto}\label{part:V}
 	\input{14_capitulo14}
 	\input{15_capitulo15}
 	
-	\part{Aprendizaje profundo para ecuaciones diferenciales parciales (EDP)}
+	\part{Aprendizaje profundo para ecuaciones diferenciales parciales (EDP)}\label{part:VI}
 	\input{16_capitulo16}
 	\input{17_capitulo17}
 	\input{18_capitulo18}
 	
-	% --- ÍNDICES FINALES Y BIBLIOGRAFÍA ---
 	\backmatter
 	\input{19_abreviaturas}
 	

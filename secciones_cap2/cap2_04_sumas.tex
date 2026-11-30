@@ -1,0 +1,324 @@
+% ==============================================================================
+\section{Sumas de RNA con la misma longitud}
+\label{sec:2.4}
+% ==============================================================================
+
+\subsection{Sumas de vectores como RNA}
+\label{sec:2.4.1}
+
+\begin{defbox}
+	\textbf{Definición 2.4.1 (Sumas de vectores como RNA).}
+	\label{def:2.4.1}
+	Sean $m, n \in \mathbb{N}$. Entonces denotamos por
+	\begin{equation}
+		\label{eq:2.132}
+		\mathbb{S}_{m, n} \in (\mathbb{R}^{m \times (mn)} \times \mathbb{R}^m) \subseteq \mathcal{N}
+	\end{equation}
+	a la RNA dada por
+	\begin{equation}
+		\label{eq:2.133}
+		\mathbb{S}_{m, n} = \mathbf{A}_{(I_m I_m \dots I_m), 0}
+	\end{equation}
+	(cf. Definiciones~\ref{def:1.3.1},~\ref{def:1.3.2},~\ref{def:1.5.5} y~\ref{def:2.3.1}).
+\end{defbox}
+
+\begin{thmbox}
+	\textbf{Lema 2.4.2.}
+	\label{lem:2.4.2}
+	Sean $m, n \in \mathbb{N}$. Entonces
+	\begin{enumerate}
+		\item[(i)] se cumple que $\mathcal{D}(\mathbb{S}_{m, n}) = (mn, m) \in \mathbb{N}^2$,
+		\item[(ii)] se cumple para toda $a \in C(\mathbb{R}, \mathbb{R})$ que $\mathcal{R}_a^{\mathcal{N}}(\mathbb{S}_{m, n}) \in C(\mathbb{R}^{mn}, \mathbb{R}^m)$, y
+		\item[(iii)] se cumple para toda $a \in C(\mathbb{R}, \mathbb{R})$, $x_1, x_2, \dots, x_n \in \mathbb{R}^m$ que
+		\begin{equation}
+			\label{eq:2.134}
+			(\mathcal{R}_a^{\mathcal{N}}(\mathbb{S}_{m, n}))(x_1, x_2, \dots, x_n) = \sum_{k=1}^n x_k
+		\end{equation}
+	\end{enumerate}
+	(cf. Definiciones~\ref{def:1.3.1},~\ref{def:1.3.4} y~\ref{def:2.4.1}).
+\end{thmbox}
+
+\begin{proof}[Demostración del Lema~\ref{lem:2.4.2}]
+	Observe que el hecho de que $\mathbb{S}_{m, n} \in (\mathbb{R}^{m \times (mn)} \times \mathbb{R}^m)$ demuestra que
+	\begin{equation}
+		\label{eq:2.135}
+		\mathcal{D}(\mathbb{S}_{m, n}) = (mn, m) \in \mathbb{N}^2
+	\end{equation}
+	(cf. Definiciones~\ref{def:1.3.1} y~\ref{def:2.4.1}). Esto prueba el ítem (i). Note que los ítems (ii) y (iii) en el Lema~\ref{lem:2.3.2} muestran que para toda $a \in C(\mathbb{R}, \mathbb{R})$, $x_1, x_2, \dots, x_n \in \mathbb{R}^m$ se cumple que $\mathcal{R}_a^{\mathcal{N}}(\mathbb{S}_{m, n}) \in C(\mathbb{R}^{mn}, \mathbb{R}^m)$ y
+	\begin{equation}
+		\label{eq:2.136}
+		\begin{aligned}
+			(\mathcal{R}_a^{\mathcal{N}}(\mathbb{S}_{m, n}))(x_1, x_2, \dots, x_n) &= (\mathcal{R}_a^{\mathcal{N}}(\mathbf{A}_{(I_m I_m \dots I_m), 0}))(x_1, x_2, \dots, x_n) \\
+			&= (I_m I_m \dots I_m)(x_1, x_2, \dots, x_n) = \sum_{k=1}^n x_k
+		\end{aligned}
+	\end{equation}
+	(cf. Definiciones~\ref{def:1.3.4},~\ref{def:1.5.5} y~\ref{def:2.3.1}). Esto establece los ítems (ii) y (iii). La demostración del Lema~\ref{lem:2.4.2} queda así completa.
+\end{proof}
+
+\begin{thmbox}
+	\textbf{Lema 2.4.3.}
+	\label{lem:2.4.3}
+	Sean $m, n \in \mathbb{N}$, $a \in C(\mathbb{R}, \mathbb{R})$, $\Phi \in \mathcal{N}$ que satisfacen $\mathcal{O}(\Phi) = mn$ (cf. Definición~\ref{def:1.3.1}). Entonces
+	\begin{enumerate}
+		\item[(i)] se cumple que $\mathcal{R}_a^{\mathcal{N}}(\mathbb{S}_{m, n} \bullet \Phi) \in C(\mathbb{R}^{\mathcal{I}(\Phi)}, \mathbb{R}^m)$ y
+		\item[(ii)] se cumple para todo $x \in \mathbb{R}^{\mathcal{I}(\Phi)}$, $y_1, y_2, \dots, y_n \in \mathbb{R}^m$ con $(\mathcal{R}_a^{\mathcal{N}}(\Phi))(x) = (y_1, y_2, \dots, y_n)$ que
+		\begin{equation}
+			\label{eq:2.137}
+			(\mathcal{R}_a^{\mathcal{N}}(\mathbb{S}_{m, n} \bullet \Phi))(x) = \sum_{k=1}^n y_k
+		\end{equation}
+	\end{enumerate}
+	(cf. Definiciones~\ref{def:1.3.4},~\ref{def:2.1.1} y~\ref{def:2.4.1}).
+\end{thmbox}
+
+\begin{proof}[Demostración del Lema~\ref{lem:2.4.3}]
+	Observe que el Lema~\ref{lem:2.4.2} asegura que para todo $x_1, x_2, \dots, x_n \in \mathbb{R}^m$ se cumple que $\mathcal{R}_a^{\mathcal{N}}(\mathbb{S}_{m, n}) \in C(\mathbb{R}^{mn}, \mathbb{R}^m)$ y
+	\begin{equation}
+		\label{eq:2.138}
+		(\mathcal{R}_a^{\mathcal{N}}(\mathbb{S}_{m, n}))(x_1, x_2, \dots, x_n) = \sum_{k=1}^n x_k
+	\end{equation}
+	(cf. Definiciones~\ref{def:1.3.4} y~\ref{def:2.4.1}). Combinar esto y el ítem (v) en la Proposición~\ref{prop:2.1.2} prueba los ítems (i) y (ii). La demostración del Lema~\ref{lem:2.4.3} queda así completa.
+\end{proof}
+
+\begin{thmbox}
+	\textbf{Lema 2.4.4.}
+	\label{lem:2.4.4}
+	Sean $n \in \mathbb{N}$, $a \in C(\mathbb{R}, \mathbb{R})$, $\Phi \in \mathcal{N}$ (cf. Definición~\ref{def:1.3.1}). Entonces
+	\begin{enumerate}
+		\item[(i)] se cumple que $\mathcal{R}_a^{\mathcal{N}}(\Phi \bullet \mathbb{S}_{\mathcal{I}(\Phi), n}) \in C(\mathbb{R}^{n\mathcal{I}(\Phi)}, \mathbb{R}^{\mathcal{O}(\Phi)})$ y
+		\item[(ii)] se cumple para todo $x_1, x_2, \dots, x_n \in \mathbb{R}^{\mathcal{I}(\Phi)}$ que
+		\begin{equation}
+			\label{eq:2.139}
+			(\mathcal{R}_a^{\mathcal{N}}(\Phi \bullet \mathbb{S}_{\mathcal{I}(\Phi), n}))(x_1, x_2, \dots, x_n) = (\mathcal{R}_a^{\mathcal{N}}(\Phi))\left( \sum_{k=1}^n x_k \right)
+		\end{equation}
+	\end{enumerate}
+	(cf. Definiciones~\ref{def:1.3.4},~\ref{def:2.1.1} y~\ref{def:2.4.1}).
+\end{thmbox}
+
+\begin{proof}[Demostración del Lema~\ref{lem:2.4.4}]
+	Note que el Lema~\ref{lem:2.4.2} implica que para todo $m \in \mathbb{N}$, $x_1, x_2, \dots, x_n \in \mathbb{R}^m$ se cumple que $\mathcal{R}_a^{\mathcal{N}}(\mathbb{S}_{m, n}) \in C(\mathbb{R}^{mn}, \mathbb{R}^m)$ y
+	\begin{equation}
+		\label{eq:2.140}
+		(\mathcal{R}_a^{\mathcal{N}}(\mathbb{S}_{m, n}))(x_1, x_2, \dots, x_n) = \sum_{k=1}^n x_k
+	\end{equation}
+	(cf. Definiciones~\ref{def:1.3.4} y~\ref{def:2.4.1}). Combinar esto y el ítem (v) en la Proposición~\ref{prop:2.1.2} establece los ítems (i) y (ii). La demostración del Lema~\ref{lem:2.4.4} queda así completa.
+\end{proof}
+
+\subsection{Concatenación de vectores como RNA}
+\label{sec:2.4.2}
+
+\begin{defbox}
+	\textbf{Definición 2.4.5 (Transpuesta de una matriz).}
+	\label{def:2.4.5}
+	Sean $m, n \in \mathbb{N}$, $A \in \mathbb{R}^{m \times n}$. Entonces denotamos por $A^* \in \mathbb{R}^{n \times m}$ a la transpuesta de $A$.
+\end{defbox}
+
+\begin{defbox}
+	\textbf{Definición 2.4.6 (Concatenación de vectores como RNA).}
+	\label{def:2.4.6}
+	Sean $m, n \in \mathbb{N}$. Entonces denotamos por
+	\begin{equation}
+		\label{eq:2.141}
+		\mathbb{T}_{m, n} \in (\mathbb{R}^{(mn) \times m} \times \mathbb{R}^{mn}) \subseteq \mathcal{N}
+	\end{equation}
+	a la RNA \textit{feedforward} totalmente conectada dada por
+	\begin{equation}
+		\label{eq:2.142}
+		\mathbb{T}_{m, n} = \mathbf{A}_{(I_m I_m \dots I_m)^*, 0}
+	\end{equation}
+	(cf. Definiciones~\ref{def:1.3.1},~\ref{def:1.3.2},~\ref{def:1.5.5},~\ref{def:2.3.1} y~\ref{def:2.4.5}).
+\end{defbox}
+
+\begin{thmbox}
+	\textbf{Lema 2.4.7.}
+	\label{lem:2.4.7}
+	Sean $m, n \in \mathbb{N}$. Entonces
+	\begin{enumerate}
+		\item[(i)] se cumple que $\mathcal{D}(\mathbb{T}_{m, n}) = (m, mn) \in \mathbb{N}^2$,
+		\item[(ii)] se cumple para toda $a \in C(\mathbb{R}, \mathbb{R})$ que $\mathcal{R}_a^{\mathcal{N}}(\mathbb{T}_{m, n}) \in C(\mathbb{R}^m, \mathbb{R}^{mn})$, y
+		\item[(iii)] se cumple para toda $a \in C(\mathbb{R}, \mathbb{R})$, $x \in \mathbb{R}^m$ que
+		\begin{equation}
+			\label{eq:2.143}
+			(\mathcal{R}_a^{\mathcal{N}}(\mathbb{T}_{m, n}))(x) = (x, x, \dots, x)
+		\end{equation}
+	\end{enumerate}
+	(cf. Definiciones~\ref{def:1.3.1},~\ref{def:1.3.4} y~\ref{def:2.4.6}).
+\end{thmbox}
+
+\begin{proof}[Demostración del Lema~\ref{lem:2.4.7}]
+	Observe que el hecho de que $\mathbb{T}_{m, n} \in (\mathbb{R}^{(mn) \times m} \times \mathbb{R}^{mn})$ demuestra que
+	\begin{equation}
+		\label{eq:2.144}
+		\mathcal{D}(\mathbb{T}_{m, n}) = (m, mn) \in \mathbb{N}^2
+	\end{equation}
+	(cf. Definiciones~\ref{def:1.3.1} y~\ref{def:2.4.6}). Esto prueba el ítem (i). Note que el ítem (iii) en el Lema~\ref{lem:2.3.2} muestra que para toda $a \in C(\mathbb{R}, \mathbb{R})$, $x \in \mathbb{R}^m$ se cumple que $\mathcal{R}_a^{\mathcal{N}}(\mathbb{T}_{m, n}) \in C(\mathbb{R}^m, \mathbb{R}^{mn})$ y
+	\begin{equation}
+		\label{eq:2.145}
+		\begin{aligned}
+			(\mathcal{R}_a^{\mathcal{N}}(\mathbb{T}_{m, n}))(x) &= (\mathcal{R}_a^{\mathcal{N}}(\mathbf{A}_{(I_m I_m \dots I_m)^*, 0}))(x) \\
+			&= (I_m I_m \dots I_m)^* x = (x, x, \dots, x)
+		\end{aligned}
+	\end{equation}
+	(cf. Definiciones~\ref{def:1.3.4},~\ref{def:1.5.5},~\ref{def:2.3.1} y~\ref{def:2.4.5}). Esto establece los ítems (ii) y (iii). La demostración del Lema~\ref{lem:2.4.7} queda así completa.
+\end{proof}
+
+\begin{thmbox}
+	\textbf{Lema 2.4.8.}
+	\label{lem:2.4.8}
+	Sean $n \in \mathbb{N}$, $a \in C(\mathbb{R}, \mathbb{R})$, $\Phi \in \mathcal{N}$ (cf. Definición~\ref{def:1.3.1}). Entonces
+	\begin{enumerate}
+		\item[(i)] se cumple que $\mathcal{R}_a^{\mathcal{N}}(\mathbb{T}_{\mathcal{O}(\Phi), n} \bullet \Phi) \in C(\mathbb{R}^{\mathcal{I}(\Phi)}, \mathbb{R}^{n\mathcal{O}(\Phi)})$ y
+		\item[(ii)] se cumple para todo $x \in \mathbb{R}^{\mathcal{I}(\Phi)}$ que
+		\begin{equation}
+			\label{eq:2.146}
+			(\mathcal{R}_a^{\mathcal{N}}(\mathbb{T}_{\mathcal{O}(\Phi), n} \bullet \Phi))(x) = ((\mathcal{R}_a^{\mathcal{N}}(\Phi))(x), (\mathcal{R}_a^{\mathcal{N}}(\Phi))(x), \dots, (\mathcal{R}_a^{\mathcal{N}}(\Phi))(x))
+		\end{equation}
+	\end{enumerate}
+	(cf. Definiciones~\ref{def:1.3.4},~\ref{def:2.1.1} y~\ref{def:2.4.6}).
+\end{thmbox}
+
+\begin{proof}[Demostración del Lema~\ref{lem:2.4.8}]
+	Observe que el Lema~\ref{lem:2.4.7} asegura que para todo $m \in \mathbb{N}$, $x \in \mathbb{R}^m$ se cumple que $\mathcal{R}_a^{\mathcal{N}}(\mathbb{T}_{m, n}) \in C(\mathbb{R}^m, \mathbb{R}^{mn})$ y
+	\begin{equation}
+		\label{eq:2.147}
+		(\mathcal{R}_a^{\mathcal{N}}(\mathbb{T}_{m, n}))(x) = (x, x, \dots, x)
+	\end{equation}
+	(cf. Definiciones~\ref{def:1.3.4} y~\ref{def:2.4.6}). Combinar esto y el ítem (v) en la Proposición~\ref{prop:2.1.2} prueba los ítems (i) y (ii). La demostración del Lema~\ref{lem:2.4.8} queda así completa.
+\end{proof}
+
+\begin{thmbox}
+	\textbf{Lema 2.4.9.}
+	\label{lem:2.4.9}
+	Sean $m, n \in \mathbb{N}$, $a \in C(\mathbb{R}, \mathbb{R})$, $\Phi \in \mathcal{N}$ que satisfacen $\mathcal{I}(\Phi) = mn$ (cf. Definición~\ref{def:1.3.1}). Entonces
+	\begin{enumerate}
+		\item[(i)] se cumple que $\mathcal{R}_a^{\mathcal{N}}(\Phi \bullet \mathbb{T}_{m, n}) \in C(\mathbb{R}^m, \mathbb{R}^{\mathcal{O}(\Phi)})$ y
+		\item[(ii)] se cumple para todo $x \in \mathbb{R}^m$ que
+		\begin{equation}
+			\label{eq:2.148}
+			(\mathcal{R}_a^{\mathcal{N}}(\Phi \bullet \mathbb{T}_{m, n}))(x) = (\mathcal{R}_a^{\mathcal{N}}(\Phi))(x, x, \dots, x)
+		\end{equation}
+	\end{enumerate}
+	(cf. Definiciones~\ref{def:1.3.4},~\ref{def:2.1.1} y~\ref{def:2.4.6}).
+\end{thmbox}
+
+\begin{proof}[Demostración del Lema~\ref{lem:2.4.9}]
+	Note que el Lema~\ref{lem:2.4.7} implica que para todo $x \in \mathbb{R}^m$ se cumple que $\mathcal{R}_a^{\mathcal{N}}(\mathbb{T}_{m, n}) \in C(\mathbb{R}^m, \mathbb{R}^{mn})$ y
+	\begin{equation}
+		\label{eq:2.149}
+		(\mathcal{R}_a^{\mathcal{N}}(\mathbb{T}_{m, n}))(x) = (x, x, \dots, x)
+	\end{equation}
+	(cf. Definiciones~\ref{def:1.3.4} y~\ref{def:2.4.6}). Combinar esto y el ítem (v) en la Proposición~\ref{prop:2.1.2} establece los ítems (i) y (ii). La demostración del Lema~\ref{lem:2.4.9} queda así completa.
+\end{proof}
+
+\subsection{Sumas de RNA}
+\label{sec:2.4.3}
+
+\begin{defbox}
+	\textbf{Definición 2.4.10 (Sumas de RNA con la misma longitud).}
+	\label{def:2.4.10}
+	Sean $m \in \mathbb{Z}$, $n \in \{m, m+1, \dots\}$, $\Phi_m, \Phi_{m+1}, \dots, \Phi_n \in \mathcal{N}$ que satisfacen para todo $k \in \{m, m+1, \dots, n\}$ que
+	\begin{equation}
+		\label{eq:2.150}
+		\mathcal{L}(\Phi_k) = \mathcal{L}(\Phi_m), \quad \mathcal{I}(\Phi_k) = \mathcal{I}(\Phi_m), \quad \text{y} \quad \mathcal{O}(\Phi_k) = \mathcal{O}(\Phi_m)
+	\end{equation}
+	(cf. Definición~\ref{def:1.3.1}). Entonces denotamos por $\bigoplus_{k=m}^n \Phi_k \in \mathcal{N}$ (denotamos por $\Phi_m \oplus \Phi_{m+1} \oplus \dots \oplus \Phi_n \in \mathcal{N}$) a la RNA \textit{feedforward} totalmente conectada dada por
+	\begin{equation}
+		\label{eq:2.151}
+		\bigoplus_{k=m}^n \Phi_k = \left( \mathbb{S}_{\mathcal{O}(\Phi_m), n-m+1} \bullet [\mathbf{P}_{n-m+1}(\Phi_m, \Phi_{m+1}, \dots, \Phi_n)] \bullet \mathbb{T}_{\mathcal{I}(\Phi_m), n-m+1} \right) \in \mathcal{N}
+	\end{equation}
+	(cf. Definiciones~\ref{def:1.3.2},~\ref{def:2.1.1},~\ref{def:2.2.1},~\ref{def:2.4.1} y~\ref{def:2.4.6}).
+\end{defbox}
+
+\begin{thmbox}
+	\textbf{Lema 2.4.11 (Realizaciones de sumas de RNA).}
+	\label{lem:2.4.11}
+	Sean $m \in \mathbb{Z}$, $n \in \{m, m+1, \dots\}$, $\Phi_m, \Phi_{m+1}, \dots, \Phi_n \in \mathcal{N}$ que satisfacen para todo $k \in \{m, m+1, \dots, n\}$ que
+	\begin{equation}
+		\label{eq:2.152}
+		\mathcal{L}(\Phi_k) = \mathcal{L}(\Phi_m), \quad \mathcal{I}(\Phi_k) = \mathcal{I}(\Phi_m), \quad \text{y} \quad \mathcal{O}(\Phi_k) = \mathcal{O}(\Phi_m)
+	\end{equation}
+	(cf. Definición~\ref{def:1.3.1}). Entonces
+	\begin{enumerate}
+		\item[(i)] se cumple que $\mathcal{L}(\bigoplus_{k=m}^n \Phi_k) = \mathcal{L}(\Phi_m)$,
+		\item[(ii)] se cumple que
+		\begin{equation}
+			\label{eq:2.153}
+			\mathcal{D}\left( \bigoplus_{k=m}^n \Phi_k \right) = \left( \mathcal{I}(\Phi_m), \sum_{k=m}^n \mathbb{D}_1(\Phi_k), \sum_{k=m}^n \mathbb{D}_2(\Phi_k), \dots, \sum_{k=m}^n \mathbb{D}_{\mathcal{H}(\Phi_m)}(\Phi_k), \mathcal{O}(\Phi_m) \right),
+		\end{equation}
+		y
+		\item[(iii)] se cumple para toda $a \in C(\mathbb{R}, \mathbb{R})$ que
+		\begin{equation}
+			\label{eq:2.154}
+			\mathcal{R}_a^{\mathcal{N}}\left( \bigoplus_{k=m}^n \Phi_k \right) = \sum_{k=m}^n (\mathcal{R}_a^{\mathcal{N}}(\Phi_k))
+		\end{equation}
+	\end{enumerate}
+	(cf. Definiciones~\ref{def:1.3.4} y~\ref{def:2.4.10}).
+\end{thmbox}
+
+\begin{proof}[Demostración del Lema~\ref{lem:2.4.11}]
+	Primero, observe que el Lema~\ref{lem:2.2.2} demuestra que
+	\begin{equation}
+		\label{eq:2.155}
+		\begin{aligned}
+			&\mathcal{D}(\mathbf{P}_{n-m+1}(\Phi_m, \Phi_{m+1}, \dots, \Phi_n)) \\
+			&= \left( \sum_{k=m}^n \mathbb{D}_0(\Phi_k), \sum_{k=m}^n \mathbb{D}_1(\Phi_k), \dots, \sum_{k=m}^n \mathbb{D}_{\mathcal{L}(\Phi_m)-1}(\Phi_k), \sum_{k=m}^n \mathbb{D}_{\mathcal{L}(\Phi_m)}(\Phi_k) \right) \\
+			&= \left( (n-m+1)\mathcal{I}(\Phi_m), \sum_{k=m}^n \mathbb{D}_1(\Phi_k), \sum_{k=m}^n \mathbb{D}_2(\Phi_k), \dots, \sum_{k=m}^n \mathbb{D}_{\mathcal{L}(\Phi_m)-1}(\Phi_k), (n-m+1)\mathcal{O}(\Phi_m) \right)
+		\end{aligned}
+	\end{equation}
+	(cf. Definición~\ref{def:2.2.1}). Además, note que el ítem (i) en el Lema~\ref{lem:2.4.2} muestra que
+	\begin{equation}
+		\label{eq:2.156}
+		\mathcal{D}(\mathbb{S}_{\mathcal{O}(\Phi_m), n-m+1}) = ((n-m+1)\mathcal{O}(\Phi_m), \mathcal{O}(\Phi_m))
+	\end{equation}
+	(cf. Definición~\ref{def:2.4.1}). Esto,~\eqref{eq:2.155}, y el ítem (i) en la Proposición~\ref{prop:2.1.2} aseguran que
+	\begin{equation}
+		\label{eq:2.157}
+		\begin{aligned}
+			&\mathcal{D}(\mathbb{S}_{\mathcal{O}(\Phi_m), n-m+1} \bullet [\mathbf{P}_{n-m+1}(\Phi_m, \Phi_{m+1}, \dots, \Phi_n)]) \\
+			&= \left( (n-m+1)\mathcal{I}(\Phi_m), \sum_{k=m}^n \mathbb{D}_1(\Phi_k), \sum_{k=m}^n \mathbb{D}_2(\Phi_k), \dots, \sum_{k=m}^n \mathbb{D}_{\mathcal{L}(\Phi_m)-1}(\Phi_k), \mathcal{O}(\Phi_m) \right).
+		\end{aligned}
+	\end{equation}
+	Más aún, observe que el ítem (i) en el Lema~\ref{lem:2.4.7} prueba que
+	\begin{equation}
+		\label{eq:2.158}
+		\mathcal{D}(\mathbb{T}_{\mathcal{I}(\Phi_m), n-m+1}) = (\mathcal{I}(\Phi_m), (n-m+1)\mathcal{I}(\Phi_m))
+	\end{equation}
+	(cf. Definiciones~\ref{def:2.1.1} y~\ref{def:2.4.6}). Combinar esto,~\eqref{eq:2.157}, y el ítem (i) en la Proposición~\ref{prop:2.1.2} implica que
+	\begin{equation}
+		\label{eq:2.159}
+		\begin{aligned}
+			&\mathcal{D}\left( \bigoplus_{k=m}^n \Phi_k \right) \\
+			&= \mathcal{D}(\mathbb{S}_{\mathcal{O}(\Phi_m), n-m+1} \bullet [\mathbf{P}_{n-m+1}(\Phi_m, \Phi_{m+1}, \dots, \Phi_n)] \bullet \mathbb{T}_{\mathcal{I}(\Phi_m), n-m+1}) \\
+			&= \left( \mathcal{I}(\Phi_m), \sum_{k=m}^n \mathbb{D}_1(\Phi_k), \sum_{k=m}^n \mathbb{D}_2(\Phi_k), \dots, \sum_{k=m}^n \mathbb{D}_{\mathcal{L}(\Phi_m)-1}(\Phi_k), \mathcal{O}(\Phi_m) \right)
+		\end{aligned}
+	\end{equation}
+	(cf. Definición~\ref{def:2.4.10}). Esto establece los ítems (i) y (ii). Note que el Lema~\ref{lem:2.4.9} y~\eqref{eq:2.155} demuestran que para toda $a \in C(\mathbb{R}, \mathbb{R})$, $x \in \mathbb{R}^{\mathcal{I}(\Phi_m)}$ se cumple que
+	\begin{equation}
+		\label{eq:2.160}
+		\mathcal{R}_a^{\mathcal{N}}([\mathbf{P}_{n-m+1}(\Phi_m, \Phi_{m+1}, \dots, \Phi_n)] \bullet \mathbb{T}_{\mathcal{I}(\Phi_m), n-m+1}) \in C(\mathbb{R}^{\mathcal{I}(\Phi_m)}, \mathbb{R}^{(n-m+1)\mathcal{O}(\Phi_m)})
+	\end{equation}
+	y
+	\begin{equation}
+		\label{eq:2.161}
+		\begin{aligned}
+			&(\mathcal{R}_a^{\mathcal{N}}([\mathbf{P}_{n-m+1}(\Phi_m, \Phi_{m+1}, \dots, \Phi_n)] \bullet \mathbb{T}_{\mathcal{I}(\Phi_m), n-m+1}))(x) \\
+			&= (\mathcal{R}_a^{\mathcal{N}}(\mathbf{P}_{n-m+1}(\Phi_m, \Phi_{m+1}, \dots, \Phi_n)))(x, x, \dots, x)
+		\end{aligned}
+	\end{equation}
+	(cf. Definición~\ref{def:1.3.4}). Combinar esto con el ítem (ii) en la Proposición~\ref{prop:2.2.3} muestra que para toda $a \in C(\mathbb{R}, \mathbb{R})$, $x \in \mathbb{R}^{\mathcal{I}(\Phi_m)}$ se cumple que
+	\begin{equation}
+		\label{eq:2.162}
+		\begin{aligned}
+			&(\mathcal{R}_a^{\mathcal{N}}([\mathbf{P}_{n-m+1}(\Phi_m, \Phi_{m+1}, \dots, \Phi_n)] \bullet \mathbb{T}_{\mathcal{I}(\Phi_m), n-m+1}))(x) \\
+			&= ((\mathcal{R}_a^{\mathcal{N}}(\Phi_m))(x), (\mathcal{R}_a^{\mathcal{N}}(\Phi_{m+1}))(x), \dots, (\mathcal{R}_a^{\mathcal{N}}(\Phi_n))(x)) \in \mathbb{R}^{(n-m+1)\mathcal{O}(\Phi_m)}.
+		\end{aligned}
+	\end{equation}
+	El Lema~\ref{lem:2.4.3},~\eqref{eq:2.156}, y el Corolario~\ref{cor:2.1.5} por lo tanto aseguran que para toda $a \in C(\mathbb{R}, \mathbb{R})$, $x \in \mathbb{R}^{\mathcal{I}(\Phi_m)}$ se cumple que $\mathcal{R}_a^{\mathcal{N}}(\bigoplus_{k=m}^n \Phi_k) \in C(\mathbb{R}^{\mathcal{I}(\Phi_m)}, \mathbb{R}^{\mathcal{O}(\Phi_m)})$ y
+	\begin{equation}
+		\label{eq:2.163}
+		\begin{aligned}
+			\left( \mathcal{R}_a^{\mathcal{N}}\left( \bigoplus_{k=m}^n \Phi_k \right) \right)(x) &= (\mathcal{R}_a^{\mathcal{N}}(\mathbb{S}_{\mathcal{O}(\Phi_m), n-m+1} \bullet [\mathbf{P}_{n-m+1}(\Phi_m, \Phi_{m+1}, \dots, \Phi_n)] \bullet \mathbb{T}_{\mathcal{I}(\Phi_m), n-m+1}))(x) \\
+			&= \sum_{k=m}^n (\mathcal{R}_a^{\mathcal{N}}(\Phi_k))(x).
+		\end{aligned}
+	\end{equation}
+	Esto prueba el ítem (iii). La demostración del Lema~\ref{lem:2.4.11} queda así completa.
+\end{proof}

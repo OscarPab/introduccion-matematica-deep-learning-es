@@ -1,0 +1,211 @@
+% ==============================================================================
+\section{RNA residuales (ResNets)}
+\label{sec:1.5}
+% ==============================================================================
+
+En esta sección revisamos las ResNets. A grandes rasgos, las RNA \textit{feedforward} simples pueden ser vistas como poseedoras de una estructura computacional que consiste en capas encadenadas secuencialmente en las que cada capa transmite información hacia adelante a la siguiente capa (cf., por ejemplo, las Definiciones~\ref{def:1.1.3} y~\ref{def:1.3.4} anteriores). Las ResNets, a su vez, son RNA que involucran las llamadas conexiones de salto (\textit{skip connections}) en su estructura computacional, las cuales permiten que la información de una capa se transmita no solo a la siguiente capa, sino también a otras capas más adelante en la estructura computacional. En principio, dichas conexiones de salto se pueden emplear en combinación con otros elementos de arquitectura de RNA, tales como capas totalmente conectadas (cf., por ejemplo, las Secciones~\ref{sec:1.1} y~\ref{sec:1.3} anteriores), capas convolucionales (cf., por ejemplo, la Sección~\ref{sec:1.4} anterior), y estructuras recurrentes (cf., por ejemplo, la Sección~\ref{sec:1.6} a continuación). Sin embargo, por simplicidad, en esta sección introducimos con todos los detalles matemáticos las ResNets \textit{feedforward} totalmente conectadas en las que la conexión de salto es un mapeo lineal entrenable (ver las Definiciones~\ref{def:1.5.1} y~\ref{def:1.5.4} a continuación).
+
+Las ResNets fueron introducidas en He et al.~\cite{ref200} como un intento de mejorar el rendimiento de las RNA profundas, las cuales típicamente son mucho más difíciles de entrenar que las RNA superficiales (cf., por ejemplo, \cite{ref30, ref160, ref348}). Las ResNets en He et al.~\cite{ref200} solo involucran conexiones de salto que son mapeos de identidad sin parámetros entrenables, y por lo tanto son un caso especial de la definición de ResNets proporcionada en esta sección (ver las Definiciones~\ref{def:1.5.1} y~\ref{def:1.5.4} a continuación). La idea de la conexión de salto (a veces también llamada conexiones de atajo o \textit{shortcut connections}) ya había sido introducida antes de las ResNets y se ha utilizado en arquitecturas de RNA anteriores como las \textit{highway nets} en Srivastava et al.~\cite{ref405, ref406} (cf. también \cite{ref278, ref312, ref366, ref411, ref419}). Además, remitimos a \cite{ref201, ref217, ref425, ref438, ref448} para algunas arquitecturas de RNA exitosas construidas sobre las ResNets en He et al.~\cite{ref200}.
+
+% ==============================================================================
+\subsection{Descripción estructurada de las ResNets totalmente conectadas}
+\label{sec:1.5.1}
+% ==============================================================================
+
+\begin{defbox}
+	\textbf{Definición 1.5.1 (Descripción estructurada de las ResNets totalmente conectadas).}
+	\label{def:1.5.1}
+	Denotamos por $\mathcal{R}$ al conjunto dado por
+	\begin{equation}
+		\label{eq:1.145}
+		\mathcal{R} = \bigcup_{L \in \mathbb{N}} \bigcup_{l_0, l_1, \dots, l_L \in \mathbb{N}} \bigcup_{S \subseteq \{(r, k) \in (\mathbb{N}_0)^2 \colon r < k \le L\}} \left( \left( \times_{k=1}^L (\mathbb{R}^{l_k \times l_{k-1}} \times \mathbb{R}^{l_k}) \right) \times \left( \times_{(r,k) \in S} \mathbb{R}^{l_k \times l_r} \right) \right).
+	\end{equation}
+\end{defbox}
+
+\begin{defbox}
+	\textbf{Definición 1.5.2 (ResNets totalmente conectadas).}
+	\label{def:1.5.2}
+	Decimos que $\Phi$ es una ResNet totalmente conectada si y solo si se cumple que
+	\begin{equation}
+		\label{eq:1.146}
+		\Phi \in \mathcal{R}
+	\end{equation}
+	(cf. Definición~\ref{def:1.5.1}).
+\end{defbox}
+
+\begin{thmbox}
+	\textbf{Lema 1.5.3 (Sobre un conjunto vacío de conexiones de salto).}
+	\label{lem:1.5.3}
+	Sean $L \in \mathbb{N}, l_0, l_1, \dots, l_L \in \mathbb{N}, S \subseteq \{(r, k) \in (\mathbb{N}_0)^2 \colon r < k \le L\}$. Entonces
+	\begin{equation}
+		\label{eq:1.147}
+		\# \left( \times_{(r,k) \in S} \mathbb{R}^{l_k \times l_r} \right) = \begin{cases} 1 & \colon S = \emptyset \\ \infty & \colon S \ne \emptyset. \end{cases}
+	\end{equation}
+\end{thmbox}
+
+\begin{proof}[Demostración del Lema~\ref{lem:1.5.3}]
+	A lo largo de esta demostración, para todos los conjuntos $A$ y $B$ sea $F(A, B)$ el conjunto de todas las funciones de $A$ a $B$. Note que
+	\begin{equation}
+		\label{eq:1.148}
+		\# \left( \times_{(r,k) \in S} \mathbb{R}^{l_k \times l_r} \right) = \# \{ f \in F(S, \cup_{(r,k) \in S} \mathbb{R}^{l_k \times l_r}) \colon (\forall (r, k) \in S \colon f(r, k) \in \mathbb{R}^{l_k \times l_r}) \}.
+	\end{equation}
+	Esto y el hecho de que para todos los conjuntos $B$ se cumple que $\#(F(\emptyset, B)) = 1$ muestran que
+	\begin{equation}
+		\label{eq:1.149}
+		\# \left( \times_{(r,k) \in \emptyset} \mathbb{R}^{l_k \times l_r} \right) = \#(F(\emptyset, \emptyset)) = 1.
+	\end{equation}
+	A continuación, note que~\eqref{eq:1.148} establece que para todo $(R, K) \in S$ se cumple que
+	\begin{equation}
+		\label{eq:1.150}
+		\# \left( \times_{(r,k) \in S} \mathbb{R}^{l_k \times l_r} \right) \ge \#(F(\{(R, K)\}, \mathbb{R}^{l_K \times l_R})) = \infty.
+	\end{equation}
+	Combinar esto y~\eqref{eq:1.149} establece~\eqref{eq:1.147}. La demostración del Lema~\ref{lem:1.5.3} queda así completa.
+\end{proof}
+
+% ==============================================================================
+\subsection{Realizaciones de las ResNets totalmente conectadas}
+\label{sec:1.5.2}
+% ==============================================================================
+
+\begin{defbox}
+	\textbf{Definición 1.5.4 (Realizaciones asociadas a las ResNets totalmente conectadas).}
+	\label{def:1.5.4}
+	Sean $L \in \mathbb{N}$, $l_0, l_1, \dots, l_L \in \mathbb{N}$, $S \subseteq \{(r, k) \in (\mathbb{N}_0)^2 \colon r < k \le L\}$, $\Phi = (((W_k, B_k)_{k \in \{1, 2, \dots, L\}}, (V_{r,k})_{(r,k) \in S})) \in \left( \left( \times_{k=1}^L (\mathbb{R}^{l_k \times l_{k-1}} \times \mathbb{R}^{l_k}) \right) \times \left( \times_{(r,k) \in S} \mathbb{R}^{l_k \times l_r} \right) \right) \subseteq \mathcal{R}$ y sea $a \colon \mathbb{R} \to \mathbb{R}$ una función. Entonces denotamos por
+	\begin{equation}
+		\label{eq:1.151}
+		\mathcal{R}_a^{\mathcal{R}}(\Phi) \colon \mathbb{R}^{l_0} \to \mathbb{R}^{l_L}
+	\end{equation}
+	a la función que satisface para todo $x_0 \in \mathbb{R}^{l_0}, x_1 \in \mathbb{R}^{l_1}, \dots, x_L \in \mathbb{R}^{l_L}$ con
+	\begin{equation}
+		\label{eq:1.152}
+		\forall k \in \{1, 2, \dots, L\} \colon x_k = \mathfrak{M}_{a \mathbbm{1}_{(0, L)}(k) + \operatorname{id}_{\mathbb{R}} \mathbbm{1}_{\{L\}}(k), l_k} \left( W_k x_{k-1} + B_k + \sum_{r \in \mathbb{N}_0, (r, k) \in S} V_{r,k} x_r \right)
+	\end{equation}
+	que
+	\begin{equation}
+		\label{eq:1.153}
+		(\mathcal{R}_a^{\mathcal{R}}(\Phi))(x_0) = x_L
+	\end{equation}
+	y llamamos a $\mathcal{R}_a^{\mathcal{R}}(\Phi)$ la función de realización de la ResNet totalmente conectada $\Phi$ con función de activación $a$ (llamamos a $\mathcal{R}_a^{\mathcal{R}}(\Phi)$ la realización de la ResNet totalmente conectada $\Phi$ con activación $a$) (cf. Definiciones~\ref{def:1.2.1} y~\ref{def:1.5.1}).
+\end{defbox}
+
+\begin{defbox}
+	\textbf{Definición 1.5.5 (Matrices identidad).}
+	\label{def:1.5.5}
+	Sea $d \in \mathbb{N}$. Entonces denotamos por $I_d \in \mathbb{R}^{d \times d}$ a la matriz identidad en $\mathbb{R}^{d \times d}$.
+\end{defbox}
+
+\begin{lstlisting}[language=Python, caption={[code/res-ann.py]Código en PYTHON que implementa una ResNet totalmente conectada en PYTORCH. El modelo implementado aquí corresponde a una ResNet totalmente conectada $(\Phi, V)$ donde $l_0=3$, $l_1=10$, $l_2=20$, $l_3=10$, $l_4=1$, $\Phi = ((W_1, B_1), (W_2, B_2), (W_3, B_3), (W_4, B_4)) \in (\times_{k=1}^4 (\mathbb{R}^{l_k \times l_{k-1}} \times \mathbb{R}^{l_k}))$, $S=\{(1, 3)\}$, $V = (V_{r,k})_{(r,k) \in S} \in (\times_{(r,k) \in S} \mathbb{R}^{l_k \times l_r})$, y $V_{1,3} = I_{10}$ (cf. Definición~\ref{def:1.5.5}).}, label={lst:1.20}]
+import torch
+import torch.nn as nn
+
+class ResidualANN(nn.Module):
+    def __init__(self):
+        super().__init__()
+        self.affine1 = nn.Linear(3, 10)
+        self.activation1 = nn.ReLU()
+        self.affine2 = nn.Linear(10, 20)
+        self.activation2 = nn.ReLU()
+        self.affine3 = nn.Linear(20, 10)
+        self.activation3 = nn.ReLU()
+        self.affine4 = nn.Linear(10, 1)
+
+    def forward(self, x0):
+        x1 = self.activation1(self.affine1(x0))
+        x2 = self.activation2(self.affine2(x1))
+        x3 = self.activation3(x1 + self.affine3(x2))
+        x4 = self.affine4(x3)
+        return x4
+\end{lstlisting}
+
+\noindent \textbf{Ejemplo 1.5.6 (Ejemplo de la Definición~\ref{def:1.5.2}).}
+\label{ej:1.5.6}
+Sean $l_0=1$, $l_1=1$, $l_2=2$, $l_3=2$, $l_4=1$, $S=\{(0, 4)\}$, sea
+\begin{equation}
+	\label{eq:1.154}
+	\Phi = ((W_1, B_1), (W_2, B_2), (W_3, B_3), (W_4, B_4)) \in \left( \times_{k=1}^4 (\mathbb{R}^{l_k \times l_{k-1}} \times \mathbb{R}^{l_k}) \right)
+\end{equation}
+que satisface
+\begin{equation}
+	\label{eq:1.155}
+	W_1 = (1), \quad B_1 = (0), \quad W_2 = \begin{pmatrix} 1 \\ 2 \end{pmatrix}, \quad B_2 = \begin{pmatrix} 0 \\ 1 \end{pmatrix},
+\end{equation}
+\begin{equation}
+	\label{eq:1.156}
+	W_3 = \begin{pmatrix} 1 & 0 \\ 0 & 1 \end{pmatrix}, \quad B_3 = \begin{pmatrix} 0 \\ 0 \end{pmatrix}, \quad W_4 = \begin{pmatrix} 2 & 2 \end{pmatrix}, \quad \text{y} \quad B_4 = (1),
+\end{equation}
+y sea $V = (V_{r,k})_{(r,k) \in S} \in \times_{(r,k) \in S} \mathbb{R}^{l_k \times l_r}$ que satisface
+\begin{equation}
+	\label{eq:1.157}
+	V_{0,4} = (-1).
+\end{equation}
+Entonces
+\begin{equation}
+	\label{eq:1.158}
+	(\mathcal{R}_{\mathfrak{r}}^{\mathcal{R}}(\Phi, V))(5) = 28
+\end{equation}
+(cf. Definiciones~\ref{def:1.2.4} y~\ref{def:1.5.4}).
+
+\begin{proof}[Demostración del Ejemplo~\ref{ej:1.5.6}]
+	A lo largo de esta demostración, sean $x_0 \in \mathbb{R}^1$, $x_1 \in \mathbb{R}^1$, $x_2 \in \mathbb{R}^2$, $x_3 \in \mathbb{R}^2$, $x_4 \in \mathbb{R}^1$ que satisfacen para todo $k \in \{1, 2, 3, 4\}$ que $x_0 = 5$ y
+	\begin{equation}
+		\label{eq:1.159}
+		x_k = \mathfrak{M}_{\mathfrak{r} \mathbbm{1}_{(0, 4)}(k) + \operatorname{id}_{\mathbb{R}} \mathbbm{1}_{\{4\}}(k), l_k} \left( W_k x_{k-1} + B_k + \sum_{r \in \mathbb{N}_0, (r, k) \in S} V_{r,k} x_r \right).
+	\end{equation}
+	Observe que~\eqref{eq:1.159} muestra que
+	\begin{equation}
+		\label{eq:1.160}
+		(\mathcal{R}_{\mathfrak{r}}^{\mathcal{R}}(\Phi, V))(5) = x_4.
+	\end{equation}
+	A continuación, note que~\eqref{eq:1.159} asegura que
+	\begin{equation}
+		\label{eq:1.161}
+		x_1 = \mathfrak{M}_{\mathfrak{r}, 1}(W_1 x_0 + B_1) = \mathfrak{M}_{\mathfrak{r}, 1}(5),
+	\end{equation}
+	\begin{equation}
+		\label{eq:1.162}
+		x_2 = \mathfrak{M}_{\mathfrak{r}, 2}(W_2 x_1 + B_2) = \mathfrak{M}_{\mathfrak{r}, 2} \left( \begin{pmatrix} 1 \\ 2 \end{pmatrix}(5) + \begin{pmatrix} 0 \\ 1 \end{pmatrix} \right) = \mathfrak{M}_{\mathfrak{r}, 2} \left( \begin{pmatrix} 5 \\ 11 \end{pmatrix} \right) = \begin{pmatrix} 5 \\ 11 \end{pmatrix},
+	\end{equation}
+	\begin{equation}
+		\label{eq:1.163}
+		x_3 = \mathfrak{M}_{\mathfrak{r}, 2}(W_3 x_2 + B_3) = \mathfrak{M}_{\mathfrak{r}, 2} \left( \begin{pmatrix} 1 & 0 \\ 0 & 1 \end{pmatrix} \begin{pmatrix} 5 \\ 11 \end{pmatrix} + \begin{pmatrix} 0 \\ 0 \end{pmatrix} \right) = \mathfrak{M}_{\mathfrak{r}, 2} \left( \begin{pmatrix} 5 \\ 11 \end{pmatrix} \right) = \begin{pmatrix} 5 \\ 11 \end{pmatrix},
+	\end{equation}
+	y
+	\begin{equation}
+		\label{eq:1.164}
+		\begin{aligned}
+			x_4 &= \mathfrak{M}_{\mathfrak{r}, 1}(W_4 x_3 + B_4 + V_{0,4} x_0) \\
+			&= \mathfrak{M}_{\mathfrak{r}, 1}\left( \begin{pmatrix} 2 & 2 \end{pmatrix} \begin{pmatrix} 5 \\ 11 \end{pmatrix} + (1) + (-1)(5) \right) = \mathfrak{M}_{\mathfrak{r}, 1}(28) = 28.
+		\end{aligned}
+	\end{equation}
+	Esto y~\eqref{eq:1.160} establecen~\eqref{eq:1.158}. La demostración del Ejemplo~\ref{ej:1.5.6} queda así completa.
+\end{proof}
+
+\medskip
+
+\noindent \textbf{Ejercicio 1.5.1.}
+\label{ejr:1.5.1}
+Sean $l_0=1$, $l_1=2$, $l_2=3$, $l_3=1$, $S=\{(0, 3), (1, 3)\}$, sea
+\begin{equation}
+	\label{eq:1.165}
+	\Phi = ((W_1, B_1), (W_2, B_2), (W_3, B_3)) \in \left( \times_{k=1}^3 (\mathbb{R}^{l_k \times l_{k-1}} \times \mathbb{R}^{l_k}) \right)
+\end{equation}
+que satisface
+\begin{equation}
+	\label{eq:1.166}
+	W_1 = \begin{pmatrix} 1 \\ 2 \end{pmatrix}, \quad B_1 = \begin{pmatrix} 3 \\ 4 \end{pmatrix}, \quad W_2 = \begin{pmatrix} -1 & 2 \\ 3 & -4 \\ -5 & 6 \end{pmatrix}, \quad B_2 = \begin{pmatrix} 0 \\ 0 \\ 0 \end{pmatrix},
+\end{equation}
+\begin{equation}
+	\label{eq:1.167}
+	W_3 = \begin{pmatrix} -1 & 1 & -1 \end{pmatrix}, \quad \text{y} \quad B_3 = (-4),
+\end{equation}
+y sea $V = (V_{r,k})_{(r,k) \in S} \in \times_{(r,k) \in S} \mathbb{R}^{l_k \times l_r}$ que satisface
+\begin{equation}
+	\label{eq:1.168}
+	V_{0,3} = (1) \quad \text{y} \quad V_{1,3} = \begin{pmatrix} 3 & -2 \end{pmatrix}.
+\end{equation}
+Pruebe o refute la siguiente afirmación: Se cumple que
+\begin{equation}
+	\label{eq:1.169}
+	(\mathcal{R}_{\mathfrak{r}}^{\mathcal{R}}(\Phi, V))(-1) = 0
+\end{equation}
+(cf. Definiciones~\ref{def:1.2.4} y~\ref{def:1.5.4}).

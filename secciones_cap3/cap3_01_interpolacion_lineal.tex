@@ -1,0 +1,301 @@
+% ==============================================================================
+\section{Interpolación lineal de funciones unidimensionales}
+\label{sec:3.1}
+% ==============================================================================
+
+\subsection{Sobre el módulo de continuidad}
+\label{sec:3.1.1}
+
+\begin{defbox}
+	\textbf{Definición 3.1.1 (Módulo de continuidad).}
+	\label{def:3.1.1}
+	Sea $A \subseteq \mathbb{R}$ un conjunto y sea $f \colon A \to \mathbb{R}$ una función. Entonces denotamos por $w_f \colon [0, \infty] \to [0, \infty]$ a la función que satisface para todo $h \in [0, \infty]$ que
+	\begin{equation}
+		\label{eq:3.1}
+		\begin{aligned}
+			w_f(h) &= \sup \left( \left[ \cup_{x, y \in A, |x - y| \leq h} \{|f(x) - f(y)|\} \right] \cup \{0\} \right) \\
+			&= \sup \left( \left\{ r \in \mathbb{R} \colon \left( \exists x \in A, y \in A \cap [x - h, x + h] \colon r = |f(x) - f(y)| \right) \right\} \cup \{0\} \right)
+		\end{aligned}
+	\end{equation}
+	y llamamos a $w_f$ el módulo de continuidad de $f$.
+\end{defbox}
+
+\begin{thmbox}
+	\textbf{Lema 3.1.2 (Propiedades elementales de los módulos de continuidad).}
+	\label{lem:3.1.2}
+	Sea $A \subseteq \mathbb{R}$ un conjunto y sea $f \colon A \to \mathbb{R}$ una función. Entonces
+	\begin{enumerate}
+		\item[(i)] se cumple que $w_f$ es no decreciente,
+		\item[(ii)] se cumple que $f$ es uniformemente continua si y solo si $\lim_{h \searrow 0} w_f(h) = 0$,
+		\item[(iii)] se cumple que $f$ es globalmente acotada si y solo si $w_f(\infty) < \infty$, y
+		\item[(iv)] se cumple para todo $x, y \in A$ que $|f(x) - f(y)| \leq w_f(|x - y|)$
+	\end{enumerate}
+	(cf. Definición~\ref{def:3.1.1}).
+\end{thmbox}
+
+\begin{proof}[Demostración del Lema~\ref{lem:3.1.2}]
+	Observe que~\eqref{eq:3.1} implica los ítems (i), (ii), (iii) y (iv). La demostración del Lema~\ref{lem:3.1.2} queda así completa.
+\end{proof}
+
+\begin{thmbox}
+	\textbf{Lema 3.1.3 (Subaditividad de los módulos de continuidad).}
+	\label{lem:3.1.3}
+	Sean $a \in [-\infty, \infty]$, $b \in [a, \infty]$, sea $f \colon ([a, b] \cap \mathbb{R}) \to \mathbb{R}$ una función, y sean $h, \mathfrak{h} \in [0, \infty]$. Entonces
+	\begin{equation}
+		\label{eq:3.2}
+		w_f(h + \mathfrak{h}) \leq w_f(h) + w_f(\mathfrak{h})
+	\end{equation}
+	(cf. Definición~\ref{def:3.1.1}).
+\end{thmbox}
+
+\begin{proof}[Demostración del Lema~\ref{lem:3.1.3}]
+	A lo largo de esta demostración, supongamos sin pérdida de generalidad que $\mathfrak{h} \leq h < \infty$. Note que el hecho de que para todo $x, y \in [a, b] \cap \mathbb{R}$ con $|x - y| \leq h + \mathfrak{h}$ se cumple que $[x - h, x + h] \cap [y - \mathfrak{h}, y + \mathfrak{h}] \cap [a, b] \neq \emptyset$ establece que para todo $x, y \in [a, b] \cap \mathbb{R}$ con $|x - y| \leq h + \mathfrak{h}$ existe $z \in [a, b] \cap \mathbb{R}$ tal que
+	\begin{equation}
+		\label{eq:3.3}
+		|x - z| \leq h \quad \text{y} \quad |y - z| \leq \mathfrak{h}.
+	\end{equation}
+	Los ítems (i) y (iv) en el Lema~\ref{lem:3.1.2} por lo tanto demuestran que para todo $x, y \in [a, b] \cap \mathbb{R}$ con $|x - y| \leq h + \mathfrak{h}$ existe $z \in [a, b] \cap \mathbb{R}$ tal que
+	\begin{equation}
+		\label{eq:3.4}
+		\begin{aligned}
+			|f(x) - f(y)| &\leq |f(x) - f(z)| + |f(y) - f(z)| \\
+			&\leq w_f(|x - z|) + w_f(|y - z|) \leq w_f(h) + w_f(\mathfrak{h})
+		\end{aligned}
+	\end{equation}
+	(cf. Definición~\ref{def:3.1.1}). Combinar esto con~\eqref{eq:3.1} muestra que
+	\begin{equation}
+		\label{eq:3.5}
+		w_f(h + \mathfrak{h}) \leq w_f(h) + w_f(\mathfrak{h}).
+	\end{equation}
+	La demostración del Lema~\ref{lem:3.1.3} queda así completa.
+\end{proof}
+
+\begin{thmbox}
+	\textbf{Lema 3.1.4 (Propiedades de los módulos de continuidad de funciones Lipschitz continuas).}
+	\label{lem:3.1.4}
+	Sea $A \subseteq \mathbb{R}$ un conjunto, sea $L \in [0, \infty)$, sea $f \colon A \to \mathbb{R}$ que satisface para todo $x, y \in A$ que
+	\begin{equation}
+		\label{eq:3.6}
+		|f(x) - f(y)| \leq L|x - y|,
+	\end{equation}
+	y sea $h \in [0, \infty)$. Entonces
+	\begin{equation}
+		\label{eq:3.7}
+		w_f(h) \leq Lh
+	\end{equation}
+	(cf. Definición~\ref{def:3.1.1}).
+\end{thmbox}
+
+\begin{proof}[Demostración del Lema~\ref{lem:3.1.4}]
+	Observe que~\eqref{eq:3.1} y~\eqref{eq:3.6} aseguran que
+	\begin{equation}
+		\label{eq:3.8}
+		\begin{aligned}
+			w_f(h) &= \sup \left( \left[ \cup_{x, y \in A, |x - y| \leq h} \{|f(x) - f(y)|\} \right] \cup \{0\} \right) \\
+			&\leq \sup \left( \left[ \cup_{x, y \in A, |x - y| \leq h} \{L|x - y|\} \right] \cup \{0\} \right) \\
+			&\leq \sup \{Lh, 0\} = Lh
+		\end{aligned}
+	\end{equation}
+	(cf. Definición~\ref{def:3.1.1}). La demostración del Lema~\ref{lem:3.1.4} queda así completa.
+\end{proof}
+
+\subsection{Interpolación lineal de funciones unidimensionales}
+\label{sec:3.1.2}
+
+\begin{defbox}
+	\textbf{Definición 3.1.5 (Operador de interpolación lineal).}
+	\label{def:3.1.5}
+	Sean $K \in \mathbb{N}$, $\mathfrak{r}_0, \mathfrak{r}_1, \dots, \mathfrak{r}_K, f_0, f_1, \dots, f_K \in \mathbb{R}$ que satisfacen $\mathfrak{r}_0 < \mathfrak{r}_1 < \dots < \mathfrak{r}_K$. Entonces denotamos por
+	\begin{equation}
+		\label{eq:3.9}
+		\mathcal{L}_{f_0, f_1, \dots, f_K}^{\mathfrak{r}_0, \mathfrak{r}_1, \dots, \mathfrak{r}_K} \colon \mathbb{R} \to \mathbb{R}
+	\end{equation}
+	a la función que satisface para todo $k \in \{1, 2, \dots, K\}$, $x \in (-\infty, \mathfrak{r}_0)$, $y \in [\mathfrak{r}_{k-1}, \mathfrak{r}_k)$, $z \in [\mathfrak{r}_K, \infty)$ que
+	\begin{equation}
+		\label{eq:3.10}
+		(\mathcal{L}_{f_0, f_1, \dots, f_K}^{\mathfrak{r}_0, \mathfrak{r}_1, \dots, \mathfrak{r}_K})(x) = f_0, \quad (\mathcal{L}_{f_0, f_1, \dots, f_K}^{\mathfrak{r}_0, \mathfrak{r}_1, \dots, \mathfrak{r}_K})(z) = f_K,
+	\end{equation}
+	\begin{equation}
+		\label{eq:3.11}
+		\text{y} \quad (\mathcal{L}_{f_0, f_1, \dots, f_K}^{\mathfrak{r}_0, \mathfrak{r}_1, \dots, \mathfrak{r}_K})(y) = f_{k-1} + \left( \frac{y - \mathfrak{r}_{k-1}}{\mathfrak{r}_k - \mathfrak{r}_{k-1}} \right)(f_k - f_{k-1}).
+	\end{equation}
+\end{defbox}
+
+\begin{thmbox}
+	\textbf{Lema 3.1.6 (Propiedades elementales del operador de interpolación lineal).}
+	\label{lem:3.1.6}
+	Sean $K \in \mathbb{N}$, $\mathfrak{r}_0, \mathfrak{r}_1, \dots, \mathfrak{r}_K, f_0, f_1, \dots, f_K \in \mathbb{R}$ que satisfacen $\mathfrak{r}_0 < \mathfrak{r}_1 < \dots < \mathfrak{r}_K$. Entonces
+	\begin{enumerate}
+		\item[(i)] se cumple para todo $k \in \{0, 1, \dots, K\}$ que
+		\begin{equation}
+			\label{eq:3.12}
+			(\mathcal{L}_{f_0, f_1, \dots, f_K}^{\mathfrak{r}_0, \mathfrak{r}_1, \dots, \mathfrak{r}_K})(\mathfrak{r}_k) = f_k,
+		\end{equation}
+		\item[(ii)] se cumple para todo $k \in \{1, 2, \dots, K\}$, $x \in [\mathfrak{r}_{k-1}, \mathfrak{r}_k]$ que
+		\begin{equation}
+			\label{eq:3.13}
+			(\mathcal{L}_{f_0, f_1, \dots, f_K}^{\mathfrak{r}_0, \mathfrak{r}_1, \dots, \mathfrak{r}_K})(x) = f_{k-1} + \left( \frac{x - \mathfrak{r}_{k-1}}{\mathfrak{r}_k - \mathfrak{r}_{k-1}} \right)(f_k - f_{k-1}),
+		\end{equation}
+		y
+		\item[(iii)] se cumple para todo $k \in \{1, 2, \dots, K\}$, $x \in [\mathfrak{r}_{k-1}, \mathfrak{r}_k]$ que
+		\begin{equation}
+			\label{eq:3.14}
+			(\mathcal{L}_{f_0, f_1, \dots, f_K}^{\mathfrak{r}_0, \mathfrak{r}_1, \dots, \mathfrak{r}_K})(x) = \left( \frac{\mathfrak{r}_k - x}{\mathfrak{r}_k - \mathfrak{r}_{k-1}} \right) f_{k-1} + \left( \frac{x - \mathfrak{r}_{k-1}}{\mathfrak{r}_k - \mathfrak{r}_{k-1}} \right) f_k.
+		\end{equation}
+	\end{enumerate}
+	(cf. Definición~\ref{def:3.1.5}).
+\end{thmbox}
+
+\begin{proof}[Demostración del Lema~\ref{lem:3.1.6}]
+	Note que~\eqref{eq:3.10} y~\eqref{eq:3.11} prueban los ítems (i) y (ii). Observe que el ítem (ii) implica que para todo $k \in \{1, 2, \dots, K\}$, $x \in [\mathfrak{r}_{k-1}, \mathfrak{r}_k]$ se cumple que
+	\begin{equation}
+		\label{eq:3.15}
+		\begin{aligned}
+			(\mathcal{L}_{f_0, f_1, \dots, f_K}^{\mathfrak{r}_0, \mathfrak{r}_1, \dots, \mathfrak{r}_K})(x) &= f_{k-1} + \left( \frac{x - \mathfrak{r}_{k-1}}{\mathfrak{r}_k - \mathfrak{r}_{k-1}} \right)(f_k - f_{k-1}) \\
+			&= \left[ \left( \frac{\mathfrak{r}_k - \mathfrak{r}_{k-1}}{\mathfrak{r}_k - \mathfrak{r}_{k-1}} \right) - \left( \frac{x - \mathfrak{r}_{k-1}}{\mathfrak{r}_k - \mathfrak{r}_{k-1}} \right) \right] f_{k-1} + \left( \frac{x - \mathfrak{r}_{k-1}}{\mathfrak{r}_k - \mathfrak{r}_{k-1}} \right) f_k \\
+			&= \left( \frac{\mathfrak{r}_k - x}{\mathfrak{r}_k - \mathfrak{r}_{k-1}} \right) f_{k-1} + \left( \frac{x - \mathfrak{r}_{k-1}}{\mathfrak{r}_k - \mathfrak{r}_{k-1}} \right) f_k.
+		\end{aligned}
+	\end{equation}
+	Esto establece el ítem (iii). La demostración del Lema~\ref{lem:3.1.6} queda así completa.
+\end{proof}
+
+\begin{thmbox}
+	\textbf{Proposición 3.1.7 (Propiedades de aproximación y continuidad para el operador de interpolación lineal).}
+	\label{prop:3.1.7}
+	Sean $K \in \mathbb{N}$, $\mathfrak{r}_0, \mathfrak{r}_1, \dots, \mathfrak{r}_K \in \mathbb{R}$ que satisfacen $\mathfrak{r}_0 < \mathfrak{r}_1 < \dots < \mathfrak{r}_K$, sea $f \colon [\mathfrak{r}_0, \mathfrak{r}_K] \to \mathbb{R}$ una función y sean $f_0, f_1, \dots, f_K \in \mathbb{R}$ tales que $f_k = f(\mathfrak{r}_k)$ para todo $k \in \{0, 1, \dots, K\}$. Entonces
+	\begin{enumerate}
+		\item[(i)] se cumple para todo $x, y \in \mathbb{R}$ con $x \neq y$ que
+		\begin{equation}
+			\label{eq:3.16}
+			\begin{aligned}
+				&\left| (\mathcal{L}_{f_0, f_1, \dots, f_K}^{\mathfrak{r}_0, \mathfrak{r}_1, \dots, \mathfrak{r}_K})(x) - (\mathcal{L}_{f_0, f_1, \dots, f_K}^{\mathfrak{r}_0, \mathfrak{r}_1, \dots, \mathfrak{r}_K})(y) \right| \\
+				&\leq \left( \max_{k \in \{1, 2, \dots, K\}} \left( \frac{w_f(\mathfrak{r}_k - \mathfrak{r}_{k-1})}{\mathfrak{r}_k - \mathfrak{r}_{k-1}} \right) \right) |x - y|
+			\end{aligned}
+		\end{equation}
+		y
+		\item[(ii)] se cumple que
+		\begin{equation}
+			\label{eq:3.17}
+			\sup_{x \in [\mathfrak{r}_0, \mathfrak{r}_K]} \left| (\mathcal{L}_{f_0, f_1, \dots, f_K}^{\mathfrak{r}_0, \mathfrak{r}_1, \dots, \mathfrak{r}_K})(x) - f(x) \right| \leq w_f\left( \max_{k \in \{1, 2, \dots, K\}} |\mathfrak{r}_k - \mathfrak{r}_{k-1}| \right)
+		\end{equation}
+	\end{enumerate}
+	(cf. Definiciones~\ref{def:3.1.1} y~\ref{def:3.1.5}).
+\end{thmbox}
+
+\begin{proof}[Demostración de la Proposición~\ref{prop:3.1.7}]
+	A lo largo de esta demostración, sea $L \in [0, \infty]$ que satisface
+	\begin{equation}
+		\label{eq:3.18}
+		L = \max_{k \in \{1, 2, \dots, K\}} \left( \frac{w_f(\mathfrak{r}_k - \mathfrak{r}_{k-1})}{\mathfrak{r}_k - \mathfrak{r}_{k-1}} \right)
+	\end{equation}
+	y sea $\mathfrak{l} \colon \mathbb{R} \to \mathbb{R}$ que satisface para todo $x \in \mathbb{R}$ que
+	\begin{equation}
+		\label{eq:3.19}
+		\mathfrak{l}(x) = (\mathcal{L}_{f_0, f_1, \dots, f_K}^{\mathfrak{r}_0, \mathfrak{r}_1, \dots, \mathfrak{r}_K})(x)
+	\end{equation}
+	(cf. Definiciones~\ref{def:3.1.1} y~\ref{def:3.1.5}). Observe que el ítem (ii) en el Lema~\ref{lem:3.1.6}, el ítem (iv) en el Lema~\ref{lem:3.1.2}, y~\eqref{eq:3.18} demuestran que para todo $k \in \{1, 2, \dots, K\}$, $x, y \in [\mathfrak{r}_{k-1}, \mathfrak{r}_k]$ con $x \neq y$ se cumple que
+	\begin{equation}
+		\label{eq:3.20}
+		\begin{aligned}
+			|\mathfrak{l}(x) - \mathfrak{l}(y)| &= \left| \left( \frac{x - \mathfrak{r}_{k-1}}{\mathfrak{r}_k - \mathfrak{r}_{k-1}} \right)(f_k - f_{k-1}) - \left( \frac{y - \mathfrak{r}_{k-1}}{\mathfrak{r}_k - \mathfrak{r}_{k-1}} \right)(f_k - f_{k-1}) \right| \\
+			&= \left| \left( \frac{f(\mathfrak{r}_k) - f(\mathfrak{r}_{k-1})}{\mathfrak{r}_k - \mathfrak{r}_{k-1}} \right)(x - y) \right| \leq \left( \frac{w_f(\mathfrak{r}_k - \mathfrak{r}_{k-1})}{\mathfrak{r}_k - \mathfrak{r}_{k-1}} \right) |x - y| \leq L|x - y|.
+		\end{aligned}
+	\end{equation}
+	Esto, la desigualdad triangular, y el ítem (i) en el Lema~\ref{lem:3.1.6} muestran que para todo $k, l \in \{1, 2, \dots, K\}$, $x \in [\mathfrak{r}_{k-1}, \mathfrak{r}_k]$, $y \in [\mathfrak{r}_{l-1}, \mathfrak{r}_l]$ con $k < l$ y $x \neq y$ se cumple que
+	\begin{equation}
+		\label{eq:3.21}
+		\begin{aligned}
+			|\mathfrak{l}(x) - \mathfrak{l}(y)| &\leq |\mathfrak{l}(x) - \mathfrak{l}(\mathfrak{r}_k)| + |\mathfrak{l}(\mathfrak{r}_k) - \mathfrak{l}(\mathfrak{r}_{l-1})| + |\mathfrak{l}(\mathfrak{r}_{l-1}) - \mathfrak{l}(y)| \\
+			&\leq |\mathfrak{l}(x) - \mathfrak{l}(\mathfrak{r}_k)| + \left( \sum_{j=k+1}^{l-1} |\mathfrak{l}(\mathfrak{r}_{j-1}) - \mathfrak{l}(\mathfrak{r}_j)| \right) + |\mathfrak{l}(\mathfrak{r}_{l-1}) - \mathfrak{l}(y)| \\
+			&\leq L \left( |x - \mathfrak{r}_k| + \left[ \sum_{j=k+1}^{l-1} |\mathfrak{r}_{j-1} - \mathfrak{r}_j| \right] + |\mathfrak{r}_{l-1} - y| \right) = L|x - y|.
+		\end{aligned}
+	\end{equation}
+	Combinar esto y~\eqref{eq:3.20} asegura que para todo $x, y \in [\mathfrak{r}_0, \mathfrak{r}_K]$ con $x \neq y$ se cumple que
+	\begin{equation}
+		\label{eq:3.22}
+		|\mathfrak{l}(x) - \mathfrak{l}(y)| \leq L|x - y|.
+	\end{equation}
+	Esto, el hecho de que para todo $x, y \in (-\infty, \mathfrak{r}_0]$ con $x \neq y$ se cumple que
+	\begin{equation}
+		\label{eq:3.23}
+		|\mathfrak{l}(x) - \mathfrak{l}(y)| = 0 \leq L|x - y|,
+	\end{equation}
+	el hecho de que para todo $x, y \in [\mathfrak{r}_K, \infty)$ con $x \neq y$ se cumple que
+	\begin{equation}
+		\label{eq:3.24}
+		|\mathfrak{l}(x) - \mathfrak{l}(y)| = 0 \leq L|x - y|,
+	\end{equation}
+	y la desigualdad triangular por lo tanto prueban que para todo $x, y \in \mathbb{R}$ con $x \neq y$ se cumple que
+	\begin{equation}
+		\label{eq:3.25}
+		|\mathfrak{l}(x) - \mathfrak{l}(y)| \leq L|x - y|.
+	\end{equation}
+	Esto establece el ítem (i). Note que el ítem (iii) en el Lema~\ref{lem:3.1.6} implica que para todo $k \in \{1, 2, \dots, K\}$, $x \in [\mathfrak{r}_{k-1}, \mathfrak{r}_k]$ se cumple que
+	\begin{equation}
+		\label{eq:3.26}
+		\begin{aligned}
+			|\mathfrak{l}(x) - f(x)| &= \left| \left( \frac{\mathfrak{r}_k - x}{\mathfrak{r}_k - \mathfrak{r}_{k-1}} \right) f(\mathfrak{r}_{k-1}) + \left( \frac{x - \mathfrak{r}_{k-1}}{\mathfrak{r}_k - \mathfrak{r}_{k-1}} \right) f(\mathfrak{r}_k) - f(x) \right| \\
+			&= \left| \left( \frac{\mathfrak{r}_k - x}{\mathfrak{r}_k - \mathfrak{r}_{k-1}} \right)(f(\mathfrak{r}_{k-1}) - f(x)) + \left( \frac{x - \mathfrak{r}_{k-1}}{\mathfrak{r}_k - \mathfrak{r}_{k-1}} \right)(f(\mathfrak{r}_k) - f(x)) \right| \\
+			&\leq \left( \frac{\mathfrak{r}_k - x}{\mathfrak{r}_k - \mathfrak{r}_{k-1}} \right) |f(\mathfrak{r}_{k-1}) - f(x)| + \left( \frac{x - \mathfrak{r}_{k-1}}{\mathfrak{r}_k - \mathfrak{r}_{k-1}} \right) |f(\mathfrak{r}_k) - f(x)|.
+		\end{aligned}
+	\end{equation}
+	Combinar esto con~\eqref{eq:3.1} y el Lema~\ref{lem:3.1.2} demuestra que para todo $k \in \{1, 2, \dots, K\}$, $x \in [\mathfrak{r}_{k-1}, \mathfrak{r}_k]$ se cumple que
+	\begin{equation}
+		\label{eq:3.27}
+		\begin{aligned}
+			|\mathfrak{l}(x) - f(x)| &\leq w_f(|\mathfrak{r}_k - \mathfrak{r}_{k-1}|) \left( \frac{\mathfrak{r}_k - x}{\mathfrak{r}_k - \mathfrak{r}_{k-1}} + \frac{x - \mathfrak{r}_{k-1}}{\mathfrak{r}_k - \mathfrak{r}_{k-1}} \right) \\
+			&= w_f(|\mathfrak{r}_k - \mathfrak{r}_{k-1}|) \leq w_f\left( \max_{j \in \{1, 2, \dots, K\}} |\mathfrak{r}_j - \mathfrak{r}_{j-1}| \right).
+		\end{aligned}
+	\end{equation}
+	Esto prueba el ítem (ii). La demostración de la Proposición~\ref{prop:3.1.7} queda así completa.
+\end{proof}
+
+\begin{thmbox}
+	\textbf{Corolario 3.1.8 (Propiedades de aproximación y continuidad de Lipschitz para el operador de interpolación lineal).}
+	\label{cor:3.1.8}
+	Sean $K \in \mathbb{N}$, $L, \mathfrak{r}_0, \mathfrak{r}_1, \dots, \mathfrak{r}_K \in \mathbb{R}$ que satisfacen $\mathfrak{r}_0 < \mathfrak{r}_1 < \dots < \mathfrak{r}_K$, sea $f \colon [\mathfrak{r}_0, \mathfrak{r}_K] \to \mathbb{R}$ que satisface para todo $x, y \in [\mathfrak{r}_0, \mathfrak{r}_K]$ que
+	\begin{equation}
+		\label{eq:3.28}
+		|f(x) - f(y)| \leq L|x - y|,
+	\end{equation}
+	y sean $f_0, f_1, \dots, f_K \in \mathbb{R}$ tales que $f_k = f(\mathfrak{r}_k)$ para todo $k \in \{0, 1, \dots, K\}$. Entonces
+	\begin{enumerate}
+		\item[(i)] se cumple para todo $x, y \in \mathbb{R}$ que
+		\begin{equation}
+			\label{eq:3.29}
+			\left| (\mathcal{L}_{f_0, f_1, \dots, f_K}^{\mathfrak{r}_0, \mathfrak{r}_1, \dots, \mathfrak{r}_K})(x) - (\mathcal{L}_{f_0, f_1, \dots, f_K}^{\mathfrak{r}_0, \mathfrak{r}_1, \dots, \mathfrak{r}_K})(y) \right| \leq L|x - y|
+		\end{equation}
+		y
+		\item[(ii)] se cumple que
+		\begin{equation}
+			\label{eq:3.30}
+			\sup_{x \in [\mathfrak{r}_0, \mathfrak{r}_K]} \left| (\mathcal{L}_{f_0, f_1, \dots, f_K}^{\mathfrak{r}_0, \mathfrak{r}_1, \dots, \mathfrak{r}_K})(x) - f(x) \right| \leq L \left( \max_{k \in \{1, 2, \dots, K\}} |\mathfrak{r}_k - \mathfrak{r}_{k-1}| \right)
+		\end{equation}
+	\end{enumerate}
+	(cf. Definición~\ref{def:3.1.5}).
+\end{thmbox}
+
+\begin{proof}[Demostración del Corolario~\ref{cor:3.1.8}]
+	Observe que la suposición de que para todo $x, y \in [\mathfrak{r}_0, \mathfrak{r}_K]$ se cumple que $|f(x) - f(y)| \leq L|x - y|$ muestra que
+	\begin{equation}
+		\label{eq:3.31}
+		0 \leq \frac{|f(\mathfrak{r}_K) - f(\mathfrak{r}_0)|}{(\mathfrak{r}_K - \mathfrak{r}_0)} \leq \frac{L|\mathfrak{r}_K - \mathfrak{r}_0|}{(\mathfrak{r}_K - \mathfrak{r}_0)} = L.
+	\end{equation}
+	Combinar esto, el Lema~\ref{lem:3.1.4}, y la suposición de que para todo $x, y \in [\mathfrak{r}_0, \mathfrak{r}_K]$ se cumple que $|f(x) - f(y)| \leq L|x - y|$ con el ítem (i) en la Proposición~\ref{prop:3.1.7} asegura que para todo $x, y \in \mathbb{R}$ se cumple que
+	\begin{equation}
+		\label{eq:3.32}
+		\begin{aligned}
+			&\left| (\mathcal{L}_{f_0, f_1, \dots, f_K}^{\mathfrak{r}_0, \mathfrak{r}_1, \dots, \mathfrak{r}_K})(x) - (\mathcal{L}_{f_0, f_1, \dots, f_K}^{\mathfrak{r}_0, \mathfrak{r}_1, \dots, \mathfrak{r}_K})(y) \right| \\
+			&\leq \left( \max_{k \in \{1, 2, \dots, K\}} \left( \frac{L|\mathfrak{r}_k - \mathfrak{r}_{k-1}|}{|\mathfrak{r}_k - \mathfrak{r}_{k-1}|} \right) \right) |x - y| = L|x - y|.
+		\end{aligned}
+	\end{equation}
+	Esto establece el ítem (i). Note que la suposición de que para todo $x, y \in [\mathfrak{r}_0, \mathfrak{r}_K]$ se cumple que $|f(x) - f(y)| \leq L|x - y|$, el Lema~\ref{lem:3.1.4}, y el ítem (ii) en la Proposición~\ref{prop:3.1.7} implican que
+	\begin{equation}
+		\label{eq:3.33}
+		\begin{aligned}
+			\sup_{x \in [\mathfrak{r}_0, \mathfrak{r}_K]} \left| (\mathcal{L}_{f_0, f_1, \dots, f_K}^{\mathfrak{r}_0, \mathfrak{r}_1, \dots, \mathfrak{r}_K})(x) - f(x) \right| &\leq w_f\left( \max_{k \in \{1, 2, \dots, K\}} |\mathfrak{r}_k - \mathfrak{r}_{k-1}| \right) \\
+			&\leq L \left( \max_{k \in \{1, 2, \dots, K\}} |\mathfrak{r}_k - \mathfrak{r}_{k-1}| \right).
+		\end{aligned}
+	\end{equation}
+	Esto prueba el ítem (ii). La demostración del Corolario~\ref{cor:3.1.8} queda así completa.
+\end{proof}

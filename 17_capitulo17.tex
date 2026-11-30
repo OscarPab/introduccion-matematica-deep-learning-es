@@ -1,0 +1,841 @@
+% ==============================================================================
+% CAPÍTULO 17: MÉTODOS DE KOLMOGOROV PROFUNDOS (DKMS)
+% ==============================================================================
+\chapter{Métodos de Kolmogorov profundos (DKMs)}
+\label{cap:17}
+
+Las PINNs y los DGMs presentados en el Capítulo~\ref{cap:16} no explotan, por un lado, mucha estructura de la EDP subyacente en el proceso de configurar los problemas de optimización estocástica asociados y tienen como tal la ventaja clave de ser métodos de aprendizaje profundo muy ampliamente aplicables para EDP. Por otro lado, los métodos de aprendizaje profundo para EDP que de alguna manera explotan la estructura específica del problema de EDP considerado a menudo resultan en aproximaciones más precisas (cf., por ejemplo, Beck et al. [24] y las referencias allí citadas). En particular, hay varios métodos de aproximación de aprendizaje profundo en la literatura que explotan en el proceso de configurar problemas de optimización estocástica que la propia EDP admite una representación estocástica. En la literatura hay muchos métodos de aprendizaje profundo que se basan en tales formulaciones estocásticas de EDP y por lo tanto tienen un fuerte vínculo con el análisis estocástico y fórmulas del tipo Feynman-Kac (cf., por ejemplo, [20, 125, 152, 196, 218, 356] y las referencias allí citadas).
+
+Los esquemas en Beck et al. [19], a los que nos referimos como DKMs, pertenecen a los más simples de tales métodos de aprendizaje profundo para EDP. En este capítulo presentamos en las Secciones~\ref{sec:17.1},~\ref{sec:17.2},~\ref{sec:17.3} y~\ref{sec:17.4} consideraciones teóricas que conducen a una reformulación de problemas de EDP de calor como problemas de optimización estocástica (véase la Proposición~\ref{prop:17.4.1} a continuación), usamos estas consideraciones teóricas para derivar DKMs en el caso específico de ecuaciones de calor en la Sección~\ref{sec:17.5}, y presentamos una implementación de DKMs en el caso de una ecuación de calor bidimensional simple en la Sección~\ref{sec:17.6}.
+
+Las Secciones~\ref{sec:17.1} y~\ref{sec:17.2} son extractos ligeramente modificados de Beck et al. [18], la Sección~\ref{sec:17.3} está inspirada en Beck et al. [23, Sección 2], y las Secciones~\ref{sec:17.4} y~\ref{sec:17.5} están inspiradas en Beck et al. [18].
+
+% ==============================================================================
+\section{Problemas de optimización estocástica para esperanzas de variables aleatorias}
+\label{sec:17.1}
+% ==============================================================================
+
+\begin{thmbox}
+	\textbf{Lema 17.1.1.}
+	\label{lem:17.1.1}
+	Sea $(\Omega, \mathcal{F}, \mathbb{P})$ un espacio de probabilidad y sea $X : \Omega \to \mathbb{R}$ una variable aleatoria con $\mathbb{E}[|X|^2] < \infty$. Entonces
+	\begin{enumerate}
+		\item[(i)] se cumple para todo $y \in \mathbb{R}$ que
+		\begin{equation}
+			\label{eq:17.1}
+			\mathbb{E}[|X - y|^2] = \mathbb{E}[|X - \mathbb{E}[X]|^2] + |\mathbb{E}[X] - y|^2,
+		\end{equation}
+		\item[(ii)] existe un único $z \in \mathbb{R}$ tal que
+		\begin{equation}
+			\label{eq:17.2}
+			\mathbb{E}[|X - z|^2] = \inf_{y \in \mathbb{R}} \mathbb{E}[|X - y|^2],
+		\end{equation}
+		y
+		\item[(iii)] se cumple que
+		\begin{equation}
+			\label{eq:17.3}
+			\mathbb{E}[|X - \mathbb{E}[X]|^2] = \inf_{y \in \mathbb{R}} \mathbb{E}[|X - y|^2].
+		\end{equation}
+	\end{enumerate}
+\end{thmbox}
+
+\begin{proof}[Demostración del Lema~\ref{lem:17.1.1}]
+	Note que el Lema~\ref{lem:7.2.5} prueba el ítem (i). Observe que el ítem (i) establece los ítems (ii) y (iii). La demostración del Lema~\ref{lem:17.1.1} queda así completa. \qed
+\end{proof}
+
+% ==============================================================================
+\section{Problemas de optimización estocástica para esperanzas de campos aleatorios}
+\label{sec:17.2}
+% ==============================================================================
+
+\begin{thmbox}
+	\textbf{Proposición 17.2.1.}
+	\label{prop:17.2.1}
+	Sean $d \in \mathbb{N}$, $a \in \mathbb{R}$, $b \in (a, \infty)$, sea $(\Omega, \mathcal{F}, \mathbb{P})$ un espacio de probabilidad, sea $X = (X_x)_{x \in [a, b]^d} : [a, b]^d \times \Omega \to \mathbb{R}$ $(\mathcal{B}([a, b]^d) \otimes \mathcal{F})/\mathcal{B}(\mathbb{R})$-medible, supóngase para todo $x \in [a, b]^d$ que $\mathbb{E}[|X_x|^2] < \infty$, y supóngase que $[a, b]^d \ni x \mapsto \mathbb{E}[X_x] \in \mathbb{R}$ es continua. Entonces
+	\begin{enumerate}
+		\item[(i)] existe un único $u \in C([a, b]^d, \mathbb{R})$ tal que
+		\begin{equation}
+			\label{eq:17.4}
+			\int_{[a, b]^d} \mathbb{E}[|X_x - u(x)|^2] \mathrm{d}x = \inf_{v \in C([a, b]^d, \mathbb{R})} \left( \int_{[a, b]^d} \mathbb{E}[|X_x - v(x)|^2] \mathrm{d}x \right)
+		\end{equation}
+		y
+		\item[(ii)] se cumple para todo $x \in [a, b]^d$ que $u(x) = \mathbb{E}[X_x]$.
+	\end{enumerate}
+\end{thmbox}
+
+\begin{proof}[Demostración de la Proposición~\ref{prop:17.2.1}]
+	Note que el ítem (i) en el Lema~\ref{lem:17.1.1} y la suposición de que para todo $x \in [a, b]^d$ se cumple que $\mathbb{E}[|X_x|^2] < \infty$ implican que para toda función $u : [a, b]^d \to \mathbb{R}$ y todo $x \in [a, b]^d$ se cumple que
+	\begin{equation}
+		\label{eq:17.5}
+		\mathbb{E}[|X_x - u(x)|^2] = \mathbb{E}[|X_x - \mathbb{E}[X_x]|^2] + |\mathbb{E}[X_x] - u(x)|^2.
+	\end{equation}
+	El teorema de Fubini (véase, por ejemplo, Klenke [262, Teorema 14.16]) por lo tanto demuestra que para todo $u \in C([a, b]^d, \mathbb{R})$ se cumple que
+	\begin{equation}
+		\label{eq:17.6}
+		\int_{[a, b]^d} \mathbb{E}[|X_x - u(x)|^2] \mathrm{d}x = \int_{[a, b]^d} \mathbb{E}[|X_x - \mathbb{E}[X_x]|^2] \mathrm{d}x + \int_{[a, b]^d} |\mathbb{E}[X_x] - u(x)|^2 \mathrm{d}x.
+	\end{equation}
+	Esto asegura que
+	\begin{align}
+		& \int_{[a, b]^d} \mathbb{E}[|X_x - \mathbb{E}[X_x]|^2] \mathrm{d}x \notag \\
+		& \geq \inf_{v \in C([a, b]^d, \mathbb{R})} \left( \int_{[a, b]^d} \mathbb{E}[|X_x - v(x)|^2] \mathrm{d}x \right) \notag \\
+		& = \inf_{v \in C([a, b]^d, \mathbb{R})} \left( \int_{[a, b]^d} \mathbb{E}[|X_x - \mathbb{E}[X_x]|^2] \mathrm{d}x + \int_{[a, b]^d} |\mathbb{E}[X_x] - v(x)|^2 \mathrm{d}x \right) \label{eq:17.7}
+	\end{align}
+	La suposición de que $[a, b]^d \ni x \mapsto \mathbb{E}[X_x] \in \mathbb{R}$ es continua por lo tanto muestra que
+	\begin{align}
+		& \int_{[a, b]^d} \mathbb{E}[|X_x - \mathbb{E}[X_x]|^2] \mathrm{d}x \geq \inf_{v \in C([a, b]^d, \mathbb{R})} \left( \int_{[a, b]^d} \mathbb{E}[|X_x - \mathbb{E}[X_x]|^2] \mathrm{d}x \right) \notag \\
+		& = \int_{[a, b]^d} \mathbb{E}[|X_x - \mathbb{E}[X_x]|^2] \mathrm{d}x. \label{eq:17.8}
+	\end{align}
+	Por lo tanto, obtenemos que
+	\begin{equation}
+		\label{eq:17.9}
+		\int_{[a, b]^d} \mathbb{E}[|X_x - \mathbb{E}[X_x]|^2] \mathrm{d}x = \inf_{v \in C([a, b]^d, \mathbb{R})} \left( \int_{[a, b]^d} \mathbb{E}[|X_x - v(x)|^2] \mathrm{d}x \right).
+	\end{equation}
+	El hecho de que la función $[a, b]^d \ni x \mapsto \mathbb{E}[X_x] \in \mathbb{R}$ es continua por lo tanto prueba que existe $u \in C([a, b]^d, \mathbb{R})$ tal que
+	\begin{equation}
+		\label{eq:17.10}
+		\int_{[a, b]^d} \mathbb{E}[|X_x - u(x)|^2] \mathrm{d}x = \inf_{v \in C([a, b]^d, \mathbb{R})} \left( \int_{[a, b]^d} \mathbb{E}[|X_x - v(x)|^2] \mathrm{d}x \right).
+	\end{equation}
+	Además, observe que~\eqref{eq:17.6} y~\eqref{eq:17.9} establecen que para todo $u \in C([a, b]^d, \mathbb{R})$ con
+	\begin{equation}
+		\label{eq:17.11}
+		\int_{[a, b]^d} \mathbb{E}[|X_x - u(x)|^2] \mathrm{d}x = \inf_{v \in C([a, b]^d, \mathbb{R})} \left( \int_{[a, b]^d} \mathbb{E}[|X_x - v(x)|^2] \mathrm{d}x \right)
+	\end{equation}
+	se cumple que
+	\begin{align}
+		& \int_{[a, b]^d} \mathbb{E}[|X_x - \mathbb{E}[X_x]|^2] \mathrm{d}x \notag \\
+		& = \inf_{v \in C([a, b]^d, \mathbb{R})} \left( \int_{[a, b]^d} \mathbb{E}[|X_x - v(x)|^2] \mathrm{d}x \right) = \int_{[a, b]^d} \mathbb{E}[|X_x - u(x)|^2] \mathrm{d}x \notag \\
+		& = \int_{[a, b]^d} \mathbb{E}[|X_x - \mathbb{E}[X_x]|^2] \mathrm{d}x + \int_{[a, b]^d} |\mathbb{E}[X_x] - u(x)|^2 \mathrm{d}x. \label{eq:17.12}
+	\end{align}
+	Por lo tanto, obtenemos que para todo $u \in C([a, b]^d, \mathbb{R})$ con
+	\begin{equation}
+		\label{eq:17.13}
+		\int_{[a, b]^d} \mathbb{E}[|X_x - u(x)|^2] \mathrm{d}x = \inf_{v \in C([a, b]^d, \mathbb{R})} \left( \int_{[a, b]^d} \mathbb{E}[|X_x - v(x)|^2] \mathrm{d}x \right)
+	\end{equation}
+	se cumple que
+	\begin{equation}
+		\label{eq:17.14}
+		\int_{[a, b]^d} |\mathbb{E}[X_x] - u(x)|^2 \mathrm{d}x = 0.
+	\end{equation}
+	Esto y la suposición de que $[a, b]^d \ni x \mapsto \mathbb{E}[X_x] \in \mathbb{R}$ es continua implican que para todo $y \in [a, b]^d$, $u \in C([a, b]^d, \mathbb{R})$ con
+	\begin{equation}
+		\label{eq:17.15}
+		\int_{[a, b]^d} \mathbb{E}[|X_x - u(x)|^2] \mathrm{d}x = \inf_{v \in C([a, b]^d, \mathbb{R})} \left( \int_{[a, b]^d} \mathbb{E}[|X_x - v(x)|^2] \mathrm{d}x \right)
+	\end{equation}
+	se cumple que $u(y) = \mathbb{E}[X_y]$. Combinando esto con~\eqref{eq:17.10} se prueban los ítems (i) y (ii). La demostración de la Proposición~\ref{prop:17.2.1} queda así completa. \qed
+\end{proof}
+
+% ==============================================================================
+\section{Fórmulas de Feynman-Kac}
+\label{sec:17.3}
+% ==============================================================================
+
+\subsection{Fórmulas de Feynman-Kac que proporcionan existencia de soluciones}
+\label{sec:17.3.1}
+
+\begin{thmbox}
+	\textbf{Lema 17.3.1 (Una variante del teorema de convergencia dominada de Lebesgue).}
+	\label{lem:17.3.1}
+	Sea $(\Omega, \mathcal{F}, \mathbb{P})$ un espacio de probabilidad, para cada $n \in \mathbb{N}_0$ sea $X_n : \Omega \to \mathbb{R}$ una variable aleatoria, supóngase para todo $\epsilon \in (0, \infty)$ que
+	\begin{equation}
+		\label{eq:17.16}
+		\lim_{n \to \infty} \sup \mathbb{P}(|X_n - X_0| > \epsilon) = 0,
+	\end{equation}
+	sea $Y : \Omega \to \mathbb{R}$ una variable aleatoria con $\mathbb{E}[|Y|] < \infty$, y supóngase para todo $n \in \mathbb{N}$ que $\mathbb{P}(|X_n| \leq Y) = 1$. Entonces
+	\begin{enumerate}
+		\item[(i)] se cumple que $\lim_{n \to \infty} \sup \mathbb{E}[|X_n - X_0|] = 0$,
+		\item[(ii)] se cumple que $\mathbb{E}[|X_0|] < \infty$, y
+		\item[(iii)] se cumple que $\lim_{n \to \infty} \sup |\mathbb{E}[X_n] - \mathbb{E}[X_0]| = 0$.
+	\end{enumerate}
+\end{thmbox}
+
+\begin{proof}[Demostración del Lema~\ref{lem:17.3.1}]
+	Note que, por ejemplo, la variante del teorema de convergencia dominada de Lebesgue en Klenke [262, Corolario 6.26] establece los ítems (i), (ii) y (iii). La demostración del Lema~\ref{lem:17.3.1} queda así completa. \qed
+\end{proof}
+
+\begin{thmbox}
+	\textbf{Proposición 17.3.2.}
+	\label{prop:17.3.2}
+	Sean $T \in (0, \infty)$, $d, m \in \mathbb{N}$, $B \in \mathbb{R}^{d \times m}$, $\phi \in C^2(\mathbb{R}^d, \mathbb{R})$ que satisfacen
+	\begin{equation}
+		\label{eq:17.17}
+		\sup_{x \in \mathbb{R}^d} \left[ \sum_{i, j=1}^d \left( |\phi(x)| + \left| \left( \frac{\partial}{\partial x_i} \phi \right)(x) \right| + \left| \left( \frac{\partial^2}{\partial x_i \partial x_j} \phi \right)(x) \right| \right) \right] < \infty,
+	\end{equation}
+	sea $(\Omega, \mathcal{F}, \mathbb{P})$ un espacio de probabilidad, sea $Z : \Omega \to \mathbb{R}^m$ una variable aleatoria normal estándar, y sea $u : [0, T] \times \mathbb{R}^d \to \mathbb{R}$ que satisface para todo $t \in [0, T]$, $x \in \mathbb{R}^d$ que
+	\begin{equation}
+		\label{eq:17.18}
+		u(t, x) = \mathbb{E}[\phi(x + \sqrt{t} B Z)].
+	\end{equation}
+	Entonces
+	\begin{enumerate}
+		\item[(i)] se cumple que $u \in C^{1, 2}([0, T] \times \mathbb{R}^d, \mathbb{R})$ y
+		\item[(ii)] se cumple para todo $t \in [0, T]$, $x \in \mathbb{R}^d$ que
+		\begin{equation}
+			\label{eq:17.19}
+			\left( \frac{\partial u}{\partial t} \right)(t, x) = \frac{1}{2} \operatorname{Trace}\left( B B^* (\operatorname{Hess}_x u)(t, x) \right)
+		\end{equation}
+		(cf. Definición~\ref{def:2.4.5}).
+	\end{enumerate}
+\end{thmbox}
+
+\begin{proof}[Demostración de la Proposición~\ref{prop:17.3.2}]
+	A lo largo de esta demostración, sea
+	\begin{equation}
+		\label{eq:17.20}
+		e_1 = (1, 0, \ldots, 0), e_2 = (0, 1, \ldots, 0), \ldots, e_m = (0, \ldots, 0, 1) \in \mathbb{R}^m
+	\end{equation}
+	y para cada $t \in [0, T]$, $x \in \mathbb{R}^d$ sea $\psi_{t, x} : \mathbb{R}^m \to \mathbb{R}$ que satisface para todo $y \in \mathbb{R}^m$ que $\psi_{t, x}(y) = \phi(x + \sqrt{t} B y)$. Note que la suposición de que $\phi \in C^2(\mathbb{R}^d, \mathbb{R})$, la regla de la cadena, el Lema~\ref{lem:17.3.1} y~\eqref{eq:17.17} demuestran que
+	\begin{enumerate}
+		\item[(I)] para todo $x \in \mathbb{R}^d$ se cumple que $(0, T] \ni t \mapsto u(t, x) \in \mathbb{R}$ es diferenciable,
+		\item[(II)] para todo $t \in [0, T]$ se cumple que $\mathbb{R}^d \ni x \mapsto u(t, x) \in \mathbb{R}$ es dos veces diferenciable,
+		\item[(III)] para todo $t \in (0, T]$, $x \in \mathbb{R}^d$ se cumple que
+		\begin{equation}
+			\label{eq:17.21}
+			\left( \frac{\partial u}{\partial t} \right)(t, x) = \mathbb{E}\left[ \left\langle (\nabla \phi)(x + \sqrt{t} B Z), \frac{1}{2\sqrt{t}} B Z \right\rangle \right],
+		\end{equation}
+		y
+		\item[(IV)] para todo $t \in [0, T]$, $x \in \mathbb{R}^d$ se cumple que
+		\begin{equation}
+			\label{eq:17.22}
+			(\operatorname{Hess}_x u)(t, x) = \mathbb{E}[(\operatorname{Hess} \phi)(x + \sqrt{t} B Z)]
+		\end{equation}
+		(cf. Definición~\ref{def:1.4.7}).
+	\end{enumerate}
+	Note que los ítems (III) y (IV), la suposición de que $\phi \in C^2(\mathbb{R}^d, \mathbb{R})$, la suposición de que
+	\begin{equation}
+		\label{eq:17.23}
+		\sup_{x \in \mathbb{R}^d} \left[ \sum_{i, j=1}^d \left( |\phi(x)| + \left| \left( \frac{\partial}{\partial x_i} \phi \right)(x) \right| + \left| \left( \frac{\partial^2}{\partial x_i \partial x_j} \phi \right)(x) \right| \right) \right] < \infty,
+	\end{equation}
+	la suposición de que $\mathbb{E}[\|Z\|_2] < \infty$ y el Lema~\ref{lem:17.3.1} aseguran que
+	\begin{equation}
+		\label{eq:17.24}
+		(0, T] \times \mathbb{R}^d \ni (t, x) \mapsto \left( \frac{\partial u}{\partial t} \right)(t, x) \in \mathbb{R}
+	\end{equation}
+	y
+	\begin{equation}
+		\label{eq:17.25}
+		[0, T] \times \mathbb{R}^d \ni (t, x) \mapsto (\operatorname{Hess}_x u)(t, x) \in \mathbb{R}^{d \times d}
+	\end{equation}
+	son continuas (cf. Definición~\ref{def:3.3.4}). Además, observe que el ítem (IV) y el hecho de que para todo $X \in \mathbb{R}^{m \times d}$, $Y \in \mathbb{R}^{d \times m}$ se cumple que $\operatorname{Trace}(XY) = \operatorname{Trace}(YX)$ muestran que para todo $t \in (0, T]$, $x \in \mathbb{R}^d$ se cumple que
+	\begin{align}
+		\frac{1}{2} \operatorname{Trace}(B B^* (\operatorname{Hess}_x u)(t, x)) & = \mathbb{E}\left[ \frac{1}{2} \operatorname{Trace}(B B^* (\operatorname{Hess} \phi)(x + \sqrt{t} B Z)) \right] \notag \\
+		& = \frac{1}{2} \mathbb{E}[\operatorname{Trace}(B^* (\operatorname{Hess} \phi)(x + \sqrt{t} B Z) B)] \notag \\
+		& = \frac{1}{2} \mathbb{E}\left[ \sum_{k=1}^m \langle e_k, B^* (\operatorname{Hess} \phi)(x + \sqrt{t} B Z) B e_k \rangle \right] \notag \\
+		& = \frac{1}{2} \mathbb{E}\left[ \sum_{k=1}^m \langle B e_k, (\operatorname{Hess} \phi)(x + \sqrt{t} B Z) B e_k \rangle \right] \notag \\
+		& = \frac{1}{2} \mathbb{E}\left[ \sum_{k=1}^m \phi''(x + \sqrt{t} B Z)(B e_k, B e_k) \right] \notag \\
+		& = \frac{1}{2t} \mathbb{E}\left[ \sum_{k=1}^m (\psi_{t, x})''(Z)(e_k, e_k) \right] \notag \\
+		& = \frac{1}{2t} \mathbb{E}\left[ \sum_{k=1}^m \left( \frac{\partial^2}{\partial t_k^2} \psi_{t, x} \right)(Z) \right] \notag \\
+		& = \frac{1}{2t} \mathbb{E}[(\Delta \psi_{t, x})(Z)] \label{eq:17.26}
+	\end{align}
+	(cf. Definición~\ref{def:2.4.5}). La suposición de que $Z : \Omega \to \mathbb{R}^m$ es una variable aleatoria normal estándar e integración por partes por lo tanto implican que para todo $t \in (0, T]$, $x \in \mathbb{R}^d$ se cumple que
+	\begin{align}
+		& \frac{1}{2} \operatorname{Trace}(B B^* (\operatorname{Hess}_x u)(t, x)) \notag \\
+		& = \frac{1}{2t} \int_{\mathbb{R}^m} (\Delta \psi_{t, x})(y) \left[ \frac{\exp\left( \frac{\langle y, y \rangle}{2} \right)}{(2\pi)^{m/2}} \right] \mathrm{d}y = \frac{1}{2t} \int_{\mathbb{R}^m} \langle (\nabla \psi_{t, x})(y), y \rangle \left[ \frac{\exp\left( -\frac{\langle y, y \rangle}{2} \right)}{(2\pi)^{m/2}} \right] \mathrm{d}y \notag \\
+		& = \frac{1}{2\sqrt{t}} \int_{\mathbb{R}^m} \left\langle B^* (\nabla \phi)(x + \sqrt{t} B y), y \right\rangle \left[ \frac{\exp\left( -\frac{\langle y, y \rangle}{2} \right)}{(2\pi)^{m/2}} \right] \mathrm{d}y \notag \\
+		& = \frac{1}{2\sqrt{t}} \mathbb{E}[\langle B^* (\nabla \phi)(x + \sqrt{t} B Z), Z \rangle] = \mathbb{E}\left[ \left\langle (\nabla \phi)(x + \sqrt{t} B Z), \frac{1}{2\sqrt{t}} B Z \right\rangle \right]. \label{eq:17.27}
+	\end{align}
+	El ítem (III) por lo tanto prueba que para todo $t \in (0, T]$, $x \in \mathbb{R}^d$ se cumple que
+	\begin{equation}
+		\label{eq:17.28}
+		\left( \frac{\partial u}{\partial t} \right)(t, x) = \frac{1}{2} \operatorname{Trace}(B B^* (\operatorname{Hess}_x u)(t, x)).
+	\end{equation}
+	El teorema fundamental del cálculo por lo tanto establece que para todo $t, s \in (0, T]$, $x \in \mathbb{R}^d$ se cumple que
+	\begin{equation}
+		\label{eq:17.29}
+		u(t, x) - u(s, x) = \int_s^t \left( \frac{\partial u}{\partial t} \right)(r, x) \mathrm{d}r = \int_s^t \frac{1}{2} \operatorname{Trace}(B B^* (\operatorname{Hess}_x u)(r, x)) \mathrm{d}r.
+	\end{equation}
+	El hecho de que $[0, T] \times \mathbb{R}^d \ni (t, x) \mapsto (\operatorname{Hess}_x u)(t, x) \in \mathbb{R}^{d \times d}$ es continua por lo tanto demuestra para todo $t \in (0, T]$, $x \in \mathbb{R}^d$ que
+	\begin{equation}
+		\label{eq:17.30}
+		\frac{u(t, x) - u(0, x)}{t} = \lim_{s \searrow 0} \left[ \frac{u(t, x) - u(s, x)}{t} \right] = \frac{1}{t} \int_0^t \frac{1}{2} \operatorname{Trace}(B B^* (\operatorname{Hess}_x u)(r, x)) \mathrm{d}r.
+	\end{equation}
+	Esto y el hecho de que $[0, T] \times \mathbb{R}^d \ni (t, x) \mapsto (\operatorname{Hess}_x u)(t, x) \in \mathbb{R}^{d \times d}$ es continua aseguran que para todo $x \in \mathbb{R}^d$ se cumple que
+	\begin{align}
+		& \limsup_{t \searrow 0} \left| \frac{u(t, x) - u(0, x)}{t} - \frac{1}{2} \operatorname{Trace}(B B^* (\operatorname{Hess}_x u)(0, x)) \right| \notag \\
+		& \leq \limsup_{t \searrow 0} \left[ \frac{1}{t} \int_0^t \left| \frac{1}{2} \operatorname{Trace}(B B^* (\operatorname{Hess}_x u)(s, x)) - \frac{1}{2} \operatorname{Trace}(B B^* (\operatorname{Hess}_u u)(0, x)) \right| \mathrm{d}s \right] \notag \\
+		& \leq \limsup_{t \searrow 0} \left[ \sup_{s \in [0, t]} \left| \frac{1}{2} \operatorname{Trace}(B B^* ((\operatorname{Hess}_x u)(s, x) - (\operatorname{Hess}_x u)(0, x))) \right| \right] = 0. \label{eq:17.31}
+	\end{align}
+	El ítem (I) por lo tanto muestra que para todo $x \in \mathbb{R}^d$ se cumple que $[0, T] \ni t \mapsto u(t, x) \in \mathbb{R}$ es diferenciable. Combinando esto con~\eqref{eq:17.31} y~\eqref{eq:17.28} se asegura que para todo $t \in [0, T]$, $x \in \mathbb{R}^d$ se cumple que
+	\begin{equation}
+		\label{eq:17.32}
+		\left( \frac{\partial u}{\partial t} \right)(t, x) = \frac{1}{2} \operatorname{Trace}(B B^* (\operatorname{Hess}_x u)(t, x)).
+	\end{equation}
+	Esto y el hecho de que $[0, T] \times \mathbb{R}^d \ni (t, x) \mapsto (\operatorname{Hess}_x u)(t, x) \in \mathbb{R}^{d \times d}$ es continua prueban el ítem (i). Note que~\eqref{eq:17.32} establece el ítem (ii). La demostración de la Proposición~\ref{prop:17.3.2} queda así completa. \qed
+\end{proof}
+
+\begin{defbox}
+	\textbf{Definición 17.3.3 (Movimientos brownianos estándar).}
+	\label{def:17.3.3}
+	Sea $(\Omega, \mathcal{F}, \mathbb{P})$ un espacio de probabilidad. Entonces decimos que $W$ es un movimiento browniano estándar $\mathbb{P}$-$m$-dimensional (decimos que $W$ es un movimiento browniano estándar $\mathbb{P}$, decimos que $W$ es un movimiento browniano estándar) si y solo si existe $T \in (0, \infty)$ tal que
+	\begin{enumerate}
+		\item[(i)] se cumple que $m \in \mathbb{N}$,
+		\item[(ii)] se cumple que $W : [0, T] \times \Omega \times \mathbb{R}^m$ es una función,
+		\item[(iii)] se cumple para todo $\omega \in \Omega$ que $[0, T] \ni s \mapsto W_s(\omega) \in \mathbb{R}^m$ es continua,
+		\item[(iv)] se cumple para todo $\omega \in \Omega$ que $W_0(\omega) = 0 \in \mathbb{R}^m$,
+		\item[(v)] se cumple para todo $t_1 \in [0, T]$, $t_2 \in [0, T]$ con $t_1 < t_2$ que $\Omega \ni \omega \mapsto (t_2 - t_1)^{-1/2} (W_{t_2}(\omega) - W_{t_1}(\omega)) \in \mathbb{R}^m$ es una variable aleatoria normal estándar, y
+		\item[(vi)] se cumple para todo $n \in \{3, 4, 5, \ldots\}$, $t_1, t_2, \ldots, t_n \in [0, T]$ con $t_1 \leq t_2 \leq \ldots \leq t_n$ que $W_{t_2} - W_{t_1}, W_{t_3} - W_{t_2}, \ldots, W_{t_n} - W_{t_{n-1}}$ son independientes.
+	\end{enumerate}
+\end{defbox}
+
+\begin{lstlisting}[caption={[code/brownian\_motion.py]Código Python que produce cuatro trayectorias de un movimiento browniano estándar unidimensional.}, label={lst:17.1}]
+	import numpy as np
+	import matplotlib.pyplot as plt
+	
+	def generate_brownian_motion(T, N):
+	increments = np.random.randn(N) * np.sqrt(T/N)
+	BM = np.cumsum(increments)
+	BM = np.insert(BM, 0, 0)
+	return BM
+	
+	T = 1
+	N = 1000
+	t_values = np.linspace(0, T, N+1)
+	
+	fig, axarr = plt.subplots(2, 2)
+	
+	for i in range(2):
+	for j in range(2):
+	BM = generate_brownian_motion(T, N)
+	axarr[i, j].plot(t_values, BM)
+	
+	plt.tight_layout()
+	plt.savefig('../plots/brownian_motions.pdf')
+	plt.show()
+\end{lstlisting}
+
+\begin{figure}[htbp]
+	\centering
+	\includegraphics[width=0.75\linewidth]{Imagenes/17.1.png}
+	\caption[plots/brownian\_motions.pdf]{Cuatro trayectorias de un movimiento browniano estándar unidimensional.}
+	\label{fig:17.1}
+\end{figure}
+
+\begin{thmbox}
+	\textbf{Corolario 17.3.4.}
+	\label{cor:17.3.4}
+	Sean $T \in (0, \infty)$, $d, m \in \mathbb{N}$, $B \in \mathbb{R}^{d \times m}$, $\phi \in C^2(\mathbb{R}^d, \mathbb{R})$ que satisfacen
+	\begin{equation}
+		\label{eq:17.33}
+		\sup_{x \in \mathbb{R}^d} \left[ \sum_{i, j=1}^d \left( |\phi(x)| + \left| \left( \frac{\partial}{\partial x_i} \phi \right)(x) \right| + \left| \left( \frac{\partial^2}{\partial x_i \partial x_j} \phi \right)(x) \right| \right) \right] < \infty,
+	\end{equation}
+	sea $(\Omega, \mathcal{F}, \mathbb{P})$ un espacio de probabilidad, sea $W : [0, T] \times \Omega \to \mathbb{R}^m$ un movimiento browniano estándar, y sea $u : [0, T] \times \mathbb{R}^d \to \mathbb{R}$ que satisface para todo $t \in [0, T]$, $x \in \mathbb{R}^d$ que
+	\begin{equation}
+		\label{eq:17.34}
+		u(t, x) = \mathbb{E}[\phi(x + B W_t)]
+	\end{equation}
+	(cf. Definición~\ref{def:17.3.3}). Entonces
+	\begin{enumerate}
+		\item[(i)] se cumple que $u \in C^{1, 2}([0, T] \times \mathbb{R}^d, \mathbb{R})$ y
+		\item[(ii)] se cumple para todo $t \in [0, T]$, $x \in \mathbb{R}^d$ que
+		\begin{equation}
+			\label{eq:17.35}
+			\left( \frac{\partial u}{\partial t} \right)(t, x) = \frac{1}{2} \operatorname{Trace}(B B^* (\operatorname{Hess}_x u)(t, x))
+		\end{equation}
+		(cf. Definición~\ref{def:2.4.5}).
+	\end{enumerate}
+\end{thmbox}
+
+\begin{proof}[Demostración del Corolario~\ref{cor:17.3.4}]
+	En primer lugar, observe que la suposición de que $W : [0, T] \times \Omega \to \mathbb{R}^m$ es un movimiento browniano estándar implica que para todo $t \in [0, T]$, $x \in \mathbb{R}^d$ se cumple que
+	\begin{equation}
+		\label{eq:17.36}
+		u(t, x) = \mathbb{E}[\phi(x + B W_t)] = \mathbb{E}\left[ \phi\left( x + \sqrt{t} B \frac{W_T}{\sqrt{T}} \right) \right].
+	\end{equation}
+	El hecho de que $\frac{W_T}{\sqrt{T}} : \Omega \to \mathbb{R}^m$ es una variable aleatoria normal estándar y la Proposición~\ref{prop:17.3.2} por lo tanto prueban los ítems (i) y (ii). La demostración del Corolario~\ref{cor:17.3.4} queda así completa. \qed
+\end{proof}
+
+\subsection{Fórmulas de Feynman-Kac que proporcionan unicidad de soluciones}
+\label{sec:17.3.2}
+
+\begin{thmbox}
+	\textbf{Lema 17.3.5 (Un caso especial del teorema de convergencia de Vitali).}
+	\label{lem:17.3.5}
+	Sea $(\Omega, \mathcal{F}, \mathbb{P})$ un espacio de probabilidad, sean $X_n : \Omega \to \mathbb{R}$, $n \in \mathbb{N}_0$, variables aleatorias con
+	\begin{equation}
+		\label{eq:17.37}
+		\mathbb{P}\left( \limsup_{n \to \infty} |X_n - X_0| = 0 \right) = 1,
+	\end{equation}
+	y sea $p \in (1, \infty)$ que satisface $\sup_{n \in \mathbb{N}} \mathbb{E}[|X_n|^p] < \infty$. Entonces
+	\begin{enumerate}
+		\item[(i)] se cumple que $\lim_{n \to \infty} \sup \mathbb{E}[|X_n - X_0|] = 0$,
+		\item[(ii)] se cumple que $\mathbb{E}[|X_0|] < \infty$, y
+		\item[(iii)] se cumple que $\lim_{n \to \infty} \sup |\mathbb{E}[X_n] - \mathbb{E}[X_0]| = 0$.
+	\end{enumerate}
+\end{thmbox}
+
+\begin{proof}[Demostración del Lema~\ref{lem:17.3.5}]
+	En primer lugar, note que la suposición de que
+	\begin{equation}
+		\label{eq:17.38}
+		\sup_{n \in \mathbb{N}} \mathbb{E}[|X_n|^p] < \infty
+	\end{equation}
+	y, por ejemplo, la consecuencia del teorema de de la Vallée-Poussin en Klenke [262, Corolario 6.21] demuestran que $\{X_n : n \in \mathbb{N}\}$ es uniformemente integrable. Esto,~\eqref{eq:17.37} y el teorema de convergencia de Vitali en, por ejemplo, Klenke [262, Teorema 6.25] establecen los ítems (i) y (ii). Observe que los ítems (i) y (ii) implican el ítem (iii). La demostración del Lema~\ref{lem:17.3.5} queda así completa. \qed
+\end{proof}
+
+\begin{thmbox}
+	\textbf{Proposición 17.3.6.}
+	\label{prop:17.3.6}
+	Sean $d \in \mathbb{N}$, $T, \rho \in (0, \infty)$, $f \in C([0, T] \times \mathbb{R}^d, \mathbb{R})$, sea $u \in C^{1, 2}([0, T] \times \mathbb{R}^d, \mathbb{R})$ con derivadas parciales que crecen a lo más polinomialmente, supóngase para todo $t \in [0, T]$, $x \in \mathbb{R}^d$ que
+	\begin{equation}
+		\label{eq:17.39}
+		\left( \frac{\partial u}{\partial t} \right)(t, x) = \rho (\Delta_x u)(t, x) + f(t, x),
+	\end{equation}
+	sea $(\Omega, \mathcal{F}, \mathbb{P})$ un espacio de probabilidad, y sea $W : [0, T] \times \Omega \to \mathbb{R}^d$ un movimiento browniano estándar (cf. Definición~\ref{def:17.3.3}). Entonces se cumple para todo $t \in [0, T]$, $x \in \mathbb{R}^d$ que
+	\begin{equation}
+		\label{eq:17.40}
+		u(t, x) = \mathbb{E}\left[ u(0, x + \sqrt{2\rho} W_t) + \int_0^t f(t - s, x + \sqrt{2\rho} W_s) \mathrm{d}s \right].
+	\end{equation}
+\end{thmbox}
+
+\begin{proof}[Demostración de la Proposición~\ref{prop:17.3.6}]
+	A lo largo de esta demostración, sea $D_1 : [0, T] \times \mathbb{R}^d \to \mathbb{R}$ que satisface para todo $t \in [0, T]$, $x \in \mathbb{R}^d$ que
+	\begin{equation}
+		\label{eq:17.41}
+		D_1(t, x) = \left( \frac{\partial u}{\partial t} \right)(t, x),
+	\end{equation}
+	sea $D_2 = (D_{2, 1}, D_{2, 2}, \ldots, D_{2, d}) : [0, T] \times \mathbb{R}^d \to \mathbb{R}^d$ que satisface para todo $t \in [0, T]$, $x \in \mathbb{R}^d$ que $D_2(t, x) = (\nabla_x u)(t, x)$, sea $H = (H_{i, j})_{i, j \in \{1, 2, \ldots, d\}} : [0, T] \times \mathbb{R}^d \to \mathbb{R}^{d \times d}$ que satisface para todo $t \in [0, T]$, $x \in \mathbb{R}^d$ que
+	\begin{equation}
+		\label{eq:17.42}
+		H(t, x) = (\operatorname{Hess}_x u)(t, x),
+	\end{equation}
+	sea $\gamma : \mathbb{R}^d \to \mathbb{R}$ que satisface para todo $z \in \mathbb{R}^d$ que
+	\begin{equation}
+		\label{eq:17.43}
+		\gamma(z) = (2\pi)^{-d/2} \exp\left( -\frac{\|z\|_2^2}{2} \right),
+	\end{equation}
+	y sea $v_{t, x} : [0, t] \to \mathbb{R}$, $t \in [0, T]$, $x \in \mathbb{R}^d$, que satisface para todo $t \in [0, T]$, $x \in \mathbb{R}^d$, $s \in [0, t]$ que
+	\begin{equation}
+		\label{eq:17.44}
+		v_{t, x}(s) = \mathbb{E}[u(s, x + \sqrt{2\rho} W_{t-s})]
+	\end{equation}
+	(cf. Definición~\ref{def:3.3.4}). Note que la suposición de que $W$ es un movimiento browniano estándar asegura que para todo $t \in (0, T]$, $s \in [0, t)$ se cumple que $(t - s)^{-1/2} W_{t-s} : \Omega \to \mathbb{R}^d$ es una variable aleatoria normal estándar. Esto muestra que para todo $t \in (0, T]$, $x \in \mathbb{R}^d$, $s \in [0, t)$ se cumple que
+	\begin{equation}
+		\label{eq:17.45}
+		v_{t, x}(s) = \mathbb{E}[u(s, x + \sqrt{2\rho(t - s)} (t - s)^{-1/2} W_{t-s})] = \int_{\mathbb{R}^d} u(s, x + \sqrt{2\rho(t - s)} z) \gamma(z) \mathrm{d}z.
+	\end{equation}
+	La suposición de que $u$ tiene derivadas parciales que crecen a lo más polinomialmente, el hecho de que $(0, \infty) \ni s \mapsto \sqrt{s} \in (0, \infty)$ es diferenciable, la regla de la cadena y el teorema de convergencia de Vitali por lo tanto prueban que para todo $t \in (0, T]$, $x \in \mathbb{R}^d$, $s \in [0, t)$ se cumple que $v_{t, x}|_{[0, t)} \in C^1([0, t), \mathbb{R})$ y
+	\begin{equation}
+		\label{eq:17.46}
+		(v_{t, x})'(s) = \int_{\mathbb{R}^d} \left( D_1(s, x + \sqrt{2\rho(t - s)} z) + \left\langle D_2(s, x + \sqrt{2\rho(t - s)} z), \frac{-\rho z}{\sqrt{2\rho(t - s)}} \right\rangle \right) \gamma(z) \mathrm{d}z
+	\end{equation}
+	(cf. Definición~\ref{def:1.4.7}). Además, observe que el hecho de que para todo $z \in \mathbb{R}^d$ se cumple que $(\nabla \gamma)(z) = -\gamma(z) z$ demuestra que para todo $t \in (0, T]$, $x \in \mathbb{R}^d$, $s \in [0, t)$ se cumple que
+	\begin{align}
+		& \int_{\mathbb{R}^d} \left\langle D_2(s, x + \sqrt{2\rho(t - s)} z), \frac{-\rho z}{\sqrt{2\rho(t - s)}} \right\rangle \gamma(z) \mathrm{d}z \notag \\
+		& = \int_{\mathbb{R}^d} \left\langle D_2(s, x + \sqrt{2\rho(t - s)} z), \frac{\rho (\nabla \gamma)(z)}{\sqrt{2\rho(t - s)}} \right\rangle \mathrm{d}z \notag \\
+		& = \frac{\rho}{\sqrt{2\rho(t - s)}} \sum_{i=1}^d \left( \int_{\mathbb{R}^d} D_{2, i}(s, x + \sqrt{2\rho(t - s)} z) \left( \frac{\partial \gamma}{\partial z_i} \right)(z_1, z_2, \ldots, z_d) \mathrm{d}z \right). \label{eq:17.47}
+	\end{align}
+	Además, note que la integración por partes establece que para todo $t \in (0, T]$, $x \in \mathbb{R}^d$, $s \in [0, t)$, $i \in \{1, 2, \ldots, d\}$, $a \in \mathbb{R}$, $b \in (a, \infty)$ se cumple que
+	\begin{align}
+		& \int_a^b D_{2, i}(s, x + \sqrt{2\rho(t - s)} (z_1, z_2, \ldots, z_d)) \left( \frac{\partial \gamma}{\partial z_i} \right)(z_1, z_2, \ldots, z_d) \mathrm{d}z_i \notag \\
+		& = [D_{2, i}(s, x + \sqrt{2\rho(t - s)} (z_1, z_2, \ldots, z_d)) \gamma(z_1, z_2, \ldots, z_d)]_{z_i = a}^{z_i = b} \notag \\
+		& \quad - \int_a^b \sqrt{2\rho(t - s)} H_{i, i}(s, x + \sqrt{2\rho(t - s)} (z_1, z_2, \ldots, z_d)) \gamma(z_1, z_2, \ldots, z_d) \mathrm{d}z_i. \label{eq:17.48}
+	\end{align}
+	La suposición de que $u$ tiene derivadas que crecen a lo más polinomialmente por lo tanto implica que para todo $t \in (0, T]$, $x \in \mathbb{R}^d$, $s \in [0, t)$, $i \in \{1, 2, \ldots, d\}$ se cumple que
+	\begin{align}
+		& \int_{\mathbb{R}} D_{2, i}(s, x + \sqrt{2\rho(t - s)} (z_1, z_2, \ldots, z_d)) \left( \frac{\partial \gamma}{\partial z_i} \right)(z_1, z_2, \ldots, z_d) \mathrm{d}z_i \notag \\
+		& = -\sqrt{2\rho(t - s)} \int_{\mathbb{R}} H_{i, i}(s, x + \sqrt{2\rho(t - s)} (z_1, z_2, \ldots, z_d)) \gamma(z_1, z_2, \ldots, z_d) \mathrm{d}z_i. \label{eq:17.49}
+	\end{align}
+	Combinando esto con~\eqref{eq:17.47} y el teorema de Fubini se asegura que para todo $t \in (0, T]$, $x \in \mathbb{R}^d$, $s \in [0, t)$ se cumple que
+	\begin{align}
+		& \int_{\mathbb{R}^d} \left\langle D_2(s, x + \sqrt{2\rho(t - s)} z), \frac{-\rho z}{\sqrt{2\rho(t - s)}} \right\rangle \gamma(z) \mathrm{d}z \notag \\
+		& = -\rho \sum_{i=1}^d \int_{\mathbb{R}^d} H_{i, i}(s, x + \sqrt{2\rho(t - s)} (z)) \gamma(z) \mathrm{d}z \notag \\
+		& = -\int_{\mathbb{R}^d} \rho \operatorname{Trace}(H(s, x + \sqrt{2\rho(t - s)} (z))) \gamma(z) \mathrm{d}z. \label{eq:17.50}
+	\end{align}
+	Esto,~\eqref{eq:17.46},~\eqref{eq:17.39} y el hecho de que para todo $t \in (0, T]$, $s \in [0, t)$ se cumple que $(t - s)^{-1/2} W_{t-s} : \Omega \to \mathbb{R}^d$ es una variable aleatoria normal estándar muestran que para todo $t \in (0, T]$, $x \in \mathbb{R}^d$, $s \in [0, t)$ se cumple que
+	\begin{align}
+		(v_{t, x})'(s) & = \int_{\mathbb{R}^d} (D_1(s, x + \sqrt{2\rho(t - s)} z) - \rho \operatorname{Trace}(H(s, x + \sqrt{2\rho(t - s)} z))) \gamma(z) \mathrm{d}z \notag \\
+		& = \int_{\mathbb{R}^d} f(s, x + \sqrt{2\rho(t - s)} z) \gamma(z) \mathrm{d}z = \mathbb{E}[f(s, x + \sqrt{2\rho} W_{t-s})]. \label{eq:17.51}
+	\end{align}
+	El hecho de que $W_0 = 0$, el hecho de que para todo $t \in [0, T]$, $x \in \mathbb{R}^d$ se cumple que $v_{t, x} : [0, t] \to \mathbb{R}$ es continua, y el teorema fundamental del cálculo por lo tanto prueban que para todo $t \in [0, T]$, $x \in \mathbb{R}^d$ se cumple que
+	\begin{align}
+		u(t, x) & = \mathbb{E}[u(t, x + \sqrt{2\rho} W_{t-t})] = v_{t, x}(t) = v_{t, x}(0) + \int_0^t (v_{t, x})'(s) \mathrm{d}s \notag \\
+		& = \mathbb{E}[u(0, x + \sqrt{2\rho} W_t)] + \int_0^t \mathbb{E}[f(s, x + \sqrt{2\rho} W_{t-s})] \mathrm{d}s. \label{eq:17.52}
+	\end{align}
+	El teorema de Fubini y el hecho de que $u$ y $f$ crecen a lo más polinomialmente por lo tanto establecen~\eqref{eq:17.40}. La demostración de la Proposición~\ref{prop:17.3.6} queda así completa. \qed
+\end{proof}
+
+\begin{thmbox}
+	\textbf{Corolario 17.3.7.}
+	\label{cor:17.3.7}
+	Sean $d \in \mathbb{N}$, $T, \rho \in (0, \infty)$, $\varrho = \sqrt{2\rho T}$, $a \in \mathbb{R}$, $b \in (a, \infty)$, sea $\phi : \mathbb{R}^d \to \mathbb{R}$ una función, sea $u \in C^{1, 2}([0, T] \times \mathbb{R}^d, \mathbb{R})$ con derivadas parciales que crecen a lo más polinomialmente, supóngase para todo $t \in [0, T]$, $x \in \mathbb{R}^d$ que $u(0, x) = \phi(x)$ y
+	\begin{equation}
+		\label{eq:17.53}
+		\left( \frac{\partial u}{\partial t} \right)(t, x) = \rho (\Delta_x u)(t, x),
+	\end{equation}
+	sea $(\Omega, \mathcal{F}, \mathbb{P})$ un espacio de probabilidad, y sea $W : \Omega \to \mathbb{R}^d$ una variable aleatoria normal estándar. Entonces
+	\begin{enumerate}
+		\item[(i)] se cumple que $\phi : \mathbb{R}^d \to \mathbb{R}$ es dos veces continuamente diferenciable con derivadas parciales que crecen a lo más polinomialmente y
+		\item[(ii)] se cumple para todo $x \in \mathbb{R}^d$ que $u(T, x) = \mathbb{E}[\phi(\varrho W + x)]$.
+	\end{enumerate}
+\end{thmbox}
+
+\begin{proof}[Demostración del Corolario~\ref{cor:17.3.7}]
+	Observe que la suposición de que $u \in C^{1, 2}([0, T] \times \mathbb{R}^d, \mathbb{R})$ tiene derivadas parciales que crecen a lo más polinomialmente y el hecho de que para todo $x \in \mathbb{R}^d$ se cumple que $\phi(x) = u(0, x)$ implican el ítem (i). Además, note que la Proposición~\ref{prop:17.3.6} prueba el ítem (ii). La demostración del Corolario~\ref{cor:17.3.7} queda así completa. \qed
+\end{proof}
+
+\begin{defbox}
+	\textbf{Definición 17.3.8 (Convoluciones continuas).}
+	\label{def:17.3.8}
+	Sean $d \in \mathbb{N}$ y sean $f : \mathbb{R}^d \to \mathbb{R}$ y $g : \mathbb{R}^d \to \mathbb{R}$ $\mathcal{B}(\mathbb{R}^d)/\mathcal{B}(\mathbb{R})$-medibles. Entonces denotamos por
+	\begin{equation}
+		\label{eq:17.54}
+		f \circledast g : \left\{ x \in \mathbb{R}^d : \min\left( \int_{\mathbb{R}^d} \max\{0, f(x - y) g(y)\} \mathrm{d}y, -\int_{\mathbb{R}^d} \min\{0, f(x - y) g(y)\} \mathrm{d}y \right) < \infty \right\} \to [-\infty, \infty]
+	\end{equation}
+	la función que satisface para todo $x \in \mathbb{R}^d$ con
+	\begin{equation}
+		\label{eq:17.55}
+		\min\left( \int_{\mathbb{R}^d} \max\{0, f(x - y) g(y)\} \mathrm{d}y, -\int_{\mathbb{R}^d} \min\{0, f(x - y) g(y)\} \mathrm{d}y \right) < \infty
+	\end{equation}
+	que
+	\begin{equation}
+		\label{eq:17.56}
+		(f \circledast g)(x) = \int_{\mathbb{R}^d} f(x - y) g(y) \mathrm{d}y.
+	\end{equation}
+\end{defbox}
+
+\begin{thmbox}
+	\textbf{Ejercicio 17.3.1.}
+	\label{ejer:17.3.1}
+	Sean $d \in \mathbb{N}$, $T \in (0, \infty)$, para cada $\sigma \in (0, \infty)$ sea $\gamma_\sigma : \mathbb{R}^d \to \mathbb{R}$ que satisface para todo $x \in \mathbb{R}^d$ que
+	\begin{equation}
+		\label{eq:17.57}
+		\gamma_\sigma(x) = (2\pi\sigma^2)^{-d/2} \exp\left( -\frac{\|x\|_2^2}{2\sigma^2} \right),
+	\end{equation}
+	y para cada $\rho \in (0, \infty)$, $\phi \in C^2(\mathbb{R}^d, \mathbb{R})$ con $\sup_{x \in \mathbb{R}^d} [\sum_{i, j=1}^d (|\phi(x)| + |(\frac{\partial}{\partial x_i} \phi)(x)| + |(\frac{\partial^2}{\partial x_i \partial x_j} \phi)(x)|)] < \infty$ sea $u_{\rho, \phi} : [0, T] \times \mathbb{R}^d \to \mathbb{R}$ que satisface para todo $t \in (0, T]$, $x \in \mathbb{R}^d$ que
+	\begin{equation}
+		\label{eq:17.58}
+		u_{\rho, \phi}(0, x) = \phi(x) \qquad \text{y} \qquad u_{\rho, \phi}(t, x) = (\phi \circledast \gamma_{\sqrt{2t\rho}})(x)
+	\end{equation}
+	(cf. Definiciones~\ref{def:3.3.4} y~\ref{def:17.3.8}). Pruebe o refute el siguiente enunciado: Para todo $\rho \in (0, \infty)$, $\phi \in C^2(\mathbb{R}^d, \mathbb{R})$ con $\sup_{x \in \mathbb{R}^d} [\sum_{i, j=1}^d (|\phi(x)| + |(\frac{\partial}{\partial x_i} \phi)(x)| + |(\frac{\partial^2}{\partial x_i \partial x_j} \phi)(x)|)] < \infty$ se cumple para todo $t \in (0, T)$, $x \in \mathbb{R}^d$ que $u_{\rho, \phi} \in C^{1, 2}([0, T] \times \mathbb{R}^d, \mathbb{R})$ y
+	\begin{equation}
+		\label{eq:17.59}
+		\left( \frac{\partial u_{\rho, \phi}}{\partial t} \right)(t, x) = \rho (\Delta_x u_{\rho, \phi})(t, x).
+	\end{equation}
+\end{thmbox}
+
+\begin{thmbox}
+	\textbf{Ejercicio 17.3.2.}
+	\label{ejer:17.3.2}
+	Pruebe o refute el siguiente enunciado: Para todo $x \in \mathbb{R}$ se cumple que
+	\begin{equation}
+		\label{eq:17.60}
+		e^{-x^2/2} = \frac{1}{\sqrt{2\pi}} \left( \int_{\mathbb{R}} e^{-t^2/2} e^{-ixt} \mathrm{d}t \right).
+	\end{equation}
+\end{thmbox}
+
+\begin{thmbox}
+	\textbf{Ejercicio 17.3.3.}
+	\label{ejer:17.3.3}
+	Sean $d \in \mathbb{N}$, $T \in (0, \infty)$, para cada $\sigma \in (0, \infty)$ sea $\gamma_\sigma : \mathbb{R}^d \to \mathbb{R}$ que satisface para todo $x \in \mathbb{R}^d$ que
+	\begin{equation}
+		\label{eq:17.61}
+		\gamma_\sigma(x) = (2\pi\sigma^2)^{-d/2} \exp\left( -\frac{\|x\|_2^2}{2\sigma^2} \right),
+	\end{equation}
+	para cada $\phi \in C^2(\mathbb{R}^d, \mathbb{R})$ con $\sup_{x \in \mathbb{R}^d} [\sum_{i, j=1}^d (|\phi(x)| + |(\frac{\partial}{\partial x_i} \phi)(x)| + |(\frac{\partial^2}{\partial x_i \partial x_j} \phi)(x)|)] < \infty$ sea $u_\phi : [0, T] \times \mathbb{R}^d \to \mathbb{R}$ que satisface para todo $t \in (0, T]$, $x \in \mathbb{R}^d$ que
+	\begin{equation}
+		\label{eq:17.62}
+		u_\phi(0, x) = \phi(x) \qquad \text{y} \qquad u_\phi(t, x) = (\phi \circledast \gamma_{\sqrt{2t}})(x),
+	\end{equation}
+	y para cada $i = (i_1, \ldots, i_d) \in \mathbb{N}^d$ sea $\psi_i : \mathbb{R}^d \to \mathbb{R}$ que satisface para todo $x = (x_1, \ldots, x_d) \in \mathbb{R}^d$ que
+	\begin{equation}
+		\label{eq:17.63}
+		\psi_i(x) = 2^{d/2} \left( \prod_{k=1}^d \sin(i_k \pi x_k) \right)
+	\end{equation}
+	(cf. Definiciones~\ref{def:3.3.4} y~\ref{def:17.3.8}). Pruebe o refute el siguiente enunciado: Para todo $i = (i_1, \ldots, i_d) \in \mathbb{N}^d$, $t \in [0, T]$, $x \in \mathbb{R}^d$ se cumple que
+	\begin{equation}
+		\label{eq:17.64}
+		u_{\psi_i}(t, x) = \exp\left( -\pi^2 \left( \sum_{k=1}^d |i_k|^2 \right) t \right) \psi_i(x).
+	\end{equation}
+\end{thmbox}
+
+\begin{thmbox}
+	\textbf{Ejercicio 17.3.4.}
+	\label{ejer:17.3.4}
+	Sean $d \in \mathbb{N}$, $T \in (0, \infty)$, para cada $\sigma \in (0, \infty)$ sea $\gamma_\sigma : \mathbb{R}^d \to \mathbb{R}$ que satisface para todo $x \in \mathbb{R}^d$ que
+	\begin{equation}
+		\label{eq:17.65}
+		\gamma_\sigma(x) = (2\pi\sigma^2)^{-d/2} \exp\left( -\frac{\|x\|_2^2}{2\sigma^2} \right),
+	\end{equation}
+	y para cada $i = (i_1, \ldots, i_d) \in \mathbb{N}^d$ sea $\psi_i : \mathbb{R}^d \to \mathbb{R}$ que satisface para todo $x = (x_1, \ldots, x_d) \in \mathbb{R}^d$ que
+	\begin{equation}
+		\label{eq:17.66}
+		\psi_i(x) = 2^{d/2} \left( \prod_{k=1}^d \sin(i_k \pi x_k) \right)
+	\end{equation}
+	(cf. Definición~\ref{def:3.3.4}). Pruebe o refute el siguiente enunciado: Para todo $i = (i_1, \ldots, i_d) \in \mathbb{N}^d$, $s \in [0, T]$, $y \in \mathbb{R}^d$ y toda función $u \in C^{1, 2}([0, T] \times \mathbb{R}^d, \mathbb{R})$ con derivadas parciales que crecen a lo más polinomialmente que satisface para todo $t \in (0, T)$, $x \in \mathbb{R}^d$ que $u(0, x) = \psi_i(x)$ y
+	\begin{equation}
+		\label{eq:17.67}
+		\left( \frac{\partial u}{\partial t} \right)(t, x) = (\Delta_x u)(t, x)
+	\end{equation}
+	se cumple que
+	\begin{equation}
+		\label{eq:17.68}
+		u(s, y) = \exp\left( -\pi^2 \left( \sum_{k=1}^d |i_k|^2 \right) s \right) \psi_i(y).
+	\end{equation}
+\end{thmbox}
+
+% ==============================================================================
+\section{Reformulación de problemas de EDP como problemas de optimización estocástica}
+\label{sec:17.4}
+% ==============================================================================
+
+La demostración del siguiente resultado, la Proposición~\ref{prop:17.4.1} a continuación, se basa en una aplicación de la Proposición~\ref{prop:17.2.1} y la Proposición~\ref{prop:17.3.6}. Un resultado más general que la Proposición~\ref{prop:17.4.1} con una demostración detallada se puede encontrar, por ejemplo, en Beck et al. [18, Proposición 2.7].
+
+\begin{thmbox}
+	\textbf{Proposición 17.4.1.}
+	\label{prop:17.4.1}
+	Sean $d \in \mathbb{N}$, $T, \rho \in (0, \infty)$, $\varrho = \sqrt{2\rho T}$, $a \in \mathbb{R}$, $b \in (a, \infty)$, sea $\phi : \mathbb{R}^d \to \mathbb{R}$ una función, sea $u \in C^{1, 2}([0, T] \times \mathbb{R}^d, \mathbb{R})$ con derivadas parciales que crecen a lo más polinomialmente, supóngase para todo $t \in [0, T]$, $x \in \mathbb{R}^d$ que $u(0, x) = \phi(x)$ y
+	\begin{equation}
+		\label{eq:17.69}
+		\left( \frac{\partial u}{\partial t} \right)(t, x) = \rho (\Delta_x u)(t, x),
+	\end{equation}
+	sea $(\Omega, \mathcal{F}, \mathbb{P})$ un espacio de probabilidad, sea $W : \Omega \to \mathbb{R}^d$ una variable aleatoria normal estándar, sea $X : \Omega \to [a, b]^d$ una variable aleatoria uniformemente distribuida de forma continua, y supóngase que $W$ y $X$ son independientes. Entonces
+	\begin{enumerate}
+		\item[(i)] se cumple que $\phi : \mathbb{R}^d \to \mathbb{R}$ es dos veces continuamente diferenciable con derivadas parciales que crecen a lo más polinomialmente,
+		\item[(ii)] existe una única función continua $U : [a, b]^d \to \mathbb{R}$ tal que
+		\begin{equation}
+			\label{eq:17.70}
+			\mathbb{E}[|\phi(\varrho W + X) - U(X)|^2] = \inf_{v \in C([a, b]^d, \mathbb{R})} \mathbb{E}[|\phi(\varrho W + X) - v(X)|^2],
+		\end{equation}
+		y
+		\item[(iii)] se cumple para todo $x \in [a, b]^d$ que $U(x) = u(T, x)$.
+	\end{enumerate}
+\end{thmbox}
+
+\begin{proof}[Demostración de la Proposición~\ref{prop:17.4.1}]
+	En primer lugar, observe que~\eqref{eq:17.69}, la suposición de que $W$ es una variable aleatoria normal estándar, y el Corolario~\ref{cor:17.3.7} demuestran que para todo $x \in \mathbb{R}^d$ se cumple que $\phi : \mathbb{R}^d \to \mathbb{R}$ es dos veces continuamente diferenciable con derivadas parciales que crecen a lo más polinomialmente y
+	\begin{equation}
+		\label{eq:17.71}
+		u(T, x) = \mathbb{E}[u(0, \varrho W + x)] = \mathbb{E}[\phi(\varrho W + x)].
+	\end{equation}
+	Además, note que la suposición de que $W$ es una variable aleatoria normal estándar, el hecho de que $\phi$ es continua, y el hecho de que $\phi$ tiene derivadas parciales que crecen a lo más polinomialmente y es continua aseguran que
+	\begin{enumerate}
+		\item[(I)] se cumple que $[a, b]^d \times \Omega \ni (x, \omega) \mapsto \phi(\varrho W(\omega) + x) \in \mathbb{R}$ es $(\mathcal{B}([a, b]^d) \otimes \mathcal{F})/\mathcal{B}(\mathbb{R})$-medible y
+		\item[(II)] se cumple para todo $x \in [a, b]^d$ que $\mathbb{E}[|\phi(\varrho W + x)|^2] < \infty$.
+	\end{enumerate}
+	La Proposición~\ref{prop:17.2.1} y~\eqref{eq:17.71} por lo tanto aseguran que
+	\begin{enumerate}
+		\item[(A)] existe una única función continua $U : [a, b]^d \to \mathbb{R}$ que satisface que
+		\begin{equation}
+			\label{eq:17.72}
+			\int_{[a, b]^d} \mathbb{E}[|\phi(\varrho W + x) - U(x)|^2] \mathrm{d}x = \inf_{v \in C([a, b]^d, \mathbb{R})} \left( \int_{[a, b]^d} \mathbb{E}[|\phi(\varrho W + x) - v(x)|^2] \mathrm{d}x \right)
+		\end{equation}
+		y
+		\item[(B)] se cumple para todo $x \in [a, b]^d$ que $U(x) = u(T, x)$.
+	\end{enumerate}
+	Además, observe que la suposición de que $W$ y $X$ son independientes, el ítem (I), y la suposición de que $X$ está uniformemente distribuida de forma continua en $[a, b]^d$ muestran que para todo $v \in C([a, b]^d, \mathbb{R})$ se cumple que
+	\begin{equation}
+		\label{eq:17.73}
+		\mathbb{E}[|\phi(\varrho W + X) - v(X)|^2] = \frac{1}{(b - a)^d} \int_{[a, b]^d} \mathbb{E}[|\phi(\varrho W + x) - v(x)|^2] \mathrm{d}x.
+	\end{equation}
+	Combinando esto con el ítem (A) se establece el ítem (ii). Note que los ítems (A) y (B) y~\eqref{eq:17.73} implican el ítem (iii). La demostración de la Proposición~\ref{prop:17.4.1} queda así completa. \qed
+\end{proof}
+
+Mientras que la Proposición~\ref{prop:17.4.1} anterior reformula las soluciones de la EDP en~\eqref{eq:17.69} en un punto particular en el tiempo como las soluciones de un problema de optimización estocástica, también podemos derivar de esto un corolario que muestra que las soluciones de la EDP a lo largo de todo un intervalo de tiempo son similarmente las soluciones de un problema de optimización estocástica.
+
+\begin{thmbox}
+	\textbf{Corolario 17.4.2.}
+	\label{cor:17.4.2}
+	Sean $d \in \mathbb{N}$, $T, \rho \in (0, \infty)$, $\varrho = \sqrt{2\rho}$, $a \in \mathbb{R}$, $b \in (a, \infty)$, sea $\phi : \mathbb{R}^d \to \mathbb{R}$ una función, sea $u \in C^{1, 2}([0, T] \times \mathbb{R}^d, \mathbb{R})$ una función con derivadas parciales que crecen a lo más polinomialmente que satisface para todo $t \in [0, T]$, $x \in \mathbb{R}^d$ que $u(0, x) = \phi(x)$ y
+	\begin{equation}
+		\label{eq:17.74}
+		\left( \frac{\partial u}{\partial t} \right)(t, x) = \rho (\Delta_x u)(t, x),
+	\end{equation}
+	sea $(\Omega, \mathcal{F}, \mathbb{P})$ un espacio de probabilidad, sea $W : \Omega \to \mathbb{R}^d$ una variable aleatoria normal estándar, sea $\tau : \Omega \to [0, T]$ una variable aleatoria uniformemente distribuida de forma continua, sea $X : \Omega \to [a, b]^d$ una variable aleatoria uniformemente distribuida de forma continua, y supóngase que $W$, $\tau$ y $X$ son independientes. Entonces
+	\begin{enumerate}
+		\item[(i)] existe una única $U \in C([0, T] \times [a, b]^d, \mathbb{R})$ que satisface que
+		\begin{equation}
+			\label{eq:17.75}
+			\mathbb{E}[|\phi(\varrho \sqrt{\tau} W + X) - U(\tau, X)|^2] = \inf_{v \in C([0, T] \times [a, b]^d, \mathbb{R})} \mathbb{E}[|\phi(\varrho \sqrt{\tau} W + X) - v(\tau, X)|^2]
+		\end{equation}
+		y
+		\item[(ii)] se cumple para todo $t \in [0, T]$, $x \in [a, b]^d$ que $U(t, x) = u(t, x)$.
+	\end{enumerate}
+\end{thmbox}
+
+\begin{proof}[Demostración del Corolario~\ref{cor:17.4.2}]
+	A lo largo de esta demostración, sea $F : C([0, T] \times [a, b]^d, \mathbb{R}) \to [0, \infty]$ que satisface para todo $v \in C([0, T] \times [a, b]^d, \mathbb{R})$ que
+	\begin{equation}
+		\label{eq:17.76}
+		F(v) = \mathbb{E}[|\phi(\varrho \sqrt{\tau} W + X) - v(\tau, X)|^2].
+	\end{equation}
+	Observe que la Proposición~\ref{prop:17.4.1} prueba que para todo $v \in C([0, T] \times [a, b]^d, \mathbb{R})$, $s \in [0, T]$ se cumple que
+	\begin{equation}
+		\label{eq:17.77}
+		\mathbb{E}[|\phi(\varrho \sqrt{s} W + X) - v(s, X)|^2] \geq \mathbb{E}[|\phi(\varrho \sqrt{s} W + X) - u(s, X)|^2].
+	\end{equation}
+	Además, note que la suposición de que $W$, $\tau$ y $X$ son independientes, la suposición de que $\tau : \Omega \to [0, T]$ está uniformemente distribuida de forma continua, y el teorema de Fubini demuestran que para todo $v \in C([0, T] \times [a, b]^d, \mathbb{R})$ se cumple que
+	\begin{equation}
+		\label{eq:17.78}
+		F(v) = \mathbb{E}[|\phi(\varrho \sqrt{\tau} W + X) - v(\tau, X)|^2] = \int_{[0, T]} \mathbb{E}[|\phi(\varrho \sqrt{s} W + X) - v(s, X)|^2] \mathrm{d}s.
+	\end{equation}
+	Esto y~\eqref{eq:17.77} aseguran que para todo $v \in C([0, T] \times [a, b]^d, \mathbb{R})$ se cumple que
+	\begin{equation}
+		\label{eq:17.79}
+		F(v) \geq \int_{[0, T]} \mathbb{E}[|\phi(\varrho \sqrt{s} W + X) - u(s, X)|] \mathrm{d}s.
+	\end{equation}
+	Combinando esto con~\eqref{eq:17.78} se muestra que para todo $v \in C([0, T] \times [a, b]^d, \mathbb{R})$ se cumple que $F(v) \geq F(u)$. Por lo tanto, obtenemos que
+	\begin{equation}
+		\label{eq:17.80}
+		F(u) = \inf_{v \in C([0, T] \times [a, b]^d, \mathbb{R})} F(v).
+	\end{equation}
+	Esto y~\eqref{eq:17.78} establecen que para todo $U \in C([0, T] \times [a, b]^d, \mathbb{R})$ con
+	\begin{equation}
+		\label{eq:17.81}
+		F(U) = \inf_{v \in C([0, T] \times [a, b]^d, \mathbb{R})} F(v)
+	\end{equation}
+	se cumple que
+	\begin{equation}
+		\label{eq:17.82}
+		\int_{[0, T]} \mathbb{E}[|\phi(\varrho \sqrt{s} W + X) - U(s, X)|] \mathrm{d}s = \int_{[0, T]} \mathbb{E}[|\phi(\varrho \sqrt{s} W + X) - u(s, X)|] \mathrm{d}s.
+	\end{equation}
+	Combinando esto con~\eqref{eq:17.77} se implica que para todo $U \in C([0, T] \times [a, b]^d, \mathbb{R})$ con $F(U) = \inf_{v \in C([0, T] \times [a, b]^d, \mathbb{R})} F(v)$ existe $A \subseteq [0, T]$ con $\int_A 1 \mathrm{d}x = T$ tal que para todo $s \in A$ se cumple que
+	\begin{equation}
+		\label{eq:17.83}
+		\mathbb{E}[|\phi(\varrho \sqrt{s} W + X) - U(s, X)|^2] = \mathbb{E}[|\phi(\varrho \sqrt{s} W + X) - u(s, X)|^2].
+	\end{equation}
+	La Proposición~\ref{prop:17.4.1} por lo tanto demuestra que para todo $U \in C([0, T] \times [a, b]^d, \mathbb{R})$ con $F(U) = \inf_{v \in C([0, T] \times [a, b]^d, \mathbb{R})} F(v)$ existe $A \subseteq [0, T]$ con $\int_A 1 \mathrm{d}x = T$ tal que para todo $s \in A$ se cumple que $U(s) = u(s)$. El hecho de que $u \in C([0, T] \times [a, b]^d, \mathbb{R})$ por lo tanto prueba que para todo $U \in C([0, T] \times [a, b]^d, \mathbb{R})$ con $F(U) = \inf_{v \in C([0, T] \times [a, b]^d, \mathbb{R})} F(v)$ se cumple que $U = u$. Combinando esto con~\eqref{eq:17.80} se establecen los ítems (i) y (ii). La demostración del Corolario~\ref{cor:17.4.2} queda así completa. \qed
+\end{proof}
+
+% ==============================================================================
+\section{Derivación de DKMs}
+\label{sec:17.5}
+% ==============================================================================
+
+En esta sección presentamos en el caso especial de la ecuación de calor una derivación aproximada de los DKMs introducidos en Beck et al. [19]. Esta derivación procederá a lo largo de los pasos análogos a la derivación de PINNs y DGMs en la Sección~\ref{sec:16.2}. En primer lugar, emplearemos la Proposición~\ref{prop:17.4.1} para reformular el problema de EDP bajo consideración como un problema de optimización estocástica de dimensión infinita; en segundo lugar, emplearemos RNA para reducir el problema de optimización estocástica de dimensión infinita a un problema de optimización estocástica de dimensión finita; y en tercer lugar, apuntaremos a resolver aproximadamente este problema de optimización estocástica de dimensión finita por medio de métodos de optimización de tipo SGD. Comenzamos introduciendo el planteamiento del problema. Sean $d \in \mathbb{N}$, $T, \rho \in (0, \infty)$, $a \in \mathbb{R}$, $b \in (a, \infty)$, sea $\phi : \mathbb{R}^d \to \mathbb{R}$ una función, sea $u \in C^{1, 2}([0, T] \times \mathbb{R}^d, \mathbb{R})$ con derivadas parciales que crecen a lo más polinomialmente, y supóngase para todo $t \in [0, T]$, $x \in \mathbb{R}^d$ que $u(0, x) = \phi(x)$ y
+\begin{equation}
+	\label{eq:17.84}
+	\left( \frac{\partial u}{\partial t} \right)(t, x) = \rho (\Delta_x u)(t, x).
+\end{equation}
+En el marco descrito en la oración anterior, pensamos en $u$ como la solución desconocida de la EDP. El objetivo de esta derivación es desarrollar métodos de aprendizaje profundo que apunten a aproximar la solución desconocida de la EDP $u(T, \cdot)|_{[a, b]^d} : [a, b]^d \to \mathbb{R}$ en el tiempo $T$ restringida a $[a, b]^d$.
+
+En el primer paso, empleamos la Proposición~\ref{prop:17.4.1} para reformular la función objetivo desconocida $u(T, \cdot)|_{[a, b]^d} : [a, b]^d \to \mathbb{R}$ como la solución de un problema de optimización. Para esto, sea $\varrho = \sqrt{2\rho T}$, sea $(\Omega, \mathcal{F}, \mathbb{P})$ un espacio de probabilidad, sea $W : \Omega \to \mathbb{R}^d$ una variable aleatoria normalmente distribuida estándar, sea $X : \Omega \to [a, b]^d$ una variable aleatoria uniformemente distribuida de forma continua, supóngase que $W$ y $X$ son independientes, y sea $L : C([a, b]^d, \mathbb{R}) \to [0, \infty]$ que satisface para todo $v \in C([a, b]^d, \mathbb{R})$ que
+\begin{equation}
+	\label{eq:17.85}
+	L(v) = \mathbb{E}[|\phi(\varrho W + X) - v(X)|^2].
+\end{equation}
+La Proposición~\ref{prop:17.4.1} entonces asegura que la función objetivo desconocida $u(T, \cdot)|_{[a, b]^d} : [a, b]^d \to \mathbb{R}$ es el único minimizador global de la función $L : C([a, b]^d, \mathbb{R}) \to [0, \infty]$. Minimizar $L$ sin embargo aún no es susceptible de cálculos numéricos.
+
+En el segundo paso, por lo tanto reducimos este problema de optimización estocástica de dimensión infinita a un problema de optimización estocástica de dimensión finita que involucra RNA. Específicamente, sea $a : \mathbb{R} \to \mathbb{R}$ diferenciable, sean $h \in \mathbb{N}$, $l_1, l_2, \ldots, l_h, \mathfrak{d} \in \mathbb{N}$ que satisfacen $\mathfrak{d} = l_1(d + 1) + [\sum_{k=2}^h l_k(l_{k-1} + 1)] + l_h + 1$, y sea $\mathfrak{L} : \mathbb{R}^{\mathfrak{d}} \to [0, \infty)$ que satisface para todo $\theta \in \mathbb{R}^{\mathfrak{d}}$ que
+\begin{equation}
+	\label{eq:17.86}
+	\mathfrak{L}(\theta) = L\left( \mathcal{N}_{\mathfrak{M}_{a, l_1}, \mathfrak{M}_{a, l_2}, \ldots, \mathfrak{M}_{a, l_h}, \mathrm{id}_{\mathbb{R}}}^{\theta, d}|_{[a, b]^d} \right) = \mathbb{E}\left[ \left| \phi(\varrho W + X) - \mathcal{N}_{\mathfrak{M}_{a, l_1}, \mathfrak{M}_{a, l_2}, \ldots, \mathfrak{M}_{a, l_h}, \mathrm{id}_{\mathbb{R}}}^{\theta, d}(X) \right|^2 \right]
+\end{equation}
+(cf. Definiciones~\ref{def:1.1.3} y~\ref{def:1.2.1}). Ahora podemos calcular un minimizador aproximado de la función $\mathfrak{L}$ calculando un minimizador aproximado $\vartheta \in \mathbb{R}^{\mathfrak{d}}$ de la función $\mathfrak{L}$ y empleando la realización $(\mathcal{N}_{\mathfrak{M}_{a, l_1}, \mathfrak{M}_{a, l_2}, \ldots, \mathfrak{M}_{a, l_h}, \mathrm{id}_{\mathbb{R}}}^{\vartheta, d})|_{[a, b]^d} \in C([a, b]^d, \mathbb{R})$ de la RNA asociada a este minimizador aproximado restringida a $[a, b]^d$ como un minimizador aproximado de $L$.
+
+En el tercer paso, usamos métodos de tipo SGD para calcular tal minimizador aproximado de $\mathfrak{L}$. Ahora esbozamos esto en el caso del método de optimización SGD puro y simple (cf. Definición~\ref{def:7.2.1}). Sean $\xi \in \mathbb{R}^{\mathfrak{d}}$, $J \in \mathbb{N}$, $(\gamma_n)_{n \in \mathbb{N}} \subseteq [0, \infty)$, para cada $n \in \mathbb{N}$, $j \in \{1, 2, \ldots, J\}$ sean $W_{n, j} : \Omega \to \mathbb{R}^d$ variables aleatorias normalmente distribuidas estándar y sean $X_{n, j} : \Omega \to [a, b]^d$ variables aleatorias uniformemente distribuidas de forma continua, sea $l : \mathbb{R}^{\mathfrak{d}} \times [0, T] \times \mathbb{R}^d \to \mathbb{R}$ que satisface para todo $\theta \in \mathbb{R}^{\mathfrak{d}}$, $w \in \mathbb{R}^d$, $x \in [a, b]^d$ que
+\begin{equation}
+	\label{eq:17.87}
+	l(\theta, w, x) = \left| \phi(\varrho w + x) - \mathcal{N}_{\mathfrak{M}_{a, l_1}, \mathfrak{M}_{a, l_2}, \ldots, \mathfrak{M}_{a, l_h}, \mathrm{id}_{\mathbb{R}}}^{\theta, d}(x) \right|^2,
+\end{equation}
+y sea $\Theta = (\Theta_n)_{n \in \mathbb{N}_0} : \mathbb{N}_0 \times \Omega \to \mathbb{R}^{\mathfrak{d}}$ que satisface para todo $n \in \mathbb{N}$ que
+\begin{equation}
+	\label{eq:17.88}
+	\Theta_0 = \xi \qquad \text{y} \qquad \Theta_n = \Theta_{n-1} - \gamma_n \left( \frac{1}{J} \sum_{j=1}^J (\nabla_{\theta} l)(\Theta_{n-1}, W_{n, j}, X_{n, j}) \right).
+\end{equation}
+Finalmente, la idea de los DKMs es considerar para $n \in \mathbb{N}$ suficientemente grande la función de realización $\mathcal{N}_{\mathfrak{M}_{a, l_1}, \mathfrak{M}_{a, l_2}, \ldots, \mathfrak{M}_{a, l_h}, \mathrm{id}_{\mathbb{R}}}^{\Theta_n, d}$ como una aproximación
+\begin{equation}
+	\label{eq:17.89}
+	\left( \mathcal{N}_{\mathfrak{M}_{a, l_1}, \mathfrak{M}_{a, l_2}, \ldots, \mathfrak{M}_{a, l_h}, \mathrm{id}_{\mathbb{R}}}^{\Theta_n, d} \right)|_{[a, b]^d} \approx u(T, \cdot)|_{[a, b]^d}
+\end{equation}
+de la solución desconocida $u$ de la EDP en~\eqref{eq:17.84} en el tiempo $T$ restringida a $[a, b]^d$.
+
+Una implementación en el caso de una ecuación de calor bidimensional de los DKMs derivados anteriormente que emplea el método de optimización Adam SGD más sofisticado en lugar del método de optimización SGD se puede encontrar en la siguiente sección.
+
+% ==============================================================================
+\section{Implementación de DKMs}
+\label{sec:17.6}
+% ==============================================================================
+
+En el Código Fuente 17.2 a continuación presentamos una implementación simple de un DKM, como se explicó en la Sección~\ref{sec:17.5} anterior, para encontrar una aproximación de una solución $u \in C^{1, 2}([0, 2] \times \mathbb{R}^2)$ de la ecuación de calor bidimensional
+\begin{equation}
+	\label{eq:17.90}
+	\left( \frac{\partial u}{\partial t} \right)(t, x) = (\Delta_x u)(t, x)
+\end{equation}
+con $u(0, x) = \cos(x_1) + \cos(x_2)$ para $t \in [0, 2]$, $x = (x_1, x_2) \in \mathbb{R}^2$. Esta implementación entrena una RNA feedforward totalmente conectada con 2 capas ocultas (con 50 neuronas en cada capa oculta) y usando la función de activación ReLU (cf. Sección~\ref{sec:1.2.3}). El entrenamiento usa lotes de tamaño 256 con cada lote consistente en 256 realizaciones elegidas aleatoriamente de la variable aleatoria $(\mathcal{T}, \mathcal{X})$, donde $\mathcal{T}$ es una variable aleatoria uniformemente distribuida de forma continua en $[0, 2]$ y donde $\mathcal{X}$ es una variable aleatoria uniformemente distribuida de forma continua en $[-5, 5]^2$. El entrenamiento se realiza utilizando el método de optimización Adam SGD (cf. Sección~\ref{sec:7.9}). Un gráfico de la aproximación resultante de la solución $u$ después de 3000 pasos de entrenamiento se muestra en la Figura~\ref{fig:17.2}.
+
+\begin{lstlisting}[caption={[code/kolmogorov.py]Una implementación simple en PyTorch del método de Kolmogorov profundo basado en el Corolario~\ref{cor:17.4.2}, que calcula una aproximación de la función $u \in C^{1,2}({[0, 2]} \times \mathbb{R}^2, \mathbb{R})$ que satisface la ecuación de calor con condición inicial $u(0, x) = \cos(x_1) + \cos(x_2)$.}, label={lst:17.2}]
+	import torch
+	import matplotlib.pyplot as plt
+	
+	# Usar la GPU si está disponible
+	dev = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+	
+	# Calcula una aproximación de E[|phi(sqrt(2*rho*T) W + xi) -
+	# N(xi)|^2] con W una variable aleatoria normal estándar usando las filas
+	# de x como # realizaciones independientes de la variable aleatoria xi
+	def loss(N, rho, phi, t, x):
+	W = torch.randn_like(x).to(dev)
+	return (phi(torch.sqrt(2 * rho * t) * W + x) -
+	N(torch.cat((t, x), 1))).square().mean()
+	
+	d = 2  # la dimensión de entrada
+	a, b = -5.0, 5.0  # el dominio será [a,b]^d
+	T = 2.0  # el horizonte temporal
+	rho = 1.0  # la difusividad
+	
+	# Definir el valor inicial
+	def phi(x):
+	return x.cos().sum(axis=1, keepdim=True)
+	
+	# Definir una red neuronal con dos capas ocultas de 50 neuronas
+	# cada una usando activaciones ReLU
+	N = torch.nn.Sequential(
+	torch.nn.Linear(d+1, 50), torch.nn.ReLU(),
+	torch.nn.Linear(50, 50), torch.nn.ReLU(),
+	torch.nn.Linear(50, 1)
+	).to(dev)
+	
+	# Configurar los parámetros de entrenamiento y el algoritmo de optimización
+	steps = 3000
+	batch_size = 256
+	optimizer = torch.optim.Adam(N.parameters())
+	
+	# Entrenar la red
+	for step in range(steps):
+	# Generar muestras uniformemente distribuidas de [a,b]^d
+	x = (torch.rand(batch_size, d) * (b-a) + a).to(dev)
+	t = T * torch.rand(batch_size, 1).to(dev)
+	
+	optimizer.zero_grad()
+	# Calcular la pérdida
+	L = loss(N, rho, phi, t, x)
+	# Calcular los gradientes
+	L.backward()
+	# Aplicar cambios a los pesos y sesgos de N
+	optimizer.step()
+	
+	# Graficar el resultado en M+1 pasos de tiempo
+	M = 5
+	mesh = 128
+	
+	def toNumpy(t):
+	return t.detach().cpu().numpy().reshape((mesh, mesh))
+	
+	fig, axs = plt.subplots(2, 3, subplot_kw=dict(projection='3d'))
+	fig.set_size_inches(16, 10)
+	fig.set_dpi(300)
+	
+	for i in range(M+1):
+	x = torch.linspace(a, b, mesh)
+	y = torch.linspace(a, b, mesh)
+	x, y = torch.meshgrid(x, y, indexing='xy')
+	x = x.reshape((mesh*mesh, 1)).to(dev)
+	y = y.reshape((mesh*mesh, 1)).to(dev)
+	z = N(torch.cat((i*T/M*torch.ones(128*128, 1).to(dev), x, y), 1))
+	
+	axs[i//3, i%3].set_title(f"t = {i * T / M}")
+	axs[i//3, i%3].set_zlim(-2, 2)
+	axs[i//3, i%3].plot_surface(toNumpy(x), toNumpy(y), toNumpy(z), cmap='viridis')
+	
+	fig.savefig(f"../plots/kolmogorov.pdf", bbox_inches='tight')
+\end{lstlisting}
+
+\begin{figure}[htbp]
+	\centering
+	\includegraphics[width=0.9\linewidth]{Imagenes/17.2.png}
+	\caption[plots/kolmogorov.pdf]{Gráficos de las funciones $[-5, 5]^2 \ni x \mapsto U(t, x) \in \mathbb{R}$, donde $t \in \{0, 0.4, 0.8, 1.2, 1.6, 2\}$ y donde $U \in C([0, 2] \times \mathbb{R}^2, \mathbb{R})$ es una aproximación de la función $u \in C^{1,2}([0, 2] \times \mathbb{R}^2, \mathbb{R})$ que satisface para todo $t \in [0, 2]$, $x = (x_1, x_2) \in \mathbb{R}^2$ que $\frac{\partial u}{\partial t}(t, x) = (\Delta_x u)(t, x)$ y $u(0, x) = \cos(x_1) + \cos(x_2)$, calculada mediante el Código fuente~\ref{lst:17.2}.}
+	\label{fig:17.2}
+\end{figure}
+
+% ==============================================================================
+% FIN DEL CAPÍTULO 17
+% ==============================================================================

@@ -1,0 +1,354 @@
+% ==============================================================================
+\section{Resultados de aproximación de RNA para funciones unidimensionales}
+\label{sec:3.3}
+% ==============================================================================
+
+\subsection{Resultados constructivos de aproximación de RNA}
+\label{sec:3.3.1}
+
+\begin{thmbox}
+	\textbf{Proposición 3.3.1 (Aproximaciones de RNA mediante interpolaciones lineales).}
+	\label{prop:3.3.1}
+	Sean $K \in \mathbb{N}$, $L, a, \mathfrak{r}_0, \mathfrak{r}_1, \dots, \mathfrak{r}_K \in \mathbb{R}$, $b \in (a, \infty)$ que satisfacen para todo $k \in \{0, 1, \dots, K\}$ que $\mathfrak{r}_k = a + \frac{k(b - a)}{K}$, sea $f \colon [a, b] \to \mathbb{R}$ que satisface para todo $x, y \in [a, b]$ que
+	\begin{equation}
+		\label{eq:3.68}
+		|f(x) - f(y)| \leq L|x - y|,
+	\end{equation}
+	y sea $\mathbf{F} \in \mathcal{N}$ que satisface
+	\begin{equation}
+		\label{eq:3.69}
+		\mathbf{F} = \mathbf{A}_{1, f(\mathfrak{r}_0)} \bullet \left( \bigoplus_{k=0}^K \left( \left( \frac{K(f(\mathfrak{r}_{\min\{k+1, K\}}) - 2f(\mathfrak{r}_k) + f(\mathfrak{r}_{\max\{k-1, 0\}}))}{(b - a)} \right) \otimes (\mathbf{i}_1 \bullet \mathbf{A}_{1, -\mathfrak{r}_k}) \right) \right)
+	\end{equation}
+	(cf. Definiciones~\ref{def:1.3.1},~\ref{def:2.1.1},~\ref{def:2.3.1},~\ref{def:2.3.4},~\ref{def:2.4.10} y~\ref{def:3.2.1}). Entonces
+	\begin{enumerate}
+		\item[(i)] se cumple que $\mathcal{D}(\mathbf{F}) = (1, K+1, 1)$,
+		\item[(ii)] se cumple que $\mathcal{R}_{\mathfrak{r}}^{\mathcal{N}}(\mathbf{F}) = \mathcal{L}_{f(\mathfrak{r}_0), f(\mathfrak{r}_1), \dots, f(\mathfrak{r}_K)}^{\mathfrak{r}_0, \mathfrak{r}_1, \dots, \mathfrak{r}_K}$,
+		\item[(iii)] se cumple para todo $x, y \in \mathbb{R}$ que $|(\mathcal{R}_{\mathfrak{r}}^{\mathcal{N}}(\mathbf{F}))(x) - (\mathcal{R}_{\mathfrak{r}}^{\mathcal{N}}(\mathbf{F}))(y)| \leq L|x - y|$,
+		\item[(iv)] se cumple que $\sup_{x \in [a, b]} |(\mathcal{R}_{\mathfrak{r}}^{\mathcal{N}}(\mathbf{F}))(x) - f(x)| \leq L(b - a)K^{-1}$, y
+		\item[(v)] se cumple que $\mathcal{P}(\mathbf{F}) = 3K + 4$
+	\end{enumerate}
+	(cf. Definiciones~\ref{def:1.2.4},~\ref{def:1.3.4} y~\ref{def:3.1.5}).
+\end{thmbox}
+
+\begin{proof}[Demostración de la Proposición~\ref{prop:3.3.1}]
+	Observe que el hecho de que para todo $k \in \{0, 1, \dots, K\}$ se cumple que
+	\begin{equation}
+		\label{eq:3.70}
+		\mathfrak{r}_{\min\{k+1, K\}} - \mathfrak{r}_{\min\{k, K-1\}} = \mathfrak{r}_{\max\{k, 1\}} - \mathfrak{r}_{\max\{k-1, 0\}} = (b - a)K^{-1}
+	\end{equation}
+	prueba que para todo $k \in \{0, 1, \dots, K\}$ se cumple que
+	\begin{equation}
+		\label{eq:3.71}
+		\begin{aligned}
+			&\frac{(f(\mathfrak{r}_{\min\{k+1, K\}}) - f(\mathfrak{r}_k))}{(\mathfrak{r}_{\min\{k+1, K\}} - \mathfrak{r}_{\min\{k, K-1\}})} - \frac{(f(\mathfrak{r}_k) - f(\mathfrak{r}_{\max\{k-1, 0\}}))}{(\mathfrak{r}_{\max\{k, 1\}} - \mathfrak{r}_{\max\{k-1, 0\}})} \\
+			&= \frac{K(f(\mathfrak{r}_{\min\{k+1, K\}}) - 2f(\mathfrak{r}_k) + f(\mathfrak{r}_{\max\{k-1, 0\}}))}{(b - a)}
+		\end{aligned}
+	\end{equation}
+	Esto y la Proposición~\ref{prop:3.2.5} prueban los ítems (i), (ii) y (v). Note que el ítem (i) en el Corolario~\ref{cor:3.1.8}, el ítem (ii), y la suposición de que para todo $x, y \in [a, b]$ se cumple que
+	\begin{equation}
+		\label{eq:3.72}
+		|f(x) - f(y)| \leq L|x - y|
+	\end{equation}
+	establecen el ítem (iii). Observe que el ítem (ii), la suposición de que para todo $x, y \in [a, b]$ se cumple que
+	\begin{equation}
+		\label{eq:3.73}
+		|f(x) - f(y)| \leq L|x - y|,
+	\end{equation}
+	el ítem (ii) en el Corolario~\ref{cor:3.1.8}, y el hecho de que para todo $k \in \{1, 2, \dots, K\}$ se cumple que
+	\begin{equation}
+		\label{eq:3.74}
+		\mathfrak{r}_k - \mathfrak{r}_{k-1} = \frac{(b - a)}{K}
+	\end{equation}
+	implican que para todo $x \in [a, b]$ se cumple que
+	\begin{equation}
+		\label{eq:3.75}
+		|(\mathcal{R}_{\mathfrak{r}}^{\mathcal{N}}(\mathbf{F}))(x) - f(x)| \leq L \left( \max_{k \in \{1, 2, \dots, K\}} |\mathfrak{r}_k - \mathfrak{r}_{k-1}| \right) = \frac{L(b - a)}{K}.
+	\end{equation}
+	Esto prueba el ítem (iv). La demostración de la Proposición~\ref{prop:3.3.1} queda así completa.
+\end{proof}
+
+\begin{thmbox}
+	\textbf{Lema 3.3.2 (Aproximaciones mediante RNA con realizaciones constantes).}
+	\label{lem:3.3.2}
+	Sean $L, a \in \mathbb{R}$, $b \in [a, \infty)$, $\xi \in [a, b]$, sea $f \colon [a, b] \to \mathbb{R}$ que satisface para todo $x, y \in [a, b]$ que
+	\begin{equation}
+		\label{eq:3.76}
+		|f(x) - f(y)| \leq L|x - y|,
+	\end{equation}
+	y sea $\mathbf{F} \in \mathcal{N}$ que satisface
+	\begin{equation}
+		\label{eq:3.77}
+		\mathbf{F} = \mathbf{A}_{1, f(\xi)} \bullet (0 \oplus (\mathbf{i}_1 \bullet \mathbf{A}_{1, -\xi}))
+	\end{equation}
+	(cf. Definiciones~\ref{def:1.3.1},~\ref{def:2.1.1},~\ref{def:2.3.1},~\ref{def:2.3.4} y~\ref{def:3.2.1}). Entonces
+	\begin{enumerate}
+		\item[(i)] se cumple que $\mathcal{D}(\mathbf{F}) = (1, 1, 1)$,
+		\item[(ii)] se cumple que $\mathcal{R}_{\mathfrak{r}}^{\mathcal{N}}(\mathbf{F}) \in C(\mathbb{R}, \mathbb{R})$,
+		\item[(iii)] se cumple para todo $x \in \mathbb{R}$ que $(\mathcal{R}_{\mathfrak{r}}^{\mathcal{N}}(\mathbf{F}))(x) = f(\xi)$,
+		\item[(iv)] se cumple que $\sup_{x \in [a, b]} |(\mathcal{R}_{\mathfrak{r}}^{\mathcal{N}}(\mathbf{F}))(x) - f(x)| \leq L \max\{\xi - a, b - \xi\}$, y
+		\item[(v)] se cumple que $\mathcal{P}(\mathbf{F}) = 4$
+	\end{enumerate}
+	(cf. Definiciones~\ref{def:1.2.4} y~\ref{def:1.3.4}).
+\end{thmbox}
+
+\begin{proof}[Demostración del Lema~\ref{lem:3.3.2}]
+	Note que los ítems (i) y (ii) en el Lema~\ref{lem:2.3.3}, y los ítems (ii) y (iii) en el Lema~\ref{lem:3.2.4} establecen los ítems (i) y (ii). Observe que el ítem (iii) en el Lema~\ref{lem:2.3.3} y el ítem (iii) en el Lema~\ref{lem:2.3.5} demuestran que para todo $x \in \mathbb{R}$ se cumple que
+	\begin{equation}
+		\label{eq:3.78}
+		\begin{aligned}
+			(\mathcal{R}_{\mathfrak{r}}^{\mathcal{N}}(\mathbf{F}))(x) &= (\mathcal{R}_{\mathfrak{r}}^{\mathcal{N}}(0 \oplus (\mathbf{i}_1 \bullet \mathbf{A}_{1, -\xi})))(x) + f(\xi) \\
+			&= 0 \left( (\mathcal{R}_{\mathfrak{r}}^{\mathcal{N}}(\mathbf{i}_1 \bullet \mathbf{A}_{1, -\xi}))(x) \right) + f(\xi) = f(\xi)
+		\end{aligned}
+	\end{equation}
+	(cf. Definiciones~\ref{def:1.2.4} y~\ref{def:1.3.4}). Esto establece el ítem (iii). Note que~\eqref{eq:3.78}, el hecho de que $\xi \in [a, b]$, y la suposición de que para todo $x, y \in [a, b]$ se cumple que
+	\begin{equation}
+		\label{eq:3.79}
+		|f(x) - f(y)| \leq L|x - y|
+	\end{equation}
+	muestran que para todo $x \in [a, b]$ se cumple que
+	\begin{equation}
+		\label{eq:3.80}
+		|(\mathcal{R}_{\mathfrak{r}}^{\mathcal{N}}(\mathbf{F}))(x) - f(x)| = |f(\xi) - f(x)| \leq L|x - \xi| \leq L \max\{\xi - a, b - \xi\}.
+	\end{equation}
+	Esto prueba el ítem (iv). Observe que~\eqref{eq:1.84} y el ítem (i) aseguran que
+	\begin{equation}
+		\label{eq:3.81}
+		\mathcal{P}(\mathbf{F}) = 1(1+1) + 1(1+1) = 4.
+	\end{equation}
+	Esto establece el ítem (v). La demostración del Lema~\ref{lem:3.3.2} queda así completa.
+\end{proof}
+
+\begin{thmbox}
+	\textbf{Corolario 3.3.3 (Aproximaciones explícitas de RNA con tolerancias de error prescritas).}
+	\label{cor:3.3.3}
+	Sean $\epsilon \in (0, \infty)$, $L, a \in \mathbb{R}$, $b \in (a, \infty)$, $K \in \mathbb{N}_0 \cap \left[ \frac{L(b - a)}{\epsilon}, \frac{L(b - a)}{\epsilon} + 1 \right)$, $\mathfrak{r}_0, \mathfrak{r}_1, \dots, \mathfrak{r}_K \in \mathbb{R}$ que satisfacen para todo $k \in \{0, 1, \dots, K\}$ que $\mathfrak{r}_k = a + \frac{k(b - a)}{\max\{K, 1\}}$, sea $f \colon [a, b] \to \mathbb{R}$ que satisface para todo $x, y \in [a, b]$ que
+	\begin{equation}
+		\label{eq:3.82}
+		|f(x) - f(y)| \leq L|x - y|,
+	\end{equation}
+	y sea $\mathbf{F} \in \mathcal{N}$ que satisface
+	\begin{equation}
+		\label{eq:3.83}
+		\mathbf{F} = \mathbf{A}_{1, f(\mathfrak{r}_0)} \bullet \left( \bigoplus_{k=0}^K \left( \left( \frac{K(f(\mathfrak{r}_{\min\{k+1, K\}}) - 2f(\mathfrak{r}_k) + f(\mathfrak{r}_{\max\{k-1, 0\}}))}{(b - a)} \right) \otimes (\mathbf{i}_1 \bullet \mathbf{A}_{1, -\mathfrak{r}_k}) \right) \right)
+	\end{equation}
+	(cf. Definiciones~\ref{def:1.3.1},~\ref{def:2.1.1},~\ref{def:2.3.1},~\ref{def:2.3.4},~\ref{def:2.4.10} y~\ref{def:3.2.1}). Entonces
+	\begin{enumerate}
+		\item[(i)] se cumple que $\mathcal{D}(\mathbf{F}) = (1, K+1, 1)$,
+		\item[(ii)] se cumple que $\mathcal{R}_{\mathfrak{r}}^{\mathcal{N}}(\mathbf{F}) \in C(\mathbb{R}, \mathbb{R})$,
+		\item[(iii)] se cumple para todo $x, y \in \mathbb{R}$ que $|(\mathcal{R}_{\mathfrak{r}}^{\mathcal{N}}(\mathbf{F}))(x) - (\mathcal{R}_{\mathfrak{r}}^{\mathcal{N}}(\mathbf{F}))(y)| \leq L|x - y|$,
+		\item[(iv)] se cumple que $\sup_{x \in [a, b]} |(\mathcal{R}_{\mathfrak{r}}^{\mathcal{N}}(\mathbf{F}))(x) - f(x)| \leq \frac{L(b - a)}{\max\{K, 1\}} \leq \epsilon$, y
+		\item[(v)] se cumple que $\mathcal{P}(\mathbf{F}) = 3K + 4 \leq 3L(b - a)\epsilon^{-1} + 7$
+	\end{enumerate}
+	(cf. Definiciones~\ref{def:1.2.4},~\ref{def:1.3.1} y~\ref{def:1.3.4}).
+\end{thmbox}
+
+\begin{proof}[Demostración del Corolario~\ref{cor:3.3.3}]
+	Note que la suposición de que $K \in \mathbb{N}_0 \cap \left[ \frac{L(b - a)}{\epsilon}, \frac{L(b - a)}{\epsilon} + 1 \right)$ implica que
+	\begin{equation}
+		\label{eq:3.84}
+		\frac{L(b - a)}{\max\{K, 1\}} \leq \epsilon.
+	\end{equation}
+	Esto, los ítems (i), (iii) y (iv) en la Proposición~\ref{prop:3.3.1}, y los ítems (i), (ii), (iii) y (iv) en el Lema~\ref{lem:3.3.2} prueban los ítems (i), (ii), (iii) y (iv). Observe que el ítem (v) en la Proposición~\ref{prop:3.3.1}, el ítem (v) en el Lema~\ref{lem:3.3.2}, y el hecho de que
+	\begin{equation}
+		\label{eq:3.85}
+		K \leq 1 + \frac{L(b - a)}{\epsilon},
+	\end{equation}
+	demuestran que
+	\begin{equation}
+		\label{eq:3.86}
+		\mathcal{P}(\mathbf{F}) = 3K + 4 \leq \frac{3L(b - a)}{\epsilon} + 7.
+	\end{equation}
+	Esto establece el ítem (v). La demostración del Corolario~\ref{cor:3.3.3} queda así completa.
+\end{proof}
+
+\subsection{Tasas de convergencia para el error de aproximación}
+\label{sec:3.3.2}
+
+\begin{defbox}
+	\textbf{Definición 3.3.4 (Cuasi normas vectoriales).}
+	\label{def:3.3.4}
+	Sean $d \in \mathbb{N}$, $p \in (0, \infty]$, $\theta = (\theta_1, \dots, \theta_d) \in \mathbb{R}^d$. Entonces denotamos por $\|\theta\|_p \in \mathbb{R}$ al número real dado por
+	\begin{equation}
+		\label{eq:3.87}
+		\|\theta\|_p = \begin{cases}
+			\left[ \sum_{i=1}^d |\theta_i|^p \right]^{1/p} & \colon p \in (0, \infty) \\
+			\max_{i \in \{1, 2, \dots, d\}} |\theta_i| & \colon p = \infty.
+		\end{cases}
+	\end{equation}
+\end{defbox}
+
+\begin{thmbox}
+	\textbf{Corolario 3.3.5 (Aproximaciones implícitas unidimensionales de RNA con tolerancias de error prescritas y cotas explícitas de parámetros).}
+	\label{cor:3.3.5}
+	Sean $\epsilon \in (0, \infty)$, $L \in [0, \infty)$, $a \in \mathbb{R}$, $b \in [a, \infty)$ y sea $f \colon [a, b] \to \mathbb{R}$ que satisface para todo $x, y \in [a, b]$ que
+	\begin{equation}
+		\label{eq:3.88}
+		|f(x) - f(y)| \leq L|x - y|.
+	\end{equation}
+	Entonces existe $\mathbf{F} \in \mathcal{N}$ tal que
+	\begin{enumerate}
+		\item[(i)] se cumple que $\mathcal{R}_{\mathfrak{r}}^{\mathcal{N}}(\mathbf{F}) \in C(\mathbb{R}, \mathbb{R})$,
+		\item[(ii)] se cumple que $\mathcal{H}(\mathbf{F}) = 1$,
+		\item[(iii)] se cumple que $\mathbb{D}_1(\mathbf{F}) \leq L(b - a)\epsilon^{-1} + 2$,
+		\item[(iv)] se cumple para todo $x, y \in \mathbb{R}$ que $|(\mathcal{R}_{\mathfrak{r}}^{\mathcal{N}}(\mathbf{F}))(x) - (\mathcal{R}_{\mathfrak{r}}^{\mathcal{N}}(\mathbf{F}))(y)| \leq L|x - y|$,
+		\item[(v)] se cumple que $\sup_{x \in [a, b]} |(\mathcal{R}_{\mathfrak{r}}^{\mathcal{N}}(\mathbf{F}))(x) - f(x)| \leq \epsilon$,
+		\item[(vi)] se cumple que $\mathcal{P}(\mathbf{F}) = 3(\mathbb{D}_1(\mathbf{F})) + 1 \leq 3L(b - a)\epsilon^{-1} + 7$, y
+		\item[(vii)] se cumple que $\|\mathcal{T}(\mathbf{F})\|_\infty \leq \max\{1, |a|, |b|, 2L, |f(a)|\}$
+	\end{enumerate}
+	(cf. Definiciones~\ref{def:1.2.4},~\ref{def:1.3.1},~\ref{def:1.3.4},~\ref{def:1.3.6} y~\ref{def:3.3.4}).
+\end{thmbox}
+
+\begin{proof}[Demostración del Corolario~\ref{cor:3.3.5}]
+	A lo largo de esta demostración, supongamos sin pérdida de generalidad que $a < b$, sea $K \in \mathbb{N}_0 \cap \left[ \frac{L(b - a)}{\epsilon}, \frac{L(b - a)}{\epsilon} + 1 \right]$, $\mathfrak{r}_0, \mathfrak{r}_1, \dots, \mathfrak{r}_K \in [a, b]$, $c_0, c_1, \dots, c_K \in \mathbb{R}$ que satisfacen para todo $k \in \{0, 1, \dots, K\}$ que
+	\begin{equation}
+		\label{eq:3.89}
+		\mathfrak{r}_k = a + \frac{k(b - a)}{\max\{K, 1\}} \quad \text{y} \quad c_k = \frac{K(f(\mathfrak{r}_{\min\{k+1, K\}}) - 2f(\mathfrak{r}_k) + f(\mathfrak{r}_{\max\{k-1, 0\}}))}{(b - a)},
+	\end{equation}
+	y sea $\mathbf{F} \in \mathcal{N}$ que satisface
+	\begin{equation}
+		\label{eq:3.90}
+		\mathbf{F} = \mathbf{A}_{1, f(\mathfrak{r}_0)} \bullet \left( \bigoplus_{k=0}^K (c_k \otimes (\mathbf{i}_1 \bullet \mathbf{A}_{1, -\mathfrak{r}_k})) \right)
+	\end{equation}
+	(cf. Definiciones~\ref{def:1.3.1},~\ref{def:2.1.1},~\ref{def:2.3.1},~\ref{def:2.3.4},~\ref{def:2.4.10} y~\ref{def:3.2.1}). Note que el Corolario~\ref{cor:3.3.3} muestra que
+	\begin{itemize}
+		\item[(I)] se cumple que $\mathcal{D}(\mathbf{F}) = (1, K+1, 1)$,
+		\item[(II)] se cumple que $\mathcal{R}_{\mathfrak{r}}^{\mathcal{N}}(\mathbf{F}) \in C(\mathbb{R}, \mathbb{R})$,
+		\item[(III)] se cumple para todo $x, y \in \mathbb{R}$ que $|(\mathcal{R}_{\mathfrak{r}}^{\mathcal{N}}(\mathbf{F}))(x) - (\mathcal{R}_{\mathfrak{r}}^{\mathcal{N}}(\mathbf{F}))(y)| \leq L|x - y|$,
+		\item[(IV)] se cumple que $\sup_{x \in [a, b]} |(\mathcal{R}_{\mathfrak{r}}^{\mathcal{N}}(\mathbf{F}))(x) - f(x)| \leq \epsilon$, y
+		\item[(V)] se cumple que $\mathcal{P}(\mathbf{F}) = 3K + 4$
+	\end{itemize}
+	(cf. Definiciones~\ref{def:1.2.4} y~\ref{def:1.3.4}). Esto prueba los ítems (i), (iv) y (v). Observe que el ítem (I) y el hecho de que
+	\begin{equation}
+		\label{eq:3.91}
+		K \leq 1 + \frac{L(b - a)}{\epsilon}
+	\end{equation}
+	prueban los ítems (ii) y (iii). Note que el ítem (iii) y los ítems (I) y (V) aseguran que
+	\begin{equation}
+		\label{eq:3.92}
+		\mathcal{P}(\mathbf{F}) = 3K + 4 = 3(K+1) + 1 = 3(\mathbb{D}_1(\mathbf{F})) + 1 \leq \frac{3L(b - a)}{\epsilon} + 7.
+	\end{equation}
+	Esto establece el ítem (vi). Observe que el Lema~\ref{lem:3.2.4} implica que para todo $k \in \{0, 1, \dots, K\}$ se cumple que
+	\begin{equation}
+		\label{eq:3.93}
+		c_k \otimes (\mathbf{i}_1 \bullet \mathbf{A}_{1, -\mathfrak{r}_k}) = ((1, -\mathfrak{r}_k), (c_k, 0)).
+	\end{equation}
+	Combinar esto con~\eqref{eq:2.154},~\eqref{eq:2.145},~\eqref{eq:2.136} y~\eqref{eq:2.2} demuestra que
+	\begin{equation}
+		\label{eq:3.94}
+		\mathbf{F} = \left( \begin{pmatrix} 1 \\ 1 \\ \vdots \\ 1 \end{pmatrix}, \begin{pmatrix} -\mathfrak{r}_0 \\ -\mathfrak{r}_1 \\ \vdots \\ -\mathfrak{r}_K \end{pmatrix}, \left( \begin{pmatrix} c_0 & c_1 & \dots & c_K \end{pmatrix}, f(\mathfrak{r}_0) \right) \right) \in (\mathbb{R}^{(K+1) \times 1} \times \mathbb{R}^{K+1}) \times (\mathbb{R}^{1 \times (K+1)} \times \mathbb{R}).
+	\end{equation}
+	El Lema~\ref{lem:1.3.9} por lo tanto muestra que
+	\begin{equation}
+		\label{eq:3.95}
+		\|\mathcal{T}(\mathbf{F})\|_\infty = \max\{|\mathfrak{r}_0|, |\mathfrak{r}_1|, \dots, |\mathfrak{r}_K|, |c_0|, |c_1|, \dots, |c_K|, |f(\mathfrak{r}_0)|, 1\}
+	\end{equation}
+	(cf. Definiciones~\ref{def:1.3.6} y~\ref{def:3.3.4}). Además, note que~\eqref{eq:3.89}, la suposición de que para todo $x, y \in [a, b]$ se cumple que
+	\begin{equation}
+		\label{eq:3.96}
+		|f(x) - f(y)| \leq L|x - y|,
+	\end{equation}
+	y el hecho de que para todo $k \in \mathbb{N} \cap (0, K+1)$ se cumple que
+	\begin{equation}
+		\label{eq:3.97}
+		\mathfrak{r}_k - \mathfrak{r}_{k-1} = \frac{(b - a)}{\max\{K, 1\}}
+	\end{equation}
+	prueban que para todo $k \in \{0, 1, \dots, K\}$ se cumple que
+	\begin{equation}
+		\label{eq:3.98}
+		\begin{aligned}
+			|c_k| &\leq \frac{K(|f(\mathfrak{r}_{\min\{k+1, K\}}) - f(\mathfrak{r}_k)| + |f(\mathfrak{r}_{\max\{k-1, 0\}}) - f(\mathfrak{r}_k)|)}{(b - a)} \\
+			&\leq \frac{KL(|\mathfrak{r}_{\min\{k+1, K\}} - \mathfrak{r}_k| + |\mathfrak{r}_{\max\{k-1, 0\}} - \mathfrak{r}_k|)}{(b - a)} \\
+			&\leq \frac{2KL(b - a)[\max\{K, 1\}]^{-1}}{(b - a)} \leq 2L.
+		\end{aligned}
+	\end{equation}
+	Esto y~\eqref{eq:3.95} establecen el ítem (vii). La demostración del Corolario~\ref{cor:3.3.5} queda así completa.
+\end{proof}
+
+\begin{thmbox}
+	\textbf{Corolario 3.3.6 (Aproximaciones implícitas unidimensionales de RNA con tolerancias de error prescritas y cotas asintóticas de parámetros).}
+	\label{cor:3.3.6}
+	Sean $L, a \in \mathbb{R}$, $b \in [a, \infty)$ y sea $f \colon [a, b] \to \mathbb{R}$ que satisface para todo $x, y \in [a, b]$ que
+	\begin{equation}
+		\label{eq:3.99}
+		|f(x) - f(y)| \leq L|x - y|.
+	\end{equation}
+	Entonces existe $\mathfrak{C} \in \mathbb{R}$ tal que para todo $\epsilon \in (0, 1]$ existe $\mathbf{F} \in \mathcal{N}$ tal que
+	\begin{equation}
+		\label{eq:3.100}
+		\begin{aligned}
+			&\mathcal{R}_{\mathfrak{r}}^{\mathcal{N}}(\mathbf{F}) \in C(\mathbb{R}, \mathbb{R}), \quad \sup_{x \in [a, b]} |(\mathcal{R}_{\mathfrak{r}}^{\mathcal{N}}(\mathbf{F}))(x) - f(x)| \leq \epsilon, \quad \mathcal{H}(\mathbf{F}) = 1, \\
+			&\|\mathcal{T}(\mathbf{F})\|_\infty \leq \max\{1, |a|, |b|, 2L, |f(a)|\}, \quad \text{y} \quad \mathcal{P}(\mathbf{F}) \leq \mathfrak{C}\epsilon^{-1}
+		\end{aligned}
+	\end{equation}
+	(cf. Definiciones~\ref{def:1.2.4},~\ref{def:1.3.1},~\ref{def:1.3.4},~\ref{def:1.3.6} y~\ref{def:3.3.4}).
+\end{thmbox}
+
+\begin{proof}[Demostración del Corolario~\ref{cor:3.3.6}]
+	A lo largo de esta demostración, supongamos sin pérdida de generalidad que $a < b$ y sea
+	\begin{equation}
+		\label{eq:3.101}
+		\mathfrak{C} = 3L(b - a) + 7.
+	\end{equation}
+	Observe que la suposición de que $a < b$ asegura que $L \geq 0$. Además, note que~\eqref{eq:3.101} implica que para todo $\epsilon \in (0, 1]$ se cumple que
+	\begin{equation}
+		\label{eq:3.102}
+		3L(b - a)\epsilon^{-1} + 7 \leq 3L(b - a)\epsilon^{-1} + 7\epsilon^{-1} = \mathfrak{C}\epsilon^{-1}.
+	\end{equation}
+	Esto y el Corolario~\ref{cor:3.3.5} demuestran que para todo $\epsilon \in (0, 1]$ existe $\mathbf{F} \in \mathcal{N}$ tal que
+	\begin{equation}
+		\label{eq:3.103}
+		\mathcal{R}_{\mathfrak{r}}^{\mathcal{N}}(\mathbf{F}) \in C(\mathbb{R}, \mathbb{R}), \quad \sup_{x \in [a, b]} |(\mathcal{R}_{\mathfrak{r}}^{\mathcal{N}}(\mathbf{F}))(x) - f(x)| \leq \epsilon, \quad \mathcal{H}(\mathbf{F}) = 1,
+	\end{equation}
+	\begin{equation}
+		\label{eq:3.104}
+		\|\mathcal{T}(\mathbf{F})\|_\infty \leq \max\{1, |a|, |b|, 2L, |f(a)|\}, \quad \text{y} \quad \mathcal{P}(\mathbf{F}) \leq 3L(b - a)\epsilon^{-1} + 7 \leq \mathfrak{C}\epsilon^{-1}
+	\end{equation}
+	(cf. Definiciones~\ref{def:1.2.4},~\ref{def:1.3.1},~\ref{def:1.3.4},~\ref{def:1.3.6} y~\ref{def:3.3.4}). La demostración del Corolario~\ref{cor:3.3.6} queda así completa.
+\end{proof}
+
+\begin{thmbox}
+	\textbf{Corolario 3.3.7 (Aproximaciones implícitas unidimensionales de RNA con tolerancias de error prescritas y cotas asintóticas de parámetros).}
+	\label{cor:3.3.7}
+	Sean $L, a \in \mathbb{R}$, $b \in [a, \infty)$ y sea $f \colon [a, b] \to \mathbb{R}$ que satisface para todo $x, y \in [a, b]$ que
+	\begin{equation}
+		\label{eq:3.105}
+		|f(x) - f(y)| \leq L|x - y|.
+	\end{equation}
+	Entonces existe $\mathfrak{C} \in \mathbb{R}$ tal que para todo $\epsilon \in (0, 1]$ existe $\mathbf{F} \in \mathcal{N}$ tal que
+	\begin{equation}
+		\label{eq:3.106}
+		\mathcal{R}_{\mathfrak{r}}^{\mathcal{N}}(\mathbf{F}) \in C(\mathbb{R}, \mathbb{R}), \quad \sup_{x \in [a, b]} |(\mathcal{R}_{\mathfrak{r}}^{\mathcal{N}}(\mathbf{F}))(x) - f(x)| \leq \epsilon, \quad \text{y} \quad \mathcal{P}(\mathbf{F}) \leq \mathfrak{C}\epsilon^{-1}
+	\end{equation}
+	(cf. Definiciones~\ref{def:1.2.4},~\ref{def:1.3.1} y~\ref{def:1.3.4}).
+\end{thmbox}
+
+\begin{proof}[Demostración del Corolario~\ref{cor:3.3.7}]
+	Observe que el Corolario~\ref{cor:3.3.6} prueba~\eqref{eq:3.106}. La demostración del Corolario~\ref{cor:3.3.7} queda así completa.
+\end{proof}
+
+\medskip
+
+\noindent \textbf{Ejercicio 3.3.1.}
+\label{ejr:3.3.1}
+Sea $f \colon [-2, 3] \to \mathbb{R}$ que satisface para todo $x \in [-2, 3]$ que
+\begin{equation}
+	\label{eq:3.107}
+	f(x) = x^2 + 2\sin(x).
+\end{equation}
+Pruebe o refute la siguiente afirmación: Existen $c \in \mathbb{R}$ y $\mathbf{F} = (\mathbf{F}_\epsilon)_{\epsilon \in (0, 1]} \colon (0, 1] \to \mathcal{N}$ tales que para todo $\epsilon \in (0, 1]$ se cumple que
+\begin{equation}
+	\label{eq:3.108}
+	\mathcal{R}_{\mathfrak{r}}^{\mathcal{N}}(\mathbf{F}_\epsilon) \in C(\mathbb{R}, \mathbb{R}), \quad \sup_{x \in [-2, 3]} |(\mathcal{R}_{\mathfrak{r}}^{\mathcal{N}}(\mathbf{F}_\epsilon))(x) - f(x)| \leq \epsilon, \quad \text{y} \quad \mathcal{P}(\mathbf{F}_\epsilon) \leq c\epsilon^{-1}
+\end{equation}
+(cf. Definiciones~\ref{def:1.2.4},~\ref{def:1.3.1} y~\ref{def:1.3.4}).
+
+\medskip
+
+\noindent \textbf{Ejercicio 3.3.2.}
+\label{ejr:3.3.2}
+Pruebe o refute la siguiente afirmación: Existe $\Phi \in \mathcal{N}$ tal que $\mathcal{P}(\Phi) \leq 10$ y
+\begin{equation}
+	\label{eq:3.109}
+	\sup_{x \in [0, 10]} \left| \sqrt{x} - (\mathcal{R}_{\mathfrak{r}}^{\mathcal{N}}(\Phi))(x) \right| \leq \frac{1}{4}
+\end{equation}
+(cf. Definiciones~\ref{def:1.2.4},~\ref{def:1.3.1} y~\ref{def:1.3.4}).

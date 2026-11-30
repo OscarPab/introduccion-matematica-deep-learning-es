@@ -1,0 +1,506 @@
+% ==============================================================================
+% CAPÍTULO 15: ESTIMACIONES DE ERROR COMPUESTAS
+% ==============================================================================
+\chapter{Estimaciones de error compuestas}
+\label{cap:15}
+
+En la Parte~II hemos establecido varias estimaciones para el error de aproximación, en la Parte~III hemos establecido varias estimaciones para el error de optimización, y en la Parte~IV hemos establecido varias estimaciones para el error de generalización. En este capítulo empleamos la descomposición del error del Capítulo~\ref{cap:14}, así como partes de las Partes~II, III y IV (véanse la Proposición~\ref{prop:4.4.12} y los Corolarios~\ref{cor:11.3.9} y~\ref{cor:13.3.3}) para establecer estimaciones para el error global en el entrenamiento de RNA en la situación específica de métodos de optimización de tipo GD con muchas inicializaciones aleatorias independientes.
+
+En la literatura, tales análisis de error global se pueden encontrar, por ejemplo, en [25, 238, 243]. El material en este capítulo consiste en extractos ligeramente modificados de Jentzen \& Welti [243, Secciones 6.2 y 6.3].
+
+% ==============================================================================
+\section{Análisis de error fuerte completo para el entrenamiento de RNA}
+\label{sec:15.1}
+% ==============================================================================
+
+\begin{thmbox}
+	\textbf{Lema 15.1.1.}
+	\label{lem:15.1.1}
+	Sean $d, \mathbf{d}, \mathbf{L} \in \mathbb{N}$, $\mathbf{l} = (\mathbf{l}_0, \mathbf{l}_1, \ldots, \mathbf{l}_{\mathbf{L}}) \in \mathbb{N}^{\mathbf{L}+1}$, $u \in [-\infty, \infty)$, $v \in (u, \infty]$, sea $D \subseteq \mathbb{R}^d$, supóngase
+	\begin{equation}
+		\label{eq:15.1}
+		\mathbf{l}_0 = d, \qquad \mathbf{l}_{\mathbf{L}} = 1, \qquad \text{y} \qquad \mathbf{d} \geq \sum_{i=1}^{\mathbf{L}} \mathbf{l}_i (\mathbf{l}_{i-1} + 1),
+	\end{equation}
+	sea $\mathcal{E} : D \to \mathbb{R}$ $\mathcal{B}(D)/\mathcal{B}(\mathbb{R})$-medible, sea $(\Omega, \mathcal{F}, \mathbb{P})$ un espacio de probabilidad, y sean $X : \Omega \to D$, $\mathbf{k} : \Omega \to (\mathbb{N}_0)^2$, y $\Theta_{k, n} : \Omega \to \mathbb{R}^{\mathbf{d}}$, $k, n \in \mathbb{N}_0$, variables aleatorias. Entonces
+	\begin{enumerate}
+		\item[(i)] se cumple que $\mathbb{R}^{\mathbf{d}} \times \mathbb{R}^d \ni (\theta, x) \mapsto \mathcal{N}_{u, v}^{\theta, \mathbf{l}}(x) \in \mathbb{R}$ es $(\mathcal{B}(\mathbb{R}^{\mathbf{d}}) \otimes \mathcal{B}(\mathbb{R}^d))/\mathcal{B}(\mathbb{R})$-medible,
+		\item[(ii)] se cumple para todo $\omega \in \Omega$ que $\mathbb{R}^d \ni x \mapsto \mathcal{N}_{u, v}^{\Theta_{\mathbf{k}(\omega)}(\omega), \mathbf{l}}(x) \in \mathbb{R}$ es $\mathcal{B}(\mathbb{R}^d)/\mathcal{B}(\mathbb{R})$-medible, y
+		\item[(iii)] se cumple para todo $p \in [0, \infty)$ que
+		\begin{equation}
+			\label{eq:15.2}
+			\Omega \ni \omega \mapsto \int_D |\mathcal{N}_{u, v}^{\Theta_{\mathbf{k}(\omega)}(\omega), \mathbf{l}}(x) - \mathcal{E}(x)|^p \mathbb{P}_X(\mathrm{d}x) \in [0, \infty]
+		\end{equation}
+		es $\mathcal{F}/\mathcal{B}([0, \infty])$-medible
+		(cf. Definición~\ref{def:4.4.1}).
+	\end{enumerate}
+\end{thmbox}
+
+\begin{proof}[Demostración del Lema~\ref{lem:15.1.1}]
+	A lo largo de esta demostración, sea $\Xi : \Omega \to \mathbb{R}^{\mathbf{d}}$ que satisface para todo $\omega \in \Omega$ que
+	\begin{equation}
+		\label{eq:15.3}
+		\Xi(\omega) = \Theta_{\mathbf{k}(\omega)}(\omega).
+	\end{equation}
+	Observe que la suposición de que $\Theta_{k, n} : \Omega \to \mathbb{R}^{\mathbf{d}}$, $k, n \in \mathbb{N}_0$, y $\mathbf{k} : \Omega \to (\mathbb{N}_0)^2$ son variables aleatorias demuestra que para todo $U \in \mathcal{B}(\mathbb{R}^{\mathbf{d}})$ se cumple que
+	\begin{align}
+		\Xi^{-1}(U) & = \{\omega \in \Omega : \Xi(\omega) \in U\} = \{\omega \in \Omega : \Theta_{\mathbf{k}(\omega)}(\omega) \in U\} \notag \\
+		& = \{\omega \in \Omega : [\exists k, n \in \mathbb{N}_0 : ([\Theta_{k, n}(\omega) \in U] \wedge [\mathbf{k}(\omega) = (k, n)])]\} \notag \\
+		& = \bigcup_{k=0}^{\infty} \bigcup_{n=0}^{\infty} (\{\omega \in \Omega : \Theta_{k, n}(\omega) \in U\} \cap \{\omega \in \Omega : \mathbf{k}(\omega) = (k, n)\}) \notag \\
+		& = \bigcup_{k=0}^{\infty} \bigcup_{n=0}^{\infty} ((\Theta_{k, n})^{-1}(U) \cap [\mathbf{k}^{-1}(\{(k, n)\})]) \in \mathcal{F}. \label{eq:15.4}
+	\end{align}
+	Esto establece que
+	\begin{equation}
+		\label{eq:15.5}
+		\Omega \ni \omega \mapsto \Theta_{\mathbf{k}(\omega)}(\omega) \in \mathbb{R}^{\mathbf{d}}
+	\end{equation}
+	es $\mathcal{F}/\mathcal{B}(\mathbb{R}^{\mathbf{d}})$-medible. Además, note que el Corolario~\ref{cor:11.3.7} (aplicado con $a \curvearrowleft -\|x\|_{\infty}$, $b \curvearrowleft \|x\|_{\infty}$, $u \curvearrowleft u$, $v \curvearrowleft v$, $d \curvearrowleft \mathbf{d}$, $L \curvearrowleft \mathbf{L}$, $l \curvearrowleft \mathbf{l}$ para $x \in \mathbb{R}^d$ en la notación del Corolario~\ref{cor:11.3.7}) asegura que para todo $\theta, \vartheta \in \mathbb{R}^{\mathbf{d}}$, $x \in \mathbb{R}^d$ se cumple que
+	\begin{align}
+		& |\mathcal{N}_{u, v}^{\theta, \mathbf{l}}(x) - \mathcal{N}_{u, v}^{\vartheta, \mathbf{l}}(x)| \leq \sup_{y \in [-\|x\|_{\infty}, \|x\|_{\infty}]^{l_0}} |\mathcal{N}_{u, v}^{\theta, \mathbf{l}}(y) - \mathcal{N}_{u, v}^{\vartheta, \mathbf{l}}(y)| \notag \\
+		& \leq \mathbf{L} \max\{1, \|x\|_{\infty}\} (\|\mathbf{l}\|_{\infty} + 1)^{\mathbf{L}} (\max\{1, \|\theta\|_{\infty}, \|\vartheta\|_{\infty}\})^{\mathbf{L}-1} \|\theta - \vartheta\|_{\infty} \label{eq:15.6}
+	\end{align}
+	(cf. Definiciones~\ref{def:3.3.4} y~\ref{def:4.4.1}). Esto muestra para todo $x \in \mathbb{R}^d$ que
+	\begin{equation}
+		\label{eq:15.7}
+		\mathbb{R}^{\mathbf{d}} \ni \theta \mapsto \mathcal{N}_{u, v}^{\theta, \mathbf{l}}(x) \in \mathbb{R}
+	\end{equation}
+	es continua. Además, observe que el hecho de que para todo $\theta \in \mathbb{R}^{\mathbf{d}}$ se cumple que $\mathcal{N}_{u, v}^{\theta, \mathbf{l}} \in C(\mathbb{R}^d, \mathbb{R})$ implica que para todo $\theta \in \mathbb{R}^{\mathbf{d}}$ se cumple que $\mathcal{N}_{u, v}^{\theta, \mathbf{l}}(x)$ es $\mathcal{B}(\mathbb{R}^d)/\mathcal{B}(\mathbb{R})$-medible. Esto,~\eqref{eq:15.7}, el hecho de que $(\mathbb{R}^d, \|\cdot\|_{\infty})$ es un espacio vectorial normado separable sobre $\mathbb{R}$, y el Lema~\ref{lem:11.2.6} prueban el ítem (i). Note que el ítem (i) y~\eqref{eq:15.5} demuestran que
+	\begin{equation}
+		\label{eq:15.8}
+		\Omega \times \mathbb{R}^d \ni (\omega, x) \mapsto \mathcal{N}_{u, v}^{\Theta_{\mathbf{k}(\omega)}(\omega), \mathbf{l}}(x) \in \mathbb{R}
+	\end{equation}
+	es $(\mathcal{F} \otimes \mathcal{B}(\mathbb{R}^d))/\mathcal{B}(\mathbb{R})$-medible. Esto establece el ítem (ii). Observe que el ítem (ii) y la suposición de que $\mathcal{E} : D \to \mathbb{R}$ es $\mathcal{B}(D)/\mathcal{B}(\mathbb{R})$-medible aseguran que para todo $p \in [0, \infty)$ se cumple que
+	\begin{equation}
+		\label{eq:15.9}
+		\Omega \times D \ni (\omega, x) \mapsto |\mathcal{N}_{u, v}^{\Theta_{\mathbf{k}(\omega)}(\omega), \mathbf{l}}(x) - \mathcal{E}(x)|^p \in [0, \infty)
+	\end{equation}
+	es $(\mathcal{F} \otimes \mathcal{B}(D))/\mathcal{B}([0, \infty))$-medible. El teorema de Tonelli por lo tanto prueba el ítem (iii). La demostración del Lema~\ref{lem:15.1.1} queda así completa. \qed
+\end{proof}
+
+\begin{thmbox}
+	\textbf{Proposición 15.1.2.}
+	\label{prop:15.1.2}
+	Sea $(\Omega, \mathcal{F}, \mathbb{P})$ un espacio de probabilidad, sean $M, d \in \mathbb{N}$, $b \in [1, \infty)$, $D \subseteq [-b, b]^d$, $u \in \mathbb{R}$, $v \in (u, \infty)$, para cada $j \in \mathbb{N}$ sean $X_j : \Omega \to D$ y $Y_j : \Omega \to [u, v]$ variables aleatorias, supóngase que $(X_j, Y_j)$, $j \in \{1, 2, \ldots, M\}$, son i.i.d., sean $\mathbf{d}, \mathbf{L} \in \mathbb{N}$, $\mathbf{l} = (\mathbf{l}_0, \mathbf{l}_1, \ldots, \mathbf{l}_{\mathbf{L}}) \in \mathbb{N}^{\mathbf{L}+1}$ que satisfacen
+	\begin{equation}
+		\label{eq:15.10}
+		\mathbf{l}_0 = d, \qquad \mathbf{l}_{\mathbf{L}} = 1, \qquad \text{y} \qquad \mathbf{d} \geq \sum_{i=1}^{\mathbf{L}} \mathbf{l}_i (\mathbf{l}_{i-1} + 1),
+	\end{equation}
+	sea $\mathcal{R} : \mathbb{R}^{\mathbf{d}} \times \Omega \to [0, \infty)$ que satisface para todo $\theta \in \mathbb{R}^{\mathbf{d}}$ que
+	\begin{equation}
+		\label{eq:15.11}
+		\mathcal{R}(\theta) = \frac{1}{M} \left[ \sum_{j=1}^M |\mathcal{N}_{u, v}^{\theta, \mathbf{l}}(X_j) - Y_j|^2 \right],
+	\end{equation}
+	sea $\mathcal{E} : D \to [u, v]$ $\mathcal{B}(D)/\mathcal{B}([u, v])$-medible, supóngase $\mathbb{P}$-c.s. que
+	\begin{equation}
+		\label{eq:15.12}
+		\mathcal{E}(X_1) = \mathbb{E}[Y_1|X_1],
+	\end{equation}
+	sean $K \in \mathbb{N}$, $c \in [1, \infty)$, $B \in [c, \infty)$, para cada $k, n \in \mathbb{N}_0$ sean $\Theta_{k, n} : \Omega \to \mathbb{R}^{\mathbf{d}}$ variables aleatorias, supóngase que $\bigcup_{k=1}^{\infty} \Theta_{k, 0}(\Omega) \subseteq [-B, B]^{\mathbf{d}}$, supóngase que $\Theta_{k, 0}$, $k \in \{1, 2, \ldots, K\}$, son i.i.d., supóngase que $\Theta_{1, 0}$ está uniformemente distribuida de forma continua en $[-c, c]^{\mathbf{d}}$, sean $N \in \mathbb{N}$, $\mathbf{T} \subseteq \{0, 1, \ldots, N\}$ que satisfacen $0 \in \mathbf{T}$, sea $\mathbf{k} : \Omega \to (\mathbb{N}_0)^2$ una variable aleatoria, y supóngase para todo $\omega \in \Omega$ que
+	\begin{align}
+		\mathbf{k}(\omega) & \in \{(k, n) \in \{1, 2, \ldots, K\} \times \mathbf{T} : \| \Theta_{k, n}(\omega) \|_{\infty} \leq B\} \notag \\
+		\text{y} \qquad \mathcal{R}(\Theta_{\mathbf{k}(\omega)}(\omega)) & = \min_{(k, n) \in \{1, 2, \ldots, K\} \times \mathbf{T}, \| \Theta_{k, n}(\omega) \|_{\infty} \leq B} \mathcal{R}(\Theta_{k, n}(\omega)) \label{eq:15.14}
+	\end{align}
+	(cf. Definiciones~\ref{def:3.3.4} y~\ref{def:4.4.1}). Entonces se cumple para todo $p \in (0, \infty)$ que
+	\begin{align}
+		& \left( \mathbb{E}\left[ \left( \int_D |\mathcal{N}_{u, v}^{\Theta_{\mathbf{k}}, \mathbf{l}}(x) - \mathcal{E}(x)|^2 \mathbb{P}_{X_1}(\mathrm{d}x) \right)^p \right] \right)^{1/p} \notag \\
+		& \leq \left[ \inf_{\theta \in [-c, c]^{\mathbf{d}}} \sup_{x \in D} |\mathcal{N}_{u, v}^{\theta, \mathbf{l}}(x) - \mathcal{E}(x)|^2 \right] + \frac{4(v - u)b\mathbf{L}(\|\mathbf{l}\|_{\infty} + 1)^{\mathbf{L}}c^{\mathbf{L}}\max\{1, p\}}{K^{[\mathbf{L}^{-1}(\|\mathbf{l}\|_{\infty} + 1)^{-2}]}} \notag \\
+		& \quad + \frac{18\max\{1, (v - u)^2\}\mathbf{L}(\|\mathbf{l}\|_{\infty} + 1)^2\max\{p, \ln(3MBb)\}}{\sqrt{M}}. \label{eq:15.15}
+	\end{align}
+\end{thmbox}
+
+\begin{proof}[Demostración de la Proposición~\ref{prop:15.1.2}]
+	A lo largo de esta demostración, sea $\mathbf{R} : \mathbb{R}^{\mathbf{d}} \to [0, \infty)$ que satisface para todo $\theta \in \mathbb{R}^{\mathbf{d}}$ que
+	\begin{equation}
+		\label{eq:15.16}
+		\mathbf{R}(\theta) = \mathbb{E}[|\mathcal{N}_{u, v}^{\theta, \mathbf{l}}(X_1) - Y_1|^2].
+	\end{equation}
+	Note que la Proposición~\ref{prop:14.2.1} muestra que para todo $\theta \in [-B, B]^{\mathbf{d}}$ se cumple que
+	\begin{align}
+		& \int_D |\mathcal{N}_{u, v}^{\Theta_{\mathbf{k}}, \mathbf{l}}(x) - \mathcal{E}(x)|^2 \mathbb{P}_{X_1}(\mathrm{d}x) \notag \\
+		& \leq \left[ \sup_{x \in D} |\mathcal{N}_{u, v}^{\theta, \mathbf{l}}(x) - \mathcal{E}(x)|^2 \right] + 2 \left[ \sup_{\theta \in [-B, B]^{\mathbf{d}}} |\mathcal{R}(\theta) - \mathbf{R}(\theta)| \right] \notag \\
+		& \quad + \min_{(k, n) \in \{1, 2, \ldots, K\} \times \mathbf{T}, \| \Theta_{k, n} \|_{\infty} \leq B} |\mathcal{R}(\Theta_{k, n}) - \mathcal{R}(\theta)|. \label{eq:15.17}
+	\end{align}
+	La suposición de que $\bigcup_{k=1}^{\infty} \Theta_{k, 0}(\Omega) \subseteq [-B, B]^{\mathbf{d}}$ y la suposición de que $0 \in \mathbf{T}$ por lo tanto implican que
+	\begin{align}
+		& \int_D |\mathcal{N}_{u, v}^{\Theta_{\mathbf{k}}, \mathbf{l}}(x) - \mathcal{E}(x)|^2 \mathbb{P}_{X_1}(\mathrm{d}x) \notag \\
+		& \leq \left[ \sup_{x \in D} |\mathcal{N}_{u, v}^{\theta, \mathbf{l}}(x) - \mathcal{E}(x)|^2 \right] + 2 \left[ \sup_{\theta \in [-B, B]^{\mathbf{d}}} |\mathcal{R}(\theta) - \mathbf{R}(\theta)| \right] \notag \\
+		& \quad + \min_{k \in \{1, 2, \ldots, K\}, \| \Theta_{k, 0} \|_{\infty} \leq B} |\mathcal{R}(\Theta_{k, 0}) - \mathcal{R}(\theta)| \notag \\
+		& = \left[ \sup_{x \in D} |\mathcal{N}_{u, v}^{\theta, \mathbf{l}}(x) - \mathcal{E}(x)|^2 \right] + 2 \left[ \sup_{\theta \in [-B, B]^{\mathbf{d}}} |\mathcal{R}(\theta) - \mathbf{R}(\theta)| \right] \notag \\
+		& \quad + \min_{k \in \{1, 2, \ldots, K\}} |\mathcal{R}(\Theta_{k, 0}) - \mathcal{R}(\theta)|. \label{eq:15.18}
+	\end{align}
+	La desigualdad de Minkowski por lo tanto demuestra que para todo $p \in [1, \infty)$, $\theta \in [-c, c]^{\mathbf{d}} \subseteq [-B, B]^{\mathbf{d}}$ se cumple que
+	\begin{align}
+		& \left( \mathbb{E}\left[ \left( \int_D |\mathcal{N}_{u, v}^{\Theta_{\mathbf{k}}, \mathbf{l}}(x) - \mathcal{E}(x)|^2 \mathbb{P}_{X_1}(\mathrm{d}x) \right)^p \right] \right)^{1/p} \notag \\
+		& \leq \left( \mathbb{E}\left[ \sup_{x \in D} |\mathcal{N}_{u, v}^{\theta, \mathbf{l}}(x) - \mathcal{E}(x)|^{2p} \right] \right)^{1/p} + 2 \left( \mathbb{E}\left[ \sup_{\theta \in [-B, B]^{\mathbf{d}}} |\mathcal{R}(\theta) - \mathbf{R}(\theta)|^p \right] \right)^{1/p} \notag \\
+		& \quad + \left( \mathbb{E}\left[ \min_{k \in \{1, 2, \ldots, K\}} |\mathcal{R}(\Theta_{k, 0}) - \mathcal{R}(\theta)|^p \right] \right)^{1/p} \notag \\
+		& \leq \left[ \sup_{x \in D} |\mathcal{N}_{u, v}^{\theta, \mathbf{l}}(x) - \mathcal{E}(x)|^2 \right] + 2 \left( \mathbb{E}\left[ \sup_{\theta \in [-B, B]^{\mathbf{d}}} |\mathcal{R}(\theta) - \mathbf{R}(\theta)|^p \right] \right)^{1/p} \notag \\
+		& \quad + \sup_{\theta \in [-c, c]^{\mathbf{d}}} \left( \mathbb{E}\left[ \min_{k \in \{1, 2, \ldots, K\}} |\mathcal{R}(\Theta_{k, 0}) - \mathcal{R}(\theta)|^p \right] \right)^{1/p} \label{eq:15.19}
+	\end{align}
+	(cf. el ítem (i) en el Corolario~\ref{cor:13.3.3} y el ítem (i) en el Corolario~\ref{cor:11.3.9}). Además, observe que el Corolario~\ref{cor:13.3.3} (aplicado con $v \curvearrowleft \max\{u + 1, v\}$, $\mathbf{R} \curvearrowleft \mathbf{R}|_{[-B, B]^{\mathbf{d}}}$, $\mathcal{R} \curvearrowleft \mathcal{R}|_{[-B, B]^{\mathbf{d}} \times \Omega}$ en la notación del Corolario~\ref{cor:13.3.3}) establece que para todo $p \in (0, \infty)$ se cumple que
+	\begin{align}
+		& \left( \mathbb{E}\left[ \sup_{\theta \in [-B, B]^{\mathbf{d}}} |\mathcal{R}(\theta) - \mathbf{R}(\theta)|^p \right] \right)^{1/p} \notag \\
+		& \leq \frac{9(\max\{u + 1, v\} - u)^2 \mathbf{L}(\|\mathbf{l}\|_{\infty} + 1)^2 \max\{p, \ln(3MBb)\}}{\sqrt{M}} \notag \\
+		& = \frac{9\max\{1, (v - u)^2\} \mathbf{L}(\|\mathbf{l}\|_{\infty} + 1)^2 \max\{p, \ln(3MBb)\}}{\sqrt{M}}. \label{eq:15.20}
+	\end{align}
+	Además, note que el Corolario~\ref{cor:11.3.9} (aplicado con $\mathfrak{d} \curvearrowleft \sum_{i=1}^{\mathbf{L}} \mathbf{l}_i(\mathbf{l}_{i-1} + 1)$, $B \curvearrowleft c$, $(\Theta_k)_{k \in \{1, 2, \ldots, K\}} \curvearrowleft (\Omega \ni \omega \mapsto \mathbb{1}_{\{\Theta_{k, 0} \in [-c, c]^{\mathbf{d}}\}}(\omega) \Theta_{k, 0}(\omega) \in [-c, c]^{\mathbf{d}})_{k \in \{1, 2, \ldots, K\}}$, $\mathcal{R} \curvearrowleft \mathcal{R}|_{[-c, c]^{\mathbf{d}} \times \Omega}$ en la notación del Corolario~\ref{cor:11.3.9}) asegura que para todo $p \in (0, \infty)$ se cumple que
+	\begin{align}
+		& \sup_{\theta \in [-c, c]^{\mathbf{d}}} \left( \mathbb{E}\left[ \min_{k \in \{1, 2, \ldots, K\}} |\mathcal{R}(\Theta_{k, 0}) - \mathcal{R}(\theta)|^p \right] \right)^{1/p} \notag \\
+		& = \sup_{\theta \in [-c, c]^{\mathbf{d}}} \left( \mathbb{E}\left[ \min_{k \in \{1, 2, \ldots, K\}} |\mathcal{R}(\mathbb{1}_{\{\Theta_{k, 0} \in [-c, c]^{\mathbf{d}}\}} \Theta_{k, 0}) - \mathcal{R}(\theta)|^p \right] \right)^{1/p} \notag \\
+		& \leq \frac{4(v - u)b\mathbf{L}(\|\mathbf{l}\|_{\infty} + 1)^{\mathbf{L}}c^{\mathbf{L}}\max\{1, p\}}{K^{[\mathbf{L}^{-1}(\|\mathbf{l}\|_{\infty} + 1)^{-2}]}}. \label{eq:15.21}
+	\end{align}
+	Combinando esto y~\eqref{eq:15.20} con~\eqref{eq:15.19} se prueba que para todo $p \in [1, \infty)$ se cumple que
+	\begin{align}
+		& \left( \mathbb{E}\left[ \left( \int_D |\mathcal{N}_{u, v}^{\Theta_{\mathbf{k}}, \mathbf{l}}(x) - \mathcal{E}(x)|^2 \mathbb{P}_{X_1}(\mathrm{d}x) \right)^p \right] \right)^{1/p} \notag \\
+		& \leq \left[ \inf_{\theta \in [-c, c]^{\mathbf{d}}} \sup_{x \in D} |\mathcal{N}_{u, v}^{\theta, \mathbf{l}}(x) - \mathcal{E}(x)|^2 \right] + \frac{4(v - u)b\mathbf{L}(\|\mathbf{l}\|_{\infty} + 1)^{\mathbf{L}}c^{\mathbf{L}}\max\{1, p\}}{K^{[\mathbf{L}^{-1}(\|\mathbf{l}\|_{\infty} + 1)^{-2}]}} \notag \\
+		& \quad + \frac{18\max\{1, (v - u)^2\}\mathbf{L}(\|\mathbf{l}\|_{\infty} + 1)^2\max\{p, \ln(3MBb)\}}{\sqrt{M}}. \label{eq:15.22}
+	\end{align}
+	Además, observe que la desigualdad de Jensen muestra que para todo $p \in (0, \infty)$ se cumple que
+	\begin{align}
+		& \left( \mathbb{E}\left[ \left( \int_D |\mathcal{N}_{u, v}^{\Theta_{\mathbf{k}}, \mathbf{l}}(x) - \mathcal{E}(x)|^2 \mathbb{P}_{X_1}(\mathrm{d}x) \right)^p \right] \right)^{1/p} \notag \\
+		& \leq \left( \mathbb{E}\left[ \left( \int_D |\mathcal{N}_{u, v}^{\Theta_{\mathbf{k}}, \mathbf{l}}(x) - \mathcal{E}(x)|^2 \mathbb{P}_{X_1}(\mathrm{d}x) \right)^{\max\{1, p\}} \right] \right)^{\frac{1}{\max\{1, p\}}} \label{eq:15.23}
+	\end{align}
+	Esto,~\eqref{eq:15.22} y el hecho de que $\ln(3MBb) \geq 1$ implican que para todo $p \in (0, \infty)$ se cumple que
+	\begin{align}
+		& \left( \mathbb{E}\left[ \left( \int_D |\mathcal{N}_{u, v}^{\Theta_{\mathbf{k}}, \mathbf{l}}(x) - \mathcal{E}(x)|^2 \mathbb{P}_{X_1}(\mathrm{d}x) \right)^p \right] \right)^{1/p} \notag \\
+		& \leq \left[ \inf_{\theta \in [-c, c]^{\mathbf{d}}} \sup_{x \in D} |\mathcal{N}_{u, v}^{\theta, \mathbf{l}}(x) - \mathcal{E}(x)|^2 \right] + \frac{4(v - u)b\mathbf{L}(\|\mathbf{l}\|_{\infty} + 1)^{\mathbf{L}}c^{\mathbf{L}}\max\{1, p\}}{K^{[\mathbf{L}^{-1}(\|\mathbf{l}\|_{\infty} + 1)^{-2}]}} \notag \\
+		& \quad + \frac{18\max\{1, (v - u)^2\}\mathbf{L}(\|\mathbf{l}\|_{\infty} + 1)^2\max\{p, \ln(3MBb)\}}{\sqrt{M}}. \label{eq:15.24}
+	\end{align}
+	La demostración de la Proposición~\ref{prop:15.1.2} queda así completa. \qed
+\end{proof}
+
+\begin{thmbox}
+	\textbf{Lema 15.1.3.}
+	\label{lem:15.1.3}
+	Sean $a, x, p \in (0, \infty)$. Entonces $ax^p \leq \exp\left( \frac{a^{1/p}px}{e} \right)$.
+\end{thmbox}
+
+\begin{proof}[Demostración del Lema~\ref{lem:15.1.3}]
+	Note que el hecho de que para todo $y \in \mathbb{R}$ se cumple que $y + 1 \leq e^y$ demuestra que
+	\begin{equation}
+		\label{eq:15.25}
+		ax^p = (a^{1/p}x)^p = \left[ e\left( \frac{a^{1/p}x}{e} - 1 + 1 \right) \right]^p \leq \left[ e \exp\left( \frac{a^{1/p}x}{e} - 1 \right) \right]^p = \exp\left( \frac{a^{1/p}px}{e} \right).
+	\end{equation}
+	La demostración del Lema~\ref{lem:15.1.3} queda así completa. \qed
+\end{proof}
+
+\begin{thmbox}
+	\textbf{Lema 15.1.4.}
+	\label{lem:15.1.4}
+	Sean $M, c \in [1, \infty)$, $B \in [c, \infty)$. Entonces $\ln(3MBc) \leq \frac{23B}{18}\ln(eM)$.
+\end{thmbox}
+
+\begin{proof}[Demostración del Lema~\ref{lem:15.1.4}]
+	Observe que el Lema~\ref{lem:15.1.3} y el hecho de que $2^{\sqrt{3}}/e \leq 2^3/18$ establecen que
+	\begin{equation}
+		\label{eq:15.26}
+		3B^2 \leq \exp\left( 2^{\frac{\sqrt{3}B}{e}} \right) \leq \exp\left( \frac{23B}{18} \right).
+	\end{equation}
+	El hecho de que $B \geq c \geq 1$ y $M \geq 1$ por lo tanto asegura que
+	\begin{equation}
+		\label{eq:15.27}
+		\ln(3MBc) \leq \ln(3B^2M) \leq \ln([eM]^{23B/18}) = \frac{23B}{18}\ln(eM).
+	\end{equation}
+	La demostración del Lema~\ref{lem:15.1.4} queda así completa. \qed
+\end{proof}
+
+\begin{thmbox}
+	\textbf{Teorema 15.1.5.}
+	\label{teo:15.1.5}
+	Sea $(\Omega, \mathcal{F}, \mathbb{P})$ un espacio de probabilidad, sean $M, d \in \mathbb{N}$, $a, u \in \mathbb{R}$, $b \in (a, \infty)$, $v \in (u, \infty)$, para cada $j \in \mathbb{N}$ sean $X_j : \Omega \to [a, b]^d$ y $Y_j : \Omega \to [u, v]$ variables aleatorias, supóngase que $(X_j, Y_j)$, $j \in \{1, 2, \ldots, M\}$, son i.i.d., sean $A \in (0, \infty)$, $\mathbf{L} \in \mathbb{N}$ que satisfacen $\mathbf{L} \geq A\mathbb{1}_{(6^d, \infty)}(A)/(2d) + 1$, sea $\mathbf{l} = (\mathbf{l}_0, \mathbf{l}_1, \ldots, \mathbf{l}_{\mathbf{L}}) \in \mathbb{N}^{\mathbf{L}+1}$ que satisface para todo $i \in \{2, 3, 4, \ldots\} \cap [0, \mathbf{L})$ que
+	\begin{equation}
+		\label{eq:15.28}
+		\mathbf{l}_0 = d, \quad \mathbf{l}_1 \geq A\mathbb{1}_{(6^d, \infty)}(A), \quad \mathbf{l}_i \geq \mathbb{1}_{(6^d, \infty)}(A)\max\{A/d - 2i + 3, 2\}, \quad \text{y} \quad \mathbf{l}_{\mathbf{L}} = 1,
+	\end{equation}
+	sea $\mathbf{d} \in \mathbb{N}$ que satisface $\mathbf{d} \geq \sum_{i=1}^{\mathbf{L}} \mathbf{l}_i(\mathbf{l}_{i-1} + 1)$, sea $\mathcal{R} : \mathbb{R}^{\mathbf{d}} \times \Omega \to [0, \infty)$ que satisface para todo $\theta \in \mathbb{R}^{\mathbf{d}}$ que
+	\begin{equation}
+		\label{eq:15.29}
+		\mathcal{R}(\theta) = \frac{1}{M} \left[ \sum_{j=1}^M |\mathcal{N}_{u, v}^{\theta, \mathbf{l}}(X_j) - Y_j|^2 \right],
+	\end{equation}
+	sea $\mathcal{E} : [a, b]^d \to [u, v]$ que satisface $\mathbb{P}$-c.s. que
+	\begin{equation}
+		\label{eq:15.30}
+		\mathcal{E}(X_1) = \mathbb{E}[Y_1|X_1],
+	\end{equation}
+	sea $L \in \mathbb{R}$ que satisface para todo $x, y \in [a, b]^d$ que $|\mathcal{E}(x) - \mathcal{E}(y)| \leq L\|x - y\|_1$, sean $K \in \mathbb{N}$, $c \in [\max\{1, L, |a|, |b|, 2|u|, 2|v|\}, \infty)$, $B \in [c, \infty)$, para cada $k, n \in \mathbb{N}_0$ sea $\Theta_{k, n} : \Omega \to \mathbb{R}^{\mathbf{d}}$ una variable aleatoria, supóngase que $\bigcup_{k=1}^{\infty} \Theta_{k, 0}(\Omega) \subseteq [-B, B]^{\mathbf{d}}$, supóngase que $\Theta_{k, 0}$, $k \in \{1, 2, \ldots, K\}$, son i.i.d., supóngase que $\Theta_{1, 0}$ está uniformemente distribuida de forma continua en $[-c, c]^{\mathbf{d}}$, sean $N \in \mathbb{N}$, $\mathbf{T} \subseteq \{0, 1, \ldots, N\}$ que satisfacen $0 \in \mathbf{T}$, sea $\mathbf{k} : \Omega \to (\mathbb{N}_0)^2$ una variable aleatoria, y supóngase para todo $\omega \in \Omega$ que
+	\begin{align}
+		\mathbf{k}(\omega) & \in \{(k, n) \in \{1, 2, \ldots, K\} \times \mathbf{T} : \| \Theta_{k, n}(\omega) \|_{\infty} \leq B\} \label{eq:15.31} \\
+		\mathcal{R}(\Theta_{\mathbf{k}(\omega)}(\omega)) & = \min_{(k, n) \in \{1, 2, \ldots, K\} \times \mathbf{T}, \| \Theta_{k, n}(\omega) \|_{\infty} \leq B} \mathcal{R}(\Theta_{k, n}(\omega)) \label{eq:15.32}
+	\end{align}
+	(cf. Definiciones~\ref{def:3.3.4} y~\ref{def:4.4.1}). Entonces se cumple para todo $p \in (0, \infty)$ que
+	\begin{align}
+		& \left( \mathbb{E}\left[ \left( \int_{[a, b]^d} |\mathcal{N}_{u, v}^{\Theta_{\mathbf{k}}, \mathbf{l}}(x) - \mathcal{E}(x)|^2 \mathbb{P}_{X_1}(\mathrm{d}x) \right)^p \right] \right)^{1/p} \notag \\
+		& \leq \frac{36d^2c^4}{A^{2/d}} + \frac{4\mathbf{L}(\|\mathbf{l}\|_{\infty} + 1)^{\mathbf{L}}c^{\mathbf{L}+2}\max\{1, p\}}{K^{[\mathbf{L}^{-1}(\|\mathbf{l}\|_{\infty} + 1)^{-2}]}} \notag \\
+		& \quad + \frac{23B^3\mathbf{L}(\|\mathbf{l}\|_{\infty} + 1)^2\max\{p, \ln(eM)\}}{\sqrt{M}} \label{eq:15.33}
+	\end{align}
+	(cf. Lema~\ref{lem:15.1.1}).
+\end{thmbox}
+
+\begin{proof}[Demostración del Teorema~\ref{teo:15.1.5}]
+	Note que la suposición de que para todo $x, y \in [a, b]^d$ se cumple que $|\mathcal{E}(x) - \mathcal{E}(y)| \leq L\|x - y\|_1$ prueba que $\mathcal{E} : [a, b]^d \to [u, v]$ es $\mathcal{B}([a, b]^d)/\mathcal{B}([u, v])$-medible. La Proposición~\ref{prop:15.1.2} (aplicada con $b \curvearrowleft \max\{1, |a|, |b|\}$, $D \curvearrowleft [a, b]^d$ en la notación de la Proposición~\ref{prop:15.1.2}) por lo tanto muestra que para todo $p \in (0, \infty)$ se cumple que
+	\begin{align}
+		& \left( \mathbb{E}\left[ \left( \int_{[a, b]^d} |\mathcal{N}_{u, v}^{\Theta_{\mathbf{k}}, \mathbf{l}}(x) - \mathcal{E}(x)|^2 \mathbb{P}_{X_1}(\mathrm{d}x) \right)^p \right] \right)^{1/p} \notag \\
+		& \leq \left[ \inf_{\theta \in [-c, c]^{\mathbf{d}}} \sup_{x \in [a, b]^d} |\mathcal{N}_{u, v}^{\theta, \mathbf{l}}(x) - \mathcal{E}(x)|^2 \right] \notag \\
+		& \quad + \frac{4(v - u)\max\{1, |a|, |b|\}\mathbf{L}(\|\mathbf{l}\|_{\infty} + 1)^{\mathbf{L}}c^{\mathbf{L}}\max\{1, p\}}{K^{[\mathbf{L}^{-1}(\|\mathbf{l}\|_{\infty} + 1)^{-2}]}} \notag \\
+		& \quad + \frac{18\max\{1, (v - u)^2\}\mathbf{L}(\|\mathbf{l}\|_{\infty} + 1)^2\max\{p, \ln(3MB\max\{1, |a|, |b|\})\}}{\sqrt{M}}. \label{eq:15.34}
+	\end{align}
+	El hecho de que $\max\{1, |a|, |b|\} \leq c$ por lo tanto implica que para todo $p \in (0, \infty)$ se cumple que
+	\begin{align}
+		& \left( \mathbb{E}\left[ \left( \int_{[a, b]^d} |\mathcal{N}_{u, v}^{\Theta_{\mathbf{k}}, \mathbf{l}}(x) - \mathcal{E}(x)|^2 \mathbb{P}_{X_1}(\mathrm{d}x) \right)^p \right] \right)^{1/p} \notag \\
+		& \leq \left[ \inf_{\theta \in [-c, c]^{\mathbf{d}}} \sup_{x \in [a, b]^d} |\mathcal{N}_{u, v}^{\theta, \mathbf{l}}(x) - \mathcal{E}(x)|^2 \right] \notag \\
+		& \quad + \frac{4(v - u)\mathbf{L}(\|\mathbf{l}\|_{\infty} + 1)^{\mathbf{L}}c^{\mathbf{L}+1}\max\{1, p\}}{K^{[\mathbf{L}^{-1}(\|\mathbf{l}\|_{\infty} + 1)^{-2}]}} \notag \\
+		& \quad + \frac{18\max\{1, (v - u)^2\}\mathbf{L}(\|\mathbf{l}\|_{\infty} + 1)^2\max\{p, \ln(3MBc)\}}{\sqrt{M}}. \label{eq:15.35}
+	\end{align}
+	Además, observe que la Proposición~\ref{prop:4.4.12} (aplicada con $f \curvearrowleft \mathcal{E}$ en la notación de la Proposición~\ref{prop:4.4.12}) demuestra que existe $\vartheta \in \mathbb{R}^{\mathbf{d}}$ tal que $\|\vartheta\|_{\infty} \leq \max\{1, L, |a|, |b|, 2[\sup_{x \in [a, b]^d} |\mathcal{E}(x)|]\}$ y
+	\begin{equation}
+		\label{eq:15.36}
+		\sup_{x \in [a, b]^d} |\mathcal{N}_{u, v}^{\theta, \mathbf{l}}(x) - \mathcal{E}(x)| \leq \frac{3dL(b - a)}{A^{1/d}}.
+	\end{equation}
+	El hecho de que para todo $x \in [a, b]^d$ se cumple que $\mathcal{E}(x) \in [u, v]$ por lo tanto establece que
+	\begin{equation}
+		\label{eq:15.37}
+		\|\vartheta\|_{\infty} \leq \max\{1, L, |a|, |b|, 2|u|, 2|v|\} \leq c.
+	\end{equation}
+	Esto y~\eqref{eq:15.36} aseguran que
+	\begin{align}
+		\inf_{\theta \in [-c, c]^{\mathbf{d}}} \sup_{x \in [a, b]^d} |\mathcal{N}_{u, v}^{\theta, \mathbf{l}}(x) - \mathcal{E}(x)|^2 & \leq \sup_{x \in [a, b]^d} |\mathcal{N}_{u, v}^{\vartheta, \mathbf{l}}(x) - \mathcal{E}(x)|^2 \notag \\
+		& \leq \left[ \frac{3dL(b - a)}{A^{1/d}} \right]^2 = \frac{9d^2L^2(b - a)^2}{A^{2/d}}. \label{eq:15.38}
+	\end{align}
+	Combinando esto con~\eqref{eq:15.35} se prueba que para todo $p \in (0, \infty)$ se cumple que
+	\begin{align}
+		& \left( \mathbb{E}\left[ \left( \int_{[a, b]^d} |\mathcal{N}_{u, v}^{\Theta_{\mathbf{k}}, \mathbf{l}}(x) - \mathcal{E}(x)|^2 \mathbb{P}_{X_1}(\mathrm{d}x) \right)^p \right] \right)^{1/p} \notag \\
+		& \leq \frac{9d^2L^2(b - a)^2}{A^{2/d}} + \frac{4(v - u)\mathbf{L}(\|\mathbf{l}\|_{\infty} + 1)^{\mathbf{L}}c^{\mathbf{L}+1}\max\{1, p\}}{K^{[\mathbf{L}^{-1}(\|\mathbf{l}\|_{\infty} + 1)^{-2}]}} \notag \\
+		& \quad + \frac{18\max\{1, (v - u)^2\}\mathbf{L}(\|\mathbf{l}\|_{\infty} + 1)^2\max\{p, \ln(3MBc)\}}{\sqrt{M}}. \label{eq:15.39}
+	\end{align}
+	Además, note que el hecho de que $\max\{1, L, |a|, |b|\} \leq c$ y $(b - a)^2 \leq (|a| + |b|)^2 \leq 2(a^2 + b^2)$ muestra que
+	\begin{equation}
+		\label{eq:15.40}
+		9L^2(b - a)^2 \leq 18c^2(a^2 + b^2) \leq 18c^2(c^2 + c^2) = 36c^4.
+	\end{equation}
+	Además, observe que el hecho de que $B \geq c \geq 1$, el hecho de que $M \geq 1$ y el Lema~\ref{lem:15.1.4} implican que $\ln(3MBc) \leq \frac{23B}{18}\ln(eM)$. Esto,~\eqref{eq:15.40}, el hecho de que $(v - u) \leq 2\max\{|u|, |v|\} = \max\{2|u|, 2|v|\} \leq c \leq B$, y el hecho de que $B \geq 1$ demuestran que para todo $p \in (0, \infty)$ se cumple que
+	\begin{align}
+		& \frac{9d^2L^2(b - a)^2}{A^{2/d}} + \frac{4(v - u)\mathbf{L}(\|\mathbf{l}\|_{\infty} + 1)^{\mathbf{L}}c^{\mathbf{L}+1}\max\{1, p\}}{K^{[\mathbf{L}^{-1}(\|\mathbf{l}\|_{\infty} + 1)^{-2}]}} \notag \\
+		& \quad + \frac{18\max\{1, (v - u)^2\}\mathbf{L}(\|\mathbf{l}\|_{\infty} + 1)^2\max\{p, \ln(3MBc)\}}{\sqrt{M}} \notag \\
+		& \leq \frac{36d^2c^4}{A^{2/d}} + \frac{4\mathbf{L}(\|\mathbf{l}\|_{\infty} + 1)^{\mathbf{L}}c^{\mathbf{L}+2}\max\{1, p\}}{K^{[\mathbf{L}^{-1}(\|\mathbf{l}\|_{\infty} + 1)^{-2}]}} \notag \\
+		& \quad + \frac{23B^3\mathbf{L}(\|\mathbf{l}\|_{\infty} + 1)^2\max\{p, \ln(eM)\}}{\sqrt{M}}. \label{eq:15.41}
+	\end{align}
+	Combinando esto con~\eqref{eq:15.39} se establece~\eqref{eq:15.33}. La demostración del Teorema~\ref{teo:15.1.5} queda así completa. \qed
+\end{proof}
+
+\begin{thmbox}
+	\textbf{Corolario 15.1.6.}
+	\label{cor:15.1.6}
+	Sea $(\Omega, \mathcal{F}, \mathbb{P})$ un espacio de probabilidad, sean $M, d \in \mathbb{N}$, $a, u \in \mathbb{R}$, $b \in (a, \infty)$, $v \in (u, \infty)$, para cada $j \in \mathbb{N}$ sean $X_j : \Omega \to [a, b]^d$ y $Y_j : \Omega \to [u, v]$ variables aleatorias, supóngase que $(X_j, Y_j)$, $j \in \{1, 2, \ldots, M\}$, son i.i.d., sean $\mathbf{d}, \mathbf{L} \in \mathbb{N}$, $\mathbf{l} = (\mathbf{l}_0, \mathbf{l}_1, \ldots, \mathbf{l}_{\mathbf{L}}) \in \mathbb{N}^{\mathbf{L}+1}$, supóngase
+	\begin{equation}
+		\label{eq:15.42}
+		\mathbf{l}_0 = d, \qquad \mathbf{l}_{\mathbf{L}} = 1, \qquad \text{y} \qquad \mathbf{d} \geq \sum_{i=1}^{\mathbf{L}} \mathbf{l}_i(\mathbf{l}_{i-1} + 1),
+	\end{equation}
+	sea $\mathcal{R} : \mathbb{R}^{\mathbf{d}} \times \Omega \to [0, \infty)$ que satisface para todo $\theta \in \mathbb{R}^{\mathbf{d}}$ que
+	\begin{equation}
+		\label{eq:15.43}
+		\mathcal{R}(\theta) = \frac{1}{M} \left[ \sum_{j=1}^M |\mathcal{N}_{u, v}^{\theta, \mathbf{l}}(X_j) - Y_j|^2 \right],
+	\end{equation}
+	sea $\mathcal{E} : [a, b]^d \to [u, v]$ que satisface $\mathbb{P}$-c.s. que
+	\begin{equation}
+		\label{eq:15.44}
+		\mathcal{E}(X_1) = \mathbb{E}[Y_1|X_1],
+	\end{equation}
+	sea $L \in \mathbb{R}$ que satisface para todo $x, y \in [a, b]^d$ que $|\mathcal{E}(x) - \mathcal{E}(y)| \leq L\|x - y\|_1$, sean $K \in \mathbb{N}$, $c \in [\max\{1, L, |a|, |b|, 2|u|, 2|v|\}, \infty)$, $B \in [c, \infty)$, para cada $k, n \in \mathbb{N}_0$ sea $\Theta_{k, n} : \Omega \to \mathbb{R}^{\mathbf{d}}$ una variable aleatoria, supóngase que $\bigcup_{k=1}^{\infty} \Theta_{k, 0}(\Omega) \subseteq [-B, B]^{\mathbf{d}}$, supóngase que $\Theta_{k, 0}$, $k \in \{1, 2, \ldots, K\}$, son i.i.d., supóngase que $\Theta_{1, 0}$ está uniformemente distribuida de forma continua en $[-c, c]^{\mathbf{d}}$, sean $N \in \mathbb{N}$, $\mathbf{T} \subseteq \{0, 1, \ldots, N\}$ que satisfacen $0 \in \mathbf{T}$, sea $\mathbf{k} : \Omega \to (\mathbb{N}_0)^2$ una variable aleatoria, y supóngase para todo $\omega \in \Omega$ que
+	\begin{align}
+		\mathbf{k}(\omega) & \in \{(k, n) \in \{1, 2, \ldots, K\} \times \mathbf{T} : \| \Theta_{k, n}(\omega) \|_{\infty} \leq B\} \label{eq:15.45} \\
+		\mathcal{R}(\Theta_{\mathbf{k}(\omega)}(\omega)) & = \min_{(k, n) \in \{1, 2, \ldots, K\} \times \mathbf{T}, \| \Theta_{k, n}(\omega) \|_{\infty} \leq B} \mathcal{R}(\Theta_{k, n}(\omega)) \label{eq:15.46}
+	\end{align}
+	(cf. Definiciones~\ref{def:3.3.4} y~\ref{def:4.4.1}). Entonces se cumple para todo $p \in (0, \infty)$ que
+	\begin{align}
+		& \left( \mathbb{E}\left[ \left( \int_{[a, b]^d} |\mathcal{N}_{u, v}^{\Theta_{\mathbf{k}}, \mathbf{l}}(x) - \mathcal{E}(x)|^2 \mathbb{P}_{X_1}(\mathrm{d}x) \right)^{p/2} \right] \right)^{1/p} \notag \\
+		& \leq \frac{6dc^2}{[\min(\{\mathbf{L}\} \cup \{\mathbf{l}_i : i \in \mathbb{N} \cap [0, \mathbf{L})\})]^{1/d}} + \frac{2\mathbf{L}(\|\mathbf{l}\|_{\infty} + 1)^{\mathbf{L}}c^{\mathbf{L}+1}\max\{1, p\}}{K^{[(2\mathbf{L})^{-1}(\|\mathbf{l}\|_{\infty} + 1)^{-2}]}} \notag \\
+		& \quad + \frac{5B^2\mathbf{L}(\|\mathbf{l}\|_{\infty} + 1)\max\{p, \ln(eM)\}}{M^{1/4}} \label{eq:15.47}
+	\end{align}
+	(cf. Lema~\ref{lem:15.1.1}).
+\end{thmbox}
+
+\begin{proof}[Demostración del Corolario~\ref{cor:15.1.6}]
+	A lo largo de esta demostración, sea
+	\begin{equation}
+		\label{eq:15.48}
+		A = \min(\{\mathbf{L}\} \cup \{\mathbf{l}_i : i \in \mathbb{N} \cap [0, \mathbf{L})\}) \in (0, \infty).
+	\end{equation}
+	Note que~\eqref{eq:15.48} asegura que
+	\begin{align}
+		\mathbf{L} & \geq A = A - 1 + 1 \geq (A - 1)\mathbb{1}_{[2, \infty)}(A) + 1 \notag \\
+		& \geq \left( A - \frac{A}{2} \right)\mathbb{1}_{[2, \infty)}(A) + 1 = \frac{A\mathbb{1}_{[2, \infty)}(A)}{2} + 1 \geq \frac{A\mathbb{1}_{(6^d, \infty)}(A)}{2d} + 1. \label{eq:15.49}
+	\end{align}
+	Además, observe que la suposición de que $\mathbf{l}_{\mathbf{L}} = 1$ y~\eqref{eq:15.48} prueban que
+	\begin{equation}
+		\label{eq:15.50}
+		\mathbf{l}_1 = \mathbf{l}_1\mathbb{1}_{\{1\}}(\mathbf{L}) + \mathbf{l}_1\mathbb{1}_{[2, \infty)}(\mathbf{L}) \geq \mathbb{1}_{\{1\}}(\mathbf{L}) + A\mathbb{1}_{[2, \infty)}(\mathbf{L}) = A \geq A\mathbb{1}_{(6^d, \infty)}(A).
+	\end{equation}
+	Además, note que para todo $i \in \{2, 3, 4, \ldots\} \cap [0, \mathbf{L})$ se cumple que
+	\begin{align}
+		\mathbf{l}_i & \geq A \geq A\mathbb{1}_{[2, \infty)}(A) \geq \mathbb{1}_{[2, \infty)}(A)\max\{A - 1, 2\} = \mathbb{1}_{[2, \infty)}(A)\max\{A - 4 + 3, 2\} \notag \\
+		& \geq \mathbb{1}_{[2, \infty)}(A)\max\{A - 2i + 3, 2\} \geq \mathbb{1}_{(6^d, \infty)}(A)\max\{A/d - 2i + 3, 2\}. \label{eq:15.51}
+	\end{align}
+	Combinando esto,~\eqref{eq:15.49} y~\eqref{eq:15.50} con el Teorema~\ref{teo:15.1.5} (aplicado con $p \curvearrowleft p/2$ para $p \in (0, \infty)$ en la notación del Teorema~\ref{teo:15.1.5}) se implica que para todo $p \in (0, \infty)$ se cumple que
+	\begin{align}
+		& \left( \mathbb{E}\left[ \left( \int_{[a, b]^d} |\mathcal{N}_{u, v}^{\Theta_{\mathbf{k}}, \mathbf{l}}(x) - \mathcal{E}(x)|^2 \mathbb{P}_{X_1}(\mathrm{d}x) \right)^{p/2} \right] \right)^{2/p} \notag \\
+		& \leq \frac{36d^2c^4}{A^{2/d}} + \frac{4\mathbf{L}(\|\mathbf{l}\|_{\infty} + 1)^{\mathbf{L}}c^{\mathbf{L}+2}\max\{1, p/2\}}{K^{[\mathbf{L}^{-1}(\|\mathbf{l}\|_{\infty} + 1)^{-2}]}} \notag \\
+		& \quad + \frac{23B^3\mathbf{L}(\|\mathbf{l}\|_{\infty} + 1)^2\max\{p/2, \ln(eM)\}}{\sqrt{M}}. \label{eq:15.52}
+	\end{align}
+	Esto,~\eqref{eq:15.48} y el hecho de que $\mathbf{L} \geq 1$, $c \geq 1$, $B \geq 1$ y $\ln(eM) \geq 1$ demuestran que para todo $p \in (0, \infty)$ se cumple que
+	\begin{align}
+		& \left( \mathbb{E}\left[ \left( \int_{[a, b]^d} |\mathcal{N}_{u, v}^{\Theta_{\mathbf{k}}, \mathbf{l}}(x) - \mathcal{E}(x)|^2 \mathbb{P}_{X_1}(\mathrm{d}x) \right)^{p/2} \right] \right)^{1/p} \notag \\
+		& \leq \frac{6dc^2}{[\min(\{\mathbf{L}\} \cup \{\mathbf{l}_i : i \in \mathbb{N} \cap [0, \mathbf{L})\})]^{1/d}} + \frac{2[\mathbf{L}(\|\mathbf{l}\|_{\infty} + 1)^{\mathbf{L}}c^{\mathbf{L}+2}\max\{1, p/2\}]^{1/2}}{K^{[(2\mathbf{L})^{-1}(\|\mathbf{l}\|_{\infty} + 1)^{-2}]}} \notag \\
+		& \quad + \frac{5B^3[\mathbf{L}(\|\mathbf{l}\|_{\infty} + 1)^2\max\{p/2, \ln(eM)\}]^{1/2}}{M^{1/4}} \notag \\
+		& \leq \frac{6dc^2}{[\min(\{\mathbf{L}\} \cup \{\mathbf{l}_i : i \in \mathbb{N} \cap [0, \mathbf{L})\})]^{1/d}} + \frac{2\mathbf{L}(\|\mathbf{l}\|_{\infty} + 1)^{\mathbf{L}}c^{\mathbf{L}+1}\max\{1, p\}}{K^{[(2\mathbf{L})^{-1}(\|\mathbf{l}\|_{\infty} + 1)^{-2}]}} \notag \\
+		& \quad + \frac{5B^2\mathbf{L}(\|\mathbf{l}\|_{\infty} + 1)\max\{p, \ln(eM)\}}{M^{1/4}}. \label{eq:15.53}
+	\end{align}
+	La demostración del Corolario~\ref{cor:15.1.6} queda así completa. \qed
+\end{proof}
+
+% ==============================================================================
+\section{Análisis de error fuerte completo con optimización vía SGD con inicializaciones aleatorias}
+\label{sec:15.2}
+% ==============================================================================
+
+\begin{thmbox}
+	\textbf{Corolario 15.2.1.}
+	\label{cor:15.2.1}
+	Sea $(\Omega, \mathcal{F}, \mathbb{P})$ un espacio de probabilidad, sean $M, d \in \mathbb{N}$, $a, u \in \mathbb{R}$, $b \in (a, \infty)$, $v \in (u, \infty)$, para cada $k, n, j \in \mathbb{N}_0$ sean $X_j^{k, n} : \Omega \to [a, b]^d$ y $Y_j^{k, n} : \Omega \to [u, v]$ variables aleatorias, supóngase que $(X_j^{0, 0}, Y_j^{0, 0})$, $j \in \{1, 2, \ldots, M\}$, son i.i.d., sean $\mathbf{d}, \mathbf{L} \in \mathbb{N}$, $\mathbf{l} = (\mathbf{l}_0, \mathbf{l}_1, \ldots, \mathbf{l}_{\mathbf{L}}) \in \mathbb{N}^{\mathbf{L}+1}$ que satisfacen
+	\begin{equation}
+		\label{eq:15.54}
+		\mathbf{l}_0 = d, \qquad \mathbf{l}_{\mathbf{L}} = 1, \qquad \text{y} \qquad \mathbf{d} \geq \sum_{i=1}^{\mathbf{L}} \mathbf{l}_i(\mathbf{l}_{i-1} + 1),
+	\end{equation}
+	para cada $k, n \in \mathbb{N}_0$, $J \in \mathbb{N}$ sea $\mathcal{R}_j^{k, n} : \mathbb{R}^{\mathbf{d}} \times \Omega \to [0, \infty)$ que satisface para todo $\theta \in \mathbb{R}^{\mathbf{d}}$, $\omega \in \Omega$ que
+	\begin{equation}
+		\label{eq:15.55}
+		\mathcal{R}_j^{k, n}(\theta, \omega) = \frac{1}{J} \left[ \sum_{j=1}^J |\mathcal{N}_{u, v}^{\theta, \mathbf{l}}(X_j^{k, n}(\omega)) - Y_j^{k, n}(\omega)|^2 \right],
+	\end{equation}
+	sea $\mathcal{E} : [a, b]^d \to [u, v]$ que satisface $\mathbb{P}$-c.s. que
+	\begin{equation}
+		\label{eq:15.56}
+		\mathcal{E}(X_1^{0, 0}) = \mathbb{E}[Y_1^{0, 0}|X_1^{0, 0}],
+	\end{equation}
+	sea $L \in \mathbb{R}$ que satisface para todo $x, y \in [a, b]^d$ que $|\mathcal{E}(x) - \mathcal{E}(y)| \leq L\|x - y\|_1$, sea $(\mathbf{J}_n)_{n \in \mathbb{N}} \subseteq \mathbb{N}$, para cada $k, n \in \mathbb{N}$ sea $\mathcal{G}^{k, n} : \mathbb{R}^{\mathbf{d}} \times \Omega \to \mathbb{R}^{\mathbf{d}}$ que satisface para todo $\omega \in \Omega$, $\theta \in \{\theta \in \mathbb{R}^{\mathbf{d}} : (\mathcal{R}_j^{k, n}(\cdot, \omega) : \mathbb{R}^{\mathbf{d}} \to [0, \infty) \text{ es diferenciable en } \theta\}$ que
+	\begin{equation}
+		\label{eq:15.57}
+		\mathcal{G}^{k, n}(\theta, \omega) = (\nabla_{\theta} \mathcal{R}_{j, n}^{k, n})(\theta, \omega),
+	\end{equation}
+	sean $K \in \mathbb{N}$, $c \in [\max\{1, L, |a|, |b|, 2|u|, 2|v|\}, \infty)$, $B \in [c, \infty)$, para cada $k, n \in \mathbb{N}_0$ sea $\Theta_{k, n} : \Omega \to \mathbb{R}^{\mathbf{d}}$ una variable aleatoria, supóngase que $\bigcup_{k=1}^{\infty} \Theta_{k, 0}(\Omega) \subseteq [-B, B]^{\mathbf{d}}$, supóngase que $\Theta_{k, 0}$, $k \in \{1, 2, \ldots, K\}$, son i.i.d., supóngase que $\Theta_{1, 0}$ está uniformemente distribuida de forma continua en $[-c, c]^{\mathbf{d}}$, sea $(\gamma_n)_{n \in \mathbb{N}} \subseteq \mathbb{R}$ que satisface para todo $k, n \in \mathbb{N}$ que
+	\begin{equation}
+		\label{eq:15.58}
+		\Theta_{k, n} = \Theta_{k, n-1} - \gamma_n \mathcal{G}^{k, n}(\Theta_{k, n-1}),
+	\end{equation}
+	sean $N \in \mathbb{N}$, $\mathbf{T} \subseteq \{0, 1, \ldots, N\}$ que satisfacen $0 \in \mathbf{T}$, sea $\mathbf{k} : \Omega \to (\mathbb{N}_0)^2$ una variable aleatoria, y supóngase para todo $\omega \in \Omega$ que
+	\begin{align}
+		\mathbf{k}(\omega) & \in \{(k, n) \in \{1, 2, \ldots, K\} \times \mathbf{T} : \| \Theta_{k, n}(\omega) \|_{\infty} \leq B\} \label{eq:15.59} \\
+		\mathcal{R}(\Theta_{\mathbf{k}(\omega)}(\omega)) & = \min_{(k, n) \in \{1, 2, \ldots, K\} \times \mathbf{T}, \| \Theta_{k, n}(\omega) \|_{\infty} \leq B} \mathcal{R}(\Theta_{k, n}(\omega)) \label{eq:15.60}
+	\end{align}
+	(cf. Definiciones~\ref{def:3.3.4} y~\ref{def:4.4.1}). Entonces se cumple para todo $p \in (0, \infty)$ que
+	\begin{align}
+		& \left( \mathbb{E}\left[ \left( \int_{[a, b]^d} |\mathcal{N}_{u, v}^{\Theta_{\mathbf{k}}, \mathbf{l}}(x) - \mathcal{E}(x)|^2 \mathbb{P}_{X_1^{0, 0}}(\mathrm{d}x) \right)^{p/2} \right] \right)^{1/p} \notag \\
+		& \leq \frac{6dc^2}{[\min(\{\mathbf{L}\} \cup \{\mathbf{l}_i : i \in \mathbb{N} \cap [0, \mathbf{L})\})]^{1/d}} + \frac{2\mathbf{L}(\|\mathbf{l}\|_{\infty} + 1)^{\mathbf{L}}c^{\mathbf{L}+1}\max\{1, p\}}{K^{[(2\mathbf{L})^{-1}(\|\mathbf{l}\|_{\infty} + 1)^{-2}]}} \notag \\
+		& \quad + \frac{5B^2\mathbf{L}(\|\mathbf{l}\|_{\infty} + 1)\max\{p, \ln(eM)\}}{M^{1/4}} \label{eq:15.61}
+	\end{align}
+	(cf. Lema~\ref{lem:15.1.1}).
+\end{thmbox}
+
+\begin{proof}[Demostración del Corolario~\ref{cor:15.2.1}]
+	Note que el Corolario~\ref{cor:15.1.6} (aplicado con $(X_j)_{j \in \mathbb{N}} \curvearrowleft (X_j^{0, 0})_{j \in \mathbb{N}}$, $(Y_j)_{j \in \mathbb{N}} \curvearrowleft (Y_j^{0, 0})_{j \in \mathbb{N}}$, $\mathcal{R} \curvearrowleft \mathcal{R}_M^{0, 0}$ en la notación del Corolario~\ref{cor:15.1.6}) establece~\eqref{eq:15.61}. La demostración del Corolario~\ref{cor:15.2.1} queda así completa. \qed
+\end{proof}
+
+\begin{thmbox}
+	\textbf{Corolario 15.2.2.}
+	\label{cor:15.2.2}
+	Sea $(\Omega, \mathcal{F}, \mathbb{P})$ un espacio de probabilidad, sean $M, d \in \mathbb{N}$, $a, u \in \mathbb{R}$, $b \in (a, \infty)$, $v \in (u, \infty)$, para cada $k, n, j \in \mathbb{N}_0$ sean $X_j^{k, n} : \Omega \to [a, b]^d$ y $Y_j^{k, n} : \Omega \to [u, v]$ variables aleatorias, supóngase que $(X_j^{0, 0}, Y_j^{0, 0})$, $j \in \{1, 2, \ldots, M\}$, son i.i.d., sean $\mathbf{d}, \mathbf{L} \in \mathbb{N}$, $\mathbf{l} = (\mathbf{l}_0, \mathbf{l}_1, \ldots, \mathbf{l}_{\mathbf{L}}) \in \mathbb{N}^{\mathbf{L}+1}$ que satisfacen
+	\begin{equation}
+		\label{eq:15.62}
+		\mathbf{l}_0 = d, \qquad \mathbf{l}_{\mathbf{L}} = 1, \qquad \text{y} \qquad \mathbf{d} \geq \sum_{i=1}^{\mathbf{L}} \mathbf{l}_i(\mathbf{l}_{i-1} + 1),
+	\end{equation}
+	para cada $k, n \in \mathbb{N}_0$, $J \in \mathbb{N}$ sea $\mathcal{R}_j^{k, n} : \mathbb{R}^{\mathbf{d}} \times \Omega \to [0, \infty)$ que satisface para todo $\theta \in \mathbb{R}^{\mathbf{d}}$ que
+	\begin{equation}
+		\label{eq:15.63}
+		\mathcal{R}_j^{k, n}(\theta) = \frac{1}{J} \left[ \sum_{j=1}^J |\mathcal{N}_{u, v}^{\theta, \mathbf{l}}(X_j^{k, n}) - Y_j^{k, n}|^2 \right],
+	\end{equation}
+	sea $\mathcal{E} : [a, b]^d \to [u, v]$ que satisface $\mathbb{P}$-c.s. que
+	\begin{equation}
+		\label{eq:15.64}
+		\mathcal{E}(X_1^{0, 0}) = \mathbb{E}[Y_1^{0, 0}|X_1^{0, 0}],
+	\end{equation}
+	sea $L \in \mathbb{R}$ que satisface para todo $x, y \in [a, b]^d$ que $|\mathcal{E}(x) - \mathcal{E}(y)| \leq L\|x - y\|_1$, sea $(\mathbf{J}_n)_{n \in \mathbb{N}} \subseteq \mathbb{N}$, para cada $k, n \in \mathbb{N}$ sea $\mathcal{G}^{k, n} : \mathbb{R}^{\mathbf{d}} \times \Omega \to \mathbb{R}^{\mathbf{d}}$ que satisface para todo $\omega \in \Omega$, $\theta \in \{\theta \in \mathbb{R}^{\mathbf{d}} : (\mathcal{R}_n^{k, n}(\cdot, \omega) : \mathbb{R}^{\mathbf{d}} \to [0, \infty) \text{ es diferenciable en } \theta\}$ que
+	\begin{equation}
+		\label{eq:15.65}
+		\mathcal{G}^{k, n}(\theta, \omega) = (\nabla_{\theta} \mathcal{R}_n^{k, n})(\theta, \omega),
+	\end{equation}
+	sean $K \in \mathbb{N}$, $c \in [\max\{1, L, |a|, |b|, 2|u|, 2|v|\}, \infty)$, $B \in [c, \infty)$, para cada $k, n \in \mathbb{N}_0$ sea $\Theta_{k, n} : \Omega \to \mathbb{R}^{\mathbf{d}}$ una variable aleatoria, supóngase que $\bigcup_{k=1}^{\infty} \Theta_{k, 0}(\Omega) \subseteq [-B, B]^{\mathbf{d}}$, supóngase que $\Theta_{k, 0}$, $k \in \{1, 2, \ldots, K\}$, son i.i.d., supóngase que $\Theta_{1, 0}$ está uniformemente distribuida de forma continua en $[-c, c]^{\mathbf{d}}$, sea $(\gamma_n)_{n \in \mathbb{N}} \subseteq \mathbb{R}$ que satisface para todo $k, n \in \mathbb{N}$ que
+	\begin{equation}
+		\label{eq:15.66}
+		\Theta_{k, n} = \Theta_{k, n-1} - \gamma_n \mathcal{G}^{k, n}(\Theta_{k, n-1}),
+	\end{equation}
+	sean $N \in \mathbb{N}$, $\mathbf{T} \subseteq \{0, 1, \ldots, N\}$ que satisfacen $0 \in \mathbf{T}$, sea $\mathbf{k} : \Omega \to (\mathbb{N}_0)^2$ una variable aleatoria, y supóngase para todo $\omega \in \Omega$ que
+	\begin{align}
+		\mathbf{k}(\omega) & \in \{(k, n) \in \{1, 2, \ldots, K\} \times \mathbf{T} : \| \Theta_{k, n}(\omega) \|_{\infty} \leq B\} \notag \\
+		\text{y} \qquad \mathcal{R}(\Theta_{\mathbf{k}(\omega)}(\omega)) & = \min_{(k, n) \in \{1, 2, \ldots, K\} \times \mathbf{T}, \| \Theta_{k, n}(\omega) \|_{\infty} \leq B} \mathcal{R}(\Theta_{k, n}(\omega)) \label{eq:15.68}
+	\end{align}
+	(cf. Definiciones~\ref{def:3.3.4} y~\ref{def:4.4.1}). Entonces
+	\begin{align}
+		& \mathbb{E}\left[ \int_{[a, b]^d} |\mathcal{N}_{u, v}^{\Theta_{\mathbf{k}}, \mathbf{l}}(x) - \mathcal{E}(x)| \mathbb{P}_{X_1^{0, 0}}(\mathrm{d}x) \right] \notag \\
+		& \leq \frac{6dc^2}{[\min\{\mathbf{L}, \mathbf{l}_1, \mathbf{l}_2, \ldots, \mathbf{l}_{\mathbf{L}-1}\}]^{1/d}} + \frac{5B^2\mathbf{L}(\|\mathbf{l}\|_{\infty} + 1)\ln(eM)}{M^{1/4}} + \frac{2\mathbf{L}(\|\mathbf{l}\|_{\infty} + 1)^{\mathbf{L}}c^{\mathbf{L}+1}}{K^{[(2\mathbf{L})^{-1}(\|\mathbf{l}\|_{\infty} + 1)^{-2}]}} \label{eq:15.69}
+	\end{align}
+	(cf. Lema~\ref{lem:15.1.1}).
+\end{thmbox}
+
+\begin{proof}[Demostración del Corolario~\ref{cor:15.2.2}]
+Observe que la desigualdad de Jensen asegura que
+\begin{equation}
+	\label{eq:15.70}
+	\mathbb{E}\left[ \int_{[a, b]^d} |\mathcal{N}_{u, v}^{\Theta_{\mathbf{k}}, \mathbf{l}}(x) - \mathcal{E}(x)| \mathbb{P}_{X_1^{0, 0}}(\mathrm{d}x) \right] \leq \mathbb{E}\left[ \left( \int_{[a, b]^d} |\mathcal{N}_{u, v}^{\Theta_{\mathbf{k}}, \mathbf{l}}(x) - \mathcal{E}(x)|^2 \mathbb{P}_{X_1^{0, 0}}(\mathrm{d}x) \right)^{1/2} \right].
+\end{equation}
+Esto y el Corolario~\ref{cor:15.2.1} (aplicado con $p \curvearrowleft 1$ en la notación del Corolario~\ref{cor:15.2.1}) prueban~\eqref{eq:15.69}. La demostración del Corolario~\ref{cor:15.2.2} queda así completa. \qed
+\end{proof}
+
+\begin{thmbox}
+\textbf{Corolario 15.2.3.}
+\label{cor:15.2.3}
+Sea $(\Omega, \mathcal{F}, \mathbb{P})$ un espacio de probabilidad, $M, d \in \mathbb{N}$, para cada $k, n, j \in \mathbb{N}_0$ sean $X_j^{k, n} : \Omega \to [0, 1]^d$ y $Y_j^{k, n} : \Omega \to [0, 1]$ variables aleatorias, supóngase que $(X_j^{0, 0}, Y_j^{0, 0})$, $j \in \{1, 2, \ldots, M\}$, son i.i.d., para cada $k, n \in \mathbb{N}_0$, $J \in \mathbb{N}$ sea $\mathcal{R}_j^{k, n} : \mathbb{R}^{\mathbf{d}} \times \Omega \to [0, \infty)$ que satisface para todo $\theta \in \mathbb{R}^{\mathbf{d}}$ que
+\begin{equation}
+	\label{eq:15.71}
+	\mathcal{R}_j^{k, n}(\theta, \omega) = \frac{1}{J} \left[ \sum_{j=1}^J |\mathcal{N}_{0, 1}^{\theta, \mathbf{l}}(X_j^{k, n}(\omega)) - Y_j^{k, n}(\omega)|^2 \right],
+\end{equation}
+sean $\mathbf{d}, \mathbf{L} \in \mathbb{N}$, $\mathbf{l} = (\mathbf{l}_0, \mathbf{l}_1, \ldots, \mathbf{l}_{\mathbf{L}}) \in \mathbb{N}^{\mathbf{L}+1}$ que satisfacen
+\begin{equation}
+	\label{eq:15.72}
+	\mathbf{l}_0 = d, \qquad \mathbf{l}_{\mathbf{L}} = 1, \qquad \text{y} \qquad \mathbf{d} \geq \sum_{i=1}^{\mathbf{L}} \mathbf{l}_i(\mathbf{l}_{i-1} + 1),
+\end{equation}
+sea $\mathcal{E} : [0, 1]^d \to [0, 1]$ que satisface $\mathbb{P}$-c.s. que
+\begin{equation}
+	\label{eq:15.73}
+	\mathcal{E}(X_1^{0, 0}) = \mathbb{E}[Y_1^{0, 0}|X_1^{0, 0}],
+\end{equation}
+sea $c \in [2, \infty)$, que satisface para todo $x, y \in [0, 1]^d$ que $|\mathcal{E}(x) - \mathcal{E}(y)| \leq c\|x - y\|_1$, sea $(\mathbf{J}_n)_{n \in \mathbb{N}} \subseteq \mathbb{N}$, para cada $k, n \in \mathbb{N}$ sea $\mathcal{G}^{k, n} : \mathbb{R}^{\mathbf{d}} \times \Omega \to \mathbb{R}^{\mathbf{d}}$ que satisface para todo $\omega \in \Omega$, $\theta \in \{\theta \in \mathbb{R}^{\mathbf{d}} : (\mathcal{R}_{j_n}^{k, n}(\cdot, \omega) : \mathbb{R}^{\mathbf{d}} \to [0, \infty) \text{ es diferenciable en } \theta\}$ que
+\begin{equation}
+	\label{eq:15.74}
+	\mathcal{G}^{k, n}(\theta, \omega) = (\nabla_{\theta} \mathcal{R}_{j_n}^{k, n})(\theta, \omega),
+\end{equation}
+sea $K \in \mathbb{N}$, para cada $k, n \in \mathbb{N}_0$ sea $\Theta_{k, n} : \Omega \to \mathbb{R}^{\mathbf{d}}$ una variable aleatoria, supóngase que $\bigcup_{k=1}^{\infty} \Theta_{k, 0}(\Omega) \subseteq [-c, c]^{\mathbf{d}}$, supóngase que $\Theta_{k, 0}$, $k \in \{1, 2, \ldots, K\}$, son i.i.d., supóngase que $\Theta_{1, 0}$ está uniformemente distribuida de forma continua en $[-c, c]^{\mathbf{d}}$, sea $(\gamma_n)_{n \in \mathbb{N}} \subseteq \mathbb{R}$ que satisface para todo $k, n \in \mathbb{N}$ que
+\begin{equation}
+	\label{eq:15.75}
+	\Theta_{k, n} = \Theta_{k, n-1} - \gamma_n \mathcal{G}^{k, n}(\Theta_{k, n-1}),
+\end{equation}
+sean $N \in \mathbb{N}$, $\mathbf{T} \subseteq \{0, 1, \ldots, N\}$ que satisfacen $0 \in \mathbf{T}$, sea $\mathbf{k} : \Omega \to (\mathbb{N}_0)^2$ una variable aleatoria, y supóngase para todo $\omega \in \Omega$ que
+\begin{align}
+	\mathbf{k}(\omega) & \in \{(k, n) \in \{1, 2, \ldots, K\} \times \mathbf{T} : \| \Theta_{k, n}(\omega) \|_{\infty} \leq B\} \notag \\
+	\text{y} \qquad \mathcal{R}(\Theta_{\mathbf{k}(\omega)}(\omega)) & = \min_{(k, n) \in \{1, 2, \ldots, K\} \times \mathbf{T}, \| \Theta_{k, n}(\omega) \|_{\infty} \leq B} \mathcal{R}(\Theta_{k, n}(\omega)) \label{eq:15.76}
+\end{align}
+(cf. Definiciones~\ref{def:3.3.4} y~\ref{def:4.4.1}). Entonces
+\begin{align}
+	& \mathbb{E}\left[ \int_{[0, 1]^d} |\mathcal{N}_{0, 1}^{\Theta_{\mathbf{k}}, \mathbf{l}}(x) - \mathcal{E}(x)| \mathbb{P}_{X_1^{0, 0}}(\mathrm{d}x) \right] \notag \\
+	& \leq \frac{6d\epsilon^2}{[\min\{\mathbf{L}, \mathbf{l}_1, \mathbf{l}_2, \ldots, \mathbf{l}_{\mathbf{L}-1}\}]^{1/d}} + \frac{5\epsilon^2\mathbf{L}(\|\mathbf{l}\|_{\infty} + 1)\ln(eM)}{M^{1/4}} + \frac{\mathbf{L}(\|\mathbf{l}\|_{\infty} + 1)\mathbf{L}_c\mathbf{L}_{+1}}{K^{[(2\mathbf{L})^{-1}(\|\mathbf{l}\|_{\infty} + 1)^{-2}]}} \label{eq:15.78}
+\end{align}
+(cf. Lema~\ref{lem:15.1.1}).
+\end{thmbox}
+
+\begin{proof}[Demostración del Corolario~\ref{cor:15.2.3}]
+Note que el Corolario~\ref{cor:15.2.2} (aplicado con $a \curvearrowleft 0$, $u \curvearrowleft 0$, $b \curvearrowleft 1$, $v \curvearrowleft 1$, $L \curvearrowleft c$, $c \curvearrowleft c$, $B \curvearrowleft c$ en la notación del Corolario~\ref{cor:15.2.2}), el hecho de que $c \geq 2$ y $M \geq 1$, y el Lema~\ref{lem:15.1.4} muestran~\eqref{eq:15.78}. La demostración del Corolario~\ref{cor:15.2.3} queda así completa. \qed
+\end{proof}
+
+% ==============================================================================
+% FIN DEL CAPÍTULO 15
+% ==============================================================================

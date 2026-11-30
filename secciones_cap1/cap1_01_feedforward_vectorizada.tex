@@ -1,0 +1,196 @@
+% ==============================================================================
+\section{RNA \textit{feedforward} totalmente conectadas (descripción vectorizada)}
+\label{sec:1.1}
+% ==============================================================================
+
+Comenzamos el contenido matemático de este libro con una revisión de las RNA \textit{feedforward} totalmente conectadas, el tipo más básico de RNA. En términos generales, las RNA \textit{feedforward} totalmente conectadas pueden considerarse como funciones paramétricas resultantes de composiciones sucesivas de funciones afines seguidas de funciones no lineales, donde los parámetros de una RNA \textit{feedforward} totalmente conectada corresponden a todas las entradas de las matrices de transformación lineal y los vectores de traslación de las funciones afines involucradas (cf. la Definición~\ref{def:1.1.3} a continuación para una definición precisa de las RNA \textit{feedforward} totalmente conectadas y la Figura~\ref{fig:1.1} a continuación para una ilustración gráfica de las RNA \textit{feedforward} totalmente conectadas). Las matrices de transformación lineal y los vectores de traslación a veces se denominan matrices de pesos y vectores de sesgos, respectivamente, y pueden considerarse como los parámetros entrenables de las RNA \textit{feedforward} totalmente conectadas (cf. la Observación~\ref{obs:1.1.5} a continuación).
+
+En esta sección introducimos en la Definición~\ref{def:1.1.3} a continuación una descripción vectorizada de las RNA \textit{feedforward} totalmente conectadas en el sentido de que todos los parámetros entrenables de una RNA \textit{feedforward} totalmente conectada están representados por los componentes de un solo vector euclidiano. En la Sección~\ref{sec:1.3} a continuación discutiremos una forma alternativa de describir las RNA \textit{feedforward} totalmente conectadas en la que los parámetros entrenables de una RNA \textit{feedforward} totalmente conectada se representan mediante una tupla de pares de matriz-vector correspondientes a las matrices de pesos y los vectores de sesgos de las RNA \textit{feedforward} totalmente conectadas (cf. las Definiciones~\ref{def:1.3.1} y~\ref{def:1.3.4} a continuación).
+
+% ==============================================================================
+\subsection{Funciones afines}
+\label{sec:1.1.1}
+% ==============================================================================
+
+\begin{defbox}
+	\textbf{Definición 1.1.1 (Funciones afines).}
+	\label{def:1.1.1}
+	Sean $\mathfrak{d}, m, n \in \mathbb{N}$, $s \in \mathbb{N}_0$, $\theta = (\theta_1, \dots, \theta_{\mathfrak{d}}) \in \mathbb{R}^{\mathfrak{d}}$ tales que $\mathfrak{d} \ge s + mn + m$. Entonces denotamos por $\mathcal{A}_{m,n}^{\theta,s} \colon \mathbb{R}^n \to \mathbb{R}^m$ a la función que satisface para todo $x = (x_1, \dots, x_n) \in \mathbb{R}^n$ que
+	\begin{equation}
+		\label{eq:1.1}
+		\begin{split}
+			\mathcal{A}_{m,n}^{\theta,s}(x) &= \begin{pmatrix} \theta_{s+1} & \theta_{s+2} & \dots & \theta_{s+n} \\ \theta_{s+n+1} & \theta_{s+n+2} & \dots & \theta_{s+2n} \\ \vdots & \vdots & \ddots & \vdots \\ \theta_{s+(m-1)n+1} & \theta_{s+(m-1)n+2} & \dots & \theta_{s+mn} \end{pmatrix} \begin{pmatrix} x_1 \\ x_2 \\ \vdots \\ x_n \end{pmatrix} + \begin{pmatrix} \theta_{s+mn+1} \\ \theta_{s+mn+2} \\ \vdots \\ \theta_{s+mn+m} \end{pmatrix} \\
+			&= \begin{pmatrix} \left[ \sum_{k=1}^n x_k \theta_{s+k} \right] + \theta_{s+mn+1} \\ \left[ \sum_{k=1}^n x_k \theta_{s+n+k} \right] + \theta_{s+mn+2} \\ \vdots \\ \left[ \sum_{k=1}^n x_k \theta_{s+(m-1)n+k} \right] + \theta_{s+mn+m} \end{pmatrix}
+		\end{split}
+	\end{equation}
+	y llamamos a $\mathcal{A}_{m,n}^{\theta,s}$ la función afín de $\mathbb{R}^n$ a $\mathbb{R}^m$ asociada a $(\theta, s)$.
+\end{defbox}
+
+\medskip
+
+\noindent \textbf{Ejemplo 1.1.2 (Ejemplo para la Definición~\ref{def:1.1.1}).}
+\label{ej:1.1.2}
+Sea $\theta=(0,1,2,0,3,3,0,1,7)\in\mathbb{R}^{9}$. Entonces
+\begin{equation}
+	\label{eq:1.2}
+	\mathcal{A}_{2,2}^{\theta,1}((1,2))=(8,6)
+\end{equation}
+(cf. Definición~\ref{def:1.1.1}).
+
+\begin{proof}[Demostración para el Ejemplo~\ref{ej:1.1.2}]
+	Observe que~\eqref{eq:1.1} asegura que
+	\begin{equation}
+		\label{eq:1.3}
+		\mathcal{A}_{2,2}^{\theta,1}((1,2)) = \begin{pmatrix} 1 & 2 \\ 0 & 3 \end{pmatrix} \begin{pmatrix} 1 \\ 2 \end{pmatrix} + \begin{pmatrix} 3 \\ 0 \end{pmatrix} = \begin{pmatrix} 1+4 \\ 0+6 \end{pmatrix} + \begin{pmatrix} 3 \\ 0 \end{pmatrix} = \begin{pmatrix} 8 \\ 6 \end{pmatrix}.
+	\end{equation}
+	La demostración para el Ejemplo~\ref{ej:1.1.2} queda así completa.
+\end{proof}
+
+\medskip
+
+\noindent \textbf{Ejercicio 1.1.1.}
+\label{ejr:1.1.1}
+Sea $\theta=(3,1,-2,1,-3,0,5,4,-1,-1,0)\in\mathbb{R}^{11}$. Especifique $\mathcal{A}_{2,3}^{\theta,2}((-1,1,-1))$ explícitamente y demuestre que su resultado es correcto (cf. Definición~\ref{def:1.1.1}).
+
+% ==============================================================================
+\subsection{Descripción vectorizada de las RNA \textit{feedforward} totalmente conectadas}
+\label{sec:1.1.2}
+% ==============================================================================
+
+\begin{defbox}
+	\textbf{Definición 1.1.3 (Descripción vectorizada de las RNA \textit{feedforward} totalmente conectadas).}
+	\label{def:1.1.3}
+	Sean $\mathfrak{d}, L\in\mathbb{N}$, $l_0, l_1, \dots, l_L \in \mathbb{N}$, $\theta \in \mathbb{R}^{\mathfrak{d}}$ tales que
+	\begin{equation}
+		\label{eq:1.4}
+		\mathfrak{d} \ge \sum_{k=1}^L l_k(l_{k-1}+1)
+	\end{equation}
+	y para cada $k \in \{1,2,\dots,L\}$ sea $\Psi_k \colon \mathbb{R}^{l_k} \to \mathbb{R}^{l_k}$ una función. Entonces denotamos por $\mathcal{N}_{\Psi_1, \Psi_2, \dots, \Psi_L}^{\theta, l_0} \colon \mathbb{R}^{l_0} \to \mathbb{R}^{l_L}$ a la función dada por
+	\begin{equation}
+		\label{eq:1.5}
+		\mathcal{N}_{\Psi_1, \Psi_2, \dots, \Psi_L}^{\theta, l_0} = \Psi_L \circ \mathcal{A}_{l_L, l_{L-1}}^{\theta, \sum_{k=1}^{L-1} l_k(l_{k-1}+1)} \circ \Psi_{L-1} \circ \mathcal{A}_{l_{L-1}, l_{L-2}}^{\theta, \sum_{k=1}^{L-2} l_k(l_{k-1}+1)} \circ \dots \circ \Psi_2 \circ \mathcal{A}_{l_2, l_1}^{\theta, l_1(l_0+1)} \circ \Psi_1 \circ \mathcal{A}_{l_1, l_0}^{\theta, 0}
+	\end{equation}
+	y llamamos a $\mathcal{N}_{\Psi_1, \Psi_2, \dots, \Psi_L}^{\theta, l_0}$ la función de realización de la RNA \textit{feedforward} totalmente conectada asociada a $\theta$ con $L+1$ capas con dimensiones $(l_0, l_1, \dots, l_L)$ y funciones de activación $(\Psi_1, \Psi_2, \dots, \Psi_L)$ (llamamos a $\mathcal{N}_{\Psi_1, \Psi_2, \dots, \Psi_L}^{\theta, l_0}$ la realización de la RNA \textit{feedforward} totalmente conectada asociada a $\theta$ con $L+1$ capas con dimensiones $(l_0, l_1, \dots, l_L)$ y activaciones $(\Psi_1, \Psi_2, \dots, \Psi_L)$) (cf. Definición~\ref{def:1.1.1}).
+\end{defbox}
+
+\medskip
+
+\noindent \textbf{Ejemplo 1.1.4 (Ejemplo para la Definición~\ref{def:1.1.3}).}
+\label{ej:1.1.4}
+Sea $\theta=(1,-1,2,-2,3,-3,0,0,1)\in\mathbb{R}^{9}$ y sea $\Psi \colon \mathbb{R}^2 \to \mathbb{R}^2$ tal que para todo $x=(x_1, x_2) \in \mathbb{R}^2$ se cumple que
+\begin{equation}
+	\label{eq:1.6}
+	\Psi(x) = (\max\{x_1, 0\}, \max\{x_2, 0\}).
+\end{equation}
+Entonces
+\begin{equation}
+	\label{eq:1.7}
+	(\mathcal{N}_{\Psi, \text{id}_{\mathbb{R}}}^{\theta, 1})(2) = 12
+\end{equation}
+(cf. Definición~\ref{def:1.1.3}).
+
+\begin{proof}[Demostración para el Ejemplo~\ref{ej:1.1.4}]
+	Observe que~\eqref{eq:1.1},~\eqref{eq:1.5} y~\eqref{eq:1.6} muestran que
+	\begin{equation}
+		\label{eq:1.8}
+		\begin{split}
+			(\mathcal{N}_{\Psi, \text{id}_{\mathbb{R}}}^{\theta, 1})(2) &= (\text{id}_{\mathbb{R}} \circ \mathcal{A}_{1,2}^{\theta, 4} \circ \Psi \circ \mathcal{A}_{2,1}^{\theta, 0})(2) = (\mathcal{A}_{1,2}^{\theta, 4} \circ \Psi)\left(\begin{pmatrix} 1 \\ -1 \end{pmatrix}(2) + \begin{pmatrix} 2 \\ -2 \end{pmatrix}\right) \\
+			&= (\mathcal{A}_{1,2}^{\theta, 4} \circ \Psi)\begin{pmatrix} 4 \\ -4 \end{pmatrix} = \mathcal{A}_{1,2}^{\theta, 4}\begin{pmatrix} 4 \\ 0 \end{pmatrix} = \begin{pmatrix} 3 & -3 \end{pmatrix}\begin{pmatrix} 4 \\ 0 \end{pmatrix} + (0) = 12
+		\end{split}
+	\end{equation}
+	(cf. Definiciones~\ref{def:1.1.1} y~\ref{def:1.1.3}). La demostración para el Ejemplo~\ref{ej:1.1.4} queda así completa.
+\end{proof}
+
+\medskip
+
+\noindent \textbf{Ejercicio 1.1.2.}
+\label{ejr:1.1.2}
+Sea $\theta=(1,-1,0,0,1,-1,0)\in\mathbb{R}^{7}$ y sea $\Psi \colon \mathbb{R}^2 \to \mathbb{R}^2$ tal que para todo $x=(x_1, x_2) \in \mathbb{R}^2$ se cumple que
+\begin{equation}
+	\label{eq:1.9}
+	\Psi(x) = (\max\{x_1, 0\}, \min\{x_2, 0\}).
+\end{equation}
+Demuestre o refute la siguiente afirmación: Se cumple que
+\begin{equation}
+	\label{eq:1.10}
+	(\mathcal{N}_{\Psi, \text{id}_{\mathbb{R}}}^{\theta, 1})(-1) = -1
+\end{equation}
+(cf. Definición~\ref{def:1.1.3}).
+
+\medskip
+
+\noindent \textbf{Ejercicio 1.1.3.}
+\label{ejr:1.1.3}
+Sea $\theta=(\theta_1, \dots, \theta_{10})\in\mathbb{R}^{10}$ tal que
+\begin{equation}
+	\label{eq:1.11}
+	\theta=(1,0,2,-1,2,0,-1,1,2,1)
+\end{equation}
+y sean $\mathfrak{m} \colon \mathbb{R} \to \mathbb{R}$ y $\mathfrak{q} \colon \mathbb{R} \to \mathbb{R}$ tales que para todo $x \in \mathbb{R}$ se cumple que $\mathfrak{m}(x) = \max\{-x, 0\}$ y $\mathfrak{q}(x) = x^2$. Especifique $(\mathcal{N}_{\mathfrak{q}, \mathfrak{m}, \mathfrak{q}}^{\theta, 1})(0)$, $(\mathcal{N}_{\mathfrak{q}, \mathfrak{m}, \mathfrak{q}}^{\theta, 1})(1)$ y $(\mathcal{N}_{\mathfrak{q}, \mathfrak{m}, \mathfrak{q}}^{\theta, 1})(1/2)$ explícitamente y demuestre que sus resultados son correctos (cf. Definición~\ref{def:1.1.3}).
+
+\medskip
+
+\noindent \textbf{Ejercicio 1.1.4.}
+\label{ejr:1.1.4}
+Sea $\theta=(\theta_1, \dots, \theta_{15})\in\mathbb{R}^{15}$ tal que
+\begin{equation}
+	\label{eq:1.12}
+	\theta = (1,-2,0,3,2,-1,0,3,1,-1,1,-1,2,0,-1)
+\end{equation}
+y sean $\Phi \colon \mathbb{R}^2 \to \mathbb{R}^2$ y $\Psi \colon \mathbb{R}^2 \to \mathbb{R}^2$ tales que para todo $x, y \in \mathbb{R}$ se cumple que $\Phi(x, y) = (y, x)$ y $\Psi(x, y) = (xy, xy)$.
+\begin{enumerate}
+	\item[(a)] Demuestre o refute la siguiente afirmación: Se cumple que $(\mathcal{N}_{\Phi, \Psi}^{\theta, 2})(1, -1) = (4, 4)$ (cf. Definición~\ref{def:1.1.3}).
+	\item[(b)] Demuestre o refute la siguiente afirmación: Se cumple que $(\mathcal{N}_{\Phi, \Psi}^{\theta, 2})(-1, 1) = (-4, -4)$ (cf. Definición~\ref{def:1.1.3}).
+\end{enumerate}
+
+% ==============================================================================
+\subsection{Parámetros de pesos y sesgos de las RNA \textit{feedforward} totalmente conectadas}
+\label{sec:1.1.3}
+% ==============================================================================
+
+\begin{thmbox}
+	\textbf{Observación 1.1.5 (Pesos y sesgos para RNA \textit{feedforward} totalmente conectadas).}
+	\label{obs:1.1.5}
+	Sean $L \in \{2, 3, 4, \dots\}$, $v_0, v_1, \dots, v_{L-1} \in \mathbb{N}_0$, $l_0, l_1, \dots, l_L, \mathfrak{d} \in \mathbb{N}$, $\theta = (\theta_1, \dots, \theta_{\mathfrak{d}}) \in \mathbb{R}^{\mathfrak{d}}$ tales que para todo $k \in \{0, 1, \dots, L-1\}$ se cumple que
+	\begin{equation}
+		\label{eq:1.13}
+		\mathfrak{d} \ge \sum_{i=1}^L l_i(l_{i-1}+1) \quad \text{y} \quad v_k = \sum_{i=1}^k l_i(l_{i-1}+1),
+	\end{equation}
+	sean $W_k \in \mathbb{R}^{l_k \times l_{k-1}}$, $k \in \{1, 2, \dots, L\}$, y $b_k \in \mathbb{R}^{l_k}$, $k \in \{1, 2, \dots, L\}$, tales que para todo $k \in \{1, 2, \dots, L\}$ se cumple que
+	\begin{equation}
+		\label{eq:1.14}
+		W_k = \underbrace{\begin{pmatrix} \theta_{v_{k-1}+1} & \theta_{v_{k-1}+2} & \dots & \theta_{v_{k-1}+l_{k-1}} \\ \theta_{v_{k-1}+l_{k-1}+1} & \theta_{v_{k-1}+l_{k-1}+2} & \dots & \theta_{v_{k-1}+2l_{k-1}} \\ \vdots & \vdots & \ddots & \vdots \\ \theta_{v_{k-1}+(l_k-1)l_{k-1}+1} & \theta_{v_{k-1}+(l_k-1)l_{k-1}+2} & \dots & \theta_{v_{k-1}+l_k l_{k-1}} \end{pmatrix}}_{\text{parámetros de pesos}}
+	\end{equation}
+	y
+	\begin{equation}
+		\label{eq:1.15}
+		b_k = \underbrace{(\theta_{v_{k-1}+l_k l_{k-1}+1}, \theta_{v_{k-1}+l_k l_{k-1}+2}, \dots, \theta_{v_{k-1}+l_k l_{k-1}+l_k})}_{\text{parámetros de sesgos}},
+	\end{equation}
+	y sean $\Psi_k \colon \mathbb{R}^{l_k} \to \mathbb{R}^{l_k}$, $k \in \{1, 2, \dots, L\}$ funciones. Entonces
+	\begin{enumerate}
+		\item[(i)] se cumple que
+		\begin{equation}
+			\label{eq:1.16}
+			\mathcal{N}_{\Psi_1, \Psi_2, \dots, \Psi_L}^{\theta, l_0} = \Psi_L \circ \mathcal{A}_{l_L, l_{L-1}}^{\theta, v_{L-1}} \circ \Psi_{L-1} \circ \mathcal{A}_{l_{L-1}, l_{L-2}}^{\theta, v_{L-2}} \circ \Psi_{L-2} \circ \dots \circ \mathcal{A}_{l_2, l_1}^{\theta, v_1} \circ \Psi_1 \circ \mathcal{A}_{l_1, l_0}^{\theta, v_0}
+		\end{equation}
+		y
+		\item[(ii)] se cumple para todo $k \in \{1, 2, \dots, L\}$, $x \in \mathbb{R}^{l_{k-1}}$ que $\mathcal{A}_{l_k, l_{k-1}}^{\theta, v_{k-1}}(x) = W_k x + b_k$
+	\end{enumerate}
+	(cf. Definiciones~\ref{def:1.1.1} y~\ref{def:1.1.3}).
+\end{thmbox}
+
+\begin{figure}[htbp]
+	\centering
+	% Figura general del original inglés (Figura 1.1)
+	\includegraphics[width=0.85\linewidth]{Imagenes/Figura 1.1.png}
+	\caption[Ilustración gráfica de una RNA feedforward totalmente conectada]{Ilustración gráfica de una RNA \textit{feedforward} totalmente conectada consistente en \(L\in\mathbb{N}\) transformaciones afines (es decir, \(L+1\) capas: una capa de entrada, \(L-1\) capas ocultas y una capa de salida) con \(l_0\in\mathbb{N}\) neuronas en la capa de entrada (es decir, con capa de entrada de dimensión \(l_0\)), con \(l_1\in\mathbb{N}\) neuronas en la primera capa oculta (es decir, con primera capa oculta de dimensión \(l_1\)), con \(l_2\in\mathbb{N}\) neuronas en la segunda capa oculta (es decir, con segunda capa oculta de dimensión \(l_2\)), \(\dots\), con \(l_{L-1}\) neuronas en la \((L-1)\)-ésima capa oculta (es decir, con \((L-1)\)-ésima capa oculta de dimensión \(l_{L-1}\)) y con \(l_L\) neuronas en la capa de salida (es decir, con capa de salida de dimensión \(l_L\)).}
+	\label{fig:1.1}
+\end{figure}
+
+\begin{figure}[htbp]
+	\centering
+	% Figura específica 3-6-3-1 del original inglés (Figura 1.2)
+	\includegraphics[width=0.5\linewidth]{Imagenes/Figura 1.2.png}
+	\caption[Ilustración gráfica de una RNA con 2 capas ocultas]{Ilustración gráfica de una RNA. La RNA tiene 2 capas ocultas y longitud \(L=3\) con 3 neuronas en la capa de entrada (correspondiente a \(l_0=3\)), 6 neuronas en la primera capa oculta (correspondiente a \(l_1=6\)), 3 neuronas en la segunda capa oculta (correspondiente a \(l_2=3\)) y una neurona en la capa de salida (correspondiente a \(l_3=1\)). En esta situación tenemos una RNA con 39 parámetros de pesos y 10 parámetros de sesgos, sumando 49 parámetros en total. La realización de esta RNA es una función de \(\mathbb{R}^3\) a \(\mathbb{R}\).}
+	\label{fig:1.2}
+\end{figure}

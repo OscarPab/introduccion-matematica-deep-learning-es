@@ -1,0 +1,88 @@
+% ==============================================================================
+% CAPÍTULO 18: OTROS MÉTODOS DE APRENDIZAJE PROFUNDO PARA EDP
+% ==============================================================================
+\chapter{Otros métodos de aprendizaje profundo para EDP}
+\label{cap:18}
+
+Además de las PINNs, los DGMs y los DKMs revisados en los Capítulos~\ref{cap:16} y~\ref{cap:17} anteriores, también hay un gran número de otros trabajos que proponen y estudian métodos de aproximación basados en aprendizaje profundo para diversas clases de EDP. A continuación mencionamos una selección de tales métodos de la literatura agrupados aproximadamente en tres clases. Específicamente, consideramos métodos de aprendizaje profundo para EDP que emplean formulaciones fuertes de EDP para configurar problemas de aprendizaje en la Sección~\ref{sec:18.1}, consideramos métodos de aprendizaje profundo para EDP que emplean formulaciones débiles o variacionales de EDP para configurar problemas de aprendizaje en la Sección~\ref{sec:18.2}, y consideramos métodos de aprendizaje profundo para EDP que emplean representaciones estocásticas intrínsecas de EDP para configurar problemas de aprendizaje en la Sección~\ref{sec:18.3}. Finalmente, en la Sección~\ref{sec:18.4} también señalamos varios resultados teóricos y análisis de error para métodos de aprendizaje profundo para EDP en la literatura. Nuestra selección de referencias para métodos, así como para resultados teóricos, de ninguna manera es completa. Para revisiones más completas de la literatura sobre métodos de aprendizaje profundo para EDP y los resultados teóricos correspondientes, remitimos, por ejemplo, a los artículos de revisión [24, 58, 91, 126, 152, 251, 376].
+
+% ==============================================================================
+\section{Métodos de aprendizaje profundo basados en formulaciones fuertes de EDP}
+\label{sec:18.1}
+% ==============================================================================
+
+Hay varios métodos basados en aprendizaje profundo para EDP en la literatura que emplean residuos de formulaciones fuertes de EDP para configurar problemas de aprendizaje (cf., por ejemplo, el Teorema~\ref{teo:16.1.1} y~\eqref{eq:16.16} para el residuo de la formulación fuerte en el caso de EDP de calor semilineales). Los métodos básicos en esta categoría incluyen las PINNs (véase Raissi et al. [368]) y los DGMs (véase Sirignano \& Spiliopoulos [400]) revisados en el Capítulo~\ref{cap:16} anterior, el enfoque propuesto en Berg \& Nyström [34], las redes neuronales guiadas por la teoría (TGNNs) propuestas en Wang et al. [426], y los dos métodos tempranos propuestos en [112, 274]. También hay muchos refinamientos y adaptaciones de estos métodos básicos en la literatura, incluyendo
+
+\begin{itemize}
+	\item la metodología de PINNs conservativas (cPINNs) para leyes de conservación en Jagtap et al. [230] que se basa en múltiples RNA que representan una solución de EDP en subdominios respectivos,
+	\item la metodología de PINNs extendidas (XPINNs) en Jagtap \& Karniadakis [93] que generaliza la idea de descomposición de dominio de Jagtap et al. [230] a otros tipos de EDP,
+	\item la metodología de redes de flujo de Navier-Stokes (NSFnets) en Jin et al. [244] que explora el uso de PINNs para las EDP de Navier-Stokes incompresibles,
+	\item la metodología de PINNs bayesianas en Yang et al. [442] que combina PINNs con redes neuronales bayesianas (BNNs) del aprendizaje bayesiano (cf., por ejemplo, [306, 319]),
+	\item la metodología de PINNs parareales (PPINNs) para EDP dependientes del tiempo con horizontes temporales largos en Meng et al. [314] que combina la metodología de PINNs con ideas de algoritmos parareales (cf., por ejemplo, [44, 309]) para dividir problemas de tiempo largo en muchos problemas de tiempo corto independientes,
+	\item la metodología SelectNets en Gu et al. [191] que extiende la metodología de PINNs empleando una segunda RNA para seleccionar adaptativamente durante el proceso de entrenamiento los puntos en los que se considera el residuo de la EDP, y
+	\item la metodología de PINNs fraccionarias (fPINNs) en Pang et al. [344] que extiende la metodología de PINNs a EDP con derivadas fraccionarias como ecuaciones de advección-difusión fraccionarias en espacio-tiempo.
+\end{itemize}
+
+También remitimos al artículo Lu et al. [304] que introduce una elegante biblioteca de Python para PINNs llamada DeepXDE y también proporciona una buena introducción a las PINNs.
+
+% ==============================================================================
+\section{Métodos de aprendizaje profundo basados en formulaciones débiles de EDP}
+\label{sec:18.2}
+% ==============================================================================
+
+Otro grupo de métodos de aprendizaje profundo para EDP se basa en formulaciones débiles o variacionales de EDP para configurar problemas de aprendizaje. Tales métodos incluyen
+
+\begin{itemize}
+	\item la metodología de PINNs variacionales (VPINNs) en Kharazmi et al. [255, 256] que utilizan los residuos de formulaciones débiles de EDP para un conjunto fijo de funciones de prueba para configurar un problema de aprendizaje,
+	\item la metodología VarNets en Khodayi-Mehr \& Zavlanos [257] que emplea una metodología similar a las VPINNs pero también considera EDP paramétricas,
+	\item la metodología TGNN de forma débil en Xu et al. [441] que extiende aún más la metodología de VPINNs considerando (entre otras adaptaciones) funciones de prueba en la formulación débil de EDP adaptadas al problema considerado,
+	\item el método de residuo de Fourier profundo en Taylor et al. [414] que se basa en minimizar la norma dual del operador residual de forma débil de EDP empleando representaciones de tipo Fourier de esta norma dual que pueden aproximarse eficientemente usando la transformada discreta del seno (DST) y la transformada discreta del coseno (DCT),
+	\item la metodología de redes adversarias débiles (WANs) en Zang et al. [449] (cf. también Bao et al. [13]) que se basa en aproximar tanto la solución de la EDP como la función de prueba en la formulación débil de la EDP mediante RNA y en usar un enfoque adversario (cf., por ejemplo, Goodfellow et al. [172]) para entrenar ambas redes para minimizar y maximizar, respectivamente, el residuo de forma débil de la EDP,
+	\item la metodología de aprendizaje de Friedrichs en Chen et al. [68] que es similar a la metodología WAN pero usa una formulación minimax diferente para la solución débil relacionada con la teoría de Friedrichs sobre sistemas simétricos de EDP (véase Friedrichs [145]),
+	\item el método de Ritz profundo para EDP elípticas en E \& Yu [130] que emplea problemas de minimización variacional asociados a EDP para configurar un problema de aprendizaje,
+	\item el método de Nitsche profundo en Liao \& Ming [290] que refina el método de Ritz profundo usando el método de Nitsche (véase Nitsche [333]) para imponer condiciones de frontera, y
+	\item el método de descomposición de dominio profundo (D3M) en Li et al. [283] que refina el método de Ritz profundo usando descomposiciones de dominio.
+\end{itemize}
+
+También remitimos a las redes neuronales profundas multiescala (MscaleDNNs) en Cai et al. [60, 296] para una arquitectura de RNA refinada que puede emplearse tanto en la metodología de PINNs basada en forma fuerte como en la metodología de Ritz profundo basada en forma variacional.
+
+% ==============================================================================
+\section{Métodos de aprendizaje profundo basados en representaciones estocásticas de EDP}
+\label{sec:18.3}
+% ==============================================================================
+
+Una clase adicional de métodos basados en aprendizaje profundo para EDP se basa en vínculos intrínsecos entre EDP y teoría de probabilidad, como fórmulas del tipo Feynman-Kac; cf., por ejemplo, [338, Sección 8.2], [248, Sección 4.4] para fórmulas de Feynman-Kac lineales basadas en ecuaciones diferenciales estocásticas (SDEs) (hacia adelante) y cf., por ejemplo, [76, 345–347] para fórmulas del tipo Feynman-Kac no lineales basadas en ecuaciones diferenciales estocásticas hacia atrás (BSDEs). Los DKMs para EDP lineales (véase Beck et al. [19]) revisados en el Capítulo~\ref{cap:17} son un tipo de tales métodos basados en fórmulas de Feynman-Kac lineales. Otros métodos basados en representaciones estocásticas de EDP incluyen
+
+\begin{itemize}
+	\item la metodología BSDE profunda en E et al. [125, 196] que sugiere aproximar soluciones de EDP parabólicas semilineales resolviendo aproximadamente la BSDE asociada a la EDP considerada a través de la fórmula no lineal de Feynman-Kac (véase Pardoux \& Peng [345, 346]) usando una nueva metodología de aprendizaje profundo basada en
+	\begin{itemize}
+		\item reinterpretar la BSDE como un problema de control estocástico en el que el objetivo es minimizar la distancia entre el valor terminal del proceso controlado y el valor terminal de la BSDE,
+		\item discretizar el problema de control en el tiempo, y
+		\item resolver aproximadamente el problema de control en tiempo discreto aproximando las funciones de política en cada paso de tiempo mediante RNA como se propone en E \& Han [195],
+	\end{itemize}
+	\item la generalización de la metodología BSDE profunda en Han \& Long [197] para EDP parabólicas semilineales y cuasilineales basada en ecuaciones diferenciales estocásticas hacia adelante hacia atrás (FBSDEs),
+	\item los refinamientos de la metodología BSDE profunda en [66, 146, 206, 337, 367] que exploran diferentes variaciones y extensiones no triviales de la metodología BSDE profunda original, incluyendo diferentes arquitecturas de RNA, inicializaciones y funciones de pérdida,
+	\item la extensión de la metodología BSDE profunda a EDP parabólicas totalmente no lineales en Beck et al. [20] que se basa en una fórmula no lineal de Feynman-Kac que involucra BSDEs de segundo orden (véase Cheridito et al. [76]),
+	\item los esquemas hacia atrás profundos para EDP parabólicas semilineales en Huré et al. [218] que también se basan en BSDEs pero configuran muchos problemas de aprendizaje separados que se resuelven inductivamente hacia atrás en el tiempo en lugar de un único problema de optimización,
+	\item los esquemas hacia atrás profundos en Pham et al. [356] que extienden la metodología en Huré et al. [218] a EDP parabólicas totalmente no lineales,
+	\item el método de división profunda para EDP parabólicas semilineales en Beck et al. [17] que resuelve iterativamente para pequeños incrementos de tiempo aproximaciones lineales de las EDP parabólicas semilineales usando DKMs,
+	\item las extensiones de los esquemas hacia atrás profundos a ecuaciones diferenciales integro-parciales (PIDEs) en [64, 161],
+	\item las extensiones del método de división profunda a PIDEs en [52, 144],
+	\item los métodos en Nguwi et al. [328, 329, 331] que se basan en representaciones de soluciones de EDP que involucran procesos de tipo ramificación (cf., por ejemplo, también [205, 207, 330] y las referencias allí citadas para fórmulas del tipo Feynman-Kac no lineales basadas en tales procesos de tipo ramificación), y
+	\item la metodología para EDP elípticas en Kremsner et al. [270] que se basa en representaciones adecuadas de EDP elípticas que involucran BSDEs con tiempos terminales aleatorios.
+\end{itemize}
+
+% ==============================================================================
+\section{Análisis de error para métodos de aprendizaje profundo para EDP}
+\label{sec:18.4}
+% ==============================================================================
+
+Hasta hoy todavía no hay un análisis de error completo para un esquema de aproximación de entrenamiento de RNA basado en GD/SGD para EDP en la literatura (cf. también la Observación~\ref{obs:9.15.5} anterior). Sin embargo, ahora hay varios resultados de análisis de error parciales para métodos de aprendizaje profundo para EDP en la literatura (cf., por ejemplo, [26, 143, 153, 165, 197, 317, 318] y las referencias allí citadas). En particular, hoy en día hay una serie de resultados que establecen rigurosamente que las RNA tienen la capacidad fundamental de aproximar soluciones de ciertas clases de EDP sin la maldición de la dimensionalidad (COD) (cf., por ejemplo, [27] y [334, Capítulo 1]) en el sentido de que el número de parámetros de la RNA aproximante crece a lo más polinomialmente tanto en el recíproco $1/\varepsilon$ de la precisión de aproximación prescrita $\varepsilon \in (0, \infty)$ como en la dimensión de la EDP $d \in \mathbb{N}$. Remitimos, por ejemplo, a [10, 35, 38, 134, 168, 169, 184, 186, 188, 216, 241, 273, 374] para tales resultados de aproximación de RNA y relacionados para soluciones de EDP lineales y remitimos, por ejemplo, a [3, 85, 185, 220, 323] para tales resultados de aproximación de RNA y relacionados para soluciones de EDP no lineales.
+
+Las demostraciones en los resultados de aproximación de RNA mencionados anteriormente generalmente se basan, primero, en considerar un algoritmo adecuado que aproxima las EDP consideradas sin la COD y, después, en construir RNA que aproximan el algoritmo de aproximación considerado. En el contexto de EDP lineales, los algoritmos de aproximación empleados son típicamente métodos de Monte Carlo estándar (cf., por ejemplo, [162, 175, 264] y las referencias allí citadas) y en el contexto de EDP no lineales, los algoritmos de aproximación empleados son típicamente métodos de Monte Carlo no lineales de tipo Picard multinivel (cf., por ejemplo, [21, 22, 157, 219, 221–223, 225, 324, 325] y las referencias allí citadas).
+
+En la literatura, la propiedad de crecimiento polinomial mencionada anteriormente tanto en el recíproco $1/\varepsilon$ de la precisión de aproximación prescrita $\varepsilon \in (0, \infty)$ como en la dimensión de la EDP $d \in \mathbb{N}$ también se conoce como tractabilidad polinomial (cf., por ejemplo, [334, Definición 4.44], [335] y [336]).
+
+% ==============================================================================
+% FIN DEL CAPÍTULO 18
+% ==============================================================================

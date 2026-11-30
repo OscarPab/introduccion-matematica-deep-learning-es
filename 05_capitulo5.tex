@@ -1,0 +1,2647 @@
+% ==============================================================================
+% CAPÍTULO 5: OPTIMIZACIÓN MEDIANTE TRAYECTORIAS DE FLUJO DE GRADIENTE (GF)
+% ==============================================================================
+\chapter{Optimización mediante trayectorias de flujo de gradiente (GF)}
+\label{cap:5}
+
+En los Capítulos~\ref{cap:6} y~\ref{cap:7} a continuación estudiamos métodos de optimización de tipo GD deterministas y estocásticos de la literatura. Tales métodos se utilizan ampliamente en problemas de aprendizaje automático para minimizar aproximadamente funciones objetivo adecuadas. Los métodos de optimización de tipo SGD del Capítulo~\ref{cap:7} pueden verse como aproximaciones de Monte Carlo adecuadas de los métodos de optimización de tipo GD deterministas del Capítulo~\ref{cap:6} y los métodos de optimización de tipo GD deterministas del Capítulo~\ref{cap:6} pueden, a grandes rasgos, verse como aproximaciones en tiempo discreto de soluciones de EDO de GF adecuadas. Para desarrollar intuiciones para los métodos de optimización de tipo GD y para algunas de las herramientas que empleamos para analizar tales métodos, estudiamos en este capítulo tales EDO de GF. En particular, mostramos en este capítulo cómo tales EDO de GF pueden usarse para resolver aproximadamente problemas de optimización adecuados.
+
+Otras investigaciones sobre optimización mediante EDO de GF pueden, por ejemplo, encontrarse en \cite{ref2, ref46, ref132, ref227, ref236, ref237, ref272} y las referencias allí citadas.
+
+% ==============================================================================
+\section{Comentarios introductorios para el entrenamiento de RNA}
+\label{sec:5.1}
+% ==============================================================================
+
+Componentes clave de los algoritmos de aprendizaje profundo supervisado son típicamente RNA profundas y también métodos de optimización basados en gradientes adecuados. En las Partes I y II hemos introducido y estudiado diferentes tipos de RNA, mientras que en la Parte III introducimos y estudiamos métodos de optimización basados en gradientes. En esta sección describimos brevemente las ideas principales detrás de los métodos de optimización basados en gradientes y esbozamos cómo surgen tales métodos de optimización basados en gradientes dentro de los algoritmos de aprendizaje profundo supervisado. Para hacer esto, ahora recordamos el marco de aprendizaje profundo supervisado de la introducción.
+
+Específicamente, sean $d, M \in \mathbb{N}$, $\mathcal{E} \in C(\mathbb{R}^d, \mathbb{R})$, $x_1, x_2, \dots, x_{M+1} \in \mathbb{R}^d$, $y_1, y_2, \dots, y_M \in \mathbb{R}$ que satisfacen para todo $m \in \{1, 2, \dots, M\}$ que
+\begin{equation}
+	\label{eq:5.1}
+	y_m = \mathcal{E}(x_m)
+\end{equation}
+y sea $\mathfrak{L} \colon C(\mathbb{R}^d, \mathbb{R}) \to [0, \infty)$ que satisface para todo $\phi \in C(\mathbb{R}^d, \mathbb{R})$ que
+\begin{equation}
+	\label{eq:5.2}
+	\mathfrak{L}(\phi) = \frac{1}{M} \left[ \sum_{m=1}^M |\phi(x_m) - y_m|^2 \right].
+\end{equation}
+Como en la introducción, pensamos en $M \in \mathbb{N}$ como el número de pares de datos de entrada-salida conocidos disponibles, pensamos en $d \in \mathbb{N}$ como la dimensión de los datos de entrada, pensamos en $\mathcal{E} \colon \mathbb{R}^d \to \mathbb{R}$ como una función desconocida que relaciona los datos de entrada y salida mediante~\eqref{eq:5.1}, pensamos en $x_1, x_2, \dots, x_{M+1} \in \mathbb{R}^d$ como los datos de entrada conocidos disponibles, pensamos en $y_1, y_2, \dots, y_M \in \mathbb{R}$ como los datos de salida conocidos disponibles, y tenemos que la función $\mathfrak{L} \colon C(\mathbb{R}^d, \mathbb{R}) \to [0, \infty)$ en~\eqref{eq:5.2} es la función objetivo (la función que queremos minimizar) en el problema de optimización asociado al problema de aprendizaje considerado (cf.~\eqref{eq:3} en la introducción). En particular, observe que
+\begin{equation}
+	\label{eq:5.3}
+	\mathfrak{L}(\mathcal{E}) = 0
+\end{equation}
+y estamos tratando de aproximar la función $\mathcal{E}$ calculando un minimizador aproximado de la función $\mathfrak{L} \colon C(\mathbb{R}^d, \mathbb{R}) \to [0, \infty)$. Para hacer este problema de optimización susceptible de cálculos numéricos, consideramos una versión espacialmente discretizada del problema de optimización asociado a~\eqref{eq:5.2} empleando parametrizaciones de RNA (cf.~\eqref{eq:7} en la introducción).
+
+Más formalmente, sea $a \colon \mathbb{R} \to \mathbb{R}$ diferenciable, sean $h \in \mathbb{N}$, $l_1, l_2, \dots, l_h, \mathfrak{d} \in \mathbb{N}$ que satisfacen $\mathfrak{d} = l_1(d+1) + \left[ \sum_{k=2}^h l_k(l_{k-1}+1) \right] + l_h + 1$, y considere la función de parametrización
+\begin{equation}
+	\label{eq:5.4}
+	\mathbb{R}^{\mathfrak{d}} \ni \theta \mapsto \mathcal{N}_{\mathfrak{M}_{a,l_1}, \mathfrak{M}_{a,l_2}, \dots, \mathfrak{M}_{a,l_h}, \operatorname{id}_{\mathbb{R}}}^{\theta, d} \in C(\mathbb{R}^d, \mathbb{R})
+\end{equation}
+(cf. Definiciones~\ref{def:1.1.3} y~\ref{def:1.2.1}). Note que $h$ es el número de capas ocultas de las RNA en~\eqref{eq:5.4}, note para cada $i \in \{1, 2, \dots, h\}$ que $l_i \in \mathbb{N}$ es el número de neuronas en la $i$-ésima capa oculta de las RNA en~\eqref{eq:5.4}, y note que $\mathfrak{d}$ es el número de parámetros reales usados para describir las RNA en~\eqref{eq:5.4}. Observe que para cada $\theta \in \mathbb{R}^{\mathfrak{d}}$ tenemos que la función
+\begin{equation}
+	\label{eq:5.5}
+	\mathbb{R}^d \ni x \mapsto \mathcal{N}_{\mathfrak{M}_{a,l_1}, \mathfrak{M}_{a,l_2}, \dots, \mathfrak{M}_{a,l_h}, \operatorname{id}_{\mathbb{R}}}^{\theta, d} \in \mathbb{R}
+\end{equation}
+en~\eqref{eq:5.4} no es más que la función de realización asociada a una RNA \textit{feedforward} totalmente conectada donde antes de cada capa oculta se aplica una versión multidimensional de la función de activación $a \colon \mathbb{R} \to \mathbb{R}$. Nos restringimos en esta sección a una función de activación diferenciable ya que esta propiedad de diferenciabilidad nos permite considerar gradientes (cf.~\eqref{eq:5.7},~\eqref{eq:5.8} y la Sección~\ref{sec:5.3.2} a continuación para más detalles).
+
+Ahora discretizamos el problema de optimización en~\eqref{eq:5.2} como el problema de calcular minimizadores aproximados de la función $\mathcal{L} \colon \mathbb{R}^{\mathfrak{d}} \to [0, \infty)$ que satisface para todo $\theta \in \mathbb{R}^{\mathfrak{d}}$ que
+\begin{equation}
+	\label{eq:5.6}
+	\mathcal{L}(\theta) = \frac{1}{M} \left[ \sum_{m=1}^M \left| \left( \mathcal{N}_{\mathfrak{M}_{a,l_1}, \mathfrak{M}_{a,l_2}, \dots, \mathfrak{M}_{a,l_h}, \operatorname{id}_{\mathbb{R}}}^{\theta, d} \right)(x_m) - y_m \right|^2 \right]
+\end{equation}
+y este problema de optimización resultante ahora es accesible a cálculos numéricos. Específicamente, los algoritmos de aprendizaje profundo resuelven problemas de optimización del tipo~\eqref{eq:5.6} mediante métodos de optimización basados en gradientes. A grandes rasgos, los métodos de optimización basados en gradientes pretenden minimizar la función objetivo considerada (como~\eqref{eq:5.6} anterior) realizando pasos sucesivos basados en la dirección del gradiente negativo de la función objetivo. Uno de los métodos de optimización basados en gradientes más simples es el método de optimización GD puro que realiza pasos sucesivos en la dirección del gradiente negativo y ahora esbozamos el método de optimización GD aplicado a~\eqref{eq:5.6}. Sea $\xi \in \mathbb{R}^{\mathfrak{d}}$, sea $(\gamma_n)_{n \in \mathbb{N}} \subseteq [0, \infty)$, y sea $\theta = (\theta_n)_{n \in \mathbb{N}} \colon \mathbb{N}_0 \to \mathbb{R}^{\mathfrak{d}}$ que satisface para todo $n \in \mathbb{N}$ que
+\begin{equation}
+	\label{eq:5.7}
+	\theta_0 = \xi \quad \text{y} \quad \theta_n = \theta_{n-1} - \gamma_n(\nabla \mathcal{L})(\theta_{n-1}).
+\end{equation}
+El proceso $(\theta_n)_{n \in \mathbb{N}_0}$ es el proceso GD para el problema de minimización asociado a~\eqref{eq:5.6} con tasas de aprendizaje $(\gamma_n)_{n \in \mathbb{N}}$ y valor inicial $\xi$ (ver la Definición~\ref{def:6.1.1} a continuación para la definición precisa).
+
+Este método de optimización GD puro y métodos de optimización de tipo GD relacionados pueden considerarse como discretizaciones de soluciones de EDO de GF. En el contexto del problema de minimización en~\eqref{eq:5.6}, tales soluciones de EDO de GF pueden describirse como sigue. Sea $\Theta = (\Theta_t)_{t \in [0, \infty)} \colon [0, \infty) \to \mathbb{R}^{\mathfrak{d}}$ una función continuamente diferenciable que satisface para todo $t \in [0, \infty)$ que
+\begin{equation}
+	\label{eq:5.8}
+	\Theta_0 = \xi \quad \text{y} \quad \dot{\Theta}_t = \frac{\partial}{\partial t}\Theta_t = -(\nabla \mathcal{L})(\Theta_t).
+\end{equation}
+El proceso $(\Theta_t)_{t \in [0, \infty)}$ es la solución de la EDO de GF correspondiente al problema de minimización asociado a~\eqref{eq:5.6} con valor inicial $\xi$.
+
+En el Capítulo~\ref{cap:6} a continuación introducimos y estudiamos métodos de optimización de tipo GD deterministas como el método de optimización GD en~\eqref{eq:5.7}. Para desarrollar intuiciones para los métodos de optimización de tipo GD y para algunas de las herramientas que empleamos para analizar tales métodos de optimización de tipo GD, estudiamos en el resto de este capítulo EDO de GF como~\eqref{eq:5.8} anterior. En los algoritmos de aprendizaje profundo, usualmente no se emplean métodos de optimización de tipo GD sino variantes estocásticas de métodos de optimización de tipo GD para resolver problemas de optimización de la forma~\eqref{eq:5.6}. Tales métodos de optimización de tipo SGD pueden verse como aproximaciones de Monte Carlo adecuadas de métodos de tipo GD deterministas y en el Capítulo~\ref{cap:7} a continuación tratamos tales métodos de optimización de tipo SGD.
+
+% ==============================================================================
+\section{Nociones básicas para GF}
+\label{sec:5.2}
+% ==============================================================================
+
+\subsection{Ecuaciones diferenciales ordinarias (EDO) de GF}
+\label{sec:5.2.1}
+% ==============================================================================
+
+\begin{defbox}
+	\textbf{Definición 5.2.1 (Trayectorias de GF).}
+	\label{def:5.2.1}
+	Sean $\mathfrak{d} \in \mathbb{N}$, $\xi \in \mathbb{R}^{\mathfrak{d}}$, sea $\mathcal{L} \colon \mathbb{R}^{\mathfrak{d}} \to \mathbb{R}$ una función, y sea $\mathcal{G} \colon \mathbb{R}^{\mathfrak{d}} \to \mathbb{R}^{\mathfrak{d}}$ una función $B(\mathbb{R}^{\mathfrak{d}})$-$B(\mathbb{R}^{\mathfrak{d}})$-medible que satisface para todo $U \in \{V \subseteq \mathbb{R}^{\mathfrak{d}} \colon V \text{ es abierto}\}$, $\theta \in U$ con $\mathcal{L}|_U \in C^1(U, \mathbb{R}^{\mathfrak{d}})$ que
+	\begin{equation}
+		\label{eq:5.9}
+		\mathcal{G}(\theta) = (\nabla \mathcal{L})(\theta).
+	\end{equation}
+	Entonces decimos que $\Theta$ es una trayectoria de GF para la función objetivo $\mathcal{L}$ con gradiente generalizado $\mathcal{G}$ y valor inicial $\xi$ (decimos que $\Theta$ es una trayectoria de GF para la función objetivo $\mathcal{L}$ con valor inicial $\xi$, decimos que $\Theta$ es una solución de la EDO de GF para la función objetivo $\mathcal{L}$ con gradiente generalizado $\mathcal{G}$ y valor inicial $\xi$, decimos que $\Theta$ es una solución de la EDO de GF para la función objetivo $\mathcal{L}$ con valor inicial $\xi$) si y solo si se cumple que $\Theta \colon [0, \infty) \to \mathbb{R}^{\mathfrak{d}}$ es una función continua de $[0, \infty)$ a $\mathbb{R}^{\mathfrak{d}}$ que satisface para todo $t \in [0, \infty)$ que $\int_0^t \|\mathcal{G}(\Theta_s)\|_2 \, ds < \infty$ y
+	\begin{equation}
+		\label{eq:5.10}
+		\Theta_t = \xi - \int_0^t \mathcal{G}(\Theta_s) \, ds
+	\end{equation}
+	(cf. Definición~\ref{def:3.3.4}).
+\end{defbox}
+
+\subsection{Dirección de gradientes negativos}
+\label{sec:5.2.2}
+% ==============================================================================
+
+\begin{thmbox}
+	\textbf{Lema 5.2.2.}
+	\label{lem:5.2.2}
+	Sean $\mathfrak{d} \in \mathbb{N}$, $\mathcal{L} \in C^1(\mathbb{R}^{\mathfrak{d}}, \mathbb{R})$, $\theta \in \mathbb{R}^{\mathfrak{d}}$, $r \in (0, \infty)$ y sea $\mathcal{G} \colon \mathbb{R}^{\mathfrak{d}} \to \mathbb{R}$ que satisface para todo $v \in \mathbb{R}^{\mathfrak{d}}$ que
+	\begin{equation}
+		\label{eq:5.11}
+		\mathcal{G}(v) = \lim_{h \to 0} \left( \frac{\mathcal{L}(\theta + hv) - \mathcal{L}(\theta)}{h} \right) = [\mathcal{L}'(\theta)](v).
+	\end{equation}
+	Entonces
+	\begin{enumerate}
+		\item[(i)] se cumple que
+		\begin{equation}
+			\label{eq:5.12}
+			\sup_{v \in \{w \in \mathbb{R}^{\mathfrak{d}} \colon \|w\|_2 = r\}} \mathcal{G}(v) = r\|(\nabla \mathcal{L})(\theta)\|_2 = \begin{cases} 0 & \colon (\nabla \mathcal{L})(\theta) = 0 \\ \mathcal{G}\left( \frac{r(\nabla \mathcal{L})(\theta)}{\|(\nabla \mathcal{L})(\theta)\|_2} \right) & \colon (\nabla \mathcal{L})(\theta) \ne 0 \end{cases}
+		\end{equation}
+		y
+		\item[(ii)] se cumple que
+		\begin{equation}
+			\label{eq:5.13}
+			\inf_{v \in \{w \in \mathbb{R}^{\mathfrak{d}} \colon \|w\|_2 = r\}} \mathcal{G}(v) = -r\|(\nabla \mathcal{L})(\theta)\|_2 = \begin{cases} 0 & \colon (\nabla \mathcal{L})(\theta) = 0 \\ \mathcal{G}\left( -\frac{r(\nabla \mathcal{L})(\theta)}{\|(\nabla \mathcal{L})(\theta)\|_2} \right) & \colon (\nabla \mathcal{L})(\theta) \ne 0. \end{cases}
+		\end{equation}
+	\end{enumerate}
+\end{thmbox}
+
+\begin{proof}[Demostración del Lema~\ref{lem:5.2.2}]
+	Note que~\eqref{eq:5.11} implica que para todo $v \in \mathbb{R}^{\mathfrak{d}}$ se cumple que
+	\begin{equation}
+		\label{eq:5.14}
+		\mathcal{G}(v) = \langle (\nabla \mathcal{L})(\theta), v \rangle
+	\end{equation}
+	(cf. Definición~\ref{def:1.4.7}). La desigualdad de Cauchy-Schwarz asegura por lo tanto que para todo $v \in \mathbb{R}^{\mathfrak{d}}$ con $\|v\|_2 = r$ se cumple que
+	\begin{equation}
+		\label{eq:5.15}
+		\begin{split}
+			-r\|(\nabla \mathcal{L})(\theta)\|_2 &= -\|(\nabla \mathcal{L})(\theta)\|_2\|v\|_2 \le -\langle -(\nabla \mathcal{L})(\theta), v \rangle \\
+			&= \mathcal{G}(v) \le \|(\nabla \mathcal{L})(\theta)\|_2\|v\|_2 = r\|(\nabla \mathcal{L})(\theta)\|_2
+		\end{split}
+	\end{equation}
+	(cf. Definición~\ref{def:3.3.4}). Además, observe que~\eqref{eq:5.14} muestra que para todo $c \in \mathbb{R}$ se cumple que
+	\begin{equation}
+		\label{eq:5.16}
+		\mathcal{G}(c(\nabla \mathcal{L})(\theta)) = \langle (\nabla \mathcal{L})(\theta), c(\nabla \mathcal{L})(\theta) \rangle = c\|(\nabla \mathcal{L})(\theta)\|_2^2.
+	\end{equation}
+	Combinando esto y~\eqref{eq:5.15} se prueban el ítem (i) y el ítem (ii). La demostración del Lema~\ref{lem:5.2.2} queda así completa.
+\end{proof}
+
+\begin{thmbox}
+	\textbf{Lema 5.2.3.}
+	\label{lem:5.2.3}
+	Sean $\mathfrak{d} \in \mathbb{N}$, $\Theta \in C([0, \infty), \mathbb{R}^{\mathfrak{d}})$, $\mathcal{L} \in C^1(\mathbb{R}^{\mathfrak{d}}, \mathbb{R})$ y suponga para todo $t \in [0, \infty)$ que $\Theta_t = \Theta_0 - \int_0^t (\nabla \mathcal{L})(\Theta_s) \, ds$. Entonces
+	\begin{enumerate}
+		\item[(i)] se cumple que $\Theta \in C^1([0, \infty), \mathbb{R}^{\mathfrak{d}})$,
+		\item[(ii)] se cumple para todo $t \in [0, \infty)$ que $\dot{\Theta}_t = -(\nabla \mathcal{L})(\Theta_t)$, y
+		\item[(iii)] se cumple para todo $t \in [0, \infty)$ que
+		\begin{equation}
+			\label{eq:5.17}
+			\mathcal{L}(\Theta_t) = \mathcal{L}(\Theta_0) - \int_0^t \|(\nabla \mathcal{L})(\Theta_s)\|_2^2 \, ds
+		\end{equation}
+	\end{enumerate}
+	(cf. Definición~\ref{def:3.3.4}).
+\end{thmbox}
+
+\begin{proof}[Demostración del Lema~\ref{lem:5.2.3}]
+	Note que el teorema fundamental del cálculo implica el ítem (i) y el ítem (ii). Combinando el ítem (ii) con el teorema fundamental del cálculo y la regla de la cadena se asegura que para todo $t \in [0, \infty)$ se cumple que
+	\begin{equation}
+		\label{eq:5.18}
+		\mathcal{L}(\Theta_t) = \mathcal{L}(\Theta_0) + \int_0^t \langle (\nabla \mathcal{L})(\Theta_s), \dot{\Theta}_s \rangle \, ds = \mathcal{L}(\Theta_0) - \int_0^t \|(\nabla \mathcal{L})(\Theta_s)\|_2^2 \, ds
+	\end{equation}
+	(cf. Definiciones~\ref{def:1.4.7} y~\ref{def:3.3.4}). Esto establece el ítem (iii). La demostración del Lema~\ref{lem:5.2.3} queda así completa.
+\end{proof}
+
+\begin{thmbox}
+	\textbf{Corolario 5.2.4 (Ilustración para el GF negativo).}
+	\label{cor:5.2.4}
+	Sean $\mathfrak{d} \in \mathbb{N}$, $\Theta \in C([0, \infty), \mathbb{R}^{\mathfrak{d}})$, $\mathcal{L} \in C^1(\mathbb{R}^{\mathfrak{d}}, \mathbb{R})$ y suponga para todo $t \in [0, \infty)$ que $\Theta(t) = \Theta(0) - \int_0^t (\nabla \mathcal{L})(\Theta(s)) \, ds$. Entonces
+	\begin{enumerate}
+		\item[(i)] se cumple que $\Theta \in C^1([0, \infty), \mathbb{R}^{\mathfrak{d}})$,
+		\item[(ii)] se cumple para todo $t \in (0, \infty)$ que
+		\begin{equation}
+			\label{eq:5.19}
+			(\mathcal{L} \circ \Theta)'(t) = -\|(\nabla \mathcal{L})(\Theta(t))\|_2^2,
+		\end{equation}
+		y
+		\item[(iii)] se cumple para todo $\Xi \in C^1([0, \infty), \mathbb{R}^{\mathfrak{d}})$, $\tau \in (0, \infty)$ con $\Xi(\tau) = \Theta(\tau)$ y $\|\Xi'(\tau)\|_2 = \|\Theta'(\tau)\|_2$ que
+		\begin{equation}
+			\label{eq:5.20}
+			(\mathcal{L} \circ \Theta)'(\tau) \le (\mathcal{L} \circ \Xi)'(\tau)
+		\end{equation}
+	\end{enumerate}
+	(cf. Definición~\ref{def:3.3.4}).
+\end{thmbox}
+
+\begin{proof}[Demostración del Corolario~\ref{cor:5.2.4}]
+	Observe que el Lema~\ref{lem:5.2.3} y el teorema fundamental del cálculo implican los ítems (i) y (ii). Note que el Lema~\ref{lem:5.2.2} muestra para todo $\Xi \in C^1([0, \infty), \mathbb{R}^{\mathfrak{d}})$, $t \in (0, \infty)$ se cumple que
+	\begin{equation}
+		\label{eq:5.21}
+		\begin{split}
+			(\mathcal{L} \circ \Xi)'(t) &= [\mathcal{L}'(\Xi(t))](\Xi'(t)) \\
+			&\ge \inf_{v \in \{w \in \mathbb{R}^{\mathfrak{d}} \colon \|w\|_2 = \|\Xi'(t)\|_2\}} [\mathcal{L}'(\Xi(t))](v) \\
+			&= - \|\Xi'(t)\|_2 \|(\nabla \mathcal{L})(\Xi(t))\|_2
+		\end{split}
+	\end{equation}
+	(cf. Definición~\ref{def:3.3.4}). El Lema~\ref{lem:5.2.3} asegura por lo tanto que para todo $\Xi \in C^1([0, \infty), \mathbb{R}^{\mathfrak{d}})$, $\tau \in (0, \infty)$ con $\Xi(\tau) = \Theta(\tau)$ y $\|\Xi'(\tau)\|_2 = \|\Theta'(\tau)\|_2$ se cumple que
+	\begin{equation}
+		\label{eq:5.22}
+		\begin{split}
+			(\mathcal{L} \circ \Xi)'(\tau) &\ge - \|\Xi'(\tau)\|_2 \|(\nabla \mathcal{L})(\Xi(\tau))\|_2 \ge - \|\Theta'(\tau)\|_2 \|(\nabla \mathcal{L})(\Theta(\tau))\|_2 \\
+			&= -\|(\nabla \mathcal{L})(\Theta(\tau))\|_2^2 = (\mathcal{L} \circ \Theta)'(\tau).
+		\end{split}
+	\end{equation}
+	Esto establece el ítem (iii). La demostración del Corolario~\ref{cor:5.2.4} queda así completa.
+\end{proof}
+
+% ==============================================================================
+% FIGURA 5.1
+% ==============================================================================
+ \begin{figure}[htbp]
+	 	\centering
+	 	\includegraphics[width=0.6\linewidth]{Imagenes/5.1.png}
+	 	\caption[plots/gradient\_plot1.pdf]{Ilustración de gradientes negativos en un ejemplo unidimensional. La figura muestra la gráfica de la función $[-2, 2] \ni x \mapsto x^4 - 3x^2 \in \mathbb{R}$ con el valor del gradiente negativo, escalado por $1/20$, indicado por flechas horizontales en varios puntos. El código PYTHON utilizado para producir esta figura se da en el Código fuente~\ref{lst:5.1}.}
+	 	\label{fig:5.1}
+\end{figure}
+
+% ==============================================================================
+% FIGURA 5.2
+% ==============================================================================
+\begin{figure}[htbp]
+	 	\centering
+	 	\includegraphics[width=0.6\linewidth]{Imagenes/5.2.png}
+	 	\caption[plots/gradient\_plot2.pdf]{Ilustración de gradientes negativos en un ejemplo bidimensional. La figura muestra las líneas de nivel de la función $\mathbb{R}^2 \ni (x, y) \mapsto \frac{1}{2}|x-1|^2 + 5|y-1|^2 \in \mathbb{R}$ con flechas que indican la dirección y magnitud, escaladas por $1/20$, del gradiente negativo en varios puntos a lo largo de estas líneas de nivel. El código PYTHON utilizado para producir esta figura se da en el Código fuente~\ref{lst:5.2}.}
+	 	\label{fig:5.2}
+\end{figure}
+
+\begin{lstlisting}[language=Python, caption={[code/gradient\_plot1.py]Código en PYTHON utilizado para crear la Figura 5.1}, label={lst:5.1}]
+	import numpy as np
+	import matplotlib.pyplot as plt
+	
+	def f(x):
+	return x**4 - 3 * x**2
+	
+	def nabla_f(x):
+	return 4 * x**3 - 6 * x
+	
+	plt.figure()
+	
+	# Plot graph of f
+	x = np.linspace(-2, 2, 100)
+	plt.plot(x, f(x))
+	
+	# Plot arrows
+	for x in np.linspace(-1.9, 1.9, 21):
+	d = nabla_f(x)
+	plt.arrow(x, f(x), -.05 * d, 0,
+	length_includes_head=True, head_width=0.08,
+	head_length=0.05, color='b')
+	
+	plt.savefig("../../plots/gradient_plot1.pdf")
+\end{lstlisting}
+
+\begin{lstlisting}[language=Python, caption={[code/gradient\_plot2.py]Código en PYTHON utilizado para crear la Figura 5.2}, label={lst:5.2}]
+	import numpy as np
+	import matplotlib.pyplot as plt
+	
+	K = [1., 10.]
+	vartheta = np.array([1., 1.])
+	
+	def f(x, y):
+	result = K[0] / 2. * np.abs(x - vartheta[0])**2 + K[1] / 2. * np.abs(y - vartheta[1])**2
+	return result
+	
+	def nabla_f(x):
+	return K * (x - vartheta)
+	
+	plt.figure()
+	
+	# Plot contour lines of f
+	x = np.linspace(-3., 7., 100)
+	y = np.linspace(-2., 4., 100)
+	X, Y = np.meshgrid(x, y)
+	Z = f(X, Y)
+	cp = plt.contour(X, Y, Z, colors="black",
+	levels=[0.5, 2, 4, 8, 16], linestyles=":")
+	
+	# Plot arrows along contour lines
+	for l in [0.5, 2, 4, 8, 16]:
+	for d in np.linspace(0, 2. * np.pi, 10, endpoint=False):
+	x = np.cos(d) / ((K[0] / (2 + 1)) * 5) + vartheta[0]
+	y = np.sin(d) / ((K[1] / (2 + 1)) * 5) + vartheta[1]
+	grad = nabla_f(np.array([x, y]))
+	plt.arrow(x, y, -.05 * grad[0], -.05 * grad[1],
+	length_includes_head=True, head_width=.08,
+	head_length=.1, color='b')
+	
+	plt.savefig("../../plots/gradient_plot2.pdf")
+\end{lstlisting}
+
+% ==============================================================================
+\section{Propiedades de regularidad para RNA}
+\label{sec:5.3}
+% ==============================================================================
+
+\subsection{Sobre la diferenciabilidad de composiciones de funciones paramétricas}
+\label{sec:5.3.1}
+% ==============================================================================
+
+\begin{thmbox}
+	\textbf{Lema 5.3.1.}
+	\label{lem:5.3.1}
+	Sean $\mathfrak{d}_1, \mathfrak{d}_2, l_1, l_2 \in \mathbb{N}$, sean $A_1 \colon \mathbb{R}^{l_1} \to \mathbb{R}^{l_1} \times \mathbb{R}^{l_2}$ y $A_2 \colon \mathbb{R}^{l_2} \to \mathbb{R}^{l_1} \times \mathbb{R}^{l_2}$ que satisfacen para todo $x_1 \in \mathbb{R}^{l_1}$, $x_2 \in \mathbb{R}^{l_2}$ que $A_1(x_1) = (x_1, 0)$ y $A_2(x_2) = (0, x_2)$, para cada $k \in \{1, 2\}$ sea $B_k \colon \mathbb{R}^{l_1} \times \mathbb{R}^{l_2} \to \mathbb{R}^{l_k}$ que satisface para todo $x_1 \in \mathbb{R}^{l_1}$, $x_2 \in \mathbb{R}^{l_2}$ que $B_k(x_1, x_2) = x_k$, para cada $k \in \{1, 2\}$ sea $F_k \colon \mathbb{R}^{\mathfrak{d}_k} \to \mathbb{R}^{l_k}$ diferenciable, y sea $f \colon \mathbb{R}^{\mathfrak{d}_1} \times \mathbb{R}^{\mathfrak{d}_2} \to \mathbb{R}^{l_1} \times \mathbb{R}^{l_2}$ que satisface para todo $x_1 \in \mathbb{R}^{\mathfrak{d}_1}$, $x_2 \in \mathbb{R}^{\mathfrak{d}_2}$ que
+	\begin{equation}
+		\label{eq:5.23}
+		f(x_1, x_2) = (F_1(x_1), F_2(x_2)).
+	\end{equation}
+	Entonces
+	\begin{enumerate}
+		\item[(i)] se cumple que $f = A_1 \circ F_1 \circ B_1 + A_2 \circ F_2 \circ B_2$ y
+		\item[(ii)] se cumple que $f$ es diferenciable.
+	\end{enumerate}
+\end{thmbox}
+
+\begin{proof}[Demostración del Lema~\ref{lem:5.3.1}]
+	Observe que~\eqref{eq:5.23} implica que para todo $x_1 \in \mathbb{R}^{\mathfrak{d}_1}$, $x_2 \in \mathbb{R}^{\mathfrak{d}_2}$ se cumple que
+	\begin{equation}
+		\label{eq:5.24}
+		\begin{split}
+			(A_1 \circ F_1 \circ B_1 + A_2 \circ F_2 \circ B_2)(x_1, x_2) &= (A_1 \circ F_1)(x_1) + (A_2 \circ F_2)(x_2) \\
+			&= (F_1(x_1), 0) + (0, F_2(x_2)) \\
+			&= (F_1(x_1), F_2(x_2)).
+		\end{split}
+	\end{equation}
+	Combinando esto y el hecho de que $A_1$, $A_2$, $F_1$, $F_2$, $B_1$ y $B_2$ son diferenciables con la regla de la cadena se establece que $f$ es diferenciable. La demostración del Lema~\ref{lem:5.3.1} queda así completa.
+\end{proof}
+
+\begin{thmbox}
+	\textbf{Lema 5.3.2.}
+	\label{lem:5.3.2}
+	Sean $\mathfrak{d}_1, \mathfrak{d}_2, l_0, l_1, l_2 \in \mathbb{N}$, sean $A \colon \mathbb{R}^{\mathfrak{d}_1} \times \mathbb{R}^{\mathfrak{d}_2} \times \mathbb{R}^{l_0} \to \mathbb{R}^{\mathfrak{d}_2} \times \mathbb{R}^{\mathfrak{d}_1 + l_0}$ y $B \colon \mathbb{R}^{\mathfrak{d}_2} \times \mathbb{R}^{\mathfrak{d}_1 + l_0} \to \mathbb{R}^{\mathfrak{d}_2} \times \mathbb{R}^{l_1}$ que satisfacen para todo $\theta_1 \in \mathbb{R}^{\mathfrak{d}_1}$, $\theta_2 \in \mathbb{R}^{\mathfrak{d}_2}$, $x \in \mathbb{R}^{l_0}$ que
+	\begin{equation}
+		\label{eq:5.25}
+		A(\theta_1, \theta_2, x) = (\theta_2, (\theta_1, x)) \quad \text{y} \quad B(\theta_2, (\theta_1, x)) = (\theta_2, F_1(\theta_1, x)),
+	\end{equation}
+	para cada $k \in \{1, 2\}$ sea $F_k \colon \mathbb{R}^{\mathfrak{d}_k} \times \mathbb{R}^{l_{k-1}} \to \mathbb{R}^{l_k}$ diferenciable, y sea $f \colon \mathbb{R}^{\mathfrak{d}_1} \times \mathbb{R}^{\mathfrak{d}_2} \times \mathbb{R}^{l_0} \to \mathbb{R}^{l_2}$ que satisface para todo $\theta_1 \in \mathbb{R}^{\mathfrak{d}_1}$, $\theta_2 \in \mathbb{R}^{\mathfrak{d}_2}$, $x \in \mathbb{R}^{l_0}$ que
+	\begin{equation}
+		\label{eq:5.26}
+		f(\theta_1, \theta_2, x) = (F_2(\theta_2, \cdot) \circ F_1(\theta_1, \cdot))(x).
+	\end{equation}
+	Entonces
+	\begin{enumerate}
+		\item[(i)] se cumple que $f = F_2 \circ B \circ A$ y
+		\item[(ii)] se cumple que $f$ es diferenciable.
+	\end{enumerate}
+\end{thmbox}
+
+\begin{proof}[Demostración del Lema~\ref{lem:5.3.2}]
+	Note que~\eqref{eq:5.25} y~\eqref{eq:5.26} muestran que para todo $\theta_1 \in \mathbb{R}^{\mathfrak{d}_1}$, $\theta_2 \in \mathbb{R}^{\mathfrak{d}_2}$, $x \in \mathbb{R}^{l_0}$ se cumple que
+	\begin{equation}
+		\label{eq:5.27}
+		f(\theta_1, \theta_2, x) = F_2(\theta_2, F_1(\theta_1, x)) = F_2(B(\theta_2, (\theta_1, x))) = F_2(B(A(\theta_1, \theta_2, x))).
+	\end{equation}
+	Observe que el Lema~\ref{lem:5.3.1} (aplicado con $\mathfrak{d}_1 \curvearrowleft \mathfrak{d}_2$, $\mathfrak{d}_2 \curvearrowleft \mathfrak{d}_1 + l_1$, $l_1 \curvearrowleft \mathfrak{d}_2$, $l_2 \curvearrowleft l_1$, $F_1 \curvearrowleft (\mathbb{R}^{\mathfrak{d}_2} \ni \theta_2 \mapsto \theta_2 \in \mathbb{R}^{\mathfrak{d}_2})$, $F_2 \curvearrowleft (\mathbb{R}^{\mathfrak{d}_1 + l_1} \ni (\theta_1, x) \mapsto F_1(\theta_1, x) \in \mathbb{R}^{l_1})$ en la notación del Lema~\ref{lem:5.3.1}) implica que $B$ es diferenciable. Combinando esto, el hecho de que $A$ es diferenciable, el hecho de que $F_2$ es diferenciable, y~\eqref{eq:5.27} con la regla de la cadena se asegura que $f$ es diferenciable. La demostración del Lema~\ref{lem:5.3.2} queda así completa.
+\end{proof}
+
+\subsection{Sobre la diferenciabilidad de realizaciones de RNA}
+\label{sec:5.3.2}
+% ==============================================================================
+
+\begin{thmbox}
+	\textbf{Lema 5.3.3 (Diferenciabilidad de funciones de realización de RNA).}
+	\label{lem:5.3.3}
+	Sean $L \in \mathbb{N}$, $l_0, l_1, \dots, l_L \in \mathbb{N}$, para cada $k \in \{1, 2, \dots, L\}$ sea $\mathfrak{d}_k = l_k(l_{k-1}+1)$, para cada $k \in \{1, 2, \dots, L\}$ sea $\Psi_k \colon \mathbb{R}^{l_k} \to \mathbb{R}^{l_k}$ diferenciable, y para cada $k \in \{1, 2, \dots, L\}$ sea $F_k \colon \mathbb{R}^{\mathfrak{d}_k} \times \mathbb{R}^{l_{k-1}} \to \mathbb{R}^{l_k}$ que satisface para todo $\theta \in \mathbb{R}^{\mathfrak{d}_k}$, $x \in \mathbb{R}^{l_{k-1}}$ que
+	\begin{equation}
+		\label{eq:5.28}
+		F_k(\theta, x) = \Psi_k(\mathcal{A}_{l_k, l_{k-1}}^{\theta, 0}(x))
+	\end{equation}
+	(cf. Definición~\ref{def:1.1.1}). Entonces
+	\begin{enumerate}
+		\item[(i)] se cumple para todo $\theta_1 \in \mathbb{R}^{\mathfrak{d}_1}$, $\theta_2 \in \mathbb{R}^{\mathfrak{d}_2}$, $\dots$, $\theta_L \in \mathbb{R}^{\mathfrak{d}_L}$, $x \in \mathbb{R}^{l_0}$ que
+		\begin{equation}
+			\label{eq:5.29}
+			(\mathcal{N}_{\Psi_1, \Psi_2, \dots, \Psi_L}^{\theta_1, \theta_2, \dots, \theta_L})(x) = (F_L(\theta_L, \cdot) \circ F_{L-1}(\theta_{L-1}, \cdot) \circ \dots \circ F_1(\theta_1, \cdot))(x)
+		\end{equation}
+		y
+		\item[(ii)] se cumple que
+		\begin{equation}
+			\label{eq:5.30}
+			\mathbb{R}^{\mathfrak{d}_1 + \mathfrak{d}_2 + \dots + \mathfrak{d}_L} \times \mathbb{R}^{l_0} \ni (\theta, x) \mapsto (\mathcal{N}_{\Psi_1, \Psi_2, \dots, \Psi_L}^{\theta, l_0})(x) \in \mathbb{R}^{l_L}
+		\end{equation}
+		es diferenciable
+	\end{enumerate}
+	(cf. Definición~\ref{def:1.1.3}).
+\end{thmbox}
+
+\begin{proof}[Demostración del Lema~\ref{lem:5.3.3}]
+	Note que~\eqref{eq:1.1} muestra que para todo $\theta_1 \in \mathbb{R}^{\mathfrak{d}_1}$, $\theta_2 \in \mathbb{R}^{\mathfrak{d}_2}$, $\dots$, $\theta_L \in \mathbb{R}^{\mathfrak{d}_L}$, $k \in \{1, 2, \dots, L\}$ se cumple que
+	\begin{equation}
+		\label{eq:5.31}
+		\mathcal{A}_{l_k, l_{k-1}}^{(\theta_1, \theta_2, \dots, \theta_k), \sum_{j=1}^{k-1} \mathfrak{d}_j} = \mathcal{A}_{l_k, l_{k-1}}^{(\theta_1, \theta_2, \dots, \theta_k)}.
+	\end{equation}
+	Por lo tanto, obtenemos que para todo $\theta_1 \in \mathbb{R}^{\mathfrak{d}_1}$, $\theta_2 \in \mathbb{R}^{\mathfrak{d}_2}$, $\dots$, $\theta_L \in \mathbb{R}^{\mathfrak{d}_L}$, $k \in \{1, 2, \dots, L\}$ se cumple que
+	\begin{equation}
+		\label{eq:5.32}
+		F_k(\theta_k, x) = \left( \Psi_k \circ \mathcal{A}_{l_k, l_{k-1}}^{(\theta_1, \theta_2, \dots, \theta_L), \sum_{j=1}^{k-1} \mathfrak{d}_j} \right)(x).
+	\end{equation}
+	Combinando esto con~\eqref{eq:1.5} se establece el ítem (i). Observe que la suposición de que para todo $k \in \{1, 2, \dots, L\}$ se cumple que $\Psi_k$ es diferenciable, el hecho de que para todo $m, n \in \mathbb{N}$, $\theta \in \mathbb{R}^{m(n+1)}$ se cumple que $\mathbb{R}^{m(n+1)} \times \mathbb{R}^n \ni (\theta, x) \mapsto \mathcal{A}_{m,n}^{\theta, 0}(x) \in \mathbb{R}^m$ es diferenciable, y la regla de la cadena aseguran que para todo $k \in \{1, 2, \dots, L\}$ se cumple que $F_k$ es diferenciable. El Lema~\ref{lem:5.3.2} e inducción prueban por lo tanto que
+	\begin{equation}
+		\label{eq:5.33}
+		\begin{split}
+			&\mathbb{R}^{\mathfrak{d}_1} \times \mathbb{R}^{\mathfrak{d}_2} \times \dots \times \mathbb{R}^{\mathfrak{d}_L} \times \mathbb{R}^{l_0} \ni (\theta_1, \theta_2, \dots, \theta_L, x) \\
+			&\qquad \mapsto (F_L(\theta_L, \cdot) \circ F_{L-1}(\theta_{L-1}, \cdot) \circ \dots \circ F_1(\theta_1, \cdot))(x) \in \mathbb{R}^{l_L}
+		\end{split}
+	\end{equation}
+	es diferenciable. Esto y el ítem (i) prueban el ítem (ii). La demostración del Lema~\ref{lem:5.3.3} queda así completa.
+\end{proof}
+
+\begin{thmbox}
+	\textbf{Lema 5.3.4 (Diferenciabilidad de la función de riesgo empírico).}
+	\label{lem:5.3.4}
+	Sean $L, \mathfrak{d} \in \mathbb{N} \setminus \{1\}$, $M, l_0, l_1, \dots, l_L \in \mathbb{N}$, $x_1, x_2, \dots, x_M \in \mathbb{R}^{l_0}$, $y_1, y_2, \dots, y_M \in \mathbb{R}^{l_L}$ que satisfacen $\mathfrak{d} = \sum_{k=1}^L l_k(l_{k-1}+1)$, para cada $k \in \{1, 2, \dots, L\}$ sea $\Psi_k \colon \mathbb{R}^{l_k} \to \mathbb{R}^{l_k}$ diferenciable, y sea $\mathcal{L} \colon \mathbb{R}^{\mathfrak{d}} \to \mathbb{R}$ que satisface para todo $\theta \in \mathbb{R}^{\mathfrak{d}}$ que
+	\begin{equation}
+		\label{eq:5.34}
+		\mathcal{L}(\theta) = \frac{1}{M} \left[ \sum_{m=1}^M \mathbf{L}\left( (\mathcal{N}_{\Psi_1, \Psi_2, \dots, \Psi_L}^{\theta, l_0})(x_m), y_m \right) \right]
+	\end{equation}
+	(cf. Definición~\ref{def:1.1.3}). Entonces $\mathcal{L}$ es diferenciable.
+\end{thmbox}
+
+\begin{proof}[Demostración del Lema~\ref{lem:5.3.4}]
+	Note que el Lema~\ref{lem:5.3.3} y el Lema~\ref{lem:5.3.1} (aplicado con $\mathfrak{d}_1 \curvearrowleft \mathfrak{d} + l_0$, $\mathfrak{d}_2 \curvearrowleft l_L$, $l_1 \curvearrowleft l_L$, $l_2 \curvearrowleft l_L$, $F_1 \curvearrowleft (\mathbb{R}^{\mathfrak{d}} \times \mathbb{R}^{l_0} \ni (\theta, x) \mapsto (\mathcal{N}_{\Psi_1, \Psi_2, \dots, \Psi_L}^{\theta, l_0})(x) \in \mathbb{R}^{l_L})$, $F_2 \curvearrowleft \operatorname{id}_{\mathbb{R}^{l_L}}$ en la notación del Lema~\ref{lem:5.3.1}) demuestran que
+	\begin{equation}
+		\label{eq:5.35}
+		\mathbb{R}^{\mathfrak{d}} \times \mathbb{R}^{l_0} \times \mathbb{R}^{l_L} \ni (\theta, x, y) \mapsto \left( (\mathcal{N}_{\Psi_1, \Psi_2, \dots, \Psi_L}^{\theta, l_0})(x), y \right) \in \mathbb{R}^{l_L} \times \mathbb{R}^{l_L}
+	\end{equation}
+	es diferenciable. La suposición de que $\mathbf{L}$ es diferenciable y la regla de la cadena aseguran por lo tanto que para todo $x \in \mathbb{R}^{l_0}$, $y \in \mathbb{R}^{l_L}$ se cumple que
+	\begin{equation}
+		\label{eq:5.36}
+		\mathbb{R}^{\mathfrak{d}} \ni \theta \mapsto \mathbf{L}\left( (\mathcal{N}_{\Psi_1, \Psi_2, \dots, \Psi_L}^{\theta, l_0})(x_m), y_m \right) \in \mathbb{R}
+	\end{equation}
+	es diferenciable. Esto implica que $\mathcal{L}$ es diferenciable. La demostración del Lema~\ref{lem:5.3.4} queda así completa.
+\end{proof}
+
+\begin{thmbox}
+	\textbf{Lema 5.3.5.}
+	\label{lem:5.3.5}
+	Sea $a \colon \mathbb{R} \to \mathbb{R}$ diferenciable y sea $d \in \mathbb{N}$. Entonces $\mathfrak{M}_{a, d}$ es diferenciable (cf. Definición~\ref{def:1.2.1}).
+\end{thmbox}
+
+\begin{proof}[Demostración del Lema~\ref{lem:5.3.5}]
+	Observe que la suposición de que $a$ es diferenciable, el Lema~\ref{lem:5.3.1} e inducción prueban que para todo $m \in \mathbb{N}$ se cumple que $\mathfrak{M}_{a, m}$ es diferenciable. La demostración del Lema~\ref{lem:5.3.5} queda así completa.
+\end{proof}
+
+\begin{thmbox}
+	\textbf{Corolario 5.3.6.}
+	\label{cor:5.3.6}
+	Sean $L, \mathfrak{d} \in \mathbb{N} \setminus \{1\}$, $M, l_0, l_1, \dots, l_L \in \mathbb{N}$, $x_1, x_2, \dots, x_M \in \mathbb{R}^{l_0}$, $y_1, y_2, \dots, y_M \in \mathbb{R}^{l_L}$ que satisfacen $\mathfrak{d} = \sum_{k=1}^L l_k(l_{k-1}+1)$, sean $a \colon \mathbb{R} \to \mathbb{R}$ y $\mathbf{L} \colon \mathbb{R}^{l_L} \times \mathbb{R}^{l_L} \to \mathbb{R}$ diferenciables, y sea $\mathcal{L} \colon \mathbb{R}^{\mathfrak{d}} \to \mathbb{R}$ que satisface para todo $\theta \in \mathbb{R}^{\mathfrak{d}}$ que
+	\begin{equation}
+		\label{eq:5.37}
+		\mathcal{L}(\theta) = \frac{1}{M} \left[ \sum_{m=1}^M \mathbf{L}\left( (\mathcal{N}_{\mathfrak{M}_{a,l_1}, \mathfrak{M}_{a,l_2}, \dots, \mathfrak{M}_{a,l_{L-1}}, \operatorname{id}_{\mathbb{R}^{l_L}}}^{\theta, l_0})(x_m), y_m \right) \right]
+	\end{equation}
+	(cf. Definiciones~\ref{def:1.1.3} y~\ref{def:1.2.1}). Entonces $\mathcal{L}$ es diferenciable.
+\end{thmbox}
+
+\begin{proof}[Demostración del Corolario~\ref{cor:5.3.6}]
+	Note que el Lema~\ref{lem:5.3.5} y el Lema~\ref{lem:5.3.4} establecen que $\mathcal{L}$ es diferenciable. La demostración del Corolario~\ref{cor:5.3.6} queda así completa.
+\end{proof}
+
+\begin{thmbox}
+	\textbf{Corolario 5.3.7.}
+	\label{cor:5.3.7}
+	Sean $L, \mathfrak{d} \in \mathbb{N} \setminus \{1\}$, $M, l_0, l_1, \dots, l_L \in \mathbb{N}$, $x_1, x_2, \dots, x_M \in \mathbb{R}^{l_0}$, $y_1, y_2, \dots, y_M \in (0, \infty)^{l_L}$ que satisfacen $\mathfrak{d} = \sum_{k=1}^L l_k(l_{k-1}+1)$, sea $A$ la función de activación Softmax $l_L$-dimensional, sean $a \colon \mathbb{R} \to \mathbb{R}$ y $\mathbf{L} \colon (0, \infty)^{l_L} \times (0, \infty)^{l_L} \to \mathbb{R}$ diferenciables, y sea $\mathcal{L} \colon \mathbb{R}^{\mathfrak{d}} \to \mathbb{R}$ que satisface para todo $\theta \in \mathbb{R}^{\mathfrak{d}}$ que
+	\begin{equation}
+		\label{eq:5.38}
+		\mathcal{L}(\theta) = \frac{1}{M} \left[ \sum_{m=1}^M \mathbf{L}\left( (\mathcal{N}_{\mathfrak{M}_{a,l_1}, \mathfrak{M}_{a,l_2}, \dots, \mathfrak{M}_{a,l_{L-1}}, A}^{\theta, l_0})(x_m), y_m \right) \right]
+	\end{equation}
+	(cf. Definiciones~\ref{def:1.1.3},~\ref{def:1.2.1} y~\ref{def:1.2.47} y el Lema~\ref{lem:1.2.48}). Entonces $\mathcal{L}$ es diferenciable.
+\end{thmbox}
+
+\begin{proof}[Demostración del Corolario~\ref{cor:5.3.7}]
+	Observe que el Lema~\ref{lem:5.3.5}, el hecho de que $A$ es diferenciable, y el Lema~\ref{lem:5.3.4} muestran que $\mathcal{L}$ es diferenciable. La demostración del Corolario~\ref{cor:5.3.7} queda así completa.
+\end{proof}
+
+% ==============================================================================
+\section{Funciones de pérdida}
+\label{sec:5.4}
+% ==============================================================================
+
+\subsection{Pérdida de error absoluto}
+\label{sec:5.4.1}
+% ==============================================================================
+
+\begin{defbox}
+	\textbf{Definición 5.4.1.}
+	\label{def:5.4.1}
+	Sea $d \in \mathbb{N}$ y sea $\|\cdot\| \colon \mathbb{R}^d \to [0, \infty)$ una norma. Entonces decimos que $\mathbf{L}$ es la función de pérdida de error $\ell^1$ basada en $\|\cdot\|$ (decimos que $\mathbf{L}$ es la función de pérdida de error absoluto basada en $\|\cdot\|$) si y solo si se cumple que $\mathbf{L} \colon \mathbb{R}^d \times \mathbb{R}^d \to \mathbb{R}$ es la función de $\mathbb{R}^d \times \mathbb{R}^d$ a $\mathbb{R}$ que satisface para todo $x, y \in \mathbb{R}^d$ que
+	\begin{equation}
+		\label{eq:5.39}
+		\mathbf{L}(x, y) = \|x - y\|.
+	\end{equation}
+	.
+\end{defbox}
+
+% ==============================================================================
+% FIGURA 5.3
+% ==============================================================================
+ \begin{figure}[htbp]
+	 	\centering
+	 	\includegraphics[width=0.5\linewidth]{Imagenes/5.3.png}
+	 	\caption[plots/l1loss.pdf]{Un gráfico de la función $\mathbb{R} \ni x \mapsto \mathbf{L}(x, 0) \in [0, \infty)$ donde $\mathbf{L}$ es la función de pérdida de error $\ell^1$ basada en $\mathbb{R} \ni x \mapsto |x| \in [0, \infty)$ (cf. Definición~\ref{def:5.4.1}).}
+	 	\label{fig:5.3}
+\end{figure}
+
+\begin{lstlisting}[language=Python, caption={[code/loss\_functions/l1loss\_plot.py]Código en PYTHON utilizado para crear la Figura 5.3}, label={lst:5.3}]
+	import numpy as np
+	import tensorflow as tf
+	import matplotlib.pyplot as plt
+	import plot_util
+	
+	ax = plot_util.setup_axis((-2, 2), (-.5, 2))
+	
+	x = np.linspace(-2, 2, 100)
+	
+	mae_loss = tf.keras.losses.MeanAbsoluteError(reduction=tf.keras.losses.Reduction.NONE)
+	zero = tf.zeros([100, 1])
+	
+	ax.plot(x, mae_loss(x.reshape([100, 1]), zero), label='$\ell^1$-error')
+	ax.legend()
+	
+	plt.savefig("../../plots/l1loss.pdf", bbox_inches='tight')
+\end{lstlisting}
+
+\subsection{Pérdida de error cuadrático medio}
+\label{sec:5.4.2}
+% ==============================================================================
+
+\begin{defbox}
+	\textbf{Definición 5.4.2.}
+	\label{def:5.4.2}
+	Sea $d \in \mathbb{N}$ y sea $\|\cdot\| \colon \mathbb{R}^d \to [0, \infty)$ una norma. Entonces decimos que $\mathbf{L}$ es la función de pérdida de error cuadrático medio basada en $\|\cdot\|$ si y solo si se cumple que $\mathbf{L} \colon \mathbb{R}^d \times \mathbb{R}^d \to \mathbb{R}$ es la función de $\mathbb{R}^d \times \mathbb{R}^d$ a $\mathbb{R}$ que satisface para todo $x, y \in \mathbb{R}^d$ que
+	\begin{equation}
+		\label{eq:5.40}
+		\mathbf{L}(x, y) = \|x - y\|^2.
+	\end{equation}
+	.
+\end{defbox}
+
+% ==============================================================================
+% FIGURA 5.4
+% ==============================================================================
+ \begin{figure}[htbp]
+	 	\centering
+	 	\includegraphics[width=0.5\linewidth]{Imagenes/5.4.png}
+	 	\caption[plots/mseloss.pdf]{Un gráfico de la función $\mathbb{R} \ni x \mapsto \mathbf{L}(x, 0) \in [0, \infty)$ donde $\mathbf{L}$ es la función de pérdida de error cuadrático medio basada en $\mathbb{R} \ni x \mapsto |x| \in [0, \infty)$ (cf. Definición~\ref{def:5.4.2}).}
+	 	\label{fig:5.4}
+\end{figure}
+
+\begin{lstlisting}[language=Python, caption={[code/loss\_functions/mseloss\_plot.py]Código en PYTHON utilizado para crear la Figura 5.4}, label={lst:5.4}]
+	import numpy as np
+	import tensorflow as tf
+	import matplotlib.pyplot as plt
+	import plot_util
+	
+	ax = plot_util.setup_axis((-2, 2), (-.5, 2))
+	
+	x = np.linspace(-2, 2, 100)
+	
+	mse_loss = tf.keras.losses.MeanSquaredError(reduction=tf.keras.losses.Reduction.NONE)
+	zero = tf.zeros([100, 1])
+	
+	ax.plot(x, mse_loss(x.reshape([100, 1]), zero), label='Mean squared error')
+	ax.legend()
+	
+	plt.savefig("../../plots/mseloss.pdf", bbox_inches='tight')
+\end{lstlisting}
+
+\begin{thmbox}
+	\textbf{Lema 5.4.3.}
+	\label{lem:5.4.3}
+	Sea $d \in \mathbb{N}$ y sea $\mathbf{L}$ la función de pérdida de error cuadrático medio basada en $\mathbb{R}^d \ni x \mapsto \|x\|_2 \in [0, \infty)$ (cf. Definiciones~\ref{def:3.3.4} y~\ref{def:5.4.2}). Entonces
+	\begin{enumerate}
+		\item[(i)] se cumple que $\mathbf{L} \in C^\infty(\mathbb{R}^d \times \mathbb{R}^d, \mathbb{R})$
+		\item[(ii)] se cumple para todo $x, y, u, v \in \mathbb{R}^d$ que
+		\begin{equation}
+			\label{eq:5.41}
+			\mathbf{L}(u, v) = \mathbf{L}(x, y) + \mathbf{L}'(x, y)(u - x, v - y) + \frac{1}{2}\mathbf{L}^{(2)}(x, y)((u - x, v - y), (u - x, v - y)).
+		\end{equation}
+	\end{enumerate}
+\end{thmbox}
+
+\begin{proof}[Demostración del Lema~\ref{lem:5.4.3}]
+	Note que~\eqref{eq:5.40} implica que para todo $x = (x_1, \dots, x_d)$, $y = (y_1, \dots, y_d) \in \mathbb{R}^d$ se cumple que
+	\begin{equation}
+		\label{eq:5.42}
+		\mathbf{L}(x, y) = \|x - y\|_2^2 = \langle x - y, x - y \rangle = \sum_{i=1}^d (x_i - y_i)^2.
+	\end{equation}
+	Por lo tanto, obtenemos que para todo $x, y \in \mathbb{R}^d$ se cumple que $\mathbf{L} \in C^1(\mathbb{R}^d \times \mathbb{R}^d, \mathbb{R})$ y
+	\begin{equation}
+		\label{eq:5.43}
+		(\nabla \mathbf{L})(x, y) = (2(x - y), -2(x - y)) \in \mathbb{R}^{2d}.
+	\end{equation}
+	Esto implica que para todo $x, y, h, k \in \mathbb{R}^d$ se cumple que
+	\begin{equation}
+		\label{eq:5.44}
+		\mathbf{L}'(x, y)(h, k) = \langle 2(x - y), h \rangle + \langle -2(x - y), k \rangle = 2\langle x - y, h - k \rangle.
+	\end{equation}
+	Además, observe que~\eqref{eq:5.43} implica que para todo $x, y \in \mathbb{R}^d$ se cumple que $\mathbf{L} \in C^2(\mathbb{R}^d \times \mathbb{R}^d, \mathbb{R})$ y
+	\begin{equation}
+		\label{eq:5.45}
+		(\operatorname{Hess}_{(x,y)} \mathbf{L}) = \begin{pmatrix} 2\mathbf{I}_d & -2\mathbf{I}_d \\ -2\mathbf{I}_d & 2\mathbf{I}_d \end{pmatrix}.
+	\end{equation}
+	Por lo tanto, obtenemos que para todo $x, y, h, k \in \mathbb{R}^d$ se cumple que
+	\begin{equation}
+		\label{eq:5.46}
+		\mathbf{L}^{(2)}(x, y)((h, k), (h, k)) = 2\langle h, h \rangle - 2\langle h, k \rangle - 2\langle k, h \rangle + 2\langle k, k \rangle = 2\|h - k\|_2^2.
+	\end{equation}
+	Combinando esto con~\eqref{eq:5.43} se muestra que para todo $x, y \in \mathbb{R}^d$, $h, k \in \mathbb{R}^d$ se cumple que $\mathbf{L} \in C^\infty(\mathbb{R}^d \times \mathbb{R}^d, \mathbb{R})$ y
+	\begin{equation}
+		\label{eq:5.47}
+		\begin{split}
+			&\mathbf{L}(x, y) + \mathbf{L}'(x, y)(h, k) + \frac{1}{2}\mathbf{L}^{(2)}(x, y)((h, k), (h, k)) \\
+			&= \|x - y\|_2^2 + 2\langle x - y, h - k \rangle + \|h - k\|_2^2 \\
+			&= \|x - y + (h - k)\|_2^2 \\
+			&= \mathbf{L}(x + h, y + k).
+		\end{split}
+	\end{equation}
+	Esto implica los ítems (i) y (ii). La demostración del Lema~\ref{lem:5.4.3} queda así completa.
+\end{proof}
+
+\subsection{Pérdida de error de Huber}
+\label{sec:5.4.3}
+% ==============================================================================
+
+\begin{defbox}
+	\textbf{Definición 5.4.4.}
+	\label{def:5.4.4}
+	Sean $d \in \mathbb{N}$, $\delta \in [0, \infty)$ y sea $\|\cdot\| \colon \mathbb{R}^d \to [0, \infty)$ una norma. Entonces decimos que $\mathbf{L}$ es la función de pérdida de error de Huber $\delta$ basada en $\|\cdot\|$ si y solo si se cumple que $\mathbf{L} \colon \mathbb{R}^d \times \mathbb{R}^d \to \mathbb{R}$ es la función de $\mathbb{R}^d \times \mathbb{R}^d$ a $\mathbb{R}$ que satisface para todo $x, y \in \mathbb{R}^d$ que
+	\begin{equation}
+		\label{eq:5.48}
+		\mathbf{L}(x, y) = \begin{cases} \frac{1}{2}\|x - y\|^2 & \colon \|x - y\| \le \delta \\ \delta(\|x - y\| - \frac{\delta}{2}) & \colon \|x - y\| > \delta. \end{cases}
+	\end{equation}
+	.
+\end{defbox}
+
+\begin{thmbox}
+	\textbf{Lema 5.4.5.}
+	\label{lem:5.4.5}
+	Sea $\delta \in [0, \infty)$ y sea $\mathbf{H} \colon \mathbb{R} \to [0, \infty)$ que satisface para todo $z \in \mathbb{R}$ que
+	\begin{equation}
+		\label{eq:5.49}
+		\mathbf{H}(z) = \begin{cases} \frac{1}{2}z^2 & \colon z \le \delta \\ \delta(z - \frac{\delta}{2}) & \colon z > \delta. \end{cases}
+	\end{equation}
+	Entonces $\mathbf{H}$ es continua.
+\end{thmbox}
+
+\begin{proof}[Demostración del Lema~\ref{lem:5.4.5}]
+	A lo largo de esta demostración, sean $f, g \in C(\mathbb{R}, \mathbb{R})$ que satisfacen para todo $z \in \mathbb{R}$ que
+	\begin{equation}
+		\label{eq:5.50}
+		f(z) = \frac{1}{2}z^2 \quad \text{y} \quad g(z) = \delta(z - \frac{\delta}{2}).
+	\end{equation}
+	Note que~\eqref{eq:5.50} demuestra que
+	\begin{equation}
+		\label{eq:5.51}
+		g(\delta) = \delta(\delta - \frac{\delta}{2}) = \frac{1}{2}\delta^2 = f(\delta).
+	\end{equation}
+	Combinando esto con el hecho de que para todo $z \in \mathbb{R}$ se cumple que
+	\begin{equation}
+		\label{eq:5.52}
+		\mathbf{H}(z) = \begin{cases} f(z) & \colon z \le \delta \\ g(z) & \colon z > \delta \end{cases}
+	\end{equation}
+	se prueba que $\mathbf{H}$ es continua. La demostración del Lema~\ref{lem:5.4.5} queda así completa.
+\end{proof}
+
+\begin{thmbox}
+	\textbf{Corolario 5.4.6.}
+	\label{cor:5.4.6}
+	Sean $d \in \mathbb{N}$, $\delta \in [0, \infty)$, sea $\|\cdot\| \colon \mathbb{R}^d \to [0, \infty)$ una norma, y sea $\mathbf{L}$ la función de pérdida de error de Huber $\delta$ basada en $\|\cdot\|$ (cf. Definición~\ref{def:5.4.4}). Entonces $\mathbf{L}$ es continua.
+\end{thmbox}
+
+\begin{proof}[Demostración del Corolario~\ref{cor:5.4.6}]
+	A lo largo de esta demostración, sea $\mathbf{H} \colon \mathbb{R} \to [0, \infty)$ que satisface para todo $z \in \mathbb{R}$ que
+	\begin{equation}
+		\label{eq:5.53}
+		\mathbf{H}(z) = \begin{cases} \frac{1}{2}z^2 & \colon z \le \delta \\ \delta(z - \frac{\delta}{2}) & \colon z > \delta. \end{cases}
+	\end{equation}
+	Observe que~\eqref{eq:5.48} asegura que para todo $x, y \in \mathbb{R}^d$ se cumple que
+	\begin{equation}
+		\label{eq:5.54}
+		\mathbf{L}(x, y) = \mathbf{H}(\|x - y\|).
+	\end{equation}
+	Además, note que el Lema~\ref{lem:5.4.5} implica que $\mathbf{H}$ es continua. Combinando esto y el hecho de que $(\mathbb{R}^d \times \mathbb{R}^d \ni (x, y) \mapsto \|x - y\| \in \mathbb{R})$ es continua con~\eqref{eq:5.54} se establece que $\mathbf{L}$ es continua. La demostración del Corolario~\ref{cor:5.4.6} queda así completa.
+\end{proof}
+
+% ==============================================================================
+% FIGURA 5.5
+% ==============================================================================
+\begin{figure}[htbp]
+	 	\centering
+	 	\includegraphics[width=0.5\linewidth]{Imagenes/Figura 5.5.png}
+	 	\caption[plots/huberloss.pdf]{Un gráfico de las funciones $\mathbb{R} \ni x \mapsto \mathbf{L}_i(x, 0) \in [0, \infty)$, $i \in \{1, 2, 3\}$, donde $\mathbf{L}_0$ es la función de pérdida de error cuadrático medio basada en $\mathbb{R} \ni x \mapsto |x| \in [0, \infty)$, donde $\mathbf{L}_1 \colon \mathbb{R}^d \times \mathbb{R}^d \to [0, \infty)$ satisface para todo $x, y \in \mathbb{R}^d$ que $\mathbf{L}_1(x, y) = \frac{1}{2}\mathbf{L}_0(x, y)$, donde $\mathbf{L}_2$ es la función de pérdida de error $\ell^1$ basada en $\mathbb{R} \ni x \mapsto |x| \in [0, \infty)$, y donde $\mathbf{L}_3$ es la función de pérdida de Huber 1 basada en $\mathbb{R} \ni x \mapsto |x| \in [0, \infty)$.}
+	 	\label{fig:5.5}
+\end{figure}
+
+\begin{lstlisting}[language=Python, caption={[code/loss\_functions/huberloss\_plot.py]Código en PYTHON utilizado para crear la Figura 5.5}, label={lst:5.5}]
+	import numpy as np
+	import tensorflow as tf
+	import matplotlib.pyplot as plt
+	import plot_util
+	
+	ax = plot_util.setup_axis((-3, 3), (-.5, 4))
+	
+	x = np.linspace(-3, 3, 100)
+	
+	mse_loss = tf.keras.losses.MeanSquaredError(reduction=tf.keras.losses.Reduction.NONE)
+	mae_loss = tf.keras.losses.MeanAbsoluteError(reduction=tf.keras.losses.Reduction.NONE)
+	huber_loss = tf.keras.losses.Huber(reduction=tf.keras.losses.Reduction.NONE)
+	
+	zero = tf.zeros([100, 1])
+	
+	ax.plot(x, mse_loss(x.reshape([100, 1]), zero) / 2., label='Scaled mean squared error')
+	ax.plot(x, mae_loss(x.reshape([100, 1]), zero), label='$\ell^1$-error')
+	ax.plot(x, huber_loss(x.reshape([100, 1]), zero), label='1-Huber-error')
+	ax.legend()
+	
+	plt.savefig("../../plots/huberloss.pdf", bbox_inches='tight')
+\end{lstlisting}
+
+\subsection{Pérdida de entropía cruzada}
+\label{sec:5.4.4}
+% ==============================================================================
+
+\begin{defbox}
+	\textbf{Definición 5.4.7.}
+	\label{def:5.4.7}
+	Sea $d \in \mathbb{N}$. Entonces decimos que $\mathbf{L}$ es la función de pérdida de entropía cruzada $d$-dimensional si y solo si se cumple que $\mathbf{L} \colon [0, \infty)^d \times [0, \infty)^d \to (-\infty, \infty]$ es la función de $[0, \infty)^d \times [0, \infty)^d$ a $(-\infty, \infty]$ que satisface para todo $x = (x_1, \dots, x_d)$, $y = (y_1, \dots, y_d) \in [0, \infty)^d$ que
+	\begin{equation}
+		\label{eq:5.55}
+		\mathbf{L}(x, y) = -\sum_{i=1}^d \lim_{x \searrow x_i} \left( \ln(x)y_i \right).
+	\end{equation}
+	.
+\end{defbox}
+
+% ==============================================================================
+% FIGURA 5.6
+% ==============================================================================
+\begin{figure}[htbp]
+	 	\centering
+	 	\includegraphics[width=0.5\linewidth]{Imagenes/Figura 5.6.png}
+	 	\caption[plots/crossentropyloss.pdf]{Un gráfico de la función $(0, 1) \ni x \mapsto \mathbf{L}((x, 1-x), (3/10, 7/10)) \in \mathbb{R}$ donde $\mathbf{L}$ es la función de pérdida de entropía cruzada bidimensional (cf. Definición~\ref{def:5.4.7}).}
+	 	\label{fig:5.6}
+\end{figure}
+
+\begin{lstlisting}[language=Python, caption={[code/loss\_functions/crossentropyloss\_plot.py]Código en PYTHON utilizado para crear la Figura 5.6}, label={lst:5.6}]
+	import numpy as np
+	import tensorflow as tf
+	import matplotlib.pyplot as plt
+	import plot_util
+	
+	ax = plot_util.setup_axis((0, 1), (0, 3))
+	ax.set_aspect(.3)
+	
+	x = np.linspace(0, 1, 100)
+	
+	cce_loss = tf.keras.losses.CategoricalCrossentropy(reduction=tf.keras.losses.Reduction.NONE)
+	y = tf.constant([[0.3, 0.7]] * 100, shape=(100, 2))
+	
+	X = tf.stack([x, 1 - x], axis=1)
+	
+	ax.plot(x, cce_loss(y, X), label='Cross-entropy')
+	ax.legend()
+	
+	plt.savefig("../../plots/crossentropyloss.pdf", bbox_inches='tight')
+\end{lstlisting}
+
+\begin{thmbox}
+	\textbf{Lema 5.4.8.}
+	\label{lem:5.4.8}
+	Sea $d \in \mathbb{N}$ y sea $\mathbf{L}$ la función de pérdida de entropía cruzada $d$-dimensional (cf. Definición~\ref{def:5.4.7}). Entonces
+	\begin{enumerate}
+		\item[(i)] se cumple para todo $x = (x_1, \dots, x_d)$, $y = (y_1, \dots, y_d) \in [0, \infty)^d$ que
+		\begin{equation}
+			\label{eq:5.56}
+			(\mathbf{L}(x, y) = \infty) \leftrightarrow \left( \exists i \in \{1, 2, \dots, d\} \colon [(x_i = 0) \wedge (y_i \ne 0)] \right),
+		\end{equation}
+		\item[(ii)] se cumple para todo $x = (x_1, \dots, x_d)$, $y = (y_1, \dots, y_d) \in [0, \infty)^d$ con $\forall i \in \{1, 2, \dots, d\} \colon [(x_i \ne 0) \vee (y_i = 0)]$ que
+		\begin{equation}
+			\label{eq:5.57}
+			\mathbf{L}(x, y) = -\sum_{i \in \{1, 2, \dots, d\}, y_i \ne 0} \ln(x_i)y_i \in \mathbb{R},
+		\end{equation}
+		y
+		\item[(iii)] se cumple para todo $x = (x_1, \dots, x_d) \in (0, \infty)^d$, $y = (y_1, \dots, y_d) \in [0, \infty)^d$ que
+		\begin{equation}
+			\label{eq:5.58}
+			\mathbf{L}(x, y) = -\sum_{i=1}^d \ln(x_i)y_i \in \mathbb{R}.
+		\end{equation}
+	\end{enumerate}
+\end{thmbox}
+
+\begin{proof}[Demostración del Lema~\ref{lem:5.4.8}]
+	Observe que~\eqref{eq:5.55} y el hecho de que para todo $a, b \in [0, \infty)$ se cumple que
+	\begin{equation}
+		\label{eq:5.59}
+		\lim_{a \searrow a} \left( \ln(a)b \right) = \begin{cases} 0 & \colon b = 0 \\ \ln(a)b & \colon (a \ne 0) \wedge (b \ne 0) \\ -\infty & \colon (a = 0) \wedge (b \ne 0) \end{cases}
+	\end{equation}
+	prueban los ítems (i), (ii) y (iii). La demostración del Lema~\ref{lem:5.4.8} queda así completa.
+\end{proof}
+
+\begin{thmbox}
+	\textbf{Lema 5.4.9.}
+	\label{lem:5.4.9}
+	Sean $d \in \mathbb{N}$, $\mathbf{L}$ la función de pérdida de entropía cruzada $d$-dimensional, $x = (x_1, \dots, x_d)$, $y = (y_1, \dots, y_d) \in [0, \infty)^d$ que satisfacen $\sum_{i=1}^d x_i = \sum_{i=1}^d y_i$ y $x \ne y$, y sea $f \colon [0, 1] \to (-\infty, \infty]$ que satisface para todo $h \in [0, 1]$ que
+	\begin{equation}
+		\label{eq:5.60}
+		f(h) = \mathbf{L}(x + h(y - x), y)
+	\end{equation}
+	(cf. Definición~\ref{def:5.4.7}). Entonces $f$ es estrictamente decreciente.
+\end{thmbox}
+
+\begin{proof}[Demostración del Lema~\ref{lem:5.4.9}]
+	A lo largo de esta demostración, sea $g \colon [0, 1) \to (-\infty, \infty]$ que satisface para todo $h \in [0, 1)$ que
+	\begin{equation}
+		\label{eq:5.61}
+		g(h) = f(1 - h)
+	\end{equation}
+	y sea $J = \{i \in \{1, 2, \dots, d\} \colon y_i \ne 0\}$. Note que~\eqref{eq:5.60} muestra que para todo $h \in [0, 1)$ se cumple que
+	\begin{equation}
+		\label{eq:5.62}
+		g(h) = \mathbf{L}(x + (1 - h)(y - x), y) = \mathbf{L}(y + h(x - y), y).
+	\end{equation}
+	Además, observe que el hecho de que para todo $i \in J$ se cumple que $x_i \in [0, \infty)$ y $y_i \in (0, \infty)$ demuestra que para todo $i \in J$, $h \in [0, 1)$ se cumple que
+	\begin{equation}
+		\label{eq:5.63}
+		y_i + h(x_i - y_i) = (1 - h)y_i + hx_i \ge (1 - h)y_i > 0.
+	\end{equation}
+	Esto,~\eqref{eq:5.62} y el ítem (ii) del Lema~\ref{lem:5.4.8} aseguran que para todo $h \in [0, 1)$ se cumple que
+	\begin{equation}
+		\label{eq:5.64}
+		g(h) = -\sum_{i \in J} \ln(y_i + h(x_i - y_i))y_i \in \mathbb{R}.
+	\end{equation}
+	La regla de la cadena implica por lo tanto que para todo $h \in [0, 1)$ se cumple que $([0, 1) \ni z \mapsto g(z) \in \mathbb{R}) \in C^\infty([0, 1), \mathbb{R})$ y
+	\begin{equation}
+		\label{eq:5.65}
+		g'(h) = -\sum_{i \in J} \frac{y_i(x_i - y_i)}{y_i + h(x_i - y_i)}.
+	\end{equation}
+	Esto y la regla de la cadena establecen que para todo $h \in [0, 1)$ se cumple que
+	\begin{equation}
+		\label{eq:5.66}
+		g''(h) = \sum_{i \in J} \frac{y_i(x_i - y_i)^2}{(y_i + h(x_i - y_i))^2}.
+	\end{equation}
+	Además, note que el hecho de que para todo $z = (z_1, \dots, z_d) \in [0, \infty)^d$ con $\sum_{i=1}^d z_i = \sum_{i=1}^d y_i$ y $\forall i \in J \colon z_i = y_i$ se cumple que
+	\begin{equation}
+		\label{eq:5.67}
+		\sum_{i \in \{1, 2, \dots, d\} \setminus J} z_i = \left( \sum_{i \in \{1, 2, \dots, d\}} z_i \right) - \left( \sum_{i \in J} z_i \right) = \left( \sum_{i \in \{1, 2, \dots, d\}} y_i \right) - \left( \sum_{i \in J} z_i \right) = \sum_{i \in J} (y_i - z_i) = 0
+	\end{equation}
+	prueba que para todo $z = (z_1, \dots, z_d) \in [0, \infty)^d$ con $\sum_{i=1}^d z_i = \sum_{i=1}^d y_i$ y $\forall i \in J \colon z_i = y_i$ se cumple que $z = y$. La suposición de que $\sum_{i=1}^d x_i = \sum_{i=1}^d y_i$ y $x \ne y$ asegura por lo tanto que existe $i \in J$ tal que $x_i \ne y_i > 0$. Combinando esto con~\eqref{eq:5.66} se muestra que para todo $h \in [0, 1)$ se cumple que
+	\begin{equation}
+		\label{eq:5.68}
+		g''(h) > 0.
+	\end{equation}
+	El teorema fundamental del cálculo demuestra por lo tanto que para todo $h \in (0, 1)$ se cumple que
+	\begin{equation}
+		\label{eq:5.69}
+		g'(h) = g'(0) + \int_0^h g''(h) \, dh > g'(0).
+	\end{equation}
+	Además, observe que~\eqref{eq:5.65} y la suposición de que $\sum_{i=1}^d x_i = \sum_{i=1}^d y_i$ implican que
+	\begin{equation}
+		\label{eq:5.70}
+		g'(0) = -\sum_{i \in J} \frac{y_i(x_i - y_i)}{y_i} = \sum_{i \in J} (y_i - x_i) = \left( \sum_{i \in J} y_i \right) - \left( \sum_{i \in J} x_i \right) = \left( \sum_{i \in \{1, 2, \dots, d\}} y_i \right) - \left( \sum_{i \in J} x_i \right) = \left( \sum_{i \in \{1, 2, \dots, d\}} x_i \right) - \left( \sum_{i \in J} x_i \right) = \sum_{i \in \{1, 2, \dots, d\} \setminus J} x_i \ge 0.
+	\end{equation}
+	Combinando esto y~\eqref{eq:5.69} se establece que para todo $h \in (0, 1)$ se cumple que
+	\begin{equation}
+		\label{eq:5.71}
+		g'(h) > 0.
+	\end{equation}
+	Por lo tanto, obtenemos que $g$ es estrictamente creciente. Esto y~\eqref{eq:5.61} prueban que $f|_{(0, 1]}$ es estrictamente decreciente. A continuación, note que~\eqref{eq:5.61} y~\eqref{eq:5.64} aseguran que para todo $h \in (0, 1]$ se cumple que
+	\begin{equation}
+		\label{eq:5.72}
+		f(h) = -\sum_{i \in J} \ln(y_i + (1 - h)(x_i - y_i))y_i = -\sum_{i \in J} \ln(x_i + h(y_i - x_i))y_i \in \mathbb{R}.
+	\end{equation}
+	En el resto de nuestra demostración de que $f$ es estrictamente decreciente, distinguimos entre el caso $f(0) = \infty$ y el caso $f(0) < \infty$. Primero probamos que $f$ es estrictamente decreciente en el caso
+	\begin{equation}
+		\label{eq:5.73}
+		f(0) = \infty.
+	\end{equation}
+	Observe que~\eqref{eq:5.73}, el hecho de que $f|_{(0, 1]}$ es estrictamente decreciente, y~\eqref{eq:5.72} muestran que $f$ es estrictamente decreciente. Esto establece que $f$ es estrictamente decreciente en el caso $f(0) = \infty$. En el siguiente paso probamos que $f$ es estrictamente decreciente en el caso
+	\begin{equation}
+		\label{eq:5.74}
+		f(0) < \infty.
+	\end{equation}
+	Note que~\eqref{eq:5.74} y los ítems (i) y (ii) del Lema~\ref{lem:5.4.8} demuestran que
+	\begin{equation}
+		\label{eq:5.75}
+		0 \notin \cup_{i \in J} \{x_i\} \quad \text{y} \quad f(0) = -\sum_{i \in J} \ln(x_i + 0(y_i - x_i))y_i \in \mathbb{R}.
+	\end{equation}
+	Combinando esto con~\eqref{eq:5.72} se implica que $f([0, 1]) \subseteq \mathbb{R}$ y
+	\begin{equation}
+		\label{eq:5.76}
+		([0, 1] \ni h \mapsto f(h) \in \mathbb{R}) \in C([0, 1], \mathbb{R}).
+	\end{equation}
+	Esto y el hecho de que $f|_{(0, 1]}$ es estrictamente decreciente establecen que $f$ es estrictamente decreciente. Esto establece que $f$ es estrictamente decreciente en el caso $f(0) < \infty$. La demostración del Lema~\ref{lem:5.4.9} queda así completa.
+\end{proof}
+
+\begin{thmbox}
+	\textbf{Corolario 5.4.10.}
+	\label{cor:5.4.10}
+	Sean $d \in \mathbb{N}$, $A = \{x = (x_1, \dots, x_d) \in [0, 1]^d \colon \sum_{i=1}^d x_i = 1\}$, $\mathbf{L}$ la función de pérdida de entropía cruzada $d$-dimensional, y $y \in A$ (cf. Definición~\ref{def:5.4.7}). Entonces
+	\begin{enumerate}
+		\item[(i)] se cumple que
+		\begin{equation}
+			\label{eq:5.77}
+			\left\{ x \in A \colon \mathbf{L}(x, y) = \inf_{z \in A} \mathbf{L}(z, y) \right\} = \{y\}
+		\end{equation}
+		y
+		\item[(ii)] se cumple que
+		\begin{equation}
+			\label{eq:5.78}
+			\inf_{z \in A} \mathbf{L}(z, y) = \mathbf{L}(y, y) = -\sum_{i \in \{1, 2, \dots, d\}, y_i \ne 0} \ln(y_i)y_i.
+		\end{equation}
+	\end{enumerate}
+\end{thmbox}
+
+\begin{proof}[Demostración del Corolario~\ref{cor:5.4.10}]
+	Observe que el Lema~\ref{lem:5.4.9} muestra que para todo $x \in A \setminus \{y\}$ se cumple que
+	\begin{equation}
+		\label{eq:5.79}
+		\mathbf{L}(x, y) = \mathbf{L}(x + 0(y - x), y) > \mathbf{L}(x + 1(y - x), y) = \mathbf{L}(y, y).
+	\end{equation}
+	Esto y el ítem (ii) del Lema~\ref{lem:5.4.8} prueban los ítems (i) y (ii). La demostración del Corolario~\ref{cor:5.4.10} queda así completa.
+\end{proof}
+
+\subsection{Pérdida de divergencia de Kullback-Leibler}
+\label{sec:5.4.5}
+% ==============================================================================
+
+\begin{thmbox}
+	\textbf{Lema 5.4.11.}
+	\label{lem:5.4.11}
+	Sea $z \in (0, \infty)$. Entonces
+	\begin{enumerate}
+		\item[(i)] se cumple que
+		\begin{equation}
+			\label{eq:5.80}
+			\liminf_{x \searrow 0} |\ln(x)x| = 0
+		\end{equation}
+		y
+		\item[(ii)] se cumple para todo $y \in [0, \infty)$ que
+		\begin{equation}
+			\label{eq:5.81}
+			\liminf_{y \searrow y} \left( \ln\left( \frac{z}{y} \right)y \right) = \limsup_{y \searrow y} \left( \ln\left( \frac{z}{y} \right)y \right) = \begin{cases} 0 & \colon y = 0 \\ \ln\left( \frac{z}{y} \right)y & \colon y > 0. \end{cases}
+		\end{equation}
+	\end{enumerate}
+\end{thmbox}
+
+\begin{proof}[Demostración del Lema~\ref{lem:5.4.11}]
+	A lo largo de esta demostración, sean $f \colon (0, \infty) \to \mathbb{R}$ y $g \colon (0, \infty) \to \mathbb{R}$ que satisfacen para todo $x \in (0, \infty)$ que
+	\begin{equation}
+		\label{eq:5.82}
+		f(x) = \ln(x^{-1}) \quad \text{y} \quad g(x) = x.
+	\end{equation}
+	Note que la regla de la cadena asegura que para todo $x \in (0, \infty)$ se cumple que $f$ es diferenciable y
+	\begin{equation}
+		\label{eq:5.83}
+		f'(x) = -x^{-2}(x^{-1})^{-1} = -x^{-1}.
+	\end{equation}
+	Combinando esto, el hecho de que $\lim_{x \to \infty} |f(x)| = \infty = \lim_{x \to \infty} |g(x)|$, el hecho de que $g$ es diferenciable, el hecho de que para todo $x \in (0, \infty)$ se cumple que $g'(x) = 1 \ne 0$, y el hecho de que $\lim_{x \to \infty} \frac{-x^{-1}}{1} = 0$ con la regla de L'Hôpital se muestra que
+	\begin{equation}
+		\label{eq:5.84}
+		\liminf_{x \to \infty} \frac{f(x)}{g(x)} = 0 = \limsup_{x \to \infty} \frac{f(x)}{g(x)}.
+	\end{equation}
+	Esto demuestra que
+	\begin{equation}
+		\label{eq:5.85}
+		\liminf_{x \searrow 0} \frac{f(x^{-1})}{g(x^{-1})} = 0 = \limsup_{x \searrow 0} \frac{f(x^{-1})}{g(x^{-1})}.
+	\end{equation}
+	El hecho de que para todo $x \in (0, \infty)$ se cumple que $\frac{f(x^{-1})}{g(x^{-1})} = \ln(x)x$ establece por lo tanto el ítem (i). Observe que el ítem (i) y el hecho de que para todo $x \in (0, \infty)$ se cumple que $\ln\left( \frac{z}{x} \right)x = \ln(z)x - \ln(x)x$ prueban el ítem (ii). La demostración del Lema~\ref{lem:5.4.11} queda así completa.
+\end{proof}
+
+\begin{defbox}
+	\textbf{Definición 5.4.12.}
+	\label{def:5.4.12}
+	Sea $d \in \mathbb{N}$. Entonces decimos que $\mathbf{L}$ es la función de pérdida de divergencia de Kullback-Leibler $d$-dimensional si y solo si se cumple que $\mathbf{L} \colon [0, \infty)^d \times [0, \infty)^d \to (-\infty, \infty]$ es la función de $[0, \infty)^d \times [0, \infty)^d$ a $(-\infty, \infty]$ que satisface para todo $x = (x_1, \dots, x_d)$, $y = (y_1, \dots, y_d) \in [0, \infty)^d$ que
+	\begin{equation}
+		\label{eq:5.86}
+		\mathbf{L}(x, y) = -\sum_{i=1}^d \lim_{x \searrow x_i} \lim_{y \searrow y_i} \left( \ln\left( \frac{x}{y} \right)y \right)
+	\end{equation}
+	(cf. Lema~\ref{lem:5.4.11}).
+\end{defbox}
+
+% ==============================================================================
+% FIGURA 5.7
+% ==============================================================================
+\begin{figure}[htbp]
+	 	\centering
+	 	\includegraphics[width=0.5\linewidth]{Imagenes/Figura 5.7.png}
+	 	\caption[plots/kldloss.pdf]{Un gráfico de las funciones $(0, 1) \ni x \mapsto \mathbf{L}_i((x, 1-x), (3/10, 7/10)) \in \mathbb{R}$, $i \in \{1, 2\}$, donde $\mathbf{L}_1$ es la función de pérdida de divergencia de Kullback-Leibler bidimensional y donde $\mathbf{L}_2$ es la función de pérdida de entropía cruzada bidimensional (cf. Definiciones~\ref{def:5.4.7} y~\ref{def:5.4.12}).}
+	 	\label{fig:5.7}
+\end{figure}
+
+\begin{lstlisting}[language=Python, caption={[code/loss\_functions/kldloss\_plot.py]Código en PYTHON utilizado para crear la Figura 5.7}, label={lst:5.7}]
+	import numpy as np
+	import tensorflow as tf
+	import matplotlib.pyplot as plt
+	import plot_util
+	
+	ax = plot_util.setup_axis((0, 1), (0, 3))
+	ax.set_aspect(.3)
+	
+	x = np.linspace(0, 1, 100)
+	
+	kld_loss = tf.keras.losses.KLDivergence(reduction=tf.keras.losses.Reduction.NONE)
+	cce_loss = tf.keras.losses.CategoricalCrossentropy(reduction=tf.keras.losses.Reduction.NONE)
+	y = tf.constant([[0.3, 0.7]] * 100, shape=(100, 2))
+	
+	X = tf.stack([x, 1 - x], axis=1)
+	
+	ax.plot(x, kld_loss(y, X), label='Kullback-Leibler divergence')
+	ax.plot(x, cce_loss(y, X), label='Cross-entropy')
+	ax.legend()
+	
+	plt.savefig("../../plots/kldloss.pdf", bbox_inches='tight')
+\end{lstlisting}
+
+\begin{thmbox}
+	\textbf{Lema 5.4.13.}
+	\label{lem:5.4.13}
+	Sea $d \in \mathbb{N}$, sea $\mathbf{L}_{\text{CE}}$ la función de pérdida de entropía cruzada $d$-dimensional, y sea $\mathbf{L}_{\text{KLD}}$ la función de pérdida de divergencia de Kullback-Leibler $d$-dimensional (cf. Definiciones~\ref{def:5.4.7} y~\ref{def:5.4.12}). Entonces se cumple para todo $x, y \in [0, \infty)^d$ que
+	\begin{equation}
+		\label{eq:5.87}
+		\mathbf{L}_{\text{CE}}(x, y) = \mathbf{L}_{\text{KLD}}(x, y) + \mathbf{L}_{\text{CE}}(y, y).
+	\end{equation}
+\end{thmbox}
+
+\begin{proof}[Demostración del Lema~\ref{lem:5.4.13}]
+	Note que el Lema~\ref{lem:5.4.11} implica que para todo $a, b \in [0, \infty)$ se cumple que
+	\begin{equation}
+		\label{eq:5.88}
+		\lim_{a \searrow a} \lim_{b \searrow b} \left( \ln\left( \frac{a}{b} \right)b \right) = \lim_{a \searrow a} \lim_{b \searrow b} \left( \ln(a)b - \ln(b)b \right) = \lim_{a \searrow a} \left( \ln(a)b - \lim_{b \searrow b}[\ln(b)b] \right) = \left( \lim_{a \searrow a}[\ln(a)b] \right) - \left( \lim_{b \searrow b}[\ln(b)b] \right).
+	\end{equation}
+	Esto y~\eqref{eq:5.86} aseguran que para todo $x = (x_1, \dots, x_d)$, $y = (y_1, \dots, y_d) \in [0, \infty)^d$ se cumple que
+	\begin{equation}
+		\label{eq:5.89}
+		\mathbf{L}_{\text{KLD}}(x, y) = -\sum_{i=1}^d \lim_{x \searrow x_i} \lim_{y \searrow y_i} \left( \ln\left( \frac{x}{y} \right)y \right) = -\left( \sum_{i=1}^d \lim_{x \searrow x_i}[\ln(x)y_i] \right) + \left( \sum_{i=1}^d \lim_{y \searrow y_i}[\ln(y)y] \right).
+	\end{equation}
+	Además, observe que el Lema~\ref{lem:5.4.11} muestra que para todo $b \in [0, \infty)$ se cumple que
+	\begin{equation}
+		\label{eq:5.90}
+		\lim_{b \searrow b} \left( \ln(b)b \right) = \begin{cases} 0 & \colon b = 0 \\ \ln(b)b & \colon b > 0 \end{cases} = \lim_{b \searrow b} \left( \ln(b)b \right).
+	\end{equation}
+	Combinando esto con~\eqref{eq:5.89} se demuestra que para todo $x = (x_1, \dots, x_d)$, $y = (y_1, \dots, y_d) \in [0, \infty)^d$ se cumple que
+	\begin{equation}
+		\label{eq:5.91}
+		\mathbf{L}_{\text{KLD}}(x, y) = -\left( \sum_{i=1}^d \lim_{x \searrow x_i}[\ln(x)y_i] \right) + \left( \sum_{i=1}^d \lim_{y \searrow y_i}[\ln(y)y] \right) = \mathbf{L}_{\text{CE}}(x, y) - \mathbf{L}_{\text{CE}}(y, y).
+	\end{equation}
+	Por lo tanto, obtenemos~\eqref{eq:5.87}. La demostración del Lema~\ref{lem:5.4.13} queda así completa.
+\end{proof}
+
+\begin{thmbox}
+	\textbf{Lema 5.4.14.}
+	\label{lem:5.4.14}
+	Sean $d \in \mathbb{N}$, $\mathbf{L}$ la función de pérdida de divergencia de Kullback-Leibler $d$-dimensional, $x = (x_1, \dots, x_d)$, $y = (y_1, \dots, y_d) \in [0, \infty)^d$ que satisfacen $\sum_{i=1}^d x_i = \sum_{i=1}^d y_i$ y $x \ne y$, y sea $f \colon [0, 1] \to (-\infty, \infty]$ que satisface para todo $h \in [0, 1]$ que
+	\begin{equation}
+		\label{eq:5.92}
+		f(h) = \mathbf{L}(x + h(y - x), y)
+	\end{equation}
+	(cf. Definición~\ref{def:5.4.12}). Entonces $f$ es estrictamente decreciente.
+\end{thmbox}
+
+\begin{proof}[Demostración del Lema~\ref{lem:5.4.14}]
+	Note que el Lema~\ref{lem:5.4.9} y el Lema~\ref{lem:5.4.13} establecen que $f$ es estrictamente decreciente. La demostración del Lema~\ref{lem:5.4.14} queda así completa.
+\end{proof}
+
+\begin{thmbox}
+	\textbf{Corolario 5.4.15.}
+	\label{cor:5.4.15}
+	Sean $d \in \mathbb{N}$, $A = \{x = (x_1, \dots, x_d) \in [0, 1]^d \colon \sum_{i=1}^d x_i = 1\}$, $\mathbf{L}$ la función de pérdida de divergencia de Kullback-Leibler $d$-dimensional, y $y \in A$ (cf. Definición~\ref{def:5.4.12}). Entonces
+	\begin{enumerate}
+		\item[(i)] se cumple que
+		\begin{equation}
+			\label{eq:5.93}
+			\left\{ x \in A \colon \mathbf{L}(x, y) = \inf_{z \in A} \mathbf{L}(z, y) \right\} = \{y\}
+		\end{equation}
+		y
+		\item[(ii)] se cumple que $\inf_{z \in A} \mathbf{L}(z, y) = \mathbf{L}(y, y) = 0$.
+	\end{enumerate}
+\end{thmbox}
+
+\begin{proof}[Demostración del Corolario~\ref{cor:5.4.15}]
+	Observe que el Lema~\ref{lem:5.4.13} y el Lema~\ref{lem:5.4.13} prueban los ítems (i) y (ii). La demostración del Corolario~\ref{cor:5.4.15} queda así completa.
+\end{proof}
+
+% ==============================================================================
+\section{Optimización de GF en el entrenamiento de RNA}
+\label{sec:5.5}
+% ==============================================================================
+
+\noindent \textbf{Ejemplo 5.5.1.}
+\label{ej:5.5.1}
+Sean $d, L, \mathfrak{d} \in \mathbb{N}$, $l_1, l_2, \dots, l_L \in \mathbb{N}$ que satisfacen
+\begin{equation}
+	\label{eq:5.94}
+	\mathfrak{d} = l_1(d+1) + \left[ \sum_{k=2}^L l_k(l_{k-1}+1) \right],
+\end{equation}
+sea $a \colon \mathbb{R} \to \mathbb{R}$ continuamente diferenciable, sean $M \in \mathbb{N}$, $x_1, x_2, \dots, x_M \in \mathbb{R}^d$, $y_1, y_2, \dots, y_M \in \mathbb{R}^{l_L}$, sea $\mathbf{L} \colon \mathbb{R}^{l_L} \times \mathbb{R}^{l_L} \to \mathbb{R}$ la función de pérdida de error cuadrático medio basada en $\mathbb{R}^d \ni x \mapsto \|x\|_2 \in [0, \infty)$, sea $\mathcal{L} \colon \mathbb{R}^{\mathfrak{d}} \to [0, \infty)$ que satisface para todo $\theta \in \mathbb{R}^{\mathfrak{d}}$ que
+\begin{equation}
+	\label{eq:5.95}
+	\mathcal{L}(\theta) = \frac{1}{M} \left[ \sum_{m=1}^M \mathbf{L}\left( \mathcal{N}_{\mathfrak{M}_{a,l_1}, \mathfrak{M}_{a,l_2}, \dots, \mathfrak{M}_{a,l_{L-1}}, \operatorname{id}_{\mathbb{R}^{l_L}}}^{\theta, d}(x_m), y_m \right) \right],
+\end{equation}
+sea $\xi \in \mathbb{R}^{\mathfrak{d}}$, y sea $\Theta \in C([0, \infty), \mathbb{R}^{\mathfrak{d}})$ que satisface para todo $t \in [0, \infty)$ que
+\begin{equation}
+	\label{eq:5.96}
+	\Theta_t = \xi - \int_0^t (\nabla \mathcal{L})(\Theta_s) \, ds
+\end{equation}
+(cf. Definiciones~\ref{def:1.1.3},~\ref{def:1.2.1},~\ref{def:3.3.4} y~\ref{def:5.4.2}, Corolario~\ref{cor:5.3.6} y Lema~\ref{lem:5.4.3}). Entonces $\Theta$ es una trayectoria de GF para la función objetivo $\mathcal{L}$ con valor inicial $\xi$ (cf. Definición~\ref{def:5.2.1}).
+
+\begin{proof}[Demostración del Ejemplo~\ref{ej:5.5.1}]
+	Note que~\eqref{eq:5.9},~\eqref{eq:5.10} y~\eqref{eq:5.96} demuestran que $\Theta$ es una trayectoria de GF para la función objetivo $\mathcal{L}$ con valor inicial $\xi$ (cf. Definición~\ref{def:5.2.1}). La demostración del Ejemplo~\ref{ej:5.5.1} queda así completa.
+\end{proof}
+
+\noindent \textbf{Ejemplo 5.5.2.}
+\label{ej:5.5.2}
+Sean $d, L, \mathfrak{d} \in \mathbb{N}$, $l_1, l_2, \dots, l_L \in \mathbb{N}$ que satisfacen
+\begin{equation}
+	\label{eq:5.97}
+	\mathfrak{d} = l_1(d+1) + \left[ \sum_{k=2}^L l_k(l_{k-1}+1) \right],
+\end{equation}
+sea $a \colon \mathbb{R} \to \mathbb{R}$ continuamente diferenciable, sea $A \colon \mathbb{R}^{l_L} \to \mathbb{R}^{l_L}$ la función de activación Softmax $l_L$-dimensional, sean $M \in \mathbb{N}$, $x_1, x_2, \dots, x_M \in \mathbb{R}^d$, $y_1, y_2, \dots, y_M \in [0, \infty)^{l_L}$, sea $\mathbf{L}_1$ la función de pérdida de entropía cruzada $l_L$-dimensional, sea $\mathbf{L}_2$ la función de pérdida de divergencia de Kullback-Leibler $l_L$-dimensional, para cada $i \in \{1, 2\}$ sea $\mathcal{L}_i \colon \mathbb{R}^{\mathfrak{d}} \to [0, \infty)$ que satisface para todo $\theta \in \mathbb{R}^{\mathfrak{d}}$ que
+\begin{equation}
+	\label{eq:5.98}
+	\mathcal{L}_i(\theta) = \frac{1}{M} \left[ \sum_{m=1}^M \mathbf{L}_i\left( \mathcal{N}_{\mathfrak{M}_{a,l_1}, \mathfrak{M}_{a,l_2}, \dots, \mathfrak{M}_{a,l_{L-1}}, A}^{\theta, d}(x_m), y_m \right) \right],
+\end{equation}
+sea $\xi \in \mathbb{R}^{\mathfrak{d}}$, y para cada $i \in \{1, 2\}$ sea $\Theta_i \in C([0, \infty), \mathbb{R}^{\mathfrak{d}})$ que satisface para todo $t \in [0, \infty)$ que
+\begin{equation}
+	\label{eq:5.99}
+	\Theta_i(t) = \xi - \int_0^t (\nabla \mathcal{L}_i)(\Theta_i(s)) \, ds
+\end{equation}
+(cf. Definiciones~\ref{def:1.1.3},~\ref{def:1.2.1},~\ref{def:1.2.47},~\ref{def:5.4.7} y~\ref{def:5.4.12} y el Corolario~\ref{cor:5.3.7}). Entonces se cumple para todo $i, j \in \{1, 2\}$ que $\Theta_i$ es una trayectoria de GF para la función objetivo $\mathcal{L}_j$ con valor inicial $\xi$ (cf. Definición~\ref{def:5.2.1}).
+
+\begin{proof}[Demostración del Ejemplo~\ref{ej:5.5.2}]
+	Observe que el Lema~\ref{lem:5.4.13} implica que para todo $x, y \in (0, \infty)^{l_L}$ se cumple que
+	\begin{equation}
+		\label{eq:5.100}
+		(\nabla_x \mathbf{L}_1)(x, y) = (\nabla_x \mathbf{L}_2)(x, y).
+	\end{equation}
+	Por lo tanto, obtenemos que para todo $x \in \mathbb{R}^{\mathfrak{d}}$ se cumple que
+	\begin{equation}
+		\label{eq:5.101}
+		(\nabla \mathcal{L}_1)(x) = (\nabla \mathcal{L}_2)(x).
+	\end{equation}
+	Esto,~\eqref{eq:5.9},~\eqref{eq:5.10} y~\eqref{eq:5.99} aseguran que para todo $i \in \{1, 2\}$ se cumple que $\Theta_i$ es una trayectoria de GF para la función objetivo $\mathcal{L}_j$ con valor inicial $\xi$ (cf. Definición~\ref{def:5.2.1}). La demostración del Ejemplo~\ref{ej:5.5.2} queda así completa.
+\end{proof}
+
+% ==============================================================================
+\section{Puntos críticos en problemas de optimización}
+\label{sec:5.6}
+% ==============================================================================
+
+\subsection{Minimizadores locales y globales}
+\label{sec:5.6.1}
+% ==============================================================================
+
+\begin{defbox}
+	\textbf{Definición 5.6.1 (Punto de mínimo local).}
+	\label{def:5.6.1}
+	Sean $d \in \mathbb{N}$, $O \subseteq \mathbb{R}^d$ un conjunto, $\vartheta \in O$, y $\mathcal{L} \colon O \to \mathbb{R}$ una función. Entonces decimos que $\vartheta$ es un punto de mínimo local de $\mathcal{L}$ (decimos que $\vartheta$ es un minimizador local de $\mathcal{L}$) si y solo si existe $\epsilon \in (0, \infty)$ tal que para todo $\theta \in O$ con $\|\theta - \vartheta\|_2 < \epsilon$ se cumple que
+	\begin{equation}
+		\label{eq:5.102}
+		\mathcal{L}(\vartheta) \le \mathcal{L}(\theta)
+	\end{equation}
+	(cf. Definición~\ref{def:3.3.4}).
+\end{defbox}
+
+\begin{defbox}
+	\textbf{Definición 5.6.2 (Punto de mínimo global).}
+	\label{def:5.6.2}
+	Sean $d \in \mathbb{N}$, $O \subseteq \mathbb{R}^d$ un conjunto, $\vartheta \in O$, y $\mathcal{L} \colon O \to \mathbb{R}$ una función. Entonces decimos que $\vartheta$ es un punto de mínimo global de $\mathcal{L}$ (decimos que $\vartheta$ es un minimizador global de $\mathcal{L}$) si y solo si se cumple para todo $\theta \in O$ que
+	\begin{equation}
+		\label{eq:5.103}
+		\mathcal{L}(\vartheta) \le \mathcal{L}(\theta).
+	\end{equation}
+	.
+\end{defbox}
+
+\subsection{Maximizadores locales y globales}
+\label{sec:5.6.2}
+% ==============================================================================
+
+\begin{defbox}
+	\textbf{Definición 5.6.3 (Punto de máximo local).}
+	\label{def:5.6.3}
+	Sean $d \in \mathbb{N}$, $O \subseteq \mathbb{R}^d$ un conjunto, $\vartheta \in O$, y $\mathcal{L} \colon O \to \mathbb{R}$ una función. Entonces decimos que $\vartheta$ es un punto de máximo local de $\mathcal{L}$ (decimos que $\vartheta$ es un maximizador local de $\mathcal{L}$) si y solo si existe $\epsilon \in (0, \infty)$ tal que para todo $\theta \in O$ con $\|\theta - \vartheta\|_2 < \epsilon$ se cumple que
+	\begin{equation}
+		\label{eq:5.104}
+		\mathcal{L}(\vartheta) \ge \mathcal{L}(\theta)
+	\end{equation}
+	(cf. Definición~\ref{def:3.3.4}).
+\end{defbox}
+
+\begin{defbox}
+	\textbf{Definición 5.6.4 (Punto de máximo global).}
+	\label{def:5.6.4}
+	Sean $d \in \mathbb{N}$, $O \subseteq \mathbb{R}^d$ un conjunto, $\vartheta \in O$, y $\mathcal{L} \colon O \to \mathbb{R}$ una función. Entonces decimos que $\vartheta$ es un punto de máximo global de $\mathcal{L}$ (decimos que $\vartheta$ es un maximizador global de $\mathcal{L}$) si y solo si se cumple para todo $\theta \in O$ que
+	\begin{equation}
+		\label{eq:5.105}
+		\mathcal{L}(\vartheta) \ge \mathcal{L}(\theta).
+	\end{equation}
+	.
+\end{defbox}
+
+\subsection{Puntos críticos}
+\label{sec:5.6.3}
+% ==============================================================================
+
+\begin{defbox}
+	\textbf{Definición 5.6.5 (Punto crítico).}
+	\label{def:5.6.5}
+	Sean $d \in \mathbb{N}$, $\vartheta \in \mathbb{R}^d$, $O \subseteq \mathbb{R}^d$ un entorno de $\vartheta$, y $\mathcal{L} \colon O \to \mathbb{R}$ diferenciable en $\vartheta$. Entonces decimos que $\vartheta$ es un punto crítico de $\mathcal{L}$ si y solo si se cumple que
+	\begin{equation}
+		\label{eq:5.106}
+		(\nabla \mathcal{L})(\vartheta) = 0.
+	\end{equation}
+	.
+\end{defbox}
+
+\begin{thmbox}
+	\textbf{Lema 5.6.6.}
+	\label{lem:5.6.6}
+	Sean $d \in \mathbb{N}$, $O \subseteq \mathbb{R}^d$ abierto, $\vartheta \in O$, $\mathcal{L} \colon O \to \mathbb{R}$ una función, suponga que $\mathcal{L}$ es diferenciable en $\vartheta$, y suponga que $(\nabla \mathcal{L})(\vartheta) \ne 0$. Entonces existe $\theta \in O$ tal que $\mathcal{L}(\theta) < \mathcal{L}(\vartheta)$.
+\end{thmbox}
+
+\begin{proof}[Demostración del Lema~\ref{lem:5.6.6}]
+	A lo largo de esta demostración, sea $v \in \mathbb{R}^d \setminus \{0\}$ que satisface $v = -(\nabla \mathcal{L})(\vartheta)$, sea $\delta \in (0, \infty)$ que satisface para todo $t \in (-\delta, \delta)$ que
+	\begin{equation}
+		\label{eq:5.107}
+		\vartheta + tv = \vartheta - t(\nabla \mathcal{L})(\vartheta) \in O,
+	\end{equation}
+	y sea $\mathcal{L} \colon (-\delta, \delta) \to \mathbb{R}$ que satisface para todo $t \in (-\delta, \delta)$ que
+	\begin{equation}
+		\label{eq:5.108}
+		\mathcal{L}(t) = \mathcal{L}(\vartheta + tv).
+	\end{equation}
+	Note que para todo $t \in (0, \delta)$ se cumple que
+	\begin{equation}
+		\label{eq:5.109}
+		\begin{split}
+			\left| \left( \frac{\mathcal{L}(t) - \mathcal{L}(0)}{t} \right) + \frac{\|v\|_2^2}{2} \right| &= \left| \left( \frac{\mathcal{L}(\vartheta + tv) - \mathcal{L}(\vartheta)}{t} \right) + \frac{\|(\nabla \mathcal{L})(\vartheta)\|_2^2}{2} \right| \\
+			&= \left| \left( \frac{\mathcal{L}(\vartheta + tv) - \mathcal{L}(\vartheta)}{t} \right) + \langle (\nabla \mathcal{L})(\vartheta), (\nabla \mathcal{L})(\vartheta) \rangle \right| \\
+			&= \left| \left( \frac{\mathcal{L}(\vartheta + tv) - \mathcal{L}(\vartheta)}{t} \right) - \langle (\nabla \mathcal{L})(\vartheta), v \rangle \right|.
+		\end{split}
+	\end{equation}
+	Por lo tanto, obtenemos que para todo $t \in (0, \delta)$ se cumple que
+	\begin{equation}
+		\label{eq:5.110}
+		\left| \left( \frac{\mathcal{L}(t) - \mathcal{L}(0)}{t} \right) + \frac{\|v\|_2^2}{2} \right| = \left| \left( \frac{\mathcal{L}(\vartheta + tv) - \mathcal{L}(\vartheta)}{t} \right) - \mathcal{L}'(\vartheta)v \right| = \left| \frac{\mathcal{L}(\vartheta + tv) - \mathcal{L}(\vartheta) - \mathcal{L}'(\vartheta)tv}{t} \right| = \frac{|\mathcal{L}(\vartheta + tv) - \mathcal{L}(\vartheta) - \mathcal{L}'(\vartheta)tv|}{t}.
+	\end{equation}
+	La suposición de que $\mathcal{L}$ es diferenciable en $\vartheta$ demuestra por lo tanto que
+	\begin{equation}
+		\label{eq:5.111}
+		\limsup_{t \searrow 0} \left| \left( \frac{\mathcal{L}(t) - \mathcal{L}(0)}{t} \right) + \frac{\|v\|_2^2}{2} \right| = 0.
+	\end{equation}
+	El hecho de que $\|v\|_2^2 > 0$ demuestra por lo tanto que existe $t \in (0, \delta)$ que satisface
+	\begin{equation}
+		\label{eq:5.112}
+		\left| \left( \frac{\mathcal{L}(t) - \mathcal{L}(0)}{t} \right) + \frac{\|v\|_2^2}{2} \right| < \frac{\|v\|_2^2}{2}.
+	\end{equation}
+	Note que la desigualdad triangular, el hecho de que $\|v\|_2^2 > 0$, y~\eqref{eq:5.112} prueban que
+	\begin{equation}
+		\label{eq:5.113}
+		\begin{split}
+			\frac{\mathcal{L}(t) - \mathcal{L}(0)}{t} &= \left( \frac{\mathcal{L}(t) - \mathcal{L}(0)}{t} + \frac{\|v\|_2^2}{2} \right) - \frac{\|v\|_2^2}{2} \le \left| \left( \frac{\mathcal{L}(t) - \mathcal{L}(0)}{t} \right) + \frac{\|v\|_2^2}{2} \right| - \frac{\|v\|_2^2}{2} \\
+			&< \frac{\|v\|_2^2}{2} - \frac{\|v\|_2^2}{2} = -\frac{\|v\|_2^2}{2} < 0.
+		\end{split}
+	\end{equation}
+	Esto asegura que
+	\begin{equation}
+		\label{eq:5.114}
+		\mathcal{L}(\vartheta + tv) = \mathcal{L}(t) < \mathcal{L}(0) = \mathcal{L}(\vartheta).
+	\end{equation}
+	La demostración del Lema~\ref{lem:5.6.6} queda así completa.
+\end{proof}
+
+\begin{thmbox}
+	\textbf{Lema 5.6.7 (Una condición necesaria para un punto de mínimo local).}
+	\label{lem:5.6.7}
+	Sean $d \in \mathbb{N}$, $O \subseteq \mathbb{R}^d$ abierto, $\vartheta \in O$, $\mathcal{L} \colon O \to \mathbb{R}$ una función, suponga que $\mathcal{L}$ es diferenciable en $\vartheta$, y suponga
+	\begin{equation}
+		\label{eq:5.115}
+		\mathcal{L}(\vartheta) = \inf_{\theta \in O} \mathcal{L}(\theta).
+	\end{equation}
+	Entonces $(\nabla \mathcal{L})(\vartheta) = 0$.
+\end{thmbox}
+
+\begin{proof}[Demostración del Lema~\ref{lem:5.6.7}]
+	Probamos el Lema~\ref{lem:5.6.7} por contradicción. Por lo tanto, asumimos que $(\nabla \mathcal{L})(\vartheta) \ne 0$. El Lema~\ref{lem:5.6.6} implica entonces que existe $\theta \in O$ tal que $\mathcal{L}(\theta) < \mathcal{L}(\vartheta)$. Combinando esto con~\eqref{eq:5.115} se muestra que
+	\begin{equation}
+		\label{eq:5.116}
+		\mathcal{L}(\theta) < \mathcal{L}(\vartheta) = \inf_{w \in O} \mathcal{L}(w) \le \mathcal{L}(\theta).
+	\end{equation}
+	La demostración del Lema~\ref{lem:5.6.7} queda así completa.
+\end{proof}
+
+\begin{thmbox}
+	\textbf{Corolario 5.6.8 (Condición necesaria para puntos de mínimo local).}
+	\label{cor:5.6.8}
+	Sean $d \in \mathbb{N}$, $O \subseteq \mathbb{R}^d$ abierto, $\vartheta \in O$, $\mathcal{L} \colon O \to \mathbb{R}$ diferenciable en $\vartheta$, y suponga que $\vartheta$ es un punto de mínimo local de $\mathcal{L}$. Entonces $\vartheta$ es un punto crítico de $\mathcal{L}$ (cf. Definición~\ref{def:5.6.5}).
+\end{thmbox}
+
+\begin{proof}[Demostración del Corolario~\ref{cor:5.6.8}]
+	Observe que el Lema~\ref{lem:5.6.7} muestra que $(\nabla \mathcal{L})(\vartheta) = 0$. La demostración del Corolario~\ref{cor:5.6.8} queda así completa.
+\end{proof}
+
+% ==============================================================================
+\section{Condiciones sobre las funciones objetivo en problemas de optimización}
+\label{sec:5.7}
+% ==============================================================================
+
+En esta sección discutimos diferentes suposiciones comunes de la literatura científica sobre la función objetivo (la función que se pretende minimizar) de problemas de optimización. Para lecturas adicionales remitimos, por ejemplo, a \cite{ref149}.
+
+\subsection{Convexidad}
+\label{sec:5.7.1}
+% ==============================================================================
+
+\begin{defbox}
+	\textbf{Definición 5.7.1 (Funciones convexas).}
+	\label{def:5.7.1}
+	Sea $d \in \mathbb{N}$ y sea $\mathcal{L} \colon \mathbb{R}^d \to \mathbb{R}$ una función. Entonces decimos que $\mathcal{L}$ es una función convexa (decimos que $\mathcal{L}$ es convexa) si y solo si se cumple para todo $v, w \in \mathbb{R}^d$, $t \in (0, 1)$ que
+	\begin{equation}
+		\label{eq:5.117}
+		\mathcal{L}(tv + (1-t)w) \le t\mathcal{L}(v) + (1-t)\mathcal{L}(w).
+	\end{equation}
+	.
+\end{defbox}
+
+\begin{thmbox}
+	\textbf{Lema 5.7.2 (Equivalencia para funciones convexas).}
+	\label{lem:5.7.2}
+	Sea $d \in \mathbb{N}$ y sea $\mathcal{L} \colon \mathbb{R}^d \to \mathbb{R}$ una función. Entonces las siguientes tres afirmaciones son equivalentes:
+	\begin{enumerate}
+		\item[(i)] Se cumple que $\mathcal{L}$ es convexa (cf. Definición~\ref{def:5.7.1}).
+		\item[(ii)] Se cumple para todo $\theta, v \in \mathbb{R}^d$, $t \in (0, 1)$ que
+		\begin{equation}
+			\label{eq:5.118}
+			\mathcal{L}(\theta + tv) \le \mathcal{L}(\theta) + t(\mathcal{L}(\theta + v) - \mathcal{L}(\theta)).
+		\end{equation}
+		\item[(iii)] Se cumple para todo $\theta, v \in \mathbb{R}^d$, $t \in (0, 1)$ que
+		\begin{equation}
+			\label{eq:5.119}
+			t(\mathcal{L}(\theta + v) - \mathcal{L}(\theta + tv)) - (1-t)(\mathcal{L}(\theta + tv) - \mathcal{L}(\theta)) \ge 0.
+		\end{equation}
+	\end{enumerate}
+\end{thmbox}
+
+\begin{proof}[Demostración del Lema~\ref{lem:5.7.2}]
+	Note que~\eqref{eq:5.117} establece que ((i) $\leftrightarrow$ (ii)) y ((i) $\leftrightarrow$ (iii)). La demostración del Lema~\ref{lem:5.7.2} queda así completa.
+\end{proof}
+
+\begin{thmbox}
+	\textbf{Lema 5.7.3 (Equivalencia para funciones convexas diferenciables).}
+	\label{lem:5.7.3}
+	Sean $d \in \mathbb{N}$, $\mathcal{L} \in C^1(\mathbb{R}^d, \mathbb{R})$. Entonces las siguientes tres afirmaciones son equivalentes:
+	\begin{enumerate}
+		\item[(i)] Se cumple que $\mathcal{L}$ es convexa (cf. Definición~\ref{def:5.7.1}).
+		\item[(ii)] Se cumple para todo $v, w \in \mathbb{R}^d$ que
+		\begin{equation}
+			\label{eq:5.120}
+			\mathcal{L}(v) \ge \mathcal{L}(w) + \langle (\nabla \mathcal{L})(w), v - w \rangle
+		\end{equation}
+		(cf. Definición~\ref{def:1.4.7}).
+		\item[(iii)] Se cumple para todo $v, w \in \mathbb{R}^d$ que
+		\begin{equation}
+			\label{eq:5.121}
+			\langle (\nabla \mathcal{L})(v) - (\nabla \mathcal{L})(w), v - w \rangle \ge 0
+		\end{equation}
+		(cf. Definición~\ref{def:1.4.7}).
+	\end{enumerate}
+\end{thmbox}
+
+\begin{proof}[Demostración del Lema~\ref{lem:5.7.3}]
+	Primero probamos que ((i) $\to$ (ii)). Para esto, suponga que $\mathcal{L}$ es convexa (cf. Definición~\ref{def:5.7.1}). Observe que la suposición de que $\mathcal{L}$ es convexa y el ítem (ii) del Lema~\ref{lem:5.7.2} demuestran que para todo $v, w \in \mathbb{R}^d$, $t \in (0, 1)$ se cumple que
+	\begin{equation}
+		\label{eq:5.122}
+		\mathcal{L}(w + t(v - w)) \le \mathcal{L}(w) + t(\mathcal{L}(v) - \mathcal{L}(w)).
+	\end{equation}
+	Por lo tanto, obtenemos que para todo $v, w \in \mathbb{R}^d$, $t \in (0, 1)$ se cumple que
+	\begin{equation}
+		\label{eq:5.123}
+		\mathcal{L}(v) \ge \mathcal{L}(w) + \frac{\mathcal{L}(w + t(v - w)) - \mathcal{L}(w)}{t}.
+	\end{equation}
+	Combinando esto y la suposición de que $\mathcal{L}$ es diferenciable se establece que para todo $v, w \in \mathbb{R}^d$ se cumple que
+	\begin{equation}
+		\label{eq:5.124}
+		\mathcal{L}(v) \ge \mathcal{L}(w) + \limsup_{t \to 0} \frac{\mathcal{L}(w + t(v - w)) - \mathcal{L}(w)}{t} = \mathcal{L}(w) + \langle (\nabla \mathcal{L})(w), v - w \rangle
+	\end{equation}
+	(cf. Definición~\ref{def:1.4.7}). Esto prueba que ((i) $\to$ (ii)).
+	
+	En el siguiente paso probamos que ((ii) $\to$ (iii)). Para esto, suponga que para todo $v, w \in \mathbb{R}^d$ se cumple que
+	\begin{equation}
+		\label{eq:5.125}
+		\mathcal{L}(v) \ge \mathcal{L}(w) + \langle (\nabla \mathcal{L})(w), v - w \rangle.
+	\end{equation}
+	Note que~\eqref{eq:5.125} prueba que para todo $v, w \in \mathbb{R}^d$ se cumple que
+	\begin{equation}
+		\label{eq:5.126}
+		\mathcal{L}(v) + \mathcal{L}(w) \ge \mathcal{L}(w) + \langle (\nabla \mathcal{L})(w), v - w \rangle + \mathcal{L}(v) + \langle (\nabla \mathcal{L})(v), w - v \rangle = \mathcal{L}(v) + \mathcal{L}(w) - \langle (\nabla \mathcal{L})(v) - (\nabla \mathcal{L})(w), v - w \rangle.
+	\end{equation}
+	Esto implica que para todo $v, w \in \mathbb{R}^d$ se cumple que
+	\begin{equation}
+		\label{eq:5.127}
+		\langle (\nabla \mathcal{L})(v) - (\nabla \mathcal{L})(w), v - w \rangle \ge 0.
+	\end{equation}
+	Esto prueba que ((ii) $\to$ (iii)).
+	
+	En el siguiente paso probamos que ((iii) $\to$ (i)). Para esto, suponga que para todo $v, w \in \mathbb{R}^d$ se cumple que
+	\begin{equation}
+		\label{eq:5.128}
+		\langle (\nabla \mathcal{L})(v) - (\nabla \mathcal{L})(w), v - w \rangle \ge 0.
+	\end{equation}
+	Observe que~\eqref{eq:5.128} asegura que para todo $\theta, v \in \mathbb{R}^d$, $\alpha, \beta \in \mathbb{R}$ con $\alpha > \beta$ se cumple que
+	\begin{equation}
+		\label{eq:5.129}
+		\begin{split}
+			&\langle (\nabla \mathcal{L})(\theta + \alpha v) - (\nabla \mathcal{L})(\theta + \beta v), v \rangle \\
+			&= (\alpha - \beta)^{-1}\langle (\nabla \mathcal{L})(\theta + \alpha v) - (\nabla \mathcal{L})(\theta + \beta v), (\alpha - \beta)v \rangle \ge 0.
+		\end{split}
+	\end{equation}
+	Combinando esto y el teorema fundamental del cálculo se muestra que para todo $\theta, v \in \mathbb{R}^d$, $t \in (0, 1)$ se cumple que
+	\begin{equation}
+		\label{eq:5.130}
+		\begin{split}
+			&t(\mathcal{L}(\theta + v) - \mathcal{L}(\theta + tv)) - (1-t)(\mathcal{L}(\theta + tv) - \mathcal{L}(\theta)) \\
+			&= t\left( \int_t^1 \langle (\nabla \mathcal{L})(\theta + sv), v \rangle \, ds \right) - (1-t)\left( \int_0^t \langle (\nabla \mathcal{L})(\theta + sv), v \rangle \, ds \right) \\
+			&= t(1-t)\left( \int_0^1 \langle (\nabla \mathcal{L})(\theta + (t + s(1-t))v), v \rangle \, ds \right) \\
+			&\quad - (1-t)t\left( \int_0^1 \langle (\nabla \mathcal{L})(\theta + stv), v \rangle \, ds \right) \\
+			&= t(1-t)\left( \int_0^1 \langle (\nabla \mathcal{L})(\theta + (t + s(1-t))v) - (\nabla \mathcal{L})(\theta + stv), v \rangle \, ds \right) \ge 0.
+		\end{split}
+	\end{equation}
+	Esto y el ítem (iii) del Lema~\ref{lem:5.7.2} demuestran que $\mathcal{L}$ es convexa. Esto prueba que ((iii) $\to$ (i)). La demostración del Lema~\ref{lem:5.7.3} queda así completa.
+\end{proof}
+
+\subsection{Convexidad estricta}
+\label{sec:5.7.2}
+% ==============================================================================
+
+\begin{defbox}
+	\textbf{Definición 5.7.4 (Funciones estrictamente convexas).}
+	\label{def:5.7.4}
+	Sea $d \in \mathbb{N}$ y sea $\mathcal{L} \colon \mathbb{R}^d \to \mathbb{R}$ una función. Entonces decimos que $\mathcal{L}$ es una función estrictamente convexa (decimos que $\mathcal{L}$ es estrictamente convexa) si y solo si se cumple para todo $v, w \in \mathbb{R}^d$, $t \in (0, 1)$ con $v \ne w$ que
+	\begin{equation}
+		\label{eq:5.131}
+		\mathcal{L}(tv + (1-t)w) < t\mathcal{L}(v) + (1-t)\mathcal{L}(w).
+	\end{equation}
+	.
+\end{defbox}
+
+\begin{thmbox}
+	\textbf{Lema 5.7.5 (Las funciones estrictamente convexas son convexas).}
+	\label{lem:5.7.5}
+	Sean $d \in \mathbb{N}$, $\vartheta \in \mathbb{R}^d$ y sea $\mathcal{L} \colon \mathbb{R}^d \to \mathbb{R}$ estrictamente convexa (cf. Definición~\ref{def:5.7.4}). Entonces se cumple que $\mathcal{L}$ es convexa (cf. Definición~\ref{def:5.7.1}).
+\end{thmbox}
+
+\begin{proof}[Demostración del Lema~\ref{lem:5.7.5}]
+	Note que~\eqref{eq:5.117} y~\eqref{eq:5.131} establecen que $\mathcal{L}$ es convexa (cf. Definición~\ref{def:5.7.1}). La demostración del Lema~\ref{lem:5.7.5} queda así completa.
+\end{proof}
+
+\begin{thmbox}
+	\textbf{Lema 5.7.6 (Los mínimos globales de funciones estrictamente convexas son únicos).}
+	\label{lem:5.7.6}
+	Sean $d \in \mathbb{N}$, $\vartheta \in \mathbb{R}^d$, sea $\mathcal{L} \colon \mathbb{R}^d \to \mathbb{R}$ estrictamente convexa, y suponga que $\vartheta$ es un punto de mínimo global de $\mathcal{L}$ (cf. Definiciones~\ref{def:5.6.2} y~\ref{def:5.7.4}). Entonces se cumple para todo punto de mínimo global $v \in \mathbb{R}^d$ de $\mathcal{L}$ que
+	\begin{equation}
+		\label{eq:5.132}
+		v = \vartheta.
+	\end{equation}
+\end{thmbox}
+
+\begin{proof}[Demostración del Lema~\ref{lem:5.7.6}]
+	Observe que~\eqref{eq:5.131}, la suposición de que $\vartheta$ es un punto de mínimo global de $\mathcal{L}$, y la suposición de que $v$ es un punto de mínimo global de $\mathcal{L}$ prueban que para todo $v \in \mathbb{R}^d \setminus \{\vartheta\}$ con $\mathcal{L}(v) = \inf_{\theta \in \mathbb{R}^d} \mathcal{L}(\theta)$ se cumple que
+	\begin{equation}
+		\label{eq:5.133}
+		\mathcal{L}(\vartheta) \le \mathcal{L}\left( \frac{v + \vartheta}{2} \right) < \frac{1}{2}[\mathcal{L}(v) + \mathcal{L}(\vartheta)] = \mathcal{L}(\vartheta).
+	\end{equation}
+	Por lo tanto, obtenemos que
+	\begin{equation}
+		\label{eq:5.134}
+		\left\{ v \in \mathbb{R}^d \setminus \{\vartheta\} \colon \mathcal{L}(v) = \inf_{\theta \in \mathbb{R}^d} \mathcal{L}(\theta) \right\} = \{\}.
+	\end{equation}
+	La demostración del Lema~\ref{lem:5.7.6} queda así completa.
+\end{proof}
+
+\noindent \textbf{Ejemplo 5.7.7.}
+\label{ej:5.7.7}
+Sean $f \colon \mathbb{R} \to \mathbb{R}$ y $g \colon \mathbb{R} \to \mathbb{R}$ que satisfacen para todo $x \in \mathbb{R}$ que
+\begin{equation}
+	\label{eq:5.135}
+	f(x) = \exp(x) \quad \text{y} \quad g(x) = 0.
+\end{equation}
+Entonces
+\begin{enumerate}
+	\item[(i)] se cumple que $f$ es estrictamente convexa,
+	\item[(ii)] se cumple que $g$ es convexa, y
+	\item[(iii)] se cumple que $g$ no es estrictamente convexa
+\end{enumerate}
+(cf. Definiciones~\ref{def:5.7.1} y~\ref{def:5.7.4}).
+
+\subsection{Monotonía}
+\label{sec:5.7.3}
+% ==============================================================================
+
+\begin{defbox}
+	\textbf{Definición 5.7.8 (Funciones monótonamente crecientes).}
+	\label{def:5.7.8}
+	Sea $d \in \mathbb{N}$ y sea $G \colon \mathbb{R}^d \to \mathbb{R}^d$ una función. Entonces decimos que $G$ es una función monótonamente creciente (decimos que $G$ es monótonamente creciente) si y solo si se cumple para todo $v, w \in \mathbb{R}^d$ que
+	\begin{equation}
+		\label{eq:5.136}
+		\langle G(v) - G(w), v - w \rangle \ge 0
+	\end{equation}
+	(cf. Definición~\ref{def:1.4.7}).
+\end{defbox}
+
+\begin{defbox}
+	\textbf{Definición 5.7.9 (Funciones monótonamente decrecientes).}
+	\label{def:5.7.9}
+	Sea $d \in \mathbb{N}$ y sea $G \colon \mathbb{R}^d \to \mathbb{R}^d$ una función. Entonces decimos que $G$ es una función monótonamente decreciente (decimos que $G$ es monótonamente decreciente) si y solo si se cumple para todo $v, w \in \mathbb{R}^d$ que
+	\begin{equation}
+		\label{eq:5.137}
+		\langle G(v) - G(w), v - w \rangle \le 0
+	\end{equation}
+	(cf. Definición~\ref{def:1.4.7}).
+\end{defbox}
+
+\begin{thmbox}
+	\textbf{Lema 5.7.10 (Equivalencia para funciones monótonamente crecientes y decrecientes).}
+	\label{lem:5.7.10}
+	Sea $d \in \mathbb{N}$ y sea $G \colon \mathbb{R}^d \to \mathbb{R}^d$ una función. Entonces las siguientes dos afirmaciones son equivalentes:
+	\begin{enumerate}
+		\item[(i)] Se cumple que $G$ es monótonamente creciente (cf. Definición~\ref{def:5.7.8}).
+		\item[(ii)] Se cumple que $-G$ es monótonamente decreciente (cf. Definición~\ref{def:5.7.9}).
+	\end{enumerate}
+\end{thmbox}
+
+\begin{proof}[Demostración del Lema~\ref{lem:5.7.10}]
+	Note que~\eqref{eq:5.136} y~\eqref{eq:5.137} implican que ((i) $\leftrightarrow$ (ii)). La demostración del Lema~\ref{lem:5.7.10} queda así completa.
+\end{proof}
+
+\begin{thmbox}
+	\textbf{Lema 5.7.11 (Convexidad y monotonía).}
+	\label{lem:5.7.11}
+	Sean $d \in \mathbb{N}$, $\mathcal{L} \in C^1(\mathbb{R}^d, \mathbb{R})$. Entonces las siguientes tres afirmaciones son equivalentes:
+	\begin{enumerate}
+		\item[(i)] Se cumple que $\mathcal{L}$ es convexa (cf. Definición~\ref{def:5.7.1}).
+		\item[(ii)] Se cumple que $\nabla \mathcal{L}$ es monótonamente creciente (cf. Definición~\ref{def:5.7.8}).
+		\item[(iii)] Se cumple que $-(\nabla \mathcal{L})$ es monótonamente decreciente (cf. Definición~\ref{def:5.7.9}).
+	\end{enumerate}
+\end{thmbox}
+
+\begin{proof}[Demostración del Lema~\ref{lem:5.7.11}]
+	Observe que el Lema~\ref{lem:5.7.3} y el Lema~\ref{lem:5.7.10} establecen que ((i) $\leftrightarrow$ (ii)) y que ((i) $\leftrightarrow$ (iii)). La demostración del Lema~\ref{lem:5.7.11} queda así completa.
+\end{proof}
+
+\begin{defbox}
+	\textbf{Definición 5.7.12 (Funciones monótonamente crecientes generalizadas).}
+	\label{def:5.7.12}
+	Sean $d \in \mathbb{N}$, $c \in \mathbb{R}$ y sea $G \colon \mathbb{R}^d \to \mathbb{R}^d$ una función. Entonces decimos que $G$ es una función $c$-generalizada monótonamente creciente (decimos que $G$ es $c$-generalizada monótonamente creciente) si y solo si se cumple para todo $v, w \in \mathbb{R}^d$ que
+	\begin{equation}
+		\label{eq:5.138}
+		\langle G(v) - G(w), v - w \rangle \ge c\|v - w\|_2^2
+	\end{equation}
+	(cf. Definiciones~\ref{def:1.4.7} y~\ref{def:3.3.4}).
+\end{defbox}
+
+\begin{defbox}
+	\textbf{Definición 5.7.13 (Funciones monótonamente decrecientes generalizadas).}
+	\label{def:5.7.13}
+	Sean $d \in \mathbb{N}$, $c \in \mathbb{R}$ y sea $G \colon \mathbb{R}^d \to \mathbb{R}^d$ una función. Entonces decimos que $G$ es una función $c$-generalizada monótonamente decreciente (decimos que $G$ es $c$-generalizada monótonamente decreciente) si y solo si se cumple para todo $v, w \in \mathbb{R}^d$ que
+	\begin{equation}
+		\label{eq:5.139}
+		\langle G(v) - G(w), v - w \rangle \le -c\|v - w\|_2^2.
+	\end{equation}
+	(cf. Definiciones~\ref{def:1.4.7} y~\ref{def:3.3.4}).
+\end{defbox}
+
+\begin{thmbox}
+	\textbf{Lema 5.7.14 (Equivalencia para funciones monótonamente crecientes y decrecientes).}
+	\label{lem:5.7.14}
+	Sean $d \in \mathbb{N}$, $c \in \mathbb{R}$ y sea $G \colon \mathbb{R}^d \to \mathbb{R}^d$ una función. Entonces las siguientes dos afirmaciones son equivalentes:
+	\begin{enumerate}
+		\item[(i)] Se cumple que $G$ es $c$-generalizada monótonamente creciente (cf. Definición~\ref{def:5.7.12}).
+		\item[(ii)] Se cumple que $-G$ es $c$-generalizada monótonamente decreciente (cf. Definición~\ref{def:5.7.13}).
+	\end{enumerate}
+\end{thmbox}
+
+\begin{proof}[Demostración del Lema~\ref{lem:5.7.14}]
+	Note que~\eqref{eq:5.138} y~\eqref{eq:5.139} aseguran que ((i) $\leftrightarrow$ (ii)). La demostración del Lema~\ref{lem:5.7.14} queda así completa.
+\end{proof}
+
+\begin{thmbox}
+	\textbf{Lema 5.7.15 (Equivalencia para funciones monótonamente crecientes diferenciables).}
+	\label{lem:5.7.15}
+	Sean $d \in \mathbb{N}$, $c \in \mathbb{R}$ y sea $G \in C^1(\mathbb{R}^d, \mathbb{R}^d)$. Entonces las siguientes dos afirmaciones son equivalentes:
+	\begin{enumerate}
+		\item[(i)] Se cumple que $G$ es $c$-generalizada monótonamente creciente (cf. Definición~\ref{def:5.7.12}).
+		\item[(ii)] Se cumple para todo $v, w \in \mathbb{R}^d$ que
+		\begin{equation}
+			\label{eq:5.140}
+			\langle G'(v)w, w \rangle \ge c\|w\|_2^2
+		\end{equation}
+		(cf. Definiciones~\ref{def:1.4.7} y~\ref{def:3.3.4}).
+	\end{enumerate}
+\end{thmbox}
+
+\begin{proof}[Demostración del Lema~\ref{lem:5.7.15}]
+	Primero probamos que ((i) $\to$ (ii)). Para esto, suponga que $G$ es $c$-generalizada monótonamente creciente (cf. Definición~\ref{def:5.7.12}). Observe que~\eqref{eq:5.138} y el hecho de que $G$ es diferenciable muestran que para todo $v, w \in \mathbb{R}^d$ se cumple que
+	\begin{equation}
+		\label{eq:5.141}
+		\langle G'(v)w, w \rangle = \limsup_{t \to 0} \left( \left\langle \frac{G(v + tw) - G(v)}{t}, w \right\rangle \right) = \limsup_{t \to 0} \left( \frac{1}{t^2}\langle G(v + tw) - G(v), tw \rangle \right) \ge \limsup_{t \to 0} \left( \frac{c}{t^2}\|tw\|_2^2 \right) = c\|w\|_2^2
+	\end{equation}
+	(cf. Definiciones~\ref{def:1.4.7} y~\ref{def:3.3.4}). Esto prueba que ((i) $\to$ (ii)).
+	
+	En el siguiente paso, probamos que ((ii) $\to$ (i)). Para esto, suponga que para todo $v, w \in \mathbb{R}^d$ se cumple que
+	\begin{equation}
+		\label{eq:5.142}
+		\langle G'(v)w, w \rangle \ge c\|w\|_2^2.
+	\end{equation}
+	Note que~\eqref{eq:5.142} y el teorema fundamental del cálculo demuestran que para todo $v, w \in \mathbb{R}^d$ se cumple que
+	\begin{equation}
+		\label{eq:5.143}
+		\langle G(v) - G(w), v - w \rangle = \left\langle \int_0^1 G'(w + t(v - w))(v - w) \, dt, v - w \right\rangle = \int_0^1 \langle G'(w + t(v - w))(v - w), v - w \rangle \, dt \ge \int_0^1 c\|v - w\|_2^2 \, dt = c\|v - w\|_2^2.
+	\end{equation}
+	Esto prueba que ((ii) $\to$ (i)). La demostración del Lema~\ref{lem:5.7.15} queda así completa.
+\end{proof}
+
+\subsection{Subgradientes}
+\label{sec:5.7.4}
+% ==============================================================================
+
+\begin{defbox}
+	\textbf{Definición 5.7.16 (Subgradientes).}
+	\label{def:5.7.16}
+	Sean $d \in \mathbb{N}$, $g, \theta \in \mathbb{R}^d$ y sea $\mathcal{L} \colon \mathbb{R}^d \to \mathbb{R}$ una función. Entonces decimos que $g$ es un subgradiente de $\mathcal{L}$ en $\theta$ si y solo si se cumple para todo $v \in \mathbb{R}^d$ que
+	\begin{equation}
+		\label{eq:5.144}
+		\mathcal{L}(v) \ge \mathcal{L}(\theta) + \langle g, v - \theta \rangle
+	\end{equation}
+	(cf. Definición~\ref{def:1.4.7}).
+\end{defbox}
+
+\begin{thmbox}
+	\textbf{Lema 5.7.17 (Convexidad y subgradientes).}
+	\label{lem:5.7.17}
+	Sean $d \in \mathbb{N}$, $\mathcal{L} \in C^1(\mathbb{R}^d, \mathbb{R})$. Entonces las siguientes dos afirmaciones son equivalentes:
+	\begin{enumerate}
+		\item[(i)] Se cumple que $\mathcal{L}$ es convexa (cf. Definición~\ref{def:5.7.1}).
+		\item[(ii)] Se cumple para todo $\theta \in \mathbb{R}^d$ que $(\nabla \mathcal{L})(\theta)$ es un subgradiente de $\mathcal{L}$ en $\theta$ (cf. Definición~\ref{def:5.7.16}).
+	\end{enumerate}
+\end{thmbox}
+
+\begin{proof}[Demostración del Lema~\ref{lem:5.7.17}]
+	Observe que el Lema~\ref{lem:5.7.3} prueba que ((i) $\leftrightarrow$ (ii)). La demostración del Lema~\ref{lem:5.7.17} queda así completa.
+\end{proof}
+
+\subsection{Convexidad fuerte}
+\label{sec:5.7.5}
+% ==============================================================================
+
+\begin{defbox}
+	\textbf{Definición 5.7.18 (Funciones convexas generalizadas).}
+	\label{def:5.7.18}
+	Sean $d \in \mathbb{N}$, $c \in \mathbb{R}$ y sea $\mathcal{L} \colon \mathbb{R}^d \to \mathbb{R}$ una función. Entonces decimos que $\mathcal{L}$ es una función $c$-generalizada convexa (decimos que $\mathcal{L}$ es $c$-generalizada convexa) si y solo si se cumple que
+	\begin{equation}
+		\label{eq:5.145}
+		\mathbb{R}^d \ni \theta \mapsto \mathcal{L}(\theta) - \frac{c}{2}\|\theta\|_2^2 \in \mathbb{R}
+	\end{equation}
+	es convexa (cf. Definiciones~\ref{def:3.3.4} y~\ref{def:5.7.1}).
+\end{defbox}
+
+\begin{defbox}
+	\textbf{Definición 5.7.19 (Funciones fuertemente convexas).}
+	\label{def:5.7.19}
+	Sea $d \in \mathbb{N}$ y sea $\mathcal{L} \colon \mathbb{R}^d \to \mathbb{R}$ una función. Entonces decimos que $\mathcal{L}$ es una función fuertemente convexa (decimos que $\mathcal{L}$ es fuertemente convexa) si y solo si existe $c \in (0, \infty)$ tal que $\mathcal{L}$ es $c$-generalizada convexa (cf. Definiciones~\ref{def:5.7.18} y~\ref{def:5.7.19}).
+\end{defbox}
+
+\begin{thmbox}
+	\textbf{Lema 5.7.20 (Equivalencia para funciones convexas generalizadas).}
+	\label{lem:5.7.20}
+	Sean $d \in \mathbb{N}$, $c \in \mathbb{R}$ y sea $\mathcal{L} \colon \mathbb{R}^d \to \mathbb{R}$ una función. Entonces las siguientes cuatro afirmaciones son equivalentes:
+	\begin{enumerate}
+		\item[(i)] Se cumple que $\mathcal{L}$ es $c$-generalizada convexa (cf. Definición~\ref{def:5.7.18}).
+		\item[(ii)] Se cumple para todo $v, w \in \mathbb{R}^d$, $t \in (0, 1)$ que
+		\begin{equation}
+			\label{eq:5.146}
+			\mathcal{L}(tv + (1-t)w) \le t\mathcal{L}(v) + (1-t)\mathcal{L}(w) - \frac{c}{2}\left( t(1-t)\|v - w\|_2^2 \right)
+		\end{equation}
+		(cf. Definición~\ref{def:3.3.4}).
+		\item[(iii)] Se cumple para todo $\theta, v \in \mathbb{R}^d$, $t \in (0, 1)$ que
+		\begin{equation}
+			\label{eq:5.147}
+			\mathcal{L}(\theta + tv) \le \mathcal{L}(\theta) + t(\mathcal{L}(\theta + v) - \mathcal{L}(\theta)) - \frac{c}{2}\left( t(1-t)\|v\|_2^2 \right)
+		\end{equation}
+		(cf. Definición~\ref{def:3.3.4}).
+		\item[(iv)] Se cumple para todo $\theta, v \in \mathbb{R}^d$, $t \in (0, 1)$ que
+		\begin{equation}
+			\label{eq:5.148}
+			t(\mathcal{L}(\theta + v) - \mathcal{L}(\theta + tv)) - (1-t)(\mathcal{L}(\theta + tv) - \mathcal{L}(\theta)) \ge \frac{c}{2}\left( t(1-t)\|v - w\|_2^2 \right)
+		\end{equation}
+		(cf. Definición~\ref{def:3.3.4}).
+	\end{enumerate}
+\end{thmbox}
+
+\begin{proof}[Demostración del Lema~\ref{lem:5.7.20}]
+	Note que~\eqref{eq:5.117} y~\eqref{eq:5.145} implican que $\mathcal{L}$ es $c$-generalizada convexa si y solo si se cumple para todo $v, w \in \mathbb{R}^d$, $t \in (0, 1)$ que
+	\begin{equation}
+		\label{eq:5.149}
+		\mathcal{L}(tv + (1-t)w) - \frac{c}{2}\|tv + (1-t)w\|_2^2 \le t\left( \mathcal{L}(v) - \frac{c}{2}\|v\|_2^2 \right) + (1-t)\left( \mathcal{L}(w) - \frac{c}{2}\|w\|_2^2 \right)
+	\end{equation}
+	(cf. Definiciones~\ref{def:3.3.4} y~\ref{def:5.7.18}). Esto establece que $\mathcal{L}$ es $c$-generalizada convexa si y solo si se cumple para todo $v, w \in \mathbb{R}^d$, $t \in (0, 1)$ que
+	\begin{equation}
+		\label{eq:5.150}
+		\mathcal{L}(tv + (1-t)w) \le t\mathcal{L}(v) + (1-t)\mathcal{L}(w) - \frac{c}{2}\left( t\|v\|_2^2 + (1-t)\|w\|_2^2 - \|tv + (1-t)w\|_2^2 \right).
+	\end{equation}
+	Además, observe que el hecho de que para todo $t \in (0, 1)$ se cumple que
+	\begin{equation}
+		\label{eq:5.151}
+		(1-t) - (1-t)^2 = 1 - t - t^2 + 2t - 1 = t(1-t)
+	\end{equation}
+	asegura que para todo $v, w \in \mathbb{R}^d$, $t \in (0, 1)$ se cumple que
+	\begin{equation}
+		\label{eq:5.152}
+		\begin{split}
+			&t\|v\|_2^2 + (1-t)\|w\|_2^2 - \|tv + (1-t)w\|_2^2 \\
+			&= t\|v\|_2^2 + (1-t)\|w\|_2^2 - \left( t^2\|v\|_2^2 + (1-t)^2\|w\|_2^2 + 2t(1-t)\langle v, w \rangle \right) \\
+			&= (t - t^2)\|v\|_2^2 + (1-t-(1-t)^2)\|w\|_2^2 - 2t(1-t)\langle v, w \rangle \\
+			&= t(1-t)\left( \|v\|_2^2 + \|w\|_2^2 - 2\langle v, w \rangle \right) = t(1-t)\|v - w\|_2^2.
+		\end{split}
+	\end{equation}
+	(cf. Definición~\ref{def:1.4.7}). Combinando esto y~\eqref{eq:5.150} se muestra que $\mathcal{L}$ es $c$-generalizada convexa si y solo si se cumple para todo $v, w \in \mathbb{R}^d$, $t \in (0, 1)$ que
+	\begin{equation}
+		\label{eq:5.153}
+		\mathcal{L}(tv + (1-t)w) \le t\mathcal{L}(v) + (1-t)\mathcal{L}(w) - \frac{c}{2}\left( t(1-t)\|v - w\|_2^2 \right).
+	\end{equation}
+	Por lo tanto, obtenemos que ((i) $\leftrightarrow$ (ii)). Además, note que~\eqref{eq:5.146} prueba que ((ii) $\leftrightarrow$ (iii)) y que ((iii) $\leftrightarrow$ (iv)). La demostración del Lema~\ref{lem:5.7.20} queda así completa.
+\end{proof}
+
+\begin{thmbox}
+	\textbf{Lema 5.7.21 (Las funciones fuertemente convexas son estrictamente convexas).}
+	\label{lem:5.7.21}
+	Sea $d \in \mathbb{N}$ y sea $\mathcal{L} \colon \mathbb{R}^d \to \mathbb{R}$ fuertemente convexa (cf. Definición~\ref{def:5.7.19}). Entonces se cumple que $\mathcal{L}$ es estrictamente convexa (cf. Definición~\ref{def:5.7.4}).
+\end{thmbox}
+
+\begin{proof}[Demostración del Lema~\ref{lem:5.7.21}]
+	Observe que~\eqref{eq:5.131} y el ítem (ii) del Lema~\ref{lem:5.7.20} demuestran que $\mathcal{L}$ es estrictamente convexa (cf. Definición~\ref{def:5.7.4}). La demostración del Lema~\ref{lem:5.7.21} queda así completa.
+\end{proof}
+
+\begin{thmbox}
+	\textbf{Corolario 5.7.22 (Las funciones fuertemente convexas tienen un único punto de mínimo).}
+	\label{cor:5.7.22}
+	Sea $d \in \mathbb{N}$ y sea $\mathcal{L} \in C(\mathbb{R}^d, \mathbb{R})$ fuertemente convexa (cf. Definición~\ref{def:5.7.19}). Entonces existe un único $\vartheta \in \mathbb{R}^d$ tal que $\vartheta$ es un punto de mínimo global de $\mathcal{L}$ (cf. Definición~\ref{def:5.6.2}).
+\end{thmbox}
+
+\begin{proof}[Demostración del Corolario~\ref{cor:5.7.22}]
+	A lo largo de esta demostración, para cada $r \in (0, \infty)$ sea
+	\begin{equation}
+		\label{eq:5.154}
+		B_r = \{v \in \mathbb{R}^d \colon \|v\|_2 \le r\},
+	\end{equation}
+	sea
+	\begin{equation}
+		\label{eq:5.155}
+		S = \{v \in \mathbb{R}^d \colon \|v\|_2 = 1\},
+	\end{equation}
+	sea $c \in (0, \infty)$ que satisface que $\mathcal{L}$ es $c$-generalizada convexa, y sea $C \in \mathbb{R}$ que satisface
+	\begin{equation}
+		\label{eq:5.156}
+		C = \left( \inf_{\theta \in S} \mathcal{L}(\theta) \right) - \mathcal{L}(0) - \frac{c}{2}
+	\end{equation}
+	(cf. Definiciones~\ref{def:3.3.4} y~\ref{def:5.7.18}). Note que el ítem (iii) del Lema~\ref{lem:5.7.20} y el hecho de que $\mathcal{L}$ es $c$-generalizada convexa implican que para todo $v \in \mathbb{R}^d \setminus B_1$ se cumple que
+	\begin{equation}
+		\label{eq:5.157}
+		\mathcal{L}\left( 0 + \frac{1}{\|v\|_2}v \right) \le \mathcal{L}(0) + \frac{1}{\|v\|_2}(\mathcal{L}(v) - \mathcal{L}(0)) - \frac{c}{2}\left( \frac{1}{\|v\|_2}\left( 1 - \frac{1}{\|v\|_2} \right)\|v\|_2^2 \right).
+	\end{equation}
+	Esto establece que para todo $v \in \mathbb{R}^d \setminus B_1$ se cumple que
+	\begin{equation}
+		\label{eq:5.158}
+		\mathcal{L}(v) \ge \mathcal{L}(0) + \|v\|_2\left( \mathcal{L}\left( \frac{1}{\|v\|_2}v \right) - \mathcal{L}(0) \right) + \frac{c}{2}\left( 1 - \frac{1}{\|v\|_2} \right)\|v\|_2^2 \ge \mathcal{L}(0) + \left( \left( \inf_{\theta \in S} \mathcal{L}(\theta) \right) - \mathcal{L}(0) - \frac{c}{2} \right)\|v\|_2 + \frac{c}{2}\|v\|_2^2 = \mathcal{L}(0) + C\|v\|_2 + \frac{c}{2}\|v\|_2^2.
+	\end{equation}
+	Por lo tanto, obtenemos que
+	\begin{equation}
+		\label{eq:5.159}
+		\limsup_{r \to \infty} \left( \inf_{v \in \mathbb{R}^d \setminus B_r} \mathcal{L}(v) \right) \ge \limsup_{r \to \infty} \left( \inf_{v \in \mathbb{R}^d \setminus B_r} \left( \mathcal{L}(0) + C\|v\|_2 + \frac{c}{2}\|v\|_2^2 \right) \right) = \limsup_{r \to \infty} \left( \inf_{s \in (r, \infty)} \left( \mathcal{L}(0) + Cs + \frac{cs^2}{2} \right) \right) = \infty.
+	\end{equation}
+	Esto asegura que existe $r \in (0, \infty)$ que satisface que
+	\begin{equation}
+		\label{eq:5.160}
+		\inf_{v \in \mathbb{R}^d} \mathcal{L}(v) = \inf_{v \in B_r} \mathcal{L}(v).
+	\end{equation}
+	Combinando el hecho de que $B_r$ es compacto y la suposición de que $\mathcal{L}$ es continua se muestra por lo tanto que existe $\vartheta \in B_r$ que satisface que
+	\begin{equation}
+		\label{eq:5.161}
+		\mathcal{L}(\vartheta) = \inf_{v \in B_r} \mathcal{L}(v) = \inf_{v \in \mathbb{R}^d} \mathcal{L}(v).
+	\end{equation}
+	Esto, el Lema~\ref{lem:5.7.6} y el Lema~\ref{lem:5.7.21} prueban que $\vartheta$ es el único punto de mínimo global de $\mathcal{L}$ (cf. Definición~\ref{def:5.6.2}). La demostración del Corolario~\ref{cor:5.7.22} queda así completa.
+\end{proof}
+
+\begin{thmbox}
+	\textbf{Proposición 5.7.23 (Equivalencia para funciones convexas generalizadas diferenciables).}
+	\label{prop:5.7.23}
+	Sean $d \in \mathbb{N}$, $c \in \mathbb{R}$, $\mathcal{L} \in C^1(\mathbb{R}^d, \mathbb{R})$. Entonces las siguientes seis afirmaciones son equivalentes:
+	\begin{enumerate}
+		\item[(i)] Se cumple que $\mathcal{L}$ es $c$-generalizada convexa (cf. Definición~\ref{def:5.7.18}).
+		\item[(ii)] Se cumple para todo $v, w \in \mathbb{R}^d$ que
+		\begin{equation}
+			\label{eq:5.162}
+			\mathcal{L}(v) \ge \mathcal{L}(w) + \langle (\nabla \mathcal{L})(w), v - w \rangle + \frac{c}{2}\|v - w\|_2^2
+		\end{equation}
+		(cf. Definiciones~\ref{def:1.4.7} y~\ref{def:3.3.4}).
+		\item[(iii)] Se cumple para todo $v, w \in \mathbb{R}^d$ que
+		\begin{equation}
+			\label{eq:5.163}
+			\langle (\nabla \mathcal{L})(v) - (\nabla \mathcal{L})(w), v - w \rangle \ge c\|v - w\|_2^2
+		\end{equation}
+		(cf. Definiciones~\ref{def:1.4.7} y~\ref{def:3.3.4}).
+		\item[(iv)] Se cumple para todo $\theta \in \mathbb{R}^d$ que $(\nabla \mathcal{L})(\theta) - c\theta$ es un subgradiente de $\mathbb{R}^d \ni v \mapsto \mathcal{L}(v) - \frac{c}{2}\|v\|_2^2 \in \mathbb{R}$ en $\theta$ (cf. Definiciones~\ref{def:3.3.4} y~\ref{def:5.7.16}).
+		\item[(v)] Se cumple que $\nabla \mathcal{L}$ es $c$-monótonamente creciente (cf. Definición~\ref{def:5.7.12}).
+		\item[(vi)] Se cumple que $-\nabla \mathcal{L}$ es $c$-monótonamente decreciente (cf. Definición~\ref{def:5.7.13}).
+	\end{enumerate}
+\end{thmbox}
+
+\begin{proof}[Demostración de la Proposición~\ref{prop:5.7.23}]
+	Primero probamos que ((i) $\to$ (ii)). Para esto, suponga que $\mathcal{L}$ es $c$-generalizada convexa. Observe que la suposición de que $\mathcal{L}$ es $c$-generalizada convexa y el Lema~\ref{lem:5.7.20} demuestran que para todo $v, w \in \mathbb{R}^d$, $t \in (0, 1)$ se cumple que
+	\begin{equation}
+		\label{eq:5.164}
+		\mathcal{L}(w + t(v - w)) \le \mathcal{L}(w) + t(\mathcal{L}(v) - \mathcal{L}(w)) - \frac{c}{2}\left( t(1-t)\|w - v\|_2^2 \right).
+	\end{equation}
+	(cf. Definiciones~\ref{def:3.3.4} y~\ref{def:5.7.18}). Por lo tanto, obtenemos que para todo $v, w \in \mathbb{R}^d$, $t \in (0, 1)$ se cumple que
+	\begin{equation}
+		\label{eq:5.165}
+		\mathcal{L}(v) \ge \mathcal{L}(w) + \frac{\mathcal{L}(w + t(v - w)) - \mathcal{L}(w)}{t} + \frac{c}{2}\left( (1-t)\|v - w\|_2^2 \right)
+	\end{equation}
+	Combinando esto y la suposición de que $\mathcal{L}$ es diferenciable se implica que para todo $v, w \in \mathbb{R}^d$ se cumple que
+	\begin{equation}
+		\label{eq:5.166}
+		\mathcal{L}(v) \ge \mathcal{L}(w) + \limsup_{t \to 0} \left( \frac{\mathcal{L}(w + t(v - w)) - \mathcal{L}(w)}{t} + \frac{c}{2}\left( (1-t)\|v - w\|_2^2 \right) \right) = \mathcal{L}(w) + \langle (\nabla \mathcal{L})(w), v - w \rangle + \frac{c}{2}\|v - w\|_2^2.
+	\end{equation}
+	(cf. Definición~\ref{def:1.4.7}). Esto prueba que ((i) $\to$ (ii)).
+	
+	En el siguiente paso probamos que ((ii) $\to$ (iii)). Para esto, suponga que para todo $v, w \in \mathbb{R}^d$ se cumple que
+	\begin{equation}
+		\label{eq:5.167}
+		\mathcal{L}(v) \ge \mathcal{L}(w) + \langle (\nabla \mathcal{L})(w), v - w \rangle + \frac{c}{2}\|v - w\|_2^2.
+	\end{equation}
+	Note que~\eqref{eq:5.167} establece que para todo $v, w \in \mathbb{R}^d$ se cumple que
+	\begin{equation}
+		\label{eq:5.168}
+		\begin{split}
+			\mathcal{L}(v) + \mathcal{L}(w) &\ge \mathcal{L}(w) + \langle (\nabla \mathcal{L})(w), v - w \rangle + \frac{c}{2}\|v - w\|_2^2 + \mathcal{L}(v) + \langle (\nabla \mathcal{L})(v), w - v \rangle + \frac{c}{2}\|w - v\|_2^2 \\
+			&= \mathcal{L}(v) + \mathcal{L}(w) - \langle (\nabla \mathcal{L})(v) - (\nabla \mathcal{L})(w), v - w \rangle + c\|w - v\|_2^2.
+		\end{split}
+	\end{equation}
+	Esto asegura que para todo $v, w \in \mathbb{R}^d$ se cumple que
+	\begin{equation}
+		\label{eq:5.169}
+		\langle (\nabla \mathcal{L})(v) - (\nabla \mathcal{L})(w), v - w \rangle \ge c\|v - w\|_2^2.
+	\end{equation}
+	Esto prueba que ((ii) $\to$ (iii)).
+	
+	En el siguiente paso probamos que ((iii) $\to$ (i)). Para esto, suponga que para todo $v, w \in \mathbb{R}^d$ se cumple que
+	\begin{equation}
+		\label{eq:5.170}
+		\langle (\nabla \mathcal{L})(v) - (\nabla \mathcal{L})(w), v - w \rangle \ge c\|v - w\|_2^2.
+	\end{equation}
+	Observe que~\eqref{eq:5.170} muestra que para todo $\theta, v \in \mathbb{R}^d$, $\alpha, \beta \in \mathbb{R}$ con $\alpha > \beta$ se cumple que
+	\begin{equation}
+		\label{eq:5.171}
+		\begin{split}
+			&\langle (\nabla \mathcal{L})(\theta + \alpha v) - (\nabla \mathcal{L})(\theta + \beta v), v \rangle \\
+			&= (\alpha - \beta)^{-1}\langle (\nabla \mathcal{L})(\theta + \alpha v) - (\nabla \mathcal{L})(\theta + \beta v), (\alpha - \beta)v \rangle \ge (\alpha - \beta)^{-1}c\|(\alpha - \beta)v\|_2^2 = (\alpha - \beta)c\|v\|_2^2.
+		\end{split}
+	\end{equation}
+	Combinando esto y el teorema fundamental del cálculo se prueba que para todo $\theta, v \in \mathbb{R}^d$, $t \in (0, 1)$ se cumple que
+	\begin{equation}
+		\label{eq:5.172}
+		\begin{split}
+			&t(\mathcal{L}(\theta + v) - \mathcal{L}(\theta + tv)) - (1-t)(\mathcal{L}(\theta + tv) - \mathcal{L}(\theta)) \\
+			&= t\left( \int_t^1 \langle (\nabla \mathcal{L})(\theta + sv), v \rangle \, ds \right) - (1-t)\left( \int_0^t \langle (\nabla \mathcal{L})(\theta + sv), v \rangle \, ds \right) \\
+			&= t(1-t)\left( \int_0^1 \langle (\nabla \mathcal{L})(\theta + (t + s(1-t))v), v \rangle \, ds \right) \\
+			&\quad - (1-t)t\left( \int_0^1 \langle (\nabla \mathcal{L})(\theta + stv), v \rangle \, ds \right) \\
+			&= t(1-t)\left( \int_0^1 \langle (\nabla \mathcal{L})(\theta + (t + s(1-t))v) - (\nabla \mathcal{L})(\theta + stv), v \rangle \, ds \right) \\
+			&\ge t(1-t)\left( \int_0^1 (t + s - 2st)c\|v\|_2^2 \, ds \right) = t(1-t)\left( t + \frac{1}{2} - t \right)c\|v\|_2^2 = \frac{c}{2}\left( t(1-t)\|v\|_2^2 \right).
+		\end{split}
+	\end{equation}
+	Esto y el Lema~\ref{lem:5.7.20} demuestran que $\mathcal{L}$ es $c$-generalizada convexa. Esto prueba que ((iii) $\to$ (i)).
+	
+	Note que el Lema~\ref{lem:5.7.17} implica que ((i) $\leftrightarrow$ (iv)). En el siguiente paso observamos que~\eqref{eq:5.138} establece que ((iii) $\leftrightarrow$ (v)). A continuación, note que el Lema~\ref{lem:5.7.14} asegura que ((v) $\leftrightarrow$ (vi)). La demostración de la Proposición~\ref{prop:5.7.23} queda así completa.
+\end{proof}
+
+\begin{thmbox}
+	\textbf{Proposición 5.7.24 (Equivalencia para funciones convexas generalizadas dos veces diferenciables).}
+	\label{prop:5.7.24}
+	Sean $d \in \mathbb{N}$, $c \in \mathbb{R}$, $\mathcal{L} \in C^2(\mathbb{R}^d, \mathbb{R})$. Entonces las siguientes dos afirmaciones son equivalentes:
+	\begin{enumerate}
+		\item[(i)] Se cumple que $\mathcal{L}$ es $c$-generalizada convexa (cf. Definición~\ref{def:5.7.18}).
+		\item[(ii)] Se cumple para todo $v, w \in \mathbb{R}^d$ que
+		\begin{equation}
+			\label{eq:5.173}
+			\langle (\operatorname{Hess} \mathcal{L})(v)w, w \rangle \ge c\|w\|_2^2
+		\end{equation}
+		(cf. Definiciones~\ref{def:1.4.7} y~\ref{def:3.3.4}).
+	\end{enumerate}
+\end{thmbox}
+
+\begin{proof}[Demostración de la Proposición~\ref{prop:5.7.24}]
+	Observe que el Lema~\ref{lem:5.7.15} y la Proposición~\ref{prop:5.7.23} y el hecho de que $\nabla \mathcal{L}$ es continuamente diferenciable prueban que ((i) $\leftrightarrow$ (ii)). La demostración de la Proposición~\ref{prop:5.7.24} queda así completa.
+\end{proof}
+
+\subsection{Coercividad}
+\label{sec:5.7.6}
+% ==============================================================================
+
+\begin{defbox}
+	\textbf{Definición 5.7.25 (Condiciones de tipo coercividad).}
+	\label{def:5.7.25}
+	Sean $d \in \mathbb{N}$, $\vartheta \in \mathbb{R}^d$, $c \in (0, \infty)$, $O \subseteq \mathbb{R}^d$ abierto, y $\mathcal{L} \colon O \to \mathbb{R}$ una función. Entonces decimos que $\mathcal{L}$ satisface una condición de tipo coercividad con constante de coercividad $c$ en $\vartheta$ si y solo si
+	\begin{enumerate}
+		\item[(i)] se cumple que $\mathcal{L}$ es diferenciable y
+		\item[(ii)] se cumple para todo $\theta \in O$ que
+		\begin{equation}
+			\label{eq:5.174}
+			\langle \theta - \vartheta, (\nabla \mathcal{L})(\theta) \rangle \ge c\|\theta - \vartheta\|_2^2
+		\end{equation}
+		(cf. Definiciones~\ref{def:1.4.7} y~\ref{def:3.3.4}).
+	\end{enumerate}
+\end{defbox}
+
+\begin{defbox}
+	\textbf{Definición 5.7.26 (Funciones de tipo coercivo).}
+	\label{def:5.7.26}
+	Sea $d \in \mathbb{N}$ y sea $\mathcal{L} \colon \mathbb{R}^d \to \mathbb{R}$ una función. Entonces decimos que $\mathcal{L}$ es una función de tipo coercivo si y solo si existen $\vartheta \in \mathbb{R}^d$, $c \in (0, \infty)$ tales que se cumple que $\mathcal{L}$ satisface una condición de tipo coercividad en $\vartheta$ con constante de coercividad $c$ (cf. Definición~\ref{def:5.7.25}).
+\end{defbox}
+
+\begin{thmbox}
+	\textbf{Corolario 5.7.27 (Las funciones fuertemente convexas son coercivas).}
+	\label{cor:5.7.27}
+	Sean $d \in \mathbb{N}$, $c \in (0, \infty)$ y sea $\mathcal{L} \in C^1(\mathbb{R}^d, \mathbb{R})$ $c$-generalizada convexa (cf. Definición~\ref{def:5.7.18}). Entonces
+	\begin{enumerate}
+		\item[(i)] existe un único $\vartheta \in \mathbb{R}^d$ tal que $\vartheta$ es un punto de mínimo global de $\mathcal{L}$ y
+		\item[(ii)] se cumple que $\mathcal{L}$ satisface una condición de tipo coercividad en $\vartheta$ con constante de coercividad $c$
+	\end{enumerate}
+	(cf. Definiciones~\ref{def:5.6.2} y~\ref{def:5.7.25}).
+\end{thmbox}
+
+\begin{proof}[Demostración del Corolario~\ref{cor:5.7.27}]
+	Note que el Corolario~\ref{cor:5.7.22} y la suposición de que $\mathcal{L}$ es $c$-generalizada convexa y continua muestran que existe un único $\vartheta \in \mathbb{R}^d$ que satisface que $\vartheta$ es un punto de mínimo global de $\mathcal{L}$ (cf. Definición~\ref{def:5.6.2}). Esto establece el ítem (i). A continuación, combinamos el ítem (iii) de la Proposición~\ref{prop:5.7.23} y la suposición de que $\mathcal{L}$ es $c$-generalizada convexa para obtener que para todo $v, w \in \mathbb{R}^d$ se cumple que
+	\begin{equation}
+		\label{eq:5.175}
+		\langle (\nabla \mathcal{L})(v) - (\nabla \mathcal{L})(w), v - w \rangle \ge c\|v - w\|_2^2
+	\end{equation}
+	(cf. Definiciones~\ref{def:1.4.7} y~\ref{def:3.3.4}). Además, observe que el Corolario~\ref{cor:5.6.8} demuestra que
+	\begin{equation}
+		\label{eq:5.176}
+		(\nabla \mathcal{L})(\vartheta) = 0.
+	\end{equation}
+	Combinando esto y~\eqref{eq:5.175} se implica que se cumple para todo $\theta \in \mathbb{R}^d$ que
+	\begin{equation}
+		\label{eq:5.177}
+		\langle \theta - \vartheta, (\nabla \mathcal{L})(\theta) \rangle = \langle \theta - \vartheta, (\nabla \mathcal{L})(\theta) - (\nabla \mathcal{L})(\vartheta) \rangle \ge c\|\theta - \vartheta\|_2^2.
+	\end{equation}
+	Esto y~\eqref{eq:5.174} establecen que $\mathcal{L}$ satisface una condición de tipo coercividad en $\vartheta$ con constante de coercividad $c$ (cf. Definición~\ref{def:5.7.25}). La demostración del Corolario~\ref{cor:5.7.27} queda así completa.
+\end{proof}
+
+\begin{thmbox}
+	\textbf{Corolario 5.7.28.}
+	\label{cor:5.7.28}
+	Sean $d \in \mathbb{N}$, $\vartheta \in \mathbb{R}^d$ y sea $\mathcal{L} \in C^1(\mathbb{R}^d, \mathbb{R})$ fuertemente convexa (cf. Definición~\ref{def:5.7.19}). Entonces se cumple que $\mathcal{L}$ es una función de tipo coercivo (cf. Definición~\ref{def:5.7.26}).
+\end{thmbox}
+
+\begin{proof}[Demostración del Corolario~\ref{cor:5.7.28}]
+	Note que el Corolario~\ref{cor:5.7.27} asegura que $\mathcal{L}$ es una función de tipo coercivo (cf. Definición~\ref{def:5.7.26}). La demostración del Corolario~\ref{cor:5.7.28} queda así completa.
+\end{proof}
+
+\begin{thmbox}
+	\textbf{Lema 5.7.29 (Una condición suficiente para un punto de mínimo local).}
+	\label{lem:5.7.29}
+	Sean $d \in \mathbb{N}$, $c \in (0, \infty)$, $r \in (0, \infty]$, $\vartheta \in \mathbb{R}^d$, $B = \{w \in \mathbb{R}^d \colon \|w - \vartheta\|_2 \le r\}$, $\mathcal{L} \in C^1(\mathbb{R}^d, \mathbb{R})$ que satisface para todo $\theta \in B$ que
+	\begin{equation}
+		\label{eq:5.178}
+		\langle \theta - \vartheta, (\nabla \mathcal{L})(\theta) \rangle \ge c\|\theta - \vartheta\|_2^2
+	\end{equation}
+	(cf. Definiciones~\ref{def:1.4.7} y~\ref{def:3.3.4}). Entonces
+	\begin{enumerate}
+		\item[(i)] se cumple para todo $\theta \in B$ que $\mathcal{L}(\theta) - \mathcal{L}(\vartheta) \ge \frac{c}{2}\|\theta - \vartheta\|_2^2$,
+		\item[(ii)] se cumple que $\{\theta \in B \colon \mathcal{L}(\theta) = \inf_{w \in B} \mathcal{L}(w)\} = \{\vartheta\}$, y
+		\item[(iii)] se cumple que $(\nabla \mathcal{L})(\vartheta) = 0$.
+	\end{enumerate}
+\end{thmbox}
+
+\begin{proof}[Demostración del Lema~\ref{lem:5.7.29}]
+	A lo largo de esta demostración, sea $\mathring{B}$ el conjunto dado por
+	\begin{equation}
+		\label{eq:5.179}
+		\mathring{B} = \{w \in \mathbb{R}^d \colon \|w - \vartheta\|_2 < r\}.
+	\end{equation}
+	Note que~\eqref{eq:5.178} implica que para todo $v \in \mathbb{R}^d$ con $\|v\|_2 \le r$ se cumple que
+	\begin{equation}
+		\label{eq:5.180}
+		\langle (\nabla \mathcal{L})(\vartheta + v), v \rangle \ge c\|v\|_2^2.
+	\end{equation}
+	El teorema fundamental del cálculo demuestra por lo tanto que para todo $\theta \in \mathring{B}$ se cumple que
+	\begin{equation}
+		\label{eq:5.181}
+		\begin{split}
+			\mathcal{L}(\theta) - \mathcal{L}(\vartheta) &= \left( \mathcal{L}(\vartheta + t(\theta - \vartheta)) \right)_{t=0}^{t=1} = \int_0^1 \mathcal{L}'(\vartheta + t(\theta - \vartheta))(\theta - \vartheta) \, dt \\
+			&= \int_0^1 \langle (\nabla \mathcal{L})(\vartheta + t(\theta - \vartheta)), t(\theta - \vartheta) \rangle \frac{1}{t} \, dt \\
+			&\ge \int_0^1 c\|t(\theta - \vartheta)\|_2^2 \frac{1}{t} \, dt = c\|\theta - \vartheta\|_2^2\left( \int_0^1 t \, dt \right) = \frac{c}{2}\|\theta - \vartheta\|_2^2.
+		\end{split}
+	\end{equation}
+	Esto prueba el ítem (i). A continuación, observe que~\eqref{eq:5.181} asegura que para todo $\theta \in \mathring{B} \setminus \{\vartheta\}$ se cumple que
+	\begin{equation}
+		\label{eq:5.182}
+		\mathcal{L}(\theta) \ge \mathcal{L}(\vartheta) + \frac{c}{2}\|\theta - \vartheta\|_2^2 > \mathcal{L}(\vartheta).
+	\end{equation}
+	Por lo tanto, obtenemos para todo $\theta \in \mathring{B} \setminus \{\vartheta\}$ que
+	\begin{equation}
+		\label{eq:5.183}
+		\inf_{w \in \mathring{B}} \mathcal{L}(w) = \mathcal{L}(\vartheta) < \mathcal{L}(\theta).
+	\end{equation}
+	Esto establece el ítem (ii). Queda por lo tanto probar el ítem (iii). Para esto, observe que el ítem (ii) asegura que
+	\begin{equation}
+		\label{eq:5.184}
+		\{\theta \in \mathring{B} \colon \mathcal{L}(\theta) = \inf_{w \in \mathring{B}} \mathcal{L}(w)\} = \{\vartheta\}.
+	\end{equation}
+	Combinando esto, el hecho de que $\mathring{B}$ es abierto, y el Lema~\ref{lem:5.6.7} (aplicado con $d \curvearrowleft d$, $O \curvearrowleft \mathring{B}$, $\vartheta \curvearrowleft \vartheta$, $\mathcal{L} \curvearrowleft \mathcal{L}|_{\mathring{B}}$ en la notación del Lema~\ref{lem:5.6.7}) se asegura que $(\nabla \mathcal{L})(\vartheta) = 0$. Esto establece el ítem (iii). La demostración del Lema~\ref{lem:5.7.29} queda así completa.
+\end{proof}
+
+\noindent \textbf{Ejemplo 5.7.30.}
+\label{ej:5.7.30}
+Sean $d \in \mathbb{N}$, $\xi \in \mathbb{R}^d$, $\vartheta = (\vartheta_1, \dots, \vartheta_d) \in \mathbb{R}^d$, $\kappa, \lambda_1, \lambda_2, \dots, \lambda_d \in (0, \infty)$ que satisfacen $\kappa = \min\{\lambda_1, \lambda_2, \dots, \lambda_d\}$ y sea $\mathcal{L} \colon \mathbb{R}^d \to \mathbb{R}$ que satisface para todo $\theta = (\theta_1, \dots, \theta_d) \in \mathbb{R}^d$ que
+\begin{equation}
+	\label{eq:5.185}
+	\mathcal{L}(\theta) = \frac{1}{2}\left( \sum_{i=1}^d \lambda_i|\theta_i - \vartheta_i|^2 \right).
+\end{equation}
+Entonces
+\begin{enumerate}
+	\item[(i)] se cumple que $\mathcal{L}$ es $\kappa$-generalizada convexa,
+	\item[(ii)] se cumple que $\mathcal{L}$ es fuertemente convexa,
+	\item[(iii)] se cumple que $\mathcal{L}$ satisface una condición de tipo coercividad en $\vartheta$ con constante de coercividad $\kappa$, y
+	\item[(iv)] se cumple que $\mathcal{L}$ es una función de tipo coercivo
+\end{enumerate}
+(cf. Definiciones~\ref{def:5.7.18},~\ref{def:5.7.19},~\ref{def:5.7.25} y~\ref{def:5.7.26}).
+
+\begin{proof}[Demostración del Ejemplo~\ref{ej:5.7.30}]
+	Observe que~\eqref{eq:5.185} prueba que para todo $\theta = (\theta_1, \dots, \theta_d) \in \mathbb{R}^d$ se cumple que
+	\begin{equation}
+		\label{eq:5.186}
+		(\nabla \mathcal{L})(\theta) = (\lambda_1(\theta_1 - \vartheta_1), \dots, \lambda_d(\theta_d - \vartheta_d)).
+	\end{equation}
+	Por lo tanto, obtenemos que para todo $v = (v_1, \dots, v_d)$, $w = (w_1, \dots, w_d) \in \mathbb{R}^d$ se cumple que
+	\begin{equation}
+		\label{eq:5.187}
+		\langle (\nabla \mathcal{L})(v) - (\nabla \mathcal{L})(w), v - w \rangle = \sum_{i=1}^d \lambda_i(v_i - w_i)(v_i - w_i) \ge \kappa\sum_{i=1}^d (v_i - w_i)^2 = \kappa\|v - w\|_2^2
+	\end{equation}
+	(cf. Definiciones~\ref{def:1.4.7} y~\ref{def:3.3.4}). Combinando esto y el Lema~\ref{lem:5.7.20} se muestra que $\mathcal{L}$ es $\kappa$-generalizada convexa (cf. Definición~\ref{def:5.7.18}). Esto establece el ítem (i). Note que el ítem (i) y el hecho de que $(\nabla \mathcal{L})(\vartheta) = 0$ establecen los ítems (ii), (iii) y (iv). La demostración del Ejemplo~\ref{ej:5.7.30} queda así completa.
+\end{proof}
+
+% ==============================================================================
+\section{Funciones de tipo Lyapunov para GF}
+\label{sec:5.8}
+% ==============================================================================
+
+\subsection{Desigualdades diferenciales de Gronwall}
+\label{sec:5.8.1}
+% ==============================================================================
+
+El siguiente lema, el Lema~\ref{lem:5.8.1} a continuación, se conoce como una desigualdad de Gronwall en la literatura (cf., por ejemplo, Henry~\cite{ref204, Capítulo 7}). Las desigualdades de Gronwall son herramientas poderosas para estudiar sistemas dinámicos y, especialmente, soluciones de EDO.
+
+\begin{thmbox}
+	\textbf{Lema 5.8.1 (Desigualdad de Gronwall).}
+	\label{lem:5.8.1}
+	Sean $T \in (0, \infty)$, $\alpha \in \mathbb{R}$, $\epsilon \in C^1([0, T], \mathbb{R})$, $\beta \in C([0, T], \mathbb{R})$ que satisfacen para todo $t \in [0, T]$ que
+	\begin{equation}
+		\label{eq:5.188}
+		\epsilon'(t) \le \alpha\epsilon(t) + \beta(t).
+	\end{equation}
+	Entonces se cumple para todo $t \in [0, T]$ que
+	\begin{equation}
+		\label{eq:5.189}
+		\epsilon(t) \le e^{\alpha t}\epsilon(0) + \int_0^t e^{\alpha(t-s)}\beta(s) \, ds.
+	\end{equation}
+	.
+\end{thmbox}
+
+\begin{proof}[Demostración del Lema~\ref{lem:5.8.1}]
+	A lo largo de esta demostración, sea $v \colon [0, T] \to \mathbb{R}$ que satisface para todo $t \in [0, T]$ que
+	\begin{equation}
+		\label{eq:5.190}
+		v(t) = e^{\alpha t}\left( \int_0^t e^{-\alpha s}\beta(s) \, ds \right)
+	\end{equation}
+	y sea $u \colon [0, T] \to \mathbb{R}$ que satisface para todo $t \in [0, T]$ que
+	\begin{equation}
+		\label{eq:5.191}
+		u(t) = [\epsilon(t) - v(t)]e^{-\alpha t}.
+	\end{equation}
+	Observe que la regla del producto y el teorema fundamental del cálculo demuestran que para todo $t \in [0, T]$ se cumple que $v \in C^1([0, T], \mathbb{R})$ y
+	\begin{equation}
+		\label{eq:5.192}
+		v'(t) = \alpha e^{\alpha t}\left( \int_0^t e^{-\alpha s}\beta(s) \, ds \right) + e^{\alpha t}(e^{-\alpha t}\beta(t)) = \alpha v(t) + \beta(t).
+	\end{equation}
+	La suposición de que $\epsilon \in C^1([0, T], \mathbb{R})$ y la regla del producto aseguran por lo tanto que para todo $t \in [0, T]$ se cumple que $u \in C^1([0, T], \mathbb{R})$ y
+	\begin{equation}
+		\label{eq:5.193}
+		\begin{split}
+			u'(t) &= [\epsilon'(t) - v'(t)]e^{-\alpha t} - [\epsilon(t) - v(t)]\alpha e^{-\alpha t} \\
+			&= [\epsilon'(t) - v'(t) - \alpha\epsilon(t) + \alpha v(t)]e^{-\alpha t} \\
+			&= [\epsilon'(t) - \alpha v(t) - \beta(t) - \alpha\epsilon(t) + \alpha v(t)]e^{-\alpha t} \\
+			&= [\epsilon'(t) - \beta(t) - \alpha\epsilon(t)]e^{-\alpha t}.
+		\end{split}
+	\end{equation}
+	Combinando esto con la suposición de que para todo $t \in [0, T]$ se cumple que $\epsilon'(t) \le \alpha\epsilon(t) + \beta(t)$ se prueba que para todo $t \in [0, T]$ se cumple que
+	\begin{equation}
+		\label{eq:5.194}
+		u'(t) \le [\alpha\epsilon(t) + \beta(t) - \beta(t) - \alpha\epsilon(t)]e^{-\alpha t} = 0.
+	\end{equation}
+	Esto y el teorema fundamental del cálculo implican que para todo $t \in [0, T]$ se cumple que
+	\begin{equation}
+		\label{eq:5.195}
+		u(t) = u(0) + \int_0^t u'(s) \, ds \le u(0) + \int_0^t 0 \, ds = u(0) = \epsilon(0).
+	\end{equation}
+	Combinando esto,~\eqref{eq:5.190} y~\eqref{eq:5.191} se muestra que para todo $t \in [0, T]$ se cumple que
+	\begin{equation}
+		\label{eq:5.196}
+		\epsilon(t) = e^{\alpha t}u(t) + v(t) \le e^{\alpha t}\epsilon(0) + v(t) = e^{\alpha t}\epsilon(0) + \int_0^t e^{\alpha(t-s)}\beta(s) \, ds.
+	\end{equation}
+	La demostración del Lema~\ref{lem:5.8.1} queda así completa.
+\end{proof}
+
+\subsection{Funciones de tipo Lyapunov para EDO}
+\label{sec:5.8.2}
+% ==============================================================================
+
+\begin{thmbox}
+	\textbf{Proposición 5.8.2 (Funciones de tipo Lyapunov para EDO).}
+	\label{prop:5.8.2}
+	Sean $d \in \mathbb{N}$, $T \in (0, \infty)$, $\alpha \in \mathbb{R}$, $O \subseteq \mathbb{R}^d$ abierto, $\beta \in C(O, \mathbb{R})$, $G \in C(O, \mathbb{R}^d)$, $V \in C^1(O, \mathbb{R})$ que satisfacen para todo $\theta \in O$ que
+	\begin{equation}
+		\label{eq:5.197}
+		V'(\theta)G(\theta) = \langle (\nabla V)(\theta), G(\theta) \rangle \le \alpha V(\theta) + \beta(\theta),
+	\end{equation}
+	y sea $\Theta \in C([0, T], O)$ que satisface para todo $t \in [0, T]$ que $\Theta_t = \Theta_0 + \int_0^t G(\Theta_s) \, ds$ (cf. Definición~\ref{def:1.4.7}). Entonces se cumple para todo $t \in [0, T]$ que
+	\begin{equation}
+		\label{eq:5.198}
+		V(\Theta_t) \le e^{\alpha t}V(\Theta_0) + \int_0^t e^{\alpha(t-s)}\beta(\Theta_s) \, ds.
+	\end{equation}
+\end{thmbox}
+
+\begin{proof}[Demostración de la Proposición~\ref{prop:5.8.2}]
+	A lo largo de esta demostración, sean $\epsilon, b \in C([0, T], \mathbb{R})$ que satisfacen para todo $t \in [0, T]$ que
+	\begin{equation}
+		\label{eq:5.199}
+		\epsilon(t) = V(\Theta_t) \quad \text{y} \quad b(t) = \beta(\Theta_t).
+	\end{equation}
+	Note que~\eqref{eq:5.197},~\eqref{eq:5.199}, el teorema fundamental del cálculo, y la regla de la cadena aseguran que para todo $t \in [0, T]$ se cumple que
+	\begin{equation}
+		\label{eq:5.200}
+		\epsilon'(t) = \frac{d}{dt}(V(\Theta_t)) = V'(\Theta_t)\dot{\Theta}_t = V'(\Theta_t)G(\Theta_t) \le \alpha V(\Theta_t) + \beta(\Theta_t) = \alpha\epsilon(t) + b(t).
+	\end{equation}
+	El Lema~\ref{lem:5.8.1} y~\eqref{eq:5.199} demuestran por lo tanto que para todo $t \in [0, T]$ se cumple que
+	\begin{equation}
+		\label{eq:5.201}
+		V(\Theta_t) = \epsilon(t) \le e^{\alpha t}\epsilon(0) + \int_0^t e^{\alpha(t-s)}b(s) \, ds = e^{\alpha t}V(\Theta_0) + \int_0^t e^{\alpha(t-s)}\beta(\Theta_s) \, ds.
+	\end{equation}
+	La demostración de la Proposición~\ref{prop:5.8.2} queda así completa.
+\end{proof}
+
+\begin{thmbox}
+	\textbf{Corolario 5.8.3.}
+	\label{cor:5.8.3}
+	Sean $d \in \mathbb{N}$, $T \in (0, \infty)$, $\alpha \in \mathbb{R}$, $O \subseteq \mathbb{R}^d$ abierto, $G \in C(O, \mathbb{R}^d)$, $V \in C^1(O, \mathbb{R})$ que satisfacen para todo $\theta \in O$ que
+	\begin{equation}
+		\label{eq:5.202}
+		V'(\theta)G(\theta) = \langle (\nabla V)(\theta), G(\theta) \rangle \le \alpha V(\theta),
+	\end{equation}
+	y sea $\Theta \in C([0, T], O)$ que satisface para todo $t \in [0, T]$ que $\Theta_t = \Theta_0 + \int_0^t G(\Theta_s) \, ds$ (cf. Definición~\ref{def:1.4.7}). Entonces se cumple para todo $t \in [0, T]$ que
+	\begin{equation}
+		\label{eq:5.203}
+		V(\Theta_t) \le e^{\alpha t}V(\Theta_0).
+	\end{equation}
+\end{thmbox}
+
+\begin{proof}[Demostración del Corolario~\ref{cor:5.8.3}]
+	Observe que la Proposición~\ref{prop:5.8.2} y~\eqref{eq:5.202} implican~\eqref{eq:5.203}. La demostración del Corolario~\ref{cor:5.8.3} queda así completa.
+\end{proof}
+
+\subsection{Sobre funciones de tipo Lyapunov y condiciones de tipo coercividad}
+\label{sec:5.8.3}
+% ==============================================================================
+
+\begin{thmbox}
+	\textbf{Lema 5.8.4 (Derivada de la norma estándar).}
+	\label{lem:5.8.4}
+	Sean $d \in \mathbb{N}$, $\vartheta \in \mathbb{R}^d$ y sea $V \colon \mathbb{R}^d \to \mathbb{R}$ que satisface para todo $\theta \in \mathbb{R}^d$ que
+	\begin{equation}
+		\label{eq:5.204}
+		V(\theta) = \|\theta - \vartheta\|_2^2
+	\end{equation}
+	(cf. Definición~\ref{def:3.3.4}). Entonces se cumple para todo $\theta \in \mathbb{R}^d$ que $V \in C^\infty(\mathbb{R}^d, \mathbb{R})$ y
+	\begin{equation}
+		\label{eq:5.205}
+		(\nabla V)(\theta) = 2(\theta - \vartheta).
+	\end{equation}
+\end{thmbox}
+
+\begin{proof}[Demostración del Lema~\ref{lem:5.8.4}]
+	A lo largo de esta demostración, sean $\vartheta_1, \dots, \vartheta_d \in \mathbb{R}$ que satisfacen $\vartheta = (\vartheta_1, \dots, \vartheta_d)$. Note que el hecho de que para todo $\theta = (\theta_1, \dots, \theta_d) \in \mathbb{R}^d$ se cumple que
+	\begin{equation}
+		\label{eq:5.206}
+		V(\theta) = \sum_{i=1}^d (\theta_i - \vartheta_i)^2
+	\end{equation}
+	implica que para todo $\theta = (\theta_1, \dots, \theta_d) \in \mathbb{R}^d$ se cumple que $V \in C^\infty(\mathbb{R}^d, \mathbb{R})$ y
+	\begin{equation}
+		\label{eq:5.207}
+		(\nabla V)(\theta) = \begin{pmatrix} \left( \frac{\partial V}{\partial \theta_1} \right)(\theta) \\ \vdots \\ \left( \frac{\partial V}{\partial \theta_d} \right)(\theta) \end{pmatrix} = \begin{pmatrix} 2(\theta_1 - \vartheta_1) \\ \vdots \\ 2(\theta_d - \vartheta_d) \end{pmatrix} = 2(\theta - \vartheta).
+	\end{equation}
+	La demostración del Lema~\ref{lem:5.8.4} queda así completa.
+\end{proof}
+
+En el siguiente resultado, el Corolario~\ref{cor:5.8.5} a continuación, establecemos un análisis del error para GF en el que la función objetivo satisface una condición de tipo coercividad en el sentido de la Definición~\ref{def:5.7.25}.
+
+\begin{thmbox}
+	\textbf{Corolario 5.8.5 (Sobre funciones de tipo Lyapunov cuadráticas y condiciones de tipo coercividad).}
+	\label{cor:5.8.5}
+	Sean $d \in \mathbb{N}$, $c \in \mathbb{R}$, $T \in (0, \infty)$, $\vartheta \in \mathbb{R}^d$, $O \subseteq \mathbb{R}^d$ abierto, $\mathcal{L} \in C^1(O, \mathbb{R})$ que satisface para todo $\theta \in O$ que
+	\begin{equation}
+		\label{eq:5.208}
+		\langle \theta - \vartheta, (\nabla \mathcal{L})(\theta) \rangle \ge c\|\theta - \vartheta\|_2^2,
+	\end{equation}
+	y sea $\Theta \in C([0, T], O)$ que satisface para todo $t \in [0, T]$ que $\Theta_t = \Theta_0 - \int_0^t (\nabla \mathcal{L})(\Theta_s) \, ds$ (cf. Definiciones~\ref{def:1.4.7} y~\ref{def:3.3.4}). Entonces se cumple para todo $t \in [0, T]$ que
+	\begin{equation}
+		\label{eq:5.209}
+		\|\Theta_t - \vartheta\|_2 \le e^{-ct}\|\Theta_0 - \vartheta\|_2.
+	\end{equation}
+\end{thmbox}
+
+\begin{proof}[Demostración del Corolario~\ref{cor:5.8.5}]
+	A lo largo de esta demostración, sea $G \colon O \to \mathbb{R}^d$ que satisface para todo $\theta \in O$ que
+	\begin{equation}
+		\label{eq:5.210}
+		G(\theta) = -(\nabla \mathcal{L})(\theta)
+	\end{equation}
+	y sea $V \colon O \to \mathbb{R}$ que satisface para todo $\theta \in O$ que
+	\begin{equation}
+		\label{eq:5.211}
+		V(\theta) = \|\theta - \vartheta\|_2^2.
+	\end{equation}
+	Observe que el Lema~\ref{lem:5.8.4} y~\eqref{eq:5.208} aseguran que para todo $\theta \in O$ se cumple que $V \in C^1(O, \mathbb{R})$ y
+	\begin{equation}
+		\label{eq:5.212}
+		V'(\theta)G(\theta) = \langle (\nabla V)(\theta), G(\theta) \rangle = \langle 2(\theta - \vartheta), G(\theta) \rangle = -2\langle \theta - \vartheta, (\nabla \mathcal{L})(\theta) \rangle \le -2c\|\theta - \vartheta\|_2^2 = -2cV(\theta).
+	\end{equation}
+	El Corolario~\ref{cor:5.8.3} prueba por lo tanto que para todo $t \in [0, T]$ se cumple que
+	\begin{equation}
+		\label{eq:5.213}
+		\|\Theta_t - \vartheta\|_2^2 = V(\Theta_t) \le e^{-2ct}V(\Theta_0) = e^{-2ct}\|\Theta_0 - \vartheta\|_2^2.
+	\end{equation}
+	La demostración del Corolario~\ref{cor:5.8.5} queda así completa.
+\end{proof}
+
+\subsection{Sobre una condición de crecimiento lineal}
+\label{sec:5.8.4}
+% ==============================================================================
+
+\begin{thmbox}
+	\textbf{Lema 5.8.6 (Sobre una condición de crecimiento lineal).}
+	\label{lem:5.8.6}
+	Sean $d \in \mathbb{N}$, $L \in \mathbb{R}$, $r \in (0, \infty]$, $\vartheta \in \mathbb{R}^d$, $B = \{w \in \mathbb{R}^d \colon \|w - \vartheta\|_2 \le r\}$, $\mathcal{L} \in C^1(\mathbb{R}^d, \mathbb{R})$ que satisface para todo $\theta \in B$ que
+	\begin{equation}
+		\label{eq:5.214}
+		\|(\nabla \mathcal{L})(\theta)\|_2 \le L\|\theta - \vartheta\|_2
+	\end{equation}
+	(cf. Definición~\ref{def:3.3.4}). Entonces se cumple para todo $\theta \in B$ que
+	\begin{equation}
+		\label{eq:5.215}
+		\mathcal{L}(\theta) - \mathcal{L}(\vartheta) \le \frac{L}{2}\|\theta - \vartheta\|_2^2.
+	\end{equation}
+\end{thmbox}
+
+\begin{proof}[Demostración del Lema~\ref{lem:5.8.6}]
+	Observe que~\eqref{eq:5.214}, la desigualdad de Cauchy-Schwarz, y el teorema fundamental del cálculo aseguran que para todo $\theta \in B$ se cumple que
+	\begin{equation}
+		\label{eq:5.216}
+		\begin{split}
+			\mathcal{L}(\theta) - \mathcal{L}(\vartheta) &= \left( \mathcal{L}(\vartheta + t(\theta - \vartheta)) \right)_{t=0}^{t=1} = \int_0^1 \mathcal{L}'(\vartheta + t(\theta - \vartheta))(\theta - \vartheta) \, dt \\
+			&= \int_0^1 \langle (\nabla \mathcal{L})(\vartheta + t(\theta - \vartheta)), \theta - \vartheta \rangle \, dt \\
+			&\le \int_0^1 \|(\nabla \mathcal{L})(\vartheta + t(\theta - \vartheta))\|_2\|\theta - \vartheta\|_2 \, dt \\
+			&\le \int_0^1 L\|\vartheta + t(\theta - \vartheta) - \vartheta\|_2\|\theta - \vartheta\|_2 \, dt \\
+			&= L\|\theta - \vartheta\|_2^2\left( \int_0^1 t \, dt \right) = \frac{L}{2}\|\theta - \vartheta\|_2^2
+		\end{split}
+	\end{equation}
+	(cf. Definición~\ref{def:1.4.7}). La demostración del Lema~\ref{lem:5.8.6} queda así completa.
+\end{proof}
+
+% ==============================================================================
+\section{Optimización mediante flujos de EDO}
+\label{sec:5.9}
+% ==============================================================================
+
+\subsection{Aproximación de puntos de mínimo local mediante GF}
+\label{sec:5.9.1}
+% ==============================================================================
+
+\begin{thmbox}
+	\textbf{Proposición 5.9.1 (Aproximación de puntos de mínimo local mediante GF).}
+	\label{prop:5.9.1}
+	Sean $d \in \mathbb{N}$, $c, T \in (0, \infty)$, $r \in (0, \infty]$, $\vartheta \in \mathbb{R}^d$, $B = \{w \in \mathbb{R}^d \colon \|w - \vartheta\|_2 \le r\}$, $\xi \in B$, $\mathcal{L} \in C^1(\mathbb{R}^d, \mathbb{R})$ que satisface para todo $\theta \in B$ que
+	\begin{equation}
+		\label{eq:5.217}
+		\langle \theta - \vartheta, (\nabla \mathcal{L})(\theta) \rangle \ge c\|\theta - \vartheta\|_2^2,
+	\end{equation}
+	y sea $\Theta \in C([0, T], \mathbb{R}^d)$ que satisface para todo $t \in [0, T]$ que $\Theta_t = \xi - \int_0^t (\nabla \mathcal{L})(\Theta_s) \, ds$ (cf. Definiciones~\ref{def:1.4.7} y~\ref{def:3.3.4}). Entonces
+	\begin{enumerate}
+		\item[(i)] se cumple que $\{\theta \in B \colon \mathcal{L}(\theta) = \inf_{w \in B} \mathcal{L}(w)\} = \{\vartheta\}$,
+		\item[(ii)] se cumple para todo $t \in [0, T]$ que $\|\Theta_t - \vartheta\|_2 \le e^{-ct}\|\xi - \vartheta\|_2$, y
+		\item[(iii)] se cumple para todo $t \in [0, T]$ que
+		\begin{equation}
+			\label{eq:5.218}
+			0 \le \frac{c}{2}\|\Theta_t - \vartheta\|_2^2 \le \mathcal{L}(\Theta_t) - \mathcal{L}(\vartheta).
+		\end{equation}
+	\end{enumerate}
+\end{thmbox}
+
+\begin{proof}[Demostración de la Proposición~\ref{prop:5.9.1}]
+	A lo largo de esta demostración, sea $V \colon \mathbb{R}^d \to [0, \infty)$ que satisface para todo $\theta \in \mathbb{R}^d$ que $V(\theta) = \|\theta - \vartheta\|_2^2$, sea $\epsilon \colon [0, T] \to [0, \infty)$ que satisface para todo $t \in [0, T]$ que $\epsilon(t) = \|\Theta_t - \vartheta\|_2^2 = V(\Theta_t)$, y sea $\tau \in [0, T]$ el número real dado por
+	\begin{equation}
+		\label{eq:5.219}
+		\tau = \inf(\{t \in [0, T] \colon \Theta_t \notin B\} \cup \{T\}) = \inf(\{t \in [0, T] \colon \epsilon(t) > r^2\} \cup \{T\}).
+	\end{equation}
+	Note que~\eqref{eq:5.217} y el ítem (ii) del Lema~\ref{lem:5.7.29} establecen el ítem (i). A continuación, observe que el Lema~\ref{lem:5.8.4} implica que para todo $\theta \in \mathbb{R}^d$ se cumple que $V \in C^1(\mathbb{R}^d, [0, \infty))$ y
+	\begin{equation}
+		\label{eq:5.220}
+		(\nabla V)(\theta) = 2(\theta - \vartheta).
+	\end{equation}
+	Además, observe que el teorema fundamental del cálculo (ver, por ejemplo, Coleman~\cite{ref88, Teorema 3.9}) y el hecho de que $\mathbb{R}^d \ni v \mapsto (\nabla \mathcal{L})(v) \in \mathbb{R}^d$ y $\Theta \colon [0, T] \to \mathbb{R}^d$ son funciones continuas aseguran que para todo $t \in [0, T]$ se cumple que $\Theta \in C^1([0, T], \mathbb{R}^d)$ y
+	\begin{equation}
+		\label{eq:5.221}
+		\frac{d}{dt}(\Theta_t) = -(\nabla \mathcal{L})(\Theta_t).
+	\end{equation}
+	Combinando~\eqref{eq:5.217} y~\eqref{eq:5.220} se demuestra por lo tanto que para todo $t \in [0, \tau]$ se cumple que $\epsilon \in C^1([0, T], [0, \infty))$ y
+	\begin{equation}
+		\label{eq:5.222}
+		\begin{split}
+			\epsilon'(t) &= \frac{d}{dt}\left( V(\Theta_t) \right) = V'(\Theta_t)\left( \frac{d}{dt}(\Theta_t) \right) = \left\langle (\nabla V)(\Theta_t), \frac{d}{dt}(\Theta_t) \right\rangle \\
+			&= \langle 2(\Theta_t - \vartheta), -(\nabla \mathcal{L})(\Theta_t) \rangle = -2\langle (\Theta_t - \vartheta), (\nabla \mathcal{L})(\Theta_t) \rangle \\
+			&\le -2c\|\Theta_t - \vartheta\|_2^2 = -2c\epsilon(t).
+		\end{split}
+	\end{equation}
+	La desigualdad de Gronwall, por ejemplo, en el Lema~\ref{lem:5.8.1} implica por lo tanto que para todo $t \in [0, \tau]$ se cumple que
+	\begin{equation}
+		\label{eq:5.223}
+		\epsilon(t) \le \epsilon(0)e^{-2ct}.
+	\end{equation}
+	Por lo tanto, obtenemos para todo $t \in [0, \tau]$ que
+	\begin{equation}
+		\label{eq:5.224}
+		\|\Theta_t - \vartheta\|_2 = \sqrt{\epsilon(t)} \le \sqrt{\epsilon(0)}e^{-ct} = \|\Theta_0 - \vartheta\|_2e^{-ct} = \|\xi - \vartheta\|_2e^{-ct}.
+	\end{equation}
+	En el siguiente paso probamos que
+	\begin{equation}
+		\label{eq:5.225}
+		\tau > 0.
+	\end{equation}
+	En nuestra demostración de~\eqref{eq:5.225} distinguimos entre el caso $\epsilon(0) = 0$ y el caso $\epsilon(0) > 0$. Primero probamos~\eqref{eq:5.225} en el caso
+	\begin{equation}
+		\label{eq:5.226}
+		\epsilon(0) = 0.
+	\end{equation}
+	Note que~\eqref{eq:5.226}, la suposición de que $r \in (0, \infty]$, y el hecho de que $\epsilon \colon [0, T] \to [0, \infty)$ es una función continua muestran que
+	\begin{equation}
+		\label{eq:5.227}
+		\tau = \inf(\{t \in [0, T] \colon \epsilon(t) > r^2\} \cup \{T\}) > 0.
+	\end{equation}
+	Esto establece~\eqref{eq:5.225} en el caso $\epsilon(0) = 0$. En el siguiente paso probamos~\eqref{eq:5.225} en el caso
+	\begin{equation}
+		\label{eq:5.228}
+		\epsilon(0) > 0.
+	\end{equation}
+	Observe que~\eqref{eq:5.222} y la suposición de que $c \in (0, \infty)$ aseguran que para todo $t \in [0, \tau]$ con $\epsilon(t) > 0$ se cumple que
+	\begin{equation}
+		\label{eq:5.229}
+		\epsilon'(t) \le -2c\epsilon(t) < 0.
+	\end{equation}
+	Combinando esto con~\eqref{eq:5.228} se muestra que
+	\begin{equation}
+		\label{eq:5.230}
+		\epsilon'(0) < 0.
+	\end{equation}
+	El hecho de que $\epsilon' \colon [0, T] \to [0, \infty)$ es una función continua y la suposición de que $T \in (0, \infty)$ demuestran por lo tanto que
+	\begin{equation}
+		\label{eq:5.231}
+		\inf(\{t \in [0, T] \colon \epsilon'(t) > 0\} \cup \{T\}) > 0.
+	\end{equation}
+	A continuación, note que el teorema fundamental del cálculo y la suposición de que $\xi \in B$ implican que para todo $s \in [0, T]$ con $s < \inf(\{t \in [0, T] \colon \epsilon'(t) > 0\} \cup \{T\})$ se cumple que
+	\begin{equation}
+		\label{eq:5.232}
+		\epsilon(s) = \epsilon(0) + \int_0^s \epsilon'(u) \, du \le \epsilon(0) = \|\xi - \vartheta\|_2^2 \le r^2.
+	\end{equation}
+	Combinando esto con~\eqref{eq:5.231} se prueba que
+	\begin{equation}
+		\label{eq:5.233}
+		\tau = \inf(\{s \in [0, T] \colon \epsilon(s) > r^2\} \cup \{T\}) > 0.
+	\end{equation}
+	Esto establece~\eqref{eq:5.225} en el caso $\epsilon(0) > 0$. Note que~\eqref{eq:5.224},~\eqref{eq:5.225}, y la suposición de que $c \in (0, \infty)$ demuestran que
+	\begin{equation}
+		\label{eq:5.234}
+		\|\Theta_{\tau} - \vartheta\|_2 \le \|\xi - \vartheta\|_2e^{-c\tau} < r.
+	\end{equation}
+	El hecho de que $\epsilon \colon [0, T] \to [0, \infty)$ es una función continua,~\eqref{eq:5.219}, y~\eqref{eq:5.225} aseguran por lo tanto que $\tau = T$. Combinando esto con~\eqref{eq:5.224} se prueba que para todo $t \in [0, T]$ se cumple que
+	\begin{equation}
+		\label{eq:5.235}
+		\|\Theta_t - \vartheta\|_2 \le \|\xi - \vartheta\|_2e^{-ct}.
+	\end{equation}
+	Esto establece el ítem (ii). Queda por lo tanto probar el ítem (iii). Para esto, observe que~\eqref{eq:5.217} y el ítem (i) del Lema~\ref{lem:5.7.29} demuestran que para todo $\theta \in B$ se cumple que
+	\begin{equation}
+		\label{eq:5.236}
+		0 \le \frac{c}{2}\|\theta - \vartheta\|_2^2 \le \mathcal{L}(\theta) - \mathcal{L}(\vartheta).
+	\end{equation}
+	Combinando esto y el ítem (ii) se implica que para todo $t \in [0, T]$ se cumple que
+	\begin{equation}
+		\label{eq:5.237}
+		0 \le \frac{c}{2}\|\Theta_t - \vartheta\|_2^2 \le \mathcal{L}(\Theta_t) - \mathcal{L}(\vartheta).
+	\end{equation}
+	Esto establece el ítem (iii). La demostración de la Proposición~\ref{prop:5.9.1} queda así completa.
+\end{proof}
+
+\subsection{Existencia y unicidad de soluciones de EDO}
+\label{sec:5.9.2}
+% ==============================================================================
+
+\begin{thmbox}
+	\textbf{Lema 5.9.2 (Existencia local de solución maximal de EDO).}
+	\label{lem:5.9.2}
+	Sean $d \in \mathbb{N}$, $\xi \in \mathbb{R}^d$, $T \in (0, \infty)$, sea $\sim \cdot \sim \colon \mathbb{R}^d \to [0, \infty)$ una norma, y sea $G \colon \mathbb{R}^d \to \mathbb{R}^d$ localmente Lipschitz continua. Entonces existen un único número real $\tau \in (0, T]$ y una única función continua $\Theta \colon [0, \tau) \to \mathbb{R}^d$ tales que para todo $t \in [0, \tau)$ se cumple que
+	\begin{equation}
+		\label{eq:5.238}
+		\liminf_{s \nearrow \tau} \left( \sim \Theta_s \sim + \frac{1}{(T-s)} \right) = \infty \quad \text{y} \quad \Theta_t = \xi + \int_0^t G(\Theta_s) \, ds.
+	\end{equation}
+\end{thmbox}
+
+\begin{proof}[Demostración del Lema~\ref{lem:5.9.2}]
+	Note que, por ejemplo, Teschl~\cite{ref415, Teorema 2.2 y Corolario 2.16} implica~\eqref{eq:5.238} (cf., por ejemplo, \cite{ref5, Teorema 7.6} y \cite{ref233, Teorema 1.1}). La demostración del Lema~\ref{lem:5.9.2} queda así completa.
+\end{proof}
+
+\begin{thmbox}
+	\textbf{Lema 5.9.3 (Existencia local de solución maximal de EDO en un intervalo de tiempo infinito).}
+	\label{lem:5.9.3}
+	Sean $d \in \mathbb{N}$, $\xi \in \mathbb{R}^d$, sea $\sim \cdot \sim \colon \mathbb{R}^d \to [0, \infty)$ una norma, y sea $G \colon \mathbb{R}^d \to \mathbb{R}^d$ localmente Lipschitz continua. Entonces existen un único número real extendido $\tau \in (0, \infty]$ y una única función continua $\Theta \colon [0, \tau) \to \mathbb{R}^d$ tales que para todo $t \in [0, \tau)$ se cumple que
+	\begin{equation}
+		\label{eq:5.239}
+		\liminf_{s \nearrow \tau} \left( \sim \Theta_s \sim + s \right) = \infty \quad \text{y} \quad \Theta_t = \xi + \int_0^t G(\Theta_s) \, ds.
+	\end{equation}
+\end{thmbox}
+
+\begin{proof}[Demostración del Lema~\ref{lem:5.9.3}]
+	Primero, observe que el Lema~\ref{lem:5.9.2} implica que existen únicos números reales $\tau_n \in (0, n]$, $n \in \mathbb{N}$, y únicas funciones continuas $\Theta^{(n)} \colon [0, \tau_n) \to \mathbb{R}^d$, $n \in \mathbb{N}$, tales que para todo $n \in \mathbb{N}$, $t \in [0, \tau_n)$ se cumple que
+	\begin{equation}
+		\label{eq:5.240}
+		\liminf_{s \nearrow \tau_n} \left( \sim \Theta_s^{(n)} \sim + \frac{1}{(n-s)} \right) = \infty \quad \text{y} \quad \Theta_t^{(n)} = \xi + \int_0^t G(\Theta_s^{(n)}) \, ds.
+	\end{equation}
+	Esto muestra que para todo $n \in \mathbb{N}$, $t \in [0, \min\{\tau_{n+1}, n\})$ se cumple que
+	\begin{equation}
+		\label{eq:5.241}
+		\liminf_{s \nearrow \tau_{n+1}} \left( \sim \Theta_s^{(n+1)} \sim + \frac{1}{(n+1-s)} \right) = \infty \quad \text{y} \quad \Theta_t^{(n+1)} = \xi + \int_0^t G(\Theta_s^{(n+1)}) \, ds.
+	\end{equation}
+	Por lo tanto, obtenemos que para todo $n \in \mathbb{N}$, $t \in [0, \min\{\tau_{n+1}, n\})$ se cumple que
+	\begin{equation}
+		\label{eq:5.242}
+		\liminf_{s \nearrow \min\{\tau_{n+1}, n\}} \left( \sim \Theta_s^{(n+1)} \sim + \frac{1}{(n-s)} \right) = \infty
+	\end{equation}
+	y
+	\begin{equation}
+		\label{eq:5.243}
+		\Theta_t^{(n+1)} = \xi + \int_0^t G(\Theta_s^{(n+1)}) \, ds.
+	\end{equation}
+	Combinando esto con~\eqref{eq:5.240} se demuestra que para todo $n \in \mathbb{N}$ se cumple que
+	\begin{equation}
+		\label{eq:5.244}
+		\tau_n = \min\{\tau_{n+1}, n\} \quad \text{y} \quad \Theta^{(n)} = \Theta^{(n+1)}|_{[0, \min\{\tau_{n+1}, n\})}.
+	\end{equation}
+	Por lo tanto, obtenemos que para todo $n \in \mathbb{N}$ se cumple que
+	\begin{equation}
+		\label{eq:5.245}
+		\tau_n \le \tau_{n+1} \quad \text{y} \quad \Theta^{(n)} = \Theta^{(n+1)}|_{[0, \tau_n)}.
+	\end{equation}
+	A continuación, sea $t \in (0, \infty]$ el número real extendido dado por
+	\begin{equation}
+		\label{eq:5.246}
+		t = \lim_{n \to \infty} \tau_n
+	\end{equation}
+	y sea $\Theta \colon [0, t) \to \mathbb{R}^d$ que satisface para todo $n \in \mathbb{N}$, $t \in [0, \tau_n)$ que
+	\begin{equation}
+		\label{eq:5.247}
+		\Theta_t = \Theta_t^{(n)}.
+	\end{equation}
+	Observe que para todo $t \in [0, t)$ existe $n \in \mathbb{N}$ tal que $t \in [0, \tau_n)$. Esto,~\eqref{eq:5.240}, y~\eqref{eq:5.245} aseguran que para todo $t \in [0, t)$ se cumple que $\Theta \in C([0, t), \mathbb{R}^d)$ y
+	\begin{equation}
+		\label{eq:5.248}
+		\Theta_t = \xi + \int_0^t G(\Theta_s) \, ds.
+	\end{equation}
+	Además, note que~\eqref{eq:5.244} asegura que para todo $n \in \mathbb{N}$, $k \in \mathbb{N} \cap [n, \infty)$ se cumple que
+	\begin{equation}
+		\label{eq:5.249}
+		\min\{\tau_{k+1}, n\} = \min\{\tau_{k+1}, k, n\} = \min\{\min\{\tau_{k+1}, k\}, n\} = \min\{\tau_k, n\}.
+	\end{equation}
+	Esto muestra que para todo $n \in \mathbb{N}$, $k \in \mathbb{N} \cap (n, \infty)$ se cumple que $\min\{\tau_k, n\} = \min\{\tau_{k-1}, n\}$. Por lo tanto, obtenemos que para todo $n \in \mathbb{N}$, $k \in \mathbb{N} \cap (n, \infty)$ se cumple que
+	\begin{equation}
+		\label{eq:5.250}
+		\min\{\tau_k, n\} = \min\{\tau_{k-1}, n\} = \dots = \min\{\tau_{n+1}, n\} = \min\{\tau_n, n\} = \tau_n.
+	\end{equation}
+	Combinando esto con el hecho de que $(\tau_n)_{n \in \mathbb{N}} \subseteq [0, \infty)$ es una sucesión no decreciente se implica que para todo $n \in \mathbb{N}$ se cumple que
+	\begin{equation}
+		\label{eq:5.251}
+		\min\{t, n\} = \min\left( \lim_{k \to \infty} \tau_k, n \right) = \lim_{k \to \infty} (\min\{\tau_k, n\}) = \lim_{k \to \infty} \tau_n = \tau_n.
+	\end{equation}
+	Por lo tanto, obtenemos que para todo $n \in \mathbb{N}$ con $t < n$ se cumple que
+	\begin{equation}
+		\label{eq:5.252}
+		\tau_n = \min\{t, n\} = t.
+	\end{equation}
+	Esto,~\eqref{eq:5.240} y~\eqref{eq:5.247} demuestran que para todo $n \in \mathbb{N}$ con $t < n$ se cumple que
+	\begin{equation}
+		\label{eq:5.253}
+		\begin{split}
+			\liminf_{s \nearrow t} \sim \Theta_s \sim &= \liminf_{s \nearrow \tau_n} \sim \Theta_s \sim = \liminf_{s \nearrow \tau_n} \sim \Theta_s^{(n)} \sim \\
+			&= -\frac{1}{(n-t)} + \liminf_{s \nearrow \tau_n} \left( \sim \Theta_s^{(n)} \sim + \frac{1}{(n-t)} \right) \\
+			&= -\frac{1}{(n-t)} + \liminf_{s \nearrow \tau_n} \left( \sim \Theta_s^{(n)} \sim + \frac{1}{(n-s)} \right) = \infty.
+		\end{split}
+	\end{equation}
+	Por lo tanto, obtenemos que
+	\begin{equation}
+		\label{eq:5.254}
+		\liminf_{s \nearrow t} \left( \sim \Theta_s \sim + s \right) = \infty.
+	\end{equation}
+	A continuación, note que para todo $\hat{t} \in (0, \infty]$, $\hat{\Theta} \in C([0, \hat{t}), \mathbb{R}^d)$, $n \in \mathbb{N}$, $t \in [0, \min\{\hat{t}, n\})$ con $\liminf_{s \nearrow \hat{t}}[\sim \hat{\Theta}_s \sim + s] = \infty$ y $\forall s \in [0, \hat{t}) \colon \hat{\Theta}_s = \xi + \int_0^s G(\hat{\Theta}_u) \, du$ se cumple que
+	\begin{equation}
+		\label{eq:5.255}
+		\liminf_{s \nearrow \min\{\hat{t}, n\}} \left( \sim \hat{\Theta}_s \sim + \frac{1}{(n-s)} \right) = \infty \quad \text{y} \quad \hat{\Theta}_t = \xi + \int_0^t G(\hat{\Theta}_s) \, ds.
+	\end{equation}
+	Esto y~\eqref{eq:5.240} prueban que para todo $\hat{t} \in (0, \infty]$, $\hat{\Theta} \in C([0, \hat{t}), \mathbb{R}^d)$, $n \in \mathbb{N}$ con $\liminf_{t \nearrow \hat{t}}[\sim \hat{\Theta}_t \sim + t] = \infty$ y $\forall t \in [0, \hat{t}) \colon \hat{\Theta}_t = \xi + \int_0^t G(\hat{\Theta}_s) \, ds$ se cumple que
+	\begin{equation}
+		\label{eq:5.256}
+		\min\{\hat{t}, n\} = \tau_n \quad \text{y} \quad \hat{\Theta}|_{[0, \tau_n)} = \Theta^{(n)}.
+	\end{equation}
+	Combinando~\eqref{eq:5.248} y~\eqref{eq:5.254} se asegura por lo tanto que para todo $\hat{t} \in (0, \infty]$, $\hat{\Theta} \in C([0, \hat{t}), \mathbb{R}^d)$, $n \in \mathbb{N}$ con $\liminf_{t \nearrow \hat{t}}[\sim \hat{\Theta}_t \sim + t] = \infty$ y $\forall t \in [0, \hat{t}) \colon \hat{\Theta}_t = \xi + \int_0^t G(\hat{\Theta}_s) \, ds$ se cumple que
+	\begin{equation}
+		\label{eq:5.257}
+		\min\{\hat{t}, n\} = \tau_n = \min\{t, n\} \quad \text{y} \quad \hat{\Theta}|_{[0, \tau_n)} = \Theta^{(n)} = \Theta|_{[0, \tau_n)}.
+	\end{equation}
+	Esto y~\eqref{eq:5.246} muestran que para todo $\hat{t} \in (0, \infty]$, $\hat{\Theta} \in C([0, \hat{t}), \mathbb{R}^d)$ con $\liminf_{t \nearrow \hat{t}}[\sim \hat{\Theta}_t \sim + t] = \infty$ y $\forall t \in [0, \hat{t}) \colon \hat{\Theta}_t = \xi + \int_0^t G(\hat{\Theta}_s) \, ds$ se cumple que
+	\begin{equation}
+		\label{eq:5.258}
+		\hat{t} = t \quad \text{y} \quad \hat{\Theta} = \Theta.
+	\end{equation}
+	Combinando esto,~\eqref{eq:5.248} y~\eqref{eq:5.254} se completa la demostración del Lema~\ref{lem:5.9.3}.
+\end{proof}
+
+\subsection{Aproximación de puntos de mínimo local mediante GF revisitada}
+\label{sec:5.9.3}
+% ==============================================================================
+
+\begin{thmbox}
+	\textbf{Teorema 5.9.4 (Aproximación de puntos de mínimo local mediante GF revisitada).}
+	\label{teo:5.9.4}
+	Sean $d \in \mathbb{N}$, $c \in (0, \infty)$, $r \in (0, \infty]$, $\vartheta \in \mathbb{R}^d$, $B = \{w \in \mathbb{R}^d \colon \|w - \vartheta\|_2 \le r\}$, $\xi \in B$, $\mathcal{L} \in C^2(\mathbb{R}^d, \mathbb{R})$ que satisface para todo $\theta \in B$ que
+	\begin{equation}
+		\label{eq:5.259}
+		\langle \theta - \vartheta, (\nabla \mathcal{L})(\theta) \rangle \ge c\|\theta - \vartheta\|_2^2
+	\end{equation}
+	(cf. Definiciones~\ref{def:1.4.7} y~\ref{def:3.3.4}). Entonces
+	\begin{enumerate}
+		\item[(i)] existe una única función continua $\Theta \colon [0, \infty) \to \mathbb{R}^d$ tal que para todo $t \in [0, \infty)$ se cumple que
+		\begin{equation}
+			\label{eq:5.260}
+			\Theta_t = \xi - \int_0^t (\nabla \mathcal{L})(\Theta_s) \, ds,
+		\end{equation}
+		\item[(ii)] se cumple que $\{\theta \in B \colon \mathcal{L}(\theta) = \inf_{w \in B} \mathcal{L}(w)\} = \{\vartheta\}$,
+		\item[(iii)] se cumple para todo $t \in [0, \infty)$ que $\|\Theta_t - \vartheta\|_2 \le e^{-ct}\|\xi - \vartheta\|_2$, y
+		\item[(iv)] se cumple para todo $t \in [0, \infty)$ que
+		\begin{equation}
+			\label{eq:5.261}
+			0 \le \frac{c}{2}\|\Theta_t - \vartheta\|_2^2 \le \mathcal{L}(\Theta_t) - \mathcal{L}(\vartheta).
+		\end{equation}
+	\end{enumerate}
+\end{thmbox}
+
+\begin{proof}[Demostración del Teorema~\ref{teo:5.9.4}]
+	Primero, observe que la suposición de que $\mathcal{L} \in C^2(\mathbb{R}^d, \mathbb{R})$ asegura que
+	\begin{equation}
+		\label{eq:5.262}
+		\mathbb{R}^d \ni \theta \mapsto -(\nabla \mathcal{L})(\theta) \in \mathbb{R}^d
+	\end{equation}
+	es continuamente diferenciable. El teorema fundamental del cálculo implica por lo tanto que
+	\begin{equation}
+		\label{eq:5.263}
+		\mathbb{R}^d \ni \theta \mapsto -(\nabla \mathcal{L})(\theta) \in \mathbb{R}^d
+	\end{equation}
+	es localmente Lipschitz continua. Combinando esto con el Lema~\ref{lem:5.9.3} (aplicado con $G \curvearrowleft (\mathbb{R}^d \ni \theta \mapsto -(\nabla \mathcal{L})(\theta) \in \mathbb{R}^d)$ en la notación del Lema~\ref{lem:5.9.3}) se prueba que existen un único número real extendido $\tau \in (0, \infty]$ y una única función continua $\Theta \colon [0, \tau) \to \mathbb{R}^d$ tales que para todo $t \in [0, \tau)$ se cumple que
+	\begin{equation}
+		\label{eq:5.264}
+		\liminf_{s \nearrow \tau} \left( \|\Theta_s\|_2 + s \right) = \infty \quad \text{y} \quad \Theta_t = \xi - \int_0^t (\nabla \mathcal{L})(\Theta_s) \, ds.
+	\end{equation}
+	A continuación, observe que la Proposición~\ref{prop:5.9.1} prueba que para todo $t \in [0, \tau)$ se cumple que
+	\begin{equation}
+		\label{eq:5.265}
+		\|\Theta_t - \vartheta\|_2 \le e^{-ct}\|\xi - \vartheta\|_2.
+	\end{equation}
+	Esto implica que
+	\begin{equation}
+		\label{eq:5.266}
+		\liminf_{s \nearrow \tau} \|\Theta_s\|_2 \le \left( \liminf_{s \nearrow \tau} \|\Theta_s - \vartheta\|_2 \right) + \|\vartheta\|_2 \le \left( \liminf_{s \nearrow \tau} e^{-cs}\|\xi - \vartheta\|_2 \right) + \|\vartheta\|_2 \le \|\xi - \vartheta\|_2 + \|\vartheta\|_2 < \infty.
+	\end{equation}
+	Esto y~\eqref{eq:5.264} demuestran que
+	\begin{equation}
+		\label{eq:5.267}
+		\tau = \infty.
+	\end{equation}
+	Esto y~\eqref{eq:5.264} prueban el ítem (i). Además, note que la Proposición~\ref{prop:5.9.1} y el ítem (i) establecen los ítems (ii), (iii) y (iv). La demostración del Teorema~\ref{teo:5.9.4} queda así completa.
+\end{proof}
+
+\subsection{Error de aproximación con respecto a la función objetivo}
+\label{sec:5.9.4}
+% ==============================================================================
+
+\begin{thmbox}
+	\textbf{Corolario 5.9.5 (Error de aproximación con respecto a la función objetivo).}
+	\label{cor:5.9.5}
+	Sean $d \in \mathbb{N}$, $c, L \in (0, \infty)$, $r \in (0, \infty]$, $\vartheta \in \mathbb{R}^d$, $B = \{w \in \mathbb{R}^d \colon \|w - \vartheta\|_2 \le r\}$, $\xi \in B$, $\mathcal{L} \in C^2(\mathbb{R}^d, \mathbb{R})$ que satisface para todo $\theta \in B$ que
+	\begin{equation}
+		\label{eq:5.268}
+		\langle \theta - \vartheta, (\nabla \mathcal{L})(\theta) \rangle \ge c\|\theta - \vartheta\|_2^2 \quad \text{y} \quad \|(\nabla \mathcal{L})(\theta)\|_2 \le L\|\theta - \vartheta\|_2
+	\end{equation}
+	(cf. Definiciones~\ref{def:1.4.7} y~\ref{def:3.3.4}). Entonces
+	\begin{enumerate}
+		\item[(i)] existe una única función continua $\Theta \colon [0, \infty) \to \mathbb{R}^d$ tal que para todo $t \in [0, \infty)$ se cumple que
+		\begin{equation}
+			\label{eq:5.269}
+			\Theta_t = \xi - \int_0^t (\nabla \mathcal{L})(\Theta_s) \, ds,
+		\end{equation}
+		\item[(ii)] se cumple que $\{\theta \in B \colon \mathcal{L}(\theta) = \inf_{w \in B} \mathcal{L}(w)\} = \{\vartheta\}$,
+		\item[(iii)] se cumple para todo $t \in [0, \infty)$ que $\|\Theta_t - \vartheta\|_2 \le e^{-ct}\|\xi - \vartheta\|_2$, y
+		\item[(iv)] se cumple para todo $t \in [0, \infty)$ que
+		\begin{equation}
+			\label{eq:5.270}
+			0 \le \frac{c}{2}\|\Theta_t - \vartheta\|_2^2 \le \mathcal{L}(\Theta_t) - \mathcal{L}(\vartheta) \le \frac{L}{2}\|\Theta_t - \vartheta\|_2^2 \le \frac{L}{2}e^{-2ct}\|\xi - \vartheta\|_2^2.
+		\end{equation}
+	\end{enumerate}
+\end{thmbox}
+
+\begin{proof}[Demostración del Corolario~\ref{cor:5.9.5}]
+	El Teorema~\ref{teo:5.9.4} y el Lema~\ref{lem:5.8.6} establecen los ítems (i), (ii), (iii) y (iv). La demostración del Corolario~\ref{cor:5.9.5} queda así completa.
+\end{proof}

@@ -1,0 +1,444 @@
+% ==============================================================================
+% CAPÍTULO 8: RETROPROPAGACIÓN
+% ==============================================================================
+\chapter{Retropropagación}
+\label{cap:8}
+
+En los Capítulos~\ref{cap:6} y~\ref{cap:7} revisamos métodos de optimización de tipo GD deterministas y estocásticos comunes utilizados para el entrenamiento de RNA. La implementación específica de dichos métodos requiere cálculos explícitos eficientes de gradientes. El método más popular y, de alguna manera, más natural para calcular explícitamente dichos gradientes en el caso del entrenamiento de RNA es el método de retropropagación. En este capítulo derivamos y presentamos este método en detalle.
+
+Se puede encontrar material adicional sobre el método de retropropagación, por ejemplo, en los libros y artículos de revisión [183], [4, Sección 11.7], [62, Sección 6.2.3], [65, Sección 3.2.3], [100, Sección 5.6] y [394, Sección 20.6].
+
+% ==============================================================================
+\section{Retropropagación para funciones paramétricas}
+\label{sec:8.1}
+% ==============================================================================
+
+\begin{thmbox}
+	\textbf{Proposición 8.1.1 (Retropropagación para funciones paramétricas).}
+	\label{prop:8.1.1}
+	Sean $L \in \mathbb{N}$, $l_0, l_1, \ldots, l_L$, $\mathfrak{d}_1, \mathfrak{d}_2, \ldots, \mathfrak{d}_L \in \mathbb{N}$, para cada $k \in \{1, 2, \ldots, L\}$ sea $F_k = (F_k(\theta_k, x_{k-1}))_{(\theta_k, x_{k-1}) \in \mathbb{R}^{\mathfrak{d}_k} \times \mathbb{R}^{l_{k-1}}} : \mathbb{R}^{\mathfrak{d}_k} \times \mathbb{R}^{l_{k-1}} \to \mathbb{R}^{l_k}$ diferenciable, para cada $k \in \{1, 2, \ldots, L\}$ sea $f_k = (f_k(\theta_k, \theta_{k+1}, \ldots, \theta_L, x_{k-1}))_{(\theta_k, \theta_{k+1}, \ldots, \theta_L, x_{k-1}) \in \mathbb{R}^{\mathfrak{d}_k} \times \mathbb{R}^{\mathfrak{d}_{k+1}} \times \ldots \times \mathbb{R}^{\mathfrak{d}_L} \times \mathbb{R}^{l_{k-1}}} : \mathbb{R}^{\mathfrak{d}_k} \times \mathbb{R}^{\mathfrak{d}_{k+1}} \times \ldots \times \mathbb{R}^{\mathfrak{d}_L} \times \mathbb{R}^{l_{k-1}} \to \mathbb{R}^{l_k}$ que satisface para todo $\theta = (\theta_k, \theta_{k+1}, \ldots, \theta_L) \in \mathbb{R}^{\mathfrak{d}_k} \times \mathbb{R}^{\mathfrak{d}_{k+1}} \times \ldots \times \mathbb{R}^{\mathfrak{d}_L}$, $x_{k-1} \in \mathbb{R}^{l_{k-1}}$ que
+	\begin{equation}
+		\label{eq:8.1}
+		f_k(\theta, x_{k-1}) = \left( F_L(\theta_L, \cdot) \circ F_{L-1}(\theta_{L-1}, \cdot) \circ \ldots \circ F_k(\theta_k, \cdot) \right)(x_{k-1}),
+	\end{equation}
+	sea $\theta = (\theta_1, \theta_2, \ldots, \theta_L) \in \mathbb{R}^{\mathfrak{d}_1} \times \mathbb{R}^{\mathfrak{d}_2} \times \ldots \times \mathbb{R}^{\mathfrak{d}_L}$, $\mathfrak{x}_0 \in \mathbb{R}^{l_0}$, $\mathfrak{x}_1 \in \mathbb{R}^{l_1}$, $\ldots$, $\mathfrak{x}_L \in \mathbb{R}^{l_L}$ que satisface para todo $k \in \{1, 2, \ldots, L\}$ que
+	\begin{equation}
+		\label{eq:8.2}
+		\mathfrak{x}_k = F_k(\theta_k, \mathfrak{x}_{k-1}),
+	\end{equation}
+	y sea $D_k \in \mathbb{R}^{l_L \times l_{k-1}}$, $k \in \{1, 2, \ldots, L+1\}$, que satisface para todo $k \in \{1, 2, \ldots, L\}$ que $D_{L+1} = \mathrm{I}_{l_L}$ y
+	\begin{equation}
+		\label{eq:8.3}
+		D_k = D_{k+1} \left[ \left( \frac{\partial F_k}{\partial x_{k-1}} \right)(\vartheta_k, \mathfrak{x}_{k-1}) \right]
+	\end{equation}
+	(cf. Definición~\ref{def:1.5.5}). Entonces
+	\begin{enumerate}
+		\item[(i)] se cumple para todo $k \in \{1, 2, \ldots, L\}$ que $f_k : \mathbb{R}^{\mathfrak{d}_k} \times \mathbb{R}^{\mathfrak{d}_{k+1}} \times \ldots \times \mathbb{R}^{\mathfrak{d}_L} \times \mathbb{R}^{l_{k-1}} \to \mathbb{R}^{l_L}$ es diferenciable,
+		\item[(ii)] se cumple para todo $k \in \{1, 2, \ldots, L\}$ que
+		\begin{equation}
+			\label{eq:8.4}
+			D_k = \left( \frac{\partial f_k}{\partial x_{k-1}} \right)\left( (\vartheta_k, \vartheta_{k+1}, \ldots, \vartheta_L), \mathfrak{x}_{k-1} \right),
+		\end{equation}
+		y
+		\item[(iii)] se cumple para todo $k \in \{1, 2, \ldots, L\}$ que
+		\begin{equation}
+			\label{eq:8.5}
+			\left( \frac{\partial f_1}{\partial \theta_k} \right)(\vartheta, \mathfrak{x}_0) = D_{k+1} \left[ \left( \frac{\partial F_k}{\partial \theta_k} \right)(\vartheta_k, \mathfrak{x}_{k-1}) \right].
+		\end{equation}
+	\end{enumerate}
+\end{thmbox}
+
+\begin{proof}[Demostración de la Proposición~\ref{prop:8.1.1}]
+	Note que~\eqref{eq:8.1}, el hecho de que para todo $k \in \mathbb{N} \cap (0, L)$, $(\theta_k, \theta_{k+1}, \ldots, \theta_L) \in \mathbb{R}^{\mathfrak{d}_k} \times \mathbb{R}^{\mathfrak{d}_{k+1}} \times \ldots \times \mathbb{R}^{\mathfrak{d}_L}$, $x_{k-1} \in \mathbb{R}^{l_{k-1}}$ se cumple que
+	\begin{equation}
+		\label{eq:8.6}
+		f_k((\theta_k, \theta_{k+1}, \ldots, \theta_L), x_{k-1}) = (f_{k+1}((\theta_{k+1}, \theta_{k+2}, \ldots, \theta_L), \cdot) \circ F_k(\theta_k, \cdot))(x_{k-1}),
+	\end{equation}
+	la suposición de que para todo $k \in \{1, 2, \ldots, L\}$ se cumple que $F_k : \mathbb{R}^{\mathfrak{d}_k} \times \mathbb{R}^{l_{k-1}} \to \mathbb{R}^{l_k}$ es diferenciable, el Lema~\ref{lem:5.3.2} y la inducción implican que para todo $k \in \{1, 2, \ldots, L\}$ se cumple que
+	\begin{equation}
+		\label{eq:8.7}
+		f_k : \mathbb{R}^{\mathfrak{d}_k} \times \mathbb{R}^{\mathfrak{d}_{k+1}} \times \ldots \times \mathbb{R}^{\mathfrak{d}_L} \times \mathbb{R}^{l_{k-1}} \to \mathbb{R}^{l_L}
+	\end{equation}
+	es diferenciable. Esto prueba el ítem (i). A continuación probamos~\eqref{eq:8.4} por inducción sobre $k \in \{L, L-1, \ldots, 1\}$. Note que~\eqref{eq:8.3}, la suposición de que $D_{L+1} = \mathrm{I}_{l_L}$ y el hecho de que $f_L = F_L$ muestran que
+	\begin{equation}
+		\label{eq:8.8}
+		D_L = D_{L+1} \left[ \left( \frac{\partial F_L}{\partial x_{L-1}} \right)(\vartheta_L, \mathfrak{x}_{L-1}) \right] = \left( \frac{\partial f_L}{\partial x_{L-1}} \right)(\vartheta_L, \mathfrak{x}_{L-1}).
+	\end{equation}
+	Esto establece~\eqref{eq:8.4} en el caso base $k = L$. Para el paso de inducción, note que~\eqref{eq:8.3}, la regla de la cadena y el hecho de que para todo $k \in \mathbb{N} \cap (0, L)$, $x_{k-1} \in \mathbb{R}^{l_{k-1}}$ se cumple que
+	\begin{equation}
+		\label{eq:8.9}
+		f_k((\vartheta_k, \vartheta_{k+1}, \ldots, \vartheta_L), x_{k-1}) = f_{k+1}((\vartheta_{k+1}, \vartheta_{k+2}, \ldots, \vartheta_L), F_k(\vartheta_k, x_{k-1}))
+	\end{equation}
+	demuestran que para todo $k \in \mathbb{N} \cap (0, L)$ con $D_{k+1} = \left( \frac{\partial f_{k+1}}{\partial x_k} \right)\left( (\vartheta_{k+1}, \vartheta_{k+2}, \ldots, \vartheta_L), \mathfrak{x}_k \right)$ se cumple que
+	\begin{align}
+		& \left( \frac{\partial f_k}{\partial x_{k-1}} \right)\left( (\vartheta_k, \vartheta_{k+1}, \ldots, \vartheta_L), \mathfrak{x}_{k-1} \right) \notag \\
+		& = \left( \mathbb{R}^{l_{k-1}} \ni x_{k-1} \mapsto f_k((\vartheta_k, \vartheta_{k+1}, \ldots, \vartheta_L), x_{k-1}) \in \mathbb{R}^{l_k} \right)'(\mathfrak{x}_{k-1}) \notag \\
+		& = \left( \mathbb{R}^{l_{k-1}} \ni x_{k-1} \mapsto f_{k+1}((\vartheta_{k+1}, \vartheta_{k+2}, \ldots, \vartheta_L), F_k(\vartheta_k, x_{k-1})) \in \mathbb{R}^{l_k} \right)'(\mathfrak{x}_{k-1}) \notag \\
+		& = \left[ \left( \mathbb{R}^{l_k} \ni x_k \mapsto f_{k+1}((\vartheta_{k+1}, \vartheta_{k+2}, \ldots, \vartheta_L), x_k) \in \mathbb{R}^{l_k} \right)'(F_k(\vartheta_k, \mathfrak{x}_{k-1})) \right] \notag \\
+		& \quad \left[ \left( \mathbb{R}^{l_{k-1}} \ni x_{k-1} \mapsto F_k(\vartheta_k, x_{k-1}) \in \mathbb{R}^{l_k} \right)'(\mathfrak{x}_{k-1}) \right] \notag \\
+		& = \left[ \left( \frac{\partial f_{k+1}}{\partial x_k} \right)((\vartheta_{k+1}, \vartheta_{k+2}, \ldots, \vartheta_L), \mathfrak{x}_k) \right] \left[ \left( \frac{\partial F_k}{\partial x_{k-1}} \right)(\vartheta_k, \mathfrak{x}_{k-1}) \right] \notag \\
+		& = D_{k+1} \left[ \left( \frac{\partial F_k}{\partial x_{k-1}} \right)(\vartheta_k, \mathfrak{x}_{k-1}) \right] = D_k. \label{eq:8.10}
+	\end{align}
+	La inducción prueba así~\eqref{eq:8.4}. Esto establece el ítem (ii). Además, observe que~\eqref{eq:8.1} y~\eqref{eq:8.2} establecen que para todo $k \in \mathbb{N} \cap (0, L)$, $\theta_k \in \mathbb{R}^{\mathfrak{d}_k}$ se cumple que
+	\begin{align}
+		& f_1((\theta_1, \ldots, \theta_{k-1}, \theta_k, \theta_{k+1}, \ldots, \theta_L), \mathfrak{x}_0) \notag \\
+		& = (F_L(\theta_L, \cdot) \circ \ldots \circ F_{k+1}(\theta_{k+1}, \cdot) \circ F_k(\theta_k, \cdot) \circ F_{k-1}(\theta_{k-1}, \cdot) \circ \ldots \circ F_1(\theta_1, \cdot))(\mathfrak{x}_0) \notag \\
+		& = (f_{k+1}((\theta_{k+1}, \theta_{k+2}, \ldots, \theta_L), F_k(\theta_k, \cdot)))((F_{k-1}(\theta_{k-1}, \cdot) \circ \ldots \circ F_1(\theta_1, \cdot))(\mathfrak{x}_0)) \notag \\
+		& = f_{k+1}((\theta_{k+1}, \theta_{k+2}, \ldots, \theta_L), F_k(\theta_k, \mathfrak{x}_{k-1})). \label{eq:8.11}
+	\end{align}
+	Combinando esto con la regla de la cadena,~\eqref{eq:8.2} y~\eqref{eq:8.4} se demuestra que para todo $k \in \mathbb{N} \cap (0, L)$ se cumple que
+	\begin{align}
+		& \left( \frac{\partial f_1}{\partial \theta_k} \right)(\theta, \mathfrak{x}_0) \notag \\
+		& = \left( \mathbb{R}^{\mathfrak{d}_k} \ni \theta_k \mapsto f_{k+1}((\vartheta_{k+1}, \vartheta_{k+2}, \ldots, \vartheta_L), F_k(\theta_k, \mathfrak{x}_{k-1})) \in \mathbb{R}^{l_k} \right)'(\vartheta_k) \notag \\
+		& = \left[ \left( \mathbb{R}^{l_k} \ni x_k \mapsto f_{k+1}((\vartheta_{k+1}, \vartheta_{k+2}, \ldots, \vartheta_L), x_k) \in \mathbb{R}^{l_k} \right)'(F_k(\vartheta_k, \mathfrak{x}_{k-1})) \right] \notag \\
+		& \quad \left[ \left( \mathbb{R}^{\mathfrak{d}_k} \ni \theta_k \mapsto F_k(\theta_k, \mathfrak{x}_{k-1}) \in \mathbb{R}^{l_k} \right)'(\vartheta_k) \right] \notag \\
+		& = \left[ \left( \frac{\partial f_{k+1}}{\partial x_k} \right)((\vartheta_{k+1}, \vartheta_{k+2}, \ldots, \vartheta_L), \mathfrak{x}_k) \right] \left[ \left( \frac{\partial F_k}{\partial \theta_k} \right)(\vartheta_k, \mathfrak{x}_{k-1}) \right] \notag \\
+		& = D_{k+1} \left[ \left( \frac{\partial F_k}{\partial \theta_k} \right)(\vartheta_k, \mathfrak{x}_{k-1}) \right]. \label{eq:8.12}
+	\end{align}
+	Además, observe que~\eqref{eq:8.1} y el hecho de que $D_{L+1} = \mathrm{I}_{l_L}$ aseguran que
+	\begin{align}
+		\left( \frac{\partial f_1}{\partial \theta_L} \right)(\vartheta, \mathfrak{x}_0) & = \left( \mathbb{R}^{\mathfrak{d}_L} \ni \theta_L \mapsto F_L(\theta_L, \mathfrak{x}_{L-1}) \in \mathbb{R}^{l_L} \right)'(\vartheta_L) \notag \\
+		& = \left[ \left( \frac{\partial F_L}{\partial \theta_L} \right)(\vartheta_L, \mathfrak{x}_{L-1}) \right] \notag \\
+		& = D_{L+1} \left[ \left( \frac{\partial F_L}{\partial \theta_L} \right)(\vartheta_L, \mathfrak{x}_{L-1}) \right]. \label{eq:8.13}
+	\end{align}
+	Combinando esto y~\eqref{eq:8.12} se establece el ítem (iii). La demostración de la Proposición~\ref{prop:8.1.1} queda así completa. \qed
+\end{proof}
+
+\begin{thmbox}
+	\textbf{Corolario 8.1.2 (Retropropagación para funciones paramétricas con pérdida).}
+	\label{cor:8.1.2}
+	Sean $L \in \mathbb{N}$, $l_0, l_1, \ldots, l_L, \mathfrak{d}_1, \mathfrak{d}_2, \ldots, \mathfrak{d}_L \in \mathbb{N}$, $\theta = (\theta_1, \theta_2, \ldots, \theta_L) \in \mathbb{R}^{\mathfrak{d}_1} \times \mathbb{R}^{\mathfrak{d}_2} \times \ldots \times \mathbb{R}^{\mathfrak{d}_L}$, $\mathfrak{x}_0 \in \mathbb{R}^{l_0}$, $\mathfrak{x}_1 \in \mathbb{R}^{l_1}$, $\ldots$, $\mathfrak{x}_L \in \mathbb{R}^{l_L}$, $\mathfrak{y} \in \mathbb{R}^{l_L}$, sea $\mathfrak{C} = (\mathfrak{C}(x, y))_{(x, y) \in \mathbb{R}^{l_L} \times \mathbb{R}^{l_L}} : \mathbb{R}^{l_L} \times \mathbb{R}^{l_L} \to \mathbb{R}$ diferenciable, para cada $k \in \{1, 2, \ldots, L\}$ sea $F_k = (F_k(\theta_k, x_{k-1}))_{(\theta_k, x_{k-1}) \in \mathbb{R}^{\mathfrak{d}_k} \times \mathbb{R}^{l_{k-1}}} : \mathbb{R}^{\mathfrak{d}_k} \times \mathbb{R}^{l_{k-1}} \to \mathbb{R}^{l_k}$ diferenciable, sea $\mathcal{L} = (\mathcal{L}(\theta_1, \theta_2, \ldots, \theta_L))_{(\theta_1, \theta_2, \ldots, \theta_L) \in \mathbb{R}^{\mathfrak{d}_1} \times \mathbb{R}^{\mathfrak{d}_2} \times \ldots \times \mathbb{R}^{\mathfrak{d}_L}} : \mathbb{R}^{\mathfrak{d}_1} \times \mathbb{R}^{\mathfrak{d}_2} \times \ldots \times \mathbb{R}^{\mathfrak{d}_L} \to \mathbb{R}$ que satisface para todo $\theta = (\theta_1, \theta_2, \ldots, \theta_L) \in \mathbb{R}^{\mathfrak{d}_1} \times \mathbb{R}^{\mathfrak{d}_2} \times \ldots \times \mathbb{R}^{\mathfrak{d}_L}$ que
+	\begin{equation}
+		\label{eq:8.14}
+		\mathcal{L}(\theta) = \left( \mathfrak{C}(\cdot, \mathfrak{y}) \circ F_L(\theta_L, \cdot) \circ F_{L-1}(\theta_{L-1}, \cdot) \circ \ldots \circ F_1(\theta_1, \cdot) \right)(\mathfrak{x}_0),
+	\end{equation}
+	supóngase para todo $k \in \{1, 2, \ldots, L\}$ que
+	\begin{equation}
+		\label{eq:8.15}
+		\mathfrak{x}_k = F_k(\theta_k, \mathfrak{x}_{k-1}),
+	\end{equation}
+	y sea $D_k \in \mathbb{R}^{l_{k-1}}$, $k \in \{1, 2, \ldots, L+1\}$, que satisface para todo $k \in \{1, 2, \ldots, L\}$ que
+	\begin{equation}
+		\label{eq:8.16}
+		D_{L+1} = (\nabla_x \mathfrak{C})(\mathfrak{x}_L, \mathfrak{y}) \qquad \text{y} \qquad D_k = \left[ \left( \frac{\partial F_k}{\partial x_{k-1}} \right)(\theta_k, \mathfrak{x}_{k-1}) \right]^* D_{k+1}.
+	\end{equation}
+	Entonces
+	\begin{enumerate}
+		\item[(i)] se cumple que $\mathcal{L} : \mathbb{R}^{\mathfrak{d}_1} \times \mathbb{R}^{\mathfrak{d}_2} \times \ldots \times \mathbb{R}^{\mathfrak{d}_L} \to \mathbb{R}$ es diferenciable y
+		\item[(ii)] se cumple para todo $k \in \{1, 2, \ldots, L\}$ que
+		\begin{equation}
+			\label{eq:8.17}
+			(\nabla_{\theta_k} \mathcal{L})(\theta) = \left[ \left( \frac{\partial F_k}{\partial \theta_k} \right)(\theta_k, \mathfrak{x}_{k-1}) \right]^* D_{k+1}.
+		\end{equation}
+	\end{enumerate}
+\end{thmbox}
+
+\begin{proof}[Demostración del Corolario~\ref{cor:8.1.2}]
+	A lo largo de esta demostración, sea $\mathbf{D}_k \in \mathbb{R}^{l_L \times l_{k-1}}$, $k \in \{1, 2, \ldots, L+1\}$, que satisface para todo $k \in \{1, 2, \ldots, L\}$ que $\mathbf{D}_{L+1} = \mathbf{I}_{l_L}$ y
+	\begin{equation}
+		\label{eq:8.18}
+		\mathbf{D}_k = \mathbf{D}_{k+1} \left[ \left( \frac{\partial F_k}{\partial x_{k-1}} \right)(\theta_k, \mathbf{r}_{k-1}) \right]
+	\end{equation}
+	y sea $f = (f(\theta_1, \theta_2, \ldots, \theta_L))_{(\theta_1, \theta_2, \ldots, \theta_L) \in \mathbb{R}^{\mathfrak{d}_1} \times \mathbb{R}^{\mathfrak{d}_2} \times \ldots \times \mathbb{R}^{\mathfrak{d}_L}} : \mathbb{R}^{\mathfrak{d}_1} \times \mathbb{R}^{\mathfrak{d}_2} \times \ldots \times \mathbb{R}^{\mathfrak{d}_L} \to \mathbb{R}^{l_L}$ que satisface para todo $\theta = (\theta_1, \theta_2, \ldots, \theta_L) \in \mathbb{R}^{\mathfrak{d}_1} \times \mathbb{R}^{\mathfrak{d}_2} \times \ldots \times \mathbb{R}^{\mathfrak{d}_L}$ que
+	\begin{equation}
+		\label{eq:8.19}
+		f(\theta) = (F_L(\theta_L, \cdot) \circ F_{L-1}(\theta_{L-1}, \cdot) \circ \ldots \circ F_1(\theta_1, \cdot))(\mathbf{r}_0)
+	\end{equation}
+	(cf. Definición~\ref{def:1.5.5}). Note que el ítem (i) en la Proposición~\ref{prop:8.1.1} asegura que $f : \mathbb{R}^{\mathfrak{d}_1} \times \mathbb{R}^{\mathfrak{d}_2} \times \ldots \times \mathbb{R}^{\mathfrak{d}_L} \to \mathbb{R}^{l_L}$ es diferenciable. Esto, la suposición de que $\mathfrak{C} : \mathbb{R}^{l_L} \times \mathbb{R}^{l_L} \to \mathbb{R}$ es diferenciable y el hecho de que $\mathcal{L} = \mathfrak{C}(\cdot, \mathfrak{y}) \circ f$ muestran que $\mathcal{L} : \mathbb{R}^{\mathfrak{d}_1} \times \mathbb{R}^{\mathfrak{d}_2} \times \ldots \times \mathbb{R}^{\mathfrak{d}_L} \to \mathbb{R}$ es diferenciable. Esto establece el ítem (i). A continuación afirmamos que para todo $k \in \{1, 2, \ldots, L+1\}$ se cumple que
+	\begin{equation}
+		\label{eq:8.20}
+		[D_k]^* = \left[ \left( \frac{\partial \mathfrak{C}}{\partial x} \right)(\mathfrak{r}_L, \mathfrak{y}) \right] \mathbf{D}_k.
+	\end{equation}
+	Probamos ahora~\eqref{eq:8.20} por inducción sobre $k \in \{L+1, L, \ldots, 1\}$. Para el caso base $k = L+1$, note que~\eqref{eq:8.16} y~\eqref{eq:8.18} establecen que
+	\begin{align}
+		[D_{L+1}]^* & = [(\nabla_x \mathfrak{C})(\mathfrak{r}_L, \mathfrak{y})]^* = \left( \frac{\partial \mathfrak{C}}{\partial x} \right)(\mathfrak{r}_L, \mathfrak{y}) \notag \\
+		& = \left[ \left( \frac{\partial \mathfrak{C}}{\partial x} \right)(\mathfrak{r}_L, \mathfrak{y}) \right] \mathbf{I}_{l_L} = \left[ \left( \frac{\partial \mathfrak{C}}{\partial x} \right)(\mathfrak{r}_L, \mathfrak{y}) \right] \mathbf{D}_{L+1}. \label{eq:8.21}
+	\end{align}
+	Esto establece~\eqref{eq:8.20} en el caso base $k = L+1$. Para el paso de inducción, observe que~\eqref{eq:8.16} y~\eqref{eq:8.18} demuestran que para todo $k \in \{L, L-1, \ldots, 1\}$ con $[D_{k+1}]^* = \left[ \left( \frac{\partial \mathfrak{C}}{\partial x} \right)(\mathfrak{r}_L, \mathfrak{y}) \right] \mathbf{D}_{k+1}$ se cumple que
+	\begin{align}
+		[D_k]^* & = [D_{k+1}]^* \left[ \left( \frac{\partial F_k}{\partial x_{k-1}} \right)(\theta_k, \mathbf{r}_{k-1}) \right] \notag \\
+		& = \left[ \left( \frac{\partial \mathfrak{C}}{\partial x} \right)(\mathfrak{r}_L, \mathfrak{y}) \right] \mathbf{D}_{k+1} \left[ \left( \frac{\partial F_k}{\partial x_{k-1}} \right)(\theta_k, \mathbf{r}_{k-1}) \right] = \left[ \left( \frac{\partial \mathfrak{C}}{\partial x} \right)(\mathfrak{r}_L, \mathfrak{y}) \right] \mathbf{D}_k. \label{eq:8.22}
+	\end{align}
+	La inducción establece así~\eqref{eq:8.20}. Además, note que el ítem (iii) en la Proposición~\ref{prop:8.1.1} muestra que para todo $k \in \{1, 2, \ldots, L\}$ se cumple que
+	\begin{equation}
+		\label{eq:8.23}
+		\left( \frac{\partial f}{\partial \theta_k} \right)(\theta) = \mathbf{D}_{k+1} \left[ \left( \frac{\partial F_k}{\partial \theta_k} \right)(\theta_k, \mathbf{r}_{k-1}) \right].
+	\end{equation}
+	Combinando esto con la regla de la cadena,~\eqref{eq:8.15},~\eqref{eq:8.19} y~\eqref{eq:8.20} se demuestra que para todo $k \in \{1, 2, \ldots, L\}$ se cumple que
+	\begin{align}
+		(\nabla_{\theta_k} \mathcal{L})(\theta) & = \left( \frac{\partial \mathcal{L}}{\partial \theta_k} \right)(\theta) = \left( \frac{\partial \mathfrak{C}}{\partial x} \right)(\mathfrak{r}_L, \mathfrak{y}) \left( \frac{\partial f}{\partial \theta_k} \right)(\theta) \notag \\
+		& = \left( \frac{\partial \mathfrak{C}}{\partial x} \right)(\mathfrak{r}_L, \mathfrak{y}) \mathbf{D}_{k+1} \left[ \left( \frac{\partial F_k}{\partial \theta_k} \right)(\theta_k, \mathfrak{r}_{k-1}) \right] \notag \\
+		& = [D_{k+1}]^* \left[ \left( \frac{\partial F_k}{\partial \theta_k} \right)(\theta_k, \mathfrak{r}_{k-1}) \right] \notag \\
+		& = \left[ \left( \frac{\partial F_k}{\partial \theta_k} \right)(\theta_k, \mathfrak{r}_{k-1}) \right]^* D_{k+1}. \label{eq:8.24}
+	\end{align}
+	Esto establece el ítem (ii). La demostración del Corolario~\ref{cor:8.1.2} queda así completa. \qed
+\end{proof}
+
+% ==============================================================================
+\section{Retropropagación para RNA}
+\label{sec:8.2}
+% ==============================================================================
+
+\begin{defbox}
+	\textbf{Definición 8.2.1 (Matrices diagonales).}
+	\label{def:8.2.1}
+	Denotamos por $\operatorname{diag} \colon \left( \bigcup_{d \in \mathbb{N}} \mathbb{R}^d \right) \to \left( \bigcup_{d \in \mathbb{N}} \mathbb{R}^{d \times d} \right)$ a la función que satisface para todo $d \in \mathbb{N}$, $x = (x_1, \ldots, x_d) \in \mathbb{R}^d$ que
+	\begin{equation}
+		\label{eq:8.26}
+		\operatorname{diag}(x) =
+		\begin{pmatrix}
+			x_1 & 0 & \cdots & 0 \\
+			0 & x_2 & \cdots & 0 \\
+			\vdots & \vdots & \ddots & \vdots \\
+			0 & 0 & \cdots & x_d
+		\end{pmatrix}
+		\in \mathbb{R}^{d \times d}.
+	\end{equation}
+\end{defbox}
+
+\begin{thmbox}
+	\textbf{Corolario 8.2.2 (Retropropagación para RNA).}
+	\label{cor:8.2.2}
+	Sean $L \in \mathbb{N}$, $l_0, l_1, \ldots, l_L \in \mathbb{N}$, $\Phi = ((\mathbf{W}_1, \mathbf{B}_1), \ldots, (\mathbf{W}_L, \mathbf{B}_L)) \in \times_{k=1}^L (\mathbb{R}^{l_k \times l_{k-1}} \times \mathbb{R}^{l_k})$, sea $a : \mathbb{R} \to \mathbb{R}$ diferenciable, sea $\mathfrak{C} : \mathbb{R}^{l_L} \times \mathbb{R}^{l_L} \to \mathbb{R}$ diferenciable, y sea $\mathcal{L} : \times_{k=1}^L (\mathbb{R}^{l_k \times l_{k-1}} \times \mathbb{R}^{l_k}) \to \mathbb{R}$ que satisface para todo $\Psi = ((\mathbf{W}_1, \mathbf{B}_1), \ldots, (\mathbf{W}_L, \mathbf{B}_L)) \in \times_{k=1}^L (\mathbb{R}^{l_k \times l_{k-1}} \times \mathbb{R}^{l_k})$ que
+	\begin{equation}
+		\label{eq:8.27}
+		\mathcal{L}(\Psi) = \left( \mathfrak{C}(\cdot, \mathfrak{y}) \circ \mathfrak{M}_{a, l_L} \circ \ldots \circ \mathfrak{M}_{a, l_1} \right)(\mathfrak{x}_0)
+	\end{equation}
+	(cf. Definiciones~\ref{def:1.1.3},~\ref{def:1.2.1} y~\ref{def:8.2.1}). Sea $\mathfrak{f}_0 \in \mathbb{R}^{l_0}$, $\mathfrak{f}_1 \in \mathbb{R}^{l_1}$, $\ldots$, $\mathfrak{f}_L \in \mathbb{R}^{l_L}$ que satisface para todo $k \in \{1, 2, \ldots, L\}$ que
+	\begin{equation}
+		\label{eq:8.28}
+		\mathfrak{f}_k = \mathfrak{M}_{a, l_k}(\mathbf{W}_k \mathfrak{f}_{k-1} + \mathbf{B}_k),
+	\end{equation}
+	y sea $D_k \in \mathbb{R}^{l_{k-1}}$, $k \in \{1, 2, \ldots, L+1\}$, que satisface para todo $k \in \{1, 2, \ldots, L-1\}$ que
+	\begin{equation}
+		\label{eq:8.29}
+		D_{L+1} = (\nabla_x \mathfrak{C})(\mathfrak{f}_L, \mathfrak{y}), \qquad D_L = [\mathbf{W}_L]^* D_{L+1}, \qquad \text{y}
+	\end{equation}
+	\begin{equation}
+		\label{eq:8.30}
+		D_k = [\mathbf{W}_k]^* [\mathrm{diag}(\mathfrak{M}_{a', l_k}(\mathbf{W}_k \mathfrak{f}_{k-1} + \mathbf{B}_k))] D_{k+1}
+	\end{equation}
+	(cf. Definiciones~\ref{def:1.2.1},~\ref{def:1.3.4} y~\ref{def:8.2.1}). Entonces
+	\begin{enumerate}
+		\item[(i)] se cumple que $\mathcal{L} : \times_{k=1}^L (\mathbb{R}^{l_k \times l_{k-1}} \times \mathbb{R}^{l_k}) \to \mathbb{R}$ es diferenciable,
+		\item[(ii)] se cumple que $(\nabla_{B_L} \mathcal{L})(\Phi) = D_{L+1}$,
+		\item[(iii)] se cumple para todo $k \in \{1, 2, \ldots, L-1\}$ que
+		\begin{equation}
+			\label{eq:8.31}
+			(\nabla_{B_k} \mathcal{L})(\Phi) = [\mathrm{diag}(\mathfrak{M}_{a', l_k}(\mathbf{W}_k \mathfrak{f}_{k-1} + \mathbf{B}_k))] D_{k+1},
+		\end{equation}
+		\item[(iv)] se cumple que $(\nabla_{W_L} \mathcal{L})(\Phi) = D_{L+1}[\mathfrak{f}_{L-1}]^*$, y
+		\item[(v)] se cumple para todo $k \in \{1, 2, \ldots, L-1\}$ que
+		\begin{equation}
+			\label{eq:8.32}
+			(\nabla_{W_k} \mathcal{L})(\Phi) = [\mathrm{diag}(\mathfrak{M}_{a', l_k}(\mathbf{W}_k \mathfrak{f}_{k-1} + \mathbf{B}_k))] D_{k+1}[\mathfrak{f}_{k-1}]^*.
+		\end{equation}
+	\end{enumerate}
+\end{thmbox}
+
+\begin{proof}[Demostración del Corolario~\ref{cor:8.2.2}]
+	A lo largo de esta demostración, para cada $k \in \{1, 2, \ldots, L\}$ sea
+	\begin{align}
+		F_k & = (F_k^{(m)})_{m \in \{1, 2, \ldots, l_k\}} \notag \\
+		& = (F_k(((W_{k, i, j})_{(i, j) \in \{1, 2, \ldots, l_k\} \times \{1, 2, \ldots, l_{k-1}\}}, B_k), x_{k-1}))_{((W_{k, i, j})_{(i, j) \in \{1, 2, \ldots, l_k\} \times \{1, 2, \ldots, l_{k-1}\}}, B_k), x_{k-1}) \in (\mathbb{R}^{l_k \times l_{k-1}} \times \mathbb{R}^{l_k}) \times \mathbb{R}^{l_{k-1}}} \notag \\
+		& : (\mathbb{R}^{l_k \times l_{k-1}} \times \mathbb{R}^{l_k}) \times \mathbb{R}^{l_{k-1}} \to \mathbb{R}^{l_k} \label{eq:8.33}
+	\end{align}
+	que satisface para todo $(W_k, B_k) \in \mathbb{R}^{l_k \times l_{k-1}} \times \mathbb{R}^{l_k}$, $x_{k-1} \in \mathbb{R}^{l_{k-1}}$ que
+	\begin{equation}
+		\label{eq:8.34}
+		F_k((W_k, B_k), x_{k-1}) = \mathfrak{M}_{a \mathbb{I}_{[0, L)}(k) + \mathrm{id}_{\mathbb{R}} \mathbb{I}_{\{L\}}(k), l_k}(W_k x_{k-1} + B_k)
+	\end{equation}
+	y para cada $d \in \mathbb{N}$ sea $\mathbf{e}_1^{(d)}, \mathbf{e}_2^{(d)}, \ldots, \mathbf{e}_d^{(d)} \in \mathbb{R}^d$ que satisface $\mathbf{e}_1^{(d)} = (1, 0, \ldots, 0)$, $\mathbf{e}_2^{(d)} = (0, 1, 0, \ldots, 0)$, $\ldots$, $\mathbf{e}_d^{(d)} = (0, \ldots, 0, 1)$. Observe que la suposición de que $a$ es diferenciable y~\eqref{eq:8.27} implican que $\mathcal{L} : \times_{k=1}^L (\mathbb{R}^{l_k \times l_{k-1}} \times \mathbb{R}^{l_k}) \to \mathbb{R}$ es diferenciable. Esto establece el ítem (i). A continuación, note que~\eqref{eq:8.28} y~\eqref{eq:8.34} aseguran que para todo $\Psi = ((W_1, B_1), \ldots, (W_L, B_L)) \in \times_{k=1}^L (\mathbb{R}^{l_k \times l_{k-1}} \times \mathbb{R}^{l_k})$ se cumple que
+	\begin{equation}
+		\label{eq:8.35}
+		\mathcal{L}(\Psi) = \left( \mathfrak{C}(\cdot, \mathfrak{y}) \circ F_L((W_L, B_L), \cdot) \circ F_{L-1}((W_{L-1}, B_{L-1}), \cdot) \circ \ldots \circ F_1((W_1, B_1), \cdot) \right)(\mathfrak{f}_0).
+	\end{equation}
+	Además, observe que~\eqref{eq:8.27} y~\eqref{eq:8.34} implican que para todo $k \in \{1, 2, \ldots, L\}$ se cumple que
+	\begin{equation}
+		\label{eq:8.36}
+		\mathfrak{r}_k = F_k((\mathbf{W}_k, \mathbf{B}_k), \mathfrak{r}_{k-1}).
+	\end{equation}
+	Además, observe que~\eqref{eq:8.34} establece que
+	\begin{equation}
+		\label{eq:8.37}
+		\left( \frac{\partial F_L}{\partial x_{L-1}} \right)((\mathbf{W}_L, \mathbf{B}_L), \mathfrak{r}_{L-1}) = \mathbf{W}_L.
+	\end{equation}
+	Por otra parte, note que~\eqref{eq:8.34} prueba que para todo $k \in \{1, 2, \ldots, L-1\}$ se cumple que
+	\begin{equation}
+		\label{eq:8.38}
+		\left( \frac{\partial F_k}{\partial x_{k-1}} \right)((\mathbf{W}_k, \mathbf{B}_k), \mathfrak{r}_{k-1}) = [\mathrm{diag}(\mathfrak{M}_{a', l_k}(\mathbf{W}_k \mathfrak{r}_{k-1} + \mathbf{B}_k))] \mathbf{W}_k.
+	\end{equation}
+	Combinando esto y~\eqref{eq:8.37} con~\eqref{eq:8.29} y~\eqref{eq:8.30} se demuestra que para todo $k \in \{1, 2, \ldots, L\}$ se cumple que
+	\begin{equation}
+		\label{eq:8.39}
+		D_{L+1} = (\nabla_x \mathfrak{C})(\mathfrak{r}_L, \mathfrak{y}) \qquad \text{y} \qquad D_k = \left[ \left( \frac{\partial F_k}{\partial x_{k-1}} \right)(\vartheta_k, \mathfrak{r}_{k-1}) \right]^* D_{k+1}.
+	\end{equation}
+	A continuación, note que esto,~\eqref{eq:8.35},~\eqref{eq:8.36} y el Corolario~\ref{cor:8.1.2} establecen que para todo $k \in \{1, 2, \ldots, L\}$ se cumple que
+	\begin{equation}
+		\label{eq:8.40}
+		(\nabla_{B_k} \mathcal{L})(\Phi) = \left[ \left( \frac{\partial F_k}{\partial B_k} \right)((\mathbf{W}_k, \mathbf{B}_k), \mathfrak{r}_{k-1}) \right]^* D_{k+1} \qquad \text{y}
+	\end{equation}
+	\begin{equation}
+		\label{eq:8.41}
+		(\nabla_{W_k} \mathcal{L})(\Phi) = \left[ \left( \frac{\partial F_k}{\partial W_k} \right)((\mathbf{W}_k, \mathbf{B}_k), \mathfrak{r}_{k-1}) \right]^* D_{k+1}.
+	\end{equation}
+	Además, observe que~\eqref{eq:8.34} implica que
+	\begin{equation}
+		\label{eq:8.42}
+		\left( \frac{\partial F_L}{\partial B_L} \right)((\mathbf{W}_L, \mathbf{B}_L), \mathfrak{r}_{L-1}) = \mathrm{I}_{l_L}
+	\end{equation}
+	(cf. Definición~\ref{def:1.5.5}). Combinando esto con~\eqref{eq:8.40} se demuestra que
+	\begin{equation}
+		\label{eq:8.43}
+		(\nabla_{B_L} \mathcal{L})(\Phi) = [\mathrm{I}_{l_L}]^* D_{L+1} = D_{L+1}.
+	\end{equation}
+	Esto establece el ítem (ii). Además, note que~\eqref{eq:8.34} muestra que para todo $k \in \{1, 2, \ldots, L-1\}$ se cumple que
+	\begin{equation}
+		\label{eq:8.44}
+		\left( \frac{\partial F_k}{\partial B_k} \right)((\mathbf{W}_k, \mathbf{B}_k), \mathfrak{r}_{k-1}) = \mathrm{diag}(\mathfrak{M}_{a', l_k}(\mathbf{W}_k \mathfrak{r}_{k-1} + \mathbf{B}_k)).
+	\end{equation}
+	Combinando esto con~\eqref{eq:8.40} se implica que para todo $k \in \{1, 2, \ldots, L-1\}$ se cumple que
+	\begin{align}
+		(\nabla_{B_k} \mathcal{L})(\Phi) & = [\mathrm{diag}(\mathfrak{M}_{a', l_k}(\mathbf{W}_k \mathbf{r}_{k-1} + \mathbf{B}_k))]^* D_{k+1} \notag \\
+		& = [\mathrm{diag}(\mathfrak{M}_{a', l_k}(\mathbf{W}_k \mathbf{r}_{k-1} + \mathbf{B}_k))] D_{k+1}. \label{eq:8.45}
+	\end{align}
+	Esto establece el ítem (iii). Además, observe que~\eqref{eq:8.34} asegura que para todo $m, i \in \{1, 2, \ldots, l_L\}$, $j \in \{1, 2, \ldots, l_{L-1}\}$ se cumple que
+	\begin{equation}
+		\label{eq:8.46}
+		\left( \frac{\partial F_L^{(m)}}{\partial W_{L, i, j}} \right)((\mathbf{W}_L, \mathbf{B}_L), \mathbf{r}_{L-1}) = \mathbb{1}_{\{m\}}(i) \langle \mathbf{r}_{L-1}, \mathbf{e}_i^{(l_{L-1})} \rangle
+	\end{equation}
+	(cf. Definición~\ref{def:1.4.7}). Combinando esto con~\eqref{eq:8.41} se demuestra que
+	\begin{align}
+		& (\nabla_{W_L} \mathcal{L})(\Phi) \notag \\
+		& = \left( \sum_{m=1}^{l_L} \left[ \left( \frac{\partial F_L^{(m)}}{\partial W_{L, i, j}} \right)((\mathbf{W}_L, \mathbf{B}_L), \mathbf{r}_{L-1}) \right] \langle D_{L+1}, \mathbf{e}_m^{(l_L)} \rangle \right)_{(i, j) \in \{1, 2, \ldots, l_L\} \times \{1, 2, \ldots, l_{L-1}\}} \notag \\
+		& = \left( \sum_{m=1}^{l_L} \mathbb{1}_{\{m\}}(i) \langle \mathbf{e}_j^{(l_{L-1})}, \mathbf{r}_{L-1} \rangle \langle \mathbf{e}_m^{(l_L)}, D_{L+1} \rangle \right)_{(i, j) \in \{1, 2, \ldots, l_L\} \times \{1, 2, \ldots, l_{L-1}\}} \notag \\
+		& = \left( \langle \mathbf{e}_j^{(l_{L-1})}, \mathbf{r}_{L-1} \rangle \langle \mathbf{e}_i^{(l_L)}, D_{L+1} \rangle \right)_{(i, j) \in \{1, 2, \ldots, l_L\} \times \{1, 2, \ldots, l_{L-1}\}} \notag \\
+		& = D_{L+1} [\mathbf{r}_{L-1}]^*. \label{eq:8.47}
+	\end{align}
+	Esto establece el ítem (iv). Además, note que~\eqref{eq:8.34} prueba que para todo $k \in \{1, 2, \ldots, L-1\}$, $m, i \in \{1, 2, \ldots, l_k\}$, $j \in \{1, 2, \ldots, l_{k-1}\}$ se cumple que
+	\begin{equation}
+		\label{eq:8.48}
+		\left( \frac{\partial F_k^{(m)}}{\partial W_{k, i, j}} \right)((\mathbf{W}_k, \mathbf{B}_k), \mathbf{r}_{k-1}) = \mathbb{1}_{\{m\}}(i) a'(\langle \mathbf{e}_i^{(l_k)}, \mathbf{W}_k \mathbf{r}_{k-1} + \mathbf{B}_k \rangle) \langle \mathbf{e}_j^{(l_{k-1})}, \mathbf{r}_{k-1} \rangle.
+	\end{equation}
+	Combinando esto con~\eqref{eq:8.41} se demuestra que para todo $k \in \{1, 2, \ldots, L-1\}$ se cumple que
+	\begin{align}
+		& (\nabla_{W_k} \mathcal{L})(\Phi) \notag \\
+		& = \left( \sum_{m=1}^{l_k} \left[ \left( \frac{\partial F_k^{(m)}}{\partial W_{k, i, j}} \right)((\mathbf{W}_k, \mathbf{B}_k), \mathbf{r}_{k-1}) \right] \langle \mathbf{e}_m^{(l_k)}, D_{k+1} \rangle \right)_{(i, j) \in \{1, 2, \ldots, l_k\} \times \{1, 2, \ldots, l_{k-1}\}} \notag \\
+		& = \left( \sum_{m=1}^{l_k} \mathbb{1}_{\{m\}}(i) a'(\langle \mathbf{e}_i^{(l_k)}, \mathbf{W}_k \mathbf{r}_{k-1} + \mathbf{B}_k \rangle) \langle \mathbf{e}_j^{(l_{k-1})}, \mathbf{r}_{k-1} \rangle \langle \mathbf{e}_m^{(l_k)}, D_{k+1} \rangle \right)_{(i, j) \in \{1, 2, \ldots, l_k\} \times \{1, 2, \ldots, l_{k-1}\}} \notag \\
+		& = \left( a'(\langle \mathbf{e}_i^{(l_k)}, \mathbf{W}_k \mathbf{r}_{k-1} + \mathbf{B}_k \rangle) \langle \mathbf{e}_j^{(l_{k-1})}, \mathbf{r}_{k-1} \rangle \langle \mathbf{e}_i^{(l_k)}, D_{k+1} \rangle \right)_{(i, j) \in \{1, 2, \ldots, l_k\} \times \{1, 2, \ldots, l_{k-1}\}} \notag \\
+		& = [\mathrm{diag}(\mathfrak{M}_{a', l_k}(\mathbf{W}_k \mathbf{r}_{k-1} + \mathbf{B}_k))] D_{k+1} [\mathbf{r}_{k-1}]^*. \label{eq:8.49}
+	\end{align}
+	Esto establece el ítem (v). La demostración del Corolario~\ref{cor:8.2.2} queda así completa. \qed
+\end{proof}
+
+\begin{thmbox}
+	\textbf{Corolario 8.2.3 (Retropropagación para RNA con minilotes).}
+	\label{cor:8.2.3}
+	Sean $L, M \in \mathbb{N}$, $l_0, l_1, \ldots, l_L \in \mathbb{N}$, $\Phi = ((\mathbf{W}_1, \mathbf{B}_1), \ldots, (\mathbf{W}_L, \mathbf{B}_L)) \in \times_{k=1}^L (\mathbb{R}^{l_k \times l_{k-1}} \times \mathbb{R}^{l_k})$, sea $a : \mathbb{R} \to \mathbb{R}$ y $\mathfrak{C} = (\mathfrak{C}(x, y))_{(x, y) \in \mathbb{R}^{l_L} \times \mathbb{R}^{l_L}} : \mathbb{R}^{l_L} \times \mathbb{R}^{l_L} \to \mathbb{R}$ diferenciables, para cada $m \in \{1, 2, \ldots, M\}$ sean $\mathbf{r}_0^{(m)} \in \mathbb{R}^{l_0}$, $\mathbf{r}_1^{(m)} \in \mathbb{R}^{l_1}$, $\ldots$, $\mathbf{r}_L^{(m)} \in \mathbb{R}^{l_L}$, $\mathfrak{y}^{(m)} \in \mathbb{R}^{l_L}$ que satisfacen para todo $k \in \{1, 2, \ldots, L\}$ que
+	\begin{equation}
+		\label{eq:8.50}
+		\mathbf{r}_k^{(m)} = \mathfrak{M}_{a \mathbb{I}_{[0, L)}(k) + \mathrm{id}_{\mathbb{R}} \mathbb{I}_{\{L\}}(k), l_k}(\mathbf{W}_k \mathbf{r}_{k-1}^{(m)} + \mathbf{B}_k),
+	\end{equation}
+	sea $\mathcal{L} = (\mathcal{L}((W_1, B_1), \ldots, (W_L, B_L)))_{((W_1, B_1), \ldots, (W_L, B_L)) \in \times_{k=1}^L (\mathbb{R}^{l_k \times l_{k-1}} \times \mathbb{R}^{l_k})} : \times_{k=1}^L (\mathbb{R}^{l_k \times l_{k-1}} \times \mathbb{R}^{l_k}) \to \mathbb{R}$ que satisface para todo $\Psi \in \times_{k=1}^L (\mathbb{R}^{l_k \times l_{k-1}} \times \mathbb{R}^{l_k})$ que
+	\begin{equation}
+		\label{eq:8.51}
+		\mathcal{L}(\Psi) = \frac{1}{M} \left[ \sum_{m=1}^M \mathfrak{C}((\mathcal{R}_a^{\mathbf{N}}(\Psi))(\mathbf{r}_0^{(m)}), \mathfrak{y}^{(m)}) \right],
+	\end{equation}
+	y para cada $m \in \{1, 2, \ldots, M\}$ sea $D_k^{(m)} \in \mathbb{R}^{l_{k-1}}$, $k \in \{1, 2, \ldots, L+1\}$, que satisface para todo $k \in \{1, 2, \ldots, L-1\}$ que
+	\begin{equation}
+		\label{eq:8.52}
+		D_{L+1}^{(m)} = (\nabla_x \mathfrak{C})(\mathbf{r}_L^{(m)}, \mathfrak{y}^{(m)}), \qquad D_L^{(m)} = [\mathbf{W}_L]^* D_{L+1}^{(m)}, \qquad \text{y}
+	\end{equation}
+	\begin{equation}
+		\label{eq:8.53}
+		D_k^{(m)} = [\mathbf{W}_k]^* [\mathrm{diag}(\mathfrak{M}_{a', l_k}(\mathbf{W}_k \mathbf{r}_{k-1}^{(m)} + \mathbf{B}_k))] D_{k+1}^{(m)}
+	\end{equation}
+	(cf. Definiciones~\ref{def:1.2.1},~\ref{def:1.3.4} y~\ref{def:8.2.1}). Entonces
+	\begin{enumerate}
+		\item[(i)] se cumple que $\mathcal{L} : \times_{k=1}^L (\mathbb{R}^{l_k \times l_{k-1}} \times \mathbb{R}^{l_k}) \to \mathbb{R}$ es diferenciable,
+		\item[(ii)] se cumple que $(\nabla_{B_L} \mathcal{L})(\Phi) = \frac{1}{M} [\sum_{m=1}^M D_{L+1}^{(m)}]$,
+		\item[(iii)] se cumple para todo $k \in \{1, 2, \ldots, L-1\}$ que
+		\begin{equation}
+			\label{eq:8.54}
+			(\nabla_{B_k} \mathcal{L})(\Phi) = \frac{1}{M} \left[ \sum_{m=1}^M [\mathrm{diag}(\mathfrak{M}_{a', l_k}(\mathbf{W}_k \mathbf{r}_{k-1}^{(m)} + \mathbf{B}_k))] D_{k+1}^{(m)} \right],
+		\end{equation}
+		\item[(iv)] se cumple que $(\nabla_{W_L} \mathcal{L})(\Phi) = \frac{1}{M} [\sum_{m=1}^M D_{L+1}^{(m)} [\mathbf{r}_{L-1}^{(m)}]^*]$, y
+		\item[(v)] se cumple para todo $k \in \{1, 2, \ldots, L-1\}$ que
+		\begin{equation}
+			\label{eq:8.55}
+			(\nabla_{W_k} \mathcal{L})(\Phi) = \frac{1}{M} \left[ \sum_{m=1}^M [\mathrm{diag}(\mathfrak{M}_{a', l_k}(\mathbf{W}_k \mathbf{r}_{k-1}^{(m)} + \mathbf{B}_k))] D_{k+1}^{(m)} [\mathbf{r}_{k-1}^{(m)}]^* \right].
+		\end{equation}
+	\end{enumerate}
+\end{thmbox}
+
+\begin{proof}[Demostración del Corolario~\ref{cor:8.2.3}]
+	A lo largo de esta demostración, sea $\mathbf{L}^{(m)} : \times_{k=1}^L (\mathbb{R}^{l_k \times l_{k-1}} \times \mathbb{R}^{l_k}) \to \mathbb{R}$, $m \in \{1, 2, \ldots, M\}$, que satisface para todo $m \in \{1, 2, \ldots, M\}$, $\Psi \in \times_{k=1}^L (\mathbb{R}^{l_k \times l_{k-1}} \times \mathbb{R}^{l_k})$ que
+	\begin{equation}
+		\label{eq:8.56}
+		\mathbf{L}^{(m)}(\Psi) = \mathfrak{C}((\mathcal{R}_a^{\mathbf{N}}(\Psi))(\mathfrak{r}_0^{(m)}), \mathfrak{y}^{(m)}).
+	\end{equation}
+	Note que~\eqref{eq:8.56} y~\eqref{eq:8.51} aseguran que para todo $\Psi \in \times_{k=1}^L (\mathbb{R}^{l_k \times l_{k-1}} \times \mathbb{R}^{l_k})$ se cumple que
+	\begin{equation}
+		\label{eq:8.57}
+		\mathcal{L}(\Psi) = \frac{1}{M} \left[ \sum_{m=1}^M \mathbf{L}^{(m)}(\Psi) \right].
+	\end{equation}
+	El Corolario~\ref{cor:8.2.2} establece por lo tanto los ítems (i), (ii), (iii), (iv) y (v). La demostración del Corolario~\ref{cor:8.2.3} queda así completa. \qed
+\end{proof}
+
+\begin{thmbox}
+	\textbf{Corolario 8.2.4 (Retropropagación para RNA con pérdida cuadrática y minilotes).}
+	\label{cor:8.2.4}
+	Sean $L, M \in \mathbb{N}$, $l_0, l_1, \ldots, l_L \in \mathbb{N}$, $\Phi = ((\mathbf{W}_1, \mathbf{B}_1), \ldots, (\mathbf{W}_L, \mathbf{B}_L)) \in \times_{k=1}^L (\mathbb{R}^{l_k \times l_{k-1}} \times \mathbb{R}^{l_k})$, sea $a : \mathbb{R} \to \mathbb{R}$ diferenciable, para cada $m \in \{1, 2, \ldots, M\}$ sean $\mathfrak{r}_0^{(m)} \in \mathbb{R}^{l_0}$, $\mathfrak{r}_1^{(m)} \in \mathbb{R}^{l_1}$, $\ldots$, $\mathfrak{r}_L^{(m)} \in \mathbb{R}^{l_L}$, $\mathfrak{y}^{(m)} \in \mathbb{R}^{l_L}$ que satisfacen para todo $k \in \{1, 2, \ldots, L\}$ que
+	\begin{equation}
+		\label{eq:8.58}
+		\mathfrak{r}_k^{(m)} = \mathfrak{M}_{a \mathbb{I}_{[0, L)}(k) + \mathrm{id}_{\mathbb{R}} \mathbb{I}_{\{L\}}(k), l_k}(\mathbf{W}_k \mathfrak{r}_{k-1}^{(m)} + \mathbf{B}_k),
+	\end{equation}
+	sea $\mathcal{L} = (\mathcal{L}((W_1, B_1), \ldots, (W_L, B_L)))_{((W_1, B_1), \ldots, (W_L, B_L)) \in \times_{k=1}^L (\mathbb{R}^{l_k \times l_{k-1}} \times \mathbb{R}^{l_k})} : \times_{k=1}^L (\mathbb{R}^{l_k \times l_{k-1}} \times \mathbb{R}^{l_k}) \to \mathbb{R}$ que satisface para todo $\Psi \in \times_{k=1}^L (\mathbb{R}^{l_k \times l_{k-1}} \times \mathbb{R}^{l_k})$ que
+	\begin{equation}
+		\label{eq:8.59}
+		\mathcal{L}(\Psi) = \frac{1}{M} \left[ \sum_{m=1}^M \| (\mathcal{R}_a^{\mathbf{N}}(\Psi))(\mathfrak{r}_0^{(m)}) - \mathfrak{y}^{(m)} \|_2^2 \right],
+	\end{equation}
+	y para cada $m \in \{1, 2, \ldots, M\}$ sea $D_k^{(m)} \in \mathbb{R}^{l_{k-1}}$, $k \in \{1, 2, \ldots, L+1\}$, que satisface para todo $k \in \{1, 2, \ldots, L-1\}$ que
+	\begin{equation}
+		\label{eq:8.60}
+		D_{L+1}^{(m)} = 2(\mathfrak{r}_L^{(m)} - \mathfrak{y}^{(m)}), \qquad D_L^{(m)} = [\mathbf{W}_L]^* D_{L+1}^{(m)}, \qquad \text{y}
+	\end{equation}
+	\begin{equation}
+		\label{eq:8.61}
+		D_k^{(m)} = [\mathbf{W}_k]^* [\mathrm{diag}(\mathfrak{M}_{a', l_k}(\mathbf{W}_k \mathfrak{r}_{k-1}^{(m)} + \mathbf{B}_k))] D_{k+1}^{(m)}
+	\end{equation}
+	(cf. Definiciones~\ref{def:1.2.1},~\ref{def:1.3.4},~\ref{def:3.3.4} y~\ref{def:8.2.1}). Entonces
+	\begin{enumerate}
+		\item[(i)] se cumple que $\mathcal{L} : \times_{k=1}^L (\mathbb{R}^{l_k \times l_{k-1}} \times \mathbb{R}^{l_k}) \to \mathbb{R}$ es diferenciable,
+		\item[(ii)] se cumple que $(\nabla_{B_L} \mathcal{L})(\Phi) = \frac{1}{M} [\sum_{m=1}^M D_{L+1}^{(m)}]$,
+		\item[(iii)] se cumple para todo $k \in \{1, 2, \ldots, L-1\}$ que
+		\begin{equation}
+			\label{eq:8.62}
+			(\nabla_{B_k} \mathcal{L})(\Phi) = \frac{1}{M} \left[ \sum_{m=1}^M [\mathrm{diag}(\mathfrak{M}_{a', l_k}(\mathbf{W}_k \mathfrak{r}_{k-1}^{(m)} + \mathbf{B}_k))] D_{k+1}^{(m)} \right],
+		\end{equation}
+		\item[(iv)] se cumple que $(\nabla_{W_L} \mathcal{L})(\Phi) = \frac{1}{M} [\sum_{m=1}^M D_{L+1}^{(m)} [\mathfrak{r}_{L-1}^{(m)}]^*]$, y
+		\item[(v)] se cumple para todo $k \in \{1, 2, \ldots, L-1\}$ que
+		\begin{equation}
+			\label{eq:8.63}
+			(\nabla_{W_k} \mathcal{L})(\Phi) = \frac{1}{M} \left[ \sum_{m=1}^M [\mathrm{diag}(\mathfrak{M}_{a', l_k}(\mathbf{W}_k \mathfrak{r}_{k-1}^{(m)} + \mathbf{B}_k))] D_{k+1}^{(m)} [\mathfrak{r}_{k-1}^{(m)}]^* \right].
+		\end{equation}
+	\end{enumerate}
+\end{thmbox}
+
+\begin{proof}[Demostración del Corolario~\ref{cor:8.2.4}]
+	A lo largo de esta demostración, sea $\mathfrak{C} = (\mathfrak{C}(x, y))_{(x, y) \in \mathbb{R}^{l_L} \times \mathbb{R}^{l_L}} : \mathbb{R}^{l_L} \times \mathbb{R}^{l_L} \to \mathbb{R}$ que satisface para todo $x, y \in \mathbb{R}^{l_L}$ que
+	\begin{equation}
+		\label{eq:8.64}
+		\mathfrak{C}(x, y) = \| x - y \|_2^2.
+	\end{equation}
+	Observe que~\eqref{eq:8.64} establece que para todo $m \in \{1, 2, \ldots, M\}$ se cumple que
+	\begin{equation}
+		\label{eq:8.65}
+		(\nabla_x \mathfrak{C})(\mathfrak{r}_L^{(m)}, \mathfrak{y}^{(m)}) = 2(\mathfrak{r}_L^{(m)} - \mathfrak{y}^{(m)}) = D_{L+1}^{(m)}.
+	\end{equation}
+	Combinando esto,~\eqref{eq:8.58},~\eqref{eq:8.59},~\eqref{eq:8.60} y~\eqref{eq:8.61} con el Corolario~\ref{cor:8.2.3} se establecen los ítems (i), (ii), (iii), (iv) y (v). La demostración del Corolario~\ref{cor:8.2.4} queda así completa. \qed
+\end{proof}
+
+% ==============================================================================
+% FIN DEL CAPÍTULO 8
+% ==============================================================================

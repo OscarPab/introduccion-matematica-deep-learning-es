@@ -1,0 +1,691 @@
+% ==============================================================================
+\section{Paralelizaciones de RNA}
+\label{sec:2.2}
+% ==============================================================================
+
+\subsection{Paralelizaciones de RNA con la misma longitud}
+\label{sec:2.2.1}
+
+\begin{defbox}
+	\textbf{Definición 2.2.1 (Paralelización de RNA).}
+	\label{def:2.2.1}
+	Sea $n \in \mathbb{N}$. Entonces denotamos por
+	\begin{equation}
+		\label{eq:2.41}
+		\mathbf{P}_n \colon \{\Phi = (\Phi_1, \dots, \Phi_n) \in \mathcal{N}^n \colon \mathcal{L}(\Phi_1) = \mathcal{L}(\Phi_2) = \dots = \mathcal{L}(\Phi_n)\} \to \mathcal{N}
+	\end{equation}
+	a la función que satisface para todo $\Phi = (\Phi_1, \dots, \Phi_n) \in \mathcal{N}^n$, $k \in \{1, 2, \dots, \mathcal{L}(\Phi_1)\}$ con $\mathcal{L}(\Phi_1) = \mathcal{L}(\Phi_2) = \dots = \mathcal{L}(\Phi_n)$ que
+	\begin{equation}
+		\label{eq:2.42}
+		\mathcal{L}(\mathbf{P}_n(\Phi)) = \mathcal{L}(\Phi_1), \quad \mathcal{W}_{k, \mathbf{P}_n(\Phi)} = \begin{pmatrix}
+			\mathcal{W}_{k, \Phi_1} & 0 & 0 & \dots & 0 \\
+			0 & \mathcal{W}_{k, \Phi_2} & 0 & \dots & 0 \\
+			0 & 0 & \mathcal{W}_{k, \Phi_3} & \dots & 0 \\
+			\vdots & \vdots & \vdots & \ddots & \vdots \\
+			0 & 0 & 0 & \dots & \mathcal{W}_{k, \Phi_n}
+		\end{pmatrix},
+	\end{equation}
+	y
+	\begin{equation}
+		\label{eq:2.43}
+		\mathcal{B}_{k, \mathbf{P}_n(\Phi)} = \begin{pmatrix}
+			\mathcal{B}_{k, \Phi_1} \\
+			\mathcal{B}_{k, \Phi_2} \\
+			\vdots \\
+			\mathcal{B}_{k, \Phi_n}
+		\end{pmatrix}
+	\end{equation}
+	(cf. Definición~\ref{def:1.3.1}).
+\end{defbox}
+
+\begin{thmbox}
+	\textbf{Lema 2.2.2 (Arquitecturas de paralelizaciones de RNA).}
+	\label{lem:2.2.2}
+	Sean $n, L \in \mathbb{N}$, $\Phi = (\Phi_1, \dots, \Phi_n) \in \mathcal{N}^n$ que satisfacen $L = \mathcal{L}(\Phi_1) = \mathcal{L}(\Phi_2) = \dots = \mathcal{L}(\Phi_n)$ (cf. Definición~\ref{def:1.3.1}). Entonces
+	\begin{enumerate}
+		\item[(i)] se cumple que
+		\begin{equation}
+			\label{eq:2.44}
+			\mathbf{P}_n(\Phi) \in \left( \sum_{k=1}^L \left( \mathbb{R}^{(\sum_{j=1}^n \mathbb{D}_k(\Phi_j)) \times (\sum_{j=1}^n \mathbb{D}_{k-1}(\Phi_j))} \times \mathbb{R}^{(\sum_{j=1}^n \mathbb{D}_k(\Phi_j))} \right) \right),
+		\end{equation}
+		\item[(ii)] se cumple para todo $k \in \mathbb{N}_0$ que
+		\begin{equation}
+			\label{eq:2.45}
+			\mathbb{D}_k(\mathbf{P}_n(\Phi)) = \mathbb{D}_k(\Phi_1) + \mathbb{D}_k(\Phi_2) + \dots + \mathbb{D}_k(\Phi_n),
+		\end{equation}
+		y
+		\item[(iii)] se cumple que
+		\begin{equation}
+			\label{eq:2.46}
+			\mathcal{D}(\mathbf{P}_n(\Phi)) = \mathcal{D}(\Phi_1) + \mathcal{D}(\Phi_2) + \dots + \mathcal{D}(\Phi_n)
+		\end{equation}
+	\end{enumerate}
+	(cf. Definición~\ref{def:2.2.1}).
+\end{thmbox}
+
+\begin{proof}[Demostración del Lema~\ref{lem:2.2.2}]
+	Note que el ítem (iii) en el Lema~\ref{lem:1.3.3} y~\eqref{eq:2.41} implican que para todo $k \in \{1, 2, \dots, L\}$ se cumple que
+	\begin{equation}
+		\label{eq:2.47}
+		\mathcal{W}_{k, \mathbf{P}_n(\Phi)} \in \mathbb{R}^{(\sum_{j=1}^n \mathbb{D}_k(\Phi_j)) \times (\sum_{j=1}^n \mathbb{D}_{k-1}(\Phi_j))} \quad \text{y} \quad \mathcal{B}_{k, \mathbf{P}_n(\Phi)} \in \mathbb{R}^{(\sum_{j=1}^n \mathbb{D}_{k-1}(\Phi_j))}
+	\end{equation}
+	(cf. Definición~\ref{def:2.2.1}). El ítem (iii) en el Lema~\ref{lem:1.3.3} por lo tanto establece los ítems (i) y (ii). Note que el ítem (ii) implica el ítem (iii). La demostración del Lema~\ref{lem:2.2.2} queda así completa.
+\end{proof}
+
+\begin{thmbox}
+	\textbf{Proposición 2.2.3 (Realizaciones de paralelizaciones de RNA).}
+	\label{prop:2.2.3}
+	Sean $a \in C(\mathbb{R}, \mathbb{R})$, $n \in \mathbb{N}$, $\Phi = (\Phi_1, \dots, \Phi_n) \in \mathcal{N}^n$ que satisfacen $\mathcal{L}(\Phi_1) = \mathcal{L}(\Phi_2) = \dots = \mathcal{L}(\Phi_n)$ (cf. Definición~\ref{def:1.3.1}). Entonces
+	\begin{enumerate}
+		\item[(i)] se cumple que
+		\begin{equation}
+			\label{eq:2.48}
+			\mathcal{R}_a^{\mathcal{N}}(\mathbf{P}_n(\Phi)) \in C\left( \mathbb{R}^{[\sum_{j=1}^n \mathcal{I}(\Phi_j)]}, \mathbb{R}^{[\sum_{j=1}^n \mathcal{O}(\Phi_j)]} \right)
+		\end{equation}
+		y
+		\item[(ii)] se cumple para todo $x_1 \in \mathbb{R}^{\mathcal{I}(\Phi_1)}, x_2 \in \mathbb{R}^{\mathcal{I}(\Phi_2)}, \dots, x_n \in \mathbb{R}^{\mathcal{I}(\Phi_n)}$ que
+		\begin{equation}
+			\label{eq:2.49}
+			\begin{aligned}
+				(\mathcal{R}_a^{\mathcal{N}}(\mathbf{P}_n(\Phi)))(x_1, x_2, \dots, x_n) &= ((\mathcal{R}_a^{\mathcal{N}}(\Phi_1))(x_1), (\mathcal{R}_a^{\mathcal{N}}(\Phi_2))(x_2), \dots, (\mathcal{R}_a^{\mathcal{N}}(\Phi_n))(x_n)) \\
+				&\in \mathbb{R}^{[\sum_{j=1}^n \mathcal{O}(\Phi_j)]}
+			\end{aligned}
+		\end{equation}
+	\end{enumerate}
+	(cf. Definiciones~\ref{def:1.3.4} y~\ref{def:2.2.1}).
+\end{thmbox}
+
+\begin{proof}[Demostración de la Proposición~\ref{prop:2.2.3}]
+	A lo largo de esta demostración, sea $L = \mathcal{L}(\Phi_1)$, para cada $j \in \{1, 2, \dots, n\}$ sea
+	\begin{equation}
+		\label{eq:2.50}
+		\begin{aligned}
+			X^j &= \{x = (x_0, x_1, \dots, x_L) \in \mathbb{R}^{\mathbb{D}_0(\Phi_j)} \times \mathbb{R}^{\mathbb{D}_1(\Phi_j)} \times \dots \times \mathbb{R}^{\mathbb{D}_L(\Phi_j)} : \\
+			&\qquad (\forall k \in \{1, 2, \dots, L\} : x_k = \mathfrak{M}_{a \mathbbm{1}_{(0, L)}(k) + \operatorname{id}_{\mathbb{R}} \mathbbm{1}_{\{L\}}(k), \mathbb{D}_k(\Phi_j)}(\mathcal{W}_{k, \Phi_j} x_{k-1} + \mathcal{B}_{k, \Phi_j})) \},
+		\end{aligned}
+	\end{equation}
+	y sea
+	\begin{equation}
+		\label{eq:2.51}
+		\begin{aligned}
+			\mathfrak{X} &= \{ \mathfrak{x} = (\mathfrak{x}_0, \mathfrak{x}_1, \dots, \mathfrak{x}_L) \in \mathbb{R}^{\mathbb{D}_0(\mathbf{P}_n(\Phi))} \times \mathbb{R}^{\mathbb{D}_1(\mathbf{P}_n(\Phi))} \times \dots \times \mathbb{R}^{\mathbb{D}_L(\mathbf{P}_n(\Phi))} : \\
+			&\qquad (\forall k \in \{1, 2, \dots, L\} : \mathfrak{x}_k = \mathfrak{M}_{a \mathbbm{1}_{(0, L)}(k) + \operatorname{id}_{\mathbb{R}} \mathbbm{1}_{\{L\}}(k), \mathbb{D}_k(\mathbf{P}_n(\Phi))}(\mathcal{W}_{k, \mathbf{P}_n(\Phi)} \mathfrak{x}_{k-1} + \mathcal{B}_{k, \mathbf{P}_n(\Phi)})) \}.
+		\end{aligned}
+	\end{equation}
+	Observe que el ítem (ii) en el Lema~\ref{lem:2.2.2} y el ítem (ii) en el Lema~\ref{lem:1.3.3} implican que
+	\begin{equation}
+		\label{eq:2.52}
+		\mathcal{I}(\mathbf{P}_n(\Phi)) = \mathbb{D}_0(\mathbf{P}_n(\Phi)) = \sum_{j=1}^n \mathbb{D}_0(\Phi_j) = \sum_{j=1}^n \mathcal{I}(\Phi_j).
+	\end{equation}
+	Además, note que el ítem (ii) en el Lema~\ref{lem:2.2.2} y el ítem (ii) en el Lema~\ref{lem:1.3.3} aseguran que
+	\begin{equation}
+		\label{eq:2.53}
+		\mathcal{O}(\mathbf{P}_n(\Phi)) = \mathbb{D}_{\mathcal{L}(\mathbf{P}_n(\Phi))}(\mathbf{P}_n(\Phi)) = \sum_{j=1}^n \mathbb{D}_{\mathcal{L}(\Phi_j)}(\Phi_j) = \sum_{j=1}^n \mathcal{O}(\Phi_j).
+	\end{equation}
+	Observe que~\eqref{eq:2.41} y el ítem (ii) en el Lema~\ref{lem:2.2.2} muestran que para todo $\alpha \in C(\mathbb{R}, \mathbb{R})$, $k \in \{1, 2, \dots, L\}$, $x^1 \in \mathbb{R}^{\mathbb{D}_k(\Phi_1)}$, $x^2 \in \mathbb{R}^{\mathbb{D}_k(\Phi_2)}$, $\dots$, $x^n \in \mathbb{R}^{\mathbb{D}_k(\Phi_n)}$, $\mathfrak{x} \in \mathbb{R}^{[\sum_{j=1}^n \mathbb{D}_k(\Phi_j)]}$ con $\mathfrak{x} = (x^1, x^2, \dots, x^n)$ se cumple que
+	\begin{equation}
+		\label{eq:2.54}
+		\begin{aligned}
+			&\mathfrak{M}_{a, \mathbb{D}_k(\mathbf{P}_n(\Phi))}(\mathcal{W}_{k, \mathbf{P}_n(\Phi)} \mathfrak{x} + \mathcal{B}_{k, \mathbf{P}_n(\Phi)}) \\
+			&= \mathfrak{M}_{a, \mathbb{D}_k(\mathbf{P}_n(\Phi))} \left( \begin{pmatrix}
+				\mathcal{W}_{k, \Phi_1} & 0 & 0 & \dots & 0 \\
+				0 & \mathcal{W}_{k, \Phi_2} & 0 & \dots & 0 \\
+				0 & 0 & \mathcal{W}_{k, \Phi_3} & \dots & 0 \\
+				\vdots & \vdots & \vdots & \ddots & \vdots \\
+				0 & 0 & 0 & \dots & \mathcal{W}_{k, \Phi_n}
+			\end{pmatrix} \begin{pmatrix}
+				x^1 \\ x^2 \\ x^3 \\ \vdots \\ x^n
+			\end{pmatrix} + \begin{pmatrix}
+				\mathcal{B}_{k, \Phi_1} \\ \mathcal{B}_{k, \Phi_2} \\ \mathcal{B}_{k, \Phi_3} \\ \vdots \\ \mathcal{B}_{k, \Phi_n}
+			\end{pmatrix} \right) \\
+			&= \mathfrak{M}_{a, \mathbb{D}_k(\mathbf{P}_n(\Phi))} \begin{pmatrix}
+				\mathcal{W}_{k, \Phi_1} x^1 + \mathcal{B}_{k, \Phi_1} \\
+				\mathcal{W}_{k, \Phi_2} x^2 + \mathcal{B}_{k, \Phi_2} \\
+				\mathcal{W}_{k, \Phi_3} x^3 + \mathcal{B}_{k, \Phi_3} \\
+				\vdots \\
+				\mathcal{W}_{k, \Phi_n} x^n + \mathcal{B}_{k, \Phi_n}
+			\end{pmatrix} = \begin{pmatrix}
+				\mathfrak{M}_{a, \mathbb{D}_k(\Phi_1)}(\mathcal{W}_{k, \Phi_1} x^1 + \mathcal{B}_{k, \Phi_1}) \\
+				\mathfrak{M}_{a, \mathbb{D}_k(\Phi_2)}(\mathcal{W}_{k, \Phi_2} x^2 + \mathcal{B}_{k, \Phi_2}) \\
+				\mathfrak{M}_{a, \mathbb{D}_k(\Phi_3)}(\mathcal{W}_{k, \Phi_3} x^3 + \mathcal{B}_{k, \Phi_3}) \\
+				\vdots \\
+				\mathfrak{M}_{a, \mathbb{D}_k(\Phi_n)}(\mathcal{W}_{k, \Phi_n} x^n + \mathcal{B}_{k, \Phi_n})
+			\end{pmatrix}.
+		\end{aligned}
+	\end{equation}
+	Esto prueba que para todo $k \in \{1, 2, \dots, L\}$, $\mathfrak{x} = (\mathfrak{x}_0, \mathfrak{x}_1, \dots, \mathfrak{x}_L) \in \mathfrak{X}$, $x^1 = (x_0^1, x_1^1, \dots, x_L^1) \in X^1$, $x^2 = (x_0^2, x_1^2, \dots, x_L^2) \in X^2$, $\dots$, $x^n = (x_0^n, x_1^n, \dots, x_L^n) \in X^n$ con $\mathfrak{x}_{k-1} = (x_{k-1}^1, x_{k-1}^2, \dots, x_{k-1}^n)$ se cumple que
+	\begin{equation}
+		\label{eq:2.55}
+		\mathfrak{x}_k = (x_k^1, x_k^2, \dots, x_k^n).
+	\end{equation}
+	Inducción, y~\eqref{eq:1.97} por lo tanto demuestran que para todo $k \in \{1, 2, \dots, L\}$, $\mathfrak{x} = (\mathfrak{x}_0, \mathfrak{x}_1, \dots, \mathfrak{x}_L) \in \mathfrak{X}$, $x^1 = (x_0^1, x_1^1, \dots, x_L^1) \in X^1$, $x^2 = (x_0^2, x_1^2, \dots, x_L^2) \in X^2$, $\dots$, $x^n = (x_0^n, x_1^n, \dots, x_L^n) \in X^n$ con $\mathfrak{x}_0 = (x_0^1, x_0^2, \dots, x_0^n)$ se cumple que
+	\begin{equation}
+		\label{eq:2.56}
+		\begin{aligned}
+			(\mathcal{R}_a^{\mathcal{N}}(\mathbf{P}_n(\Phi)))(\mathfrak{x}_0) &= \mathfrak{x}_L = (x_L^1, x_L^2, \dots, x_L^n) \\
+			&= ((\mathcal{R}_a^{\mathcal{N}}(\Phi_1))(x_0^1), (\mathcal{R}_a^{\mathcal{N}}(\Phi_2))(x_0^2), \dots, (\mathcal{R}_a^{\mathcal{N}}(\Phi_n))(x_0^n)).
+		\end{aligned}
+	\end{equation}
+	Esto establece el ítem (ii). La demostración de la Proposición~\ref{prop:2.2.3} queda así completa.
+\end{proof}
+
+\begin{thmbox}
+	\textbf{Proposición 2.2.4 (Cotas superiores para el número de parámetros de paralelizaciones de RNA).}
+	\label{prop:2.2.4}
+	Sean $n, L \in \mathbb{N}$, $\Phi_1, \Phi_2, \dots, \Phi_n \in \mathcal{N}$ que satisfacen $L = \mathcal{L}(\Phi_1) = \mathcal{L}(\Phi_2) = \dots = \mathcal{L}(\Phi_n)$ (cf. Definición~\ref{def:1.3.1}). Entonces
+	\begin{equation}
+		\label{eq:2.57}
+		\mathcal{P}(\mathbf{P}_n(\Phi_1, \Phi_2, \dots, \Phi_n)) \leq \frac{1}{2} \left[ \sum_{j=1}^n \mathcal{P}(\Phi_j) \right]^2
+	\end{equation}
+	(cf. Definición~\ref{def:2.2.1}).
+\end{thmbox}
+
+\begin{proof}[Demostración de la Proposición~\ref{prop:2.2.4}]
+	A lo largo de esta demostración, para cada $j \in \{1, 2, \dots, n\}$, $k \in \{0, 1, \dots, L\}$ sea $l_{j,k} = \mathbb{D}_k(\Phi_j)$. Note que el ítem (ii) en el Lema~\ref{lem:2.2.2} demuestra que
+	\begin{equation}
+		\label{eq:2.58}
+		\begin{aligned}
+			\mathcal{P}(\mathbf{P}_n(\Phi_1, \Phi_2, \dots, \Phi_n)) &= \sum_{k=1}^L \left[ \sum_{i=1}^n l_{i,k} \right] \left[ \left( \sum_{i=1}^n l_{i,k-1} \right) + 1 \right] \\
+			&= \sum_{k=1}^L \left[ \sum_{i=1}^n l_{i,k} \right] \left[ \left( \sum_{j=1}^n l_{j,k-1} \right) + 1 \right] \\
+			&\leq \sum_{i=1}^n \sum_{j=1}^n \sum_{k=1}^L l_{i,k} (l_{j,k-1} + 1) \\
+			&\leq \sum_{i=1}^n \sum_{j=1}^n \sum_{k=1}^L \sum_{\ell=1}^L l_{i,k} (l_{j,\ell-1} + 1) \\
+			&= \sum_{i=1}^n \sum_{j=1}^n \left[ \sum_{k=1}^L l_{i,k} \right] \left[ \sum_{\ell=1}^L (l_{j,\ell-1} + 1) \right] \\
+			&\leq \sum_{i=1}^n \sum_{j=1}^n \left[ \sum_{k=1}^L \frac{1}{2} l_{i,k} (l_{i,k-1} + 1) \right] \left[ \sum_{\ell=1}^L l_{j,\ell} (l_{j,\ell-1} + 1) \right] \\
+			&= \sum_{i=1}^n \sum_{j=1}^n \frac{1}{2} \mathcal{P}(\Phi_i) \mathcal{P}(\Phi_j) = \frac{1}{2} \left[ \sum_{i=1}^n \mathcal{P}(\Phi_i) \right]^2.
+		\end{aligned}
+	\end{equation}
+	La demostración de la Proposición~\ref{prop:2.2.4} queda así completa.
+\end{proof}
+
+\begin{thmbox}
+	\textbf{Corolario 2.2.5 (Cotas inferiores y superiores para el número de parámetros de paralelizaciones de RNA).}
+	\label{cor:2.2.5}
+	Sean $n \in \mathbb{N}$, $\Phi = (\Phi_1, \dots, \Phi_n) \in \mathcal{N}^n$ que satisfacen $\mathcal{D}(\Phi_1) = \mathcal{D}(\Phi_2) = \dots = \mathcal{D}(\Phi_n)$ (cf. Definición~\ref{def:1.3.1}). Entonces
+	\begin{equation}
+		\label{eq:2.59}
+		\left[ \frac{n^2}{2} \right] \mathcal{P}(\Phi_1) \leq \left[ \frac{n^2 + n}{2} \right] \mathcal{P}(\Phi_1) \leq \mathcal{P}(\mathbf{P}_n(\Phi)) \leq n^2 \mathcal{P}(\Phi_1) \leq \frac{1}{2} \left[ \sum_{i=1}^n \mathcal{P}(\Phi_i) \right]^2
+	\end{equation}
+	(cf. Definición~\ref{def:2.2.1}).
+\end{thmbox}
+
+\begin{proof}[Demostración del Corolario~\ref{cor:2.2.5}]
+	A lo largo de esta demostración, sean $L \in \mathbb{N}, l_0, l_1, \dots, l_L \in \mathbb{N}$ que satisfacen
+	\begin{equation}
+		\label{eq:2.60}
+		\mathcal{D}(\Phi_1) = (l_0, l_1, \dots, l_L).
+	\end{equation}
+	Observe que~\eqref{eq:2.60} y la suposición de que $\mathcal{D}(\Phi_1) = \mathcal{D}(\Phi_2) = \dots = \mathcal{D}(\Phi_n)$ implican que para todo $j \in \{1, 2, \dots, n\}$ se cumple que
+	\begin{equation}
+		\label{eq:2.61}
+		\mathcal{D}(\Phi_j) = (l_0, l_1, \dots, l_L).
+	\end{equation}
+	Combinar esto con el ítem (iii) en el Lema~\ref{lem:2.2.2} demuestra que
+	\begin{equation}
+		\label{eq:2.62}
+		\mathcal{P}(\mathbf{P}_n(\Phi)) = \sum_{j=1}^L (n l_j)((n l_{j-1}) + 1).
+	\end{equation}
+	Por lo tanto, obtenemos que
+	\begin{equation}
+		\label{eq:2.63}
+		\mathcal{P}(\mathbf{P}_n(\Phi)) \leq \sum_{j=1}^L (n l_j)((n l_{j-1}) + n) = n^2 \left[ \sum_{j=1}^L l_j(l_{j-1} + 1) \right] = n^2 \mathcal{P}(\Phi_1).
+	\end{equation}
+	Además, note que la suposición de que $\mathcal{D}(\Phi_1) = \mathcal{D}(\Phi_2) = \dots = \mathcal{D}(\Phi_n)$ y el hecho de que $\mathcal{P}(\Phi_1) \geq l_1(l_0 + 1) \geq 2$ aseguran que
+	\begin{equation}
+		\label{eq:2.64}
+		n^2 \mathcal{P}(\Phi_1) \leq \frac{n^2}{2} [\mathcal{P}(\Phi_1)]^2 = \frac{1}{2} [n \mathcal{P}(\Phi_1)]^2 = \frac{1}{2} \left[ \sum_{i=1}^n \mathcal{P}(\Phi_i) \right]^2.
+	\end{equation}
+	Más aún, observe que~\eqref{eq:2.62} y el hecho de que para todo $a, b \in \mathbb{N}$ se cumple que
+	\begin{equation}
+		\label{eq:2.65}
+		2(ab + 1) = ab + 1 + (a - 1)(b - 1) + a + b \geq ab + a + b + 1 = (a + 1)(b + 1)
+	\end{equation}
+	muestran que
+	\begin{equation}
+		\label{eq:2.66}
+		\begin{aligned}
+			\mathcal{P}(\mathbf{P}_n(\Phi)) &\geq \frac{1}{2} \left[ \sum_{j=1}^L (n l_j)(n + 1)(l_{j-1} + 1) \right] \\
+			&= \frac{n(n + 1)}{2} \left[ \sum_{j=1}^L l_j(l_{j-1} + 1) \right] = \left[ \frac{n^2 + n}{2} \right] \mathcal{P}(\Phi_1).
+		\end{aligned}
+	\end{equation}
+	Esto,~\eqref{eq:2.63}, y~\eqref{eq:2.64} establecen~\eqref{eq:2.59}. La demostración del Corolario~\ref{cor:2.2.5} queda así completa.
+\end{proof}
+
+\medskip
+
+\noindent \textbf{Ejercicio 2.2.1.}
+\label{ejr:2.2.1}
+Demuestre o refute la siguiente afirmación: Para todo $n \in \mathbb{N}$, $\Phi = (\Phi_1, \dots, \Phi_n) \in \mathcal{N}^n$ con $\mathcal{L}(\Phi_1) = \mathcal{L}(\Phi_2) = \dots = \mathcal{L}(\Phi_n)$ se cumple que
+\begin{equation}
+	\label{eq:2.67}
+	\mathcal{P}(\mathbf{P}_n(\Phi_1, \Phi_2, \dots, \Phi_n)) \leq n \left[ \sum_{i=1}^n \mathcal{P}(\Phi_i) \right].
+\end{equation}
+
+\medskip
+
+\noindent \textbf{Ejercicio 2.2.2.}
+\label{ejr:2.2.2}
+Demuestre o refute la siguiente afirmación: Para todo $n \in \mathbb{N}$, $\Phi = (\Phi_1, \dots, \Phi_n) \in \mathcal{N}^n$ con $\mathcal{L}(\Phi_1) = \mathcal{L}(\Phi_2) = \dots = \mathcal{L}(\Phi_n)$ se cumple que
+\begin{equation}
+	\label{eq:2.68}
+	\mathcal{P}(\mathbf{P}_n(\Phi_1, \Phi_2, \dots, \Phi_n)) \leq n^2 \mathcal{P}(\Phi_1).
+\end{equation}
+
+\subsection{Representaciones de RNA para las identidades}
+\label{sec:2.2.2}
+
+En esta sección, mostramos cómo las identidades multidimensionales pueden representarse como realizaciones de RNA con funciones de activación ReLU y Softplus. En la Sección~\ref{sec:4.2.2} también mostraremos tal representación para la función de activación RePU. Para esto se necesitarán más herramientas de cálculo de RNA que se introducirán más adelante en este capítulo.
+
+\begin{defbox}
+	\textbf{Definición 2.2.6 (RNA identidad ReLU).}
+	\label{def:2.2.6}
+	Denotamos por $\mathfrak{I}_d \in \mathcal{N}$, $d \in \mathbb{N}$, a las RNA \textit{feedforward} totalmente conectadas que satisfacen para todo $d \in \mathbb{N}$ que
+	\begin{equation}
+		\label{eq:2.69}
+		\mathfrak{I}_1 = \left( \left( \begin{pmatrix} 1 \\ -1 \end{pmatrix}, \begin{pmatrix} 0 \\ 0 \end{pmatrix} \right), \left( \begin{pmatrix} 1 & -1 \end{pmatrix}, 0 \right) \right) \in ((\mathbb{R}^{2 \times 1} \times \mathbb{R}^2) \times (\mathbb{R}^{1 \times 2} \times \mathbb{R}^1))
+	\end{equation}
+	y
+	\begin{equation}
+		\label{eq:2.70}
+		\mathfrak{I}_d = \mathbf{P}_d(\mathfrak{I}_1, \mathfrak{I}_1, \dots, \mathfrak{I}_1)
+	\end{equation}
+	(cf. Definiciones~\ref{def:1.3.1} y~\ref{def:2.2.1}).
+\end{defbox}
+
+\begin{thmbox}
+	\textbf{Lema 2.2.7 (Propiedades de las RNA identidad ReLU).}
+	\label{lem:2.2.7}
+	Sea $d \in \mathbb{N}$. Entonces
+	\begin{enumerate}
+		\item[(i)] se cumple que
+		\begin{equation}
+			\label{eq:2.71}
+			\mathcal{D}(\mathfrak{I}_d) = (d, 2d, d) \in \mathbb{N}^3
+		\end{equation}
+		y
+		\item[(ii)] se cumple que
+		\begin{equation}
+			\label{eq:2.72}
+			\mathcal{R}_{\mathfrak{r}}^{\mathcal{N}}(\mathfrak{I}_d) = \operatorname{id}_{\mathbb{R}^d}
+		\end{equation}
+	\end{enumerate}
+	(cf. Definiciones~\ref{def:1.3.1},~\ref{def:1.3.4} y~\ref{def:2.2.6}).
+\end{thmbox}
+
+\begin{proof}[Demostración del Lema~\ref{lem:2.2.7}]
+	A lo largo de esta demostración, sean $L = 2$, $l_0 = 1$, $l_1 = 2$, $l_2 = 1$. Note que~\eqref{eq:2.69} muestra que
+	\begin{equation}
+		\label{eq:2.73}
+		\mathcal{D}(\mathfrak{I}_1) = (1, 2, 1) = (l_0, l_1, l_2).
+	\end{equation}
+	Esto,~\eqref{eq:2.70}, y el Lema~\ref{lem:2.2.2} prueban que
+	\begin{equation}
+		\label{eq:2.74}
+		\mathcal{D}(\mathfrak{I}_d) = (d, 2d, d) \in \mathbb{N}^3.
+	\end{equation}
+	Esto establece el ítem (i). A continuación, note que~\eqref{eq:2.69} asegura que para todo $x \in \mathbb{R}$ se cumple que
+	\begin{equation}
+		\label{eq:2.75}
+		(\mathcal{R}_{\mathfrak{r}}^{\mathcal{N}}(\mathfrak{I}_1))(x) = \mathfrak{r}(x) - \mathfrak{r}(-x) = \max\{x, 0\} - \max\{-x, 0\} = x.
+	\end{equation}
+	Combinar esto y la Proposición~\ref{prop:2.2.3} demuestra que para todo $x = (x_1, \dots, x_d) \in \mathbb{R}^d$ se cumple que $\mathcal{R}_{\mathfrak{r}}^{\mathcal{N}}(\mathfrak{I}_d) \in C(\mathbb{R}^d, \mathbb{R}^d)$ y
+	\begin{equation}
+		\label{eq:2.76}
+		\begin{aligned}
+			(\mathcal{R}_{\mathfrak{r}}^{\mathcal{N}}(\mathfrak{I}_d))(x) &= (\mathcal{R}_{\mathfrak{r}}^{\mathcal{N}}(\mathbf{P}_d(\mathfrak{I}_1, \mathfrak{I}_1, \dots, \mathfrak{I}_1)))(x_1, x_2, \dots, x_d) \\
+			&= ((\mathcal{R}_{\mathfrak{r}}^{\mathcal{N}}(\mathfrak{I}_1))(x_1), (\mathcal{R}_{\mathfrak{r}}^{\mathcal{N}}(\mathfrak{I}_1))(x_2), \dots, (\mathcal{R}_{\mathfrak{r}}^{\mathcal{N}}(\mathfrak{I}_1))(x_d)) \\
+			&= (x_1, x_2, \dots, x_d) = x
+		\end{aligned}
+	\end{equation}
+	(cf. Definición~\ref{def:2.2.1}). Esto establece el ítem (ii). La demostración del Lema~\ref{lem:2.2.7} queda así completa.
+\end{proof}
+
+\begin{thmbox}
+	\textbf{Lema 2.2.8 (RNA identidad Softplus).}
+	\label{lem:2.2.8}
+	Sea $d \in \mathbb{N}$ y sea $a$ la función de activación Softplus (cf. Definición~\ref{def:1.2.11}). Entonces
+	\begin{equation}
+		\label{eq:2.77}
+		\mathcal{R}_a^{\mathcal{N}}(\mathfrak{I}_d) = \operatorname{id}_{\mathbb{R}^d}
+	\end{equation}
+	(cf. Definiciones~\ref{def:1.3.4} y~\ref{def:2.2.6}).
+\end{thmbox}
+
+\begin{proof}[Demostración del Lema~\ref{lem:2.2.8}]
+	Note que~\eqref{eq:1.49} y~\eqref{eq:2.69} aseguran que para todo $x \in \mathbb{R}$ se cumple que
+	\begin{equation}
+		\label{eq:2.78}
+		\begin{aligned}
+			(\mathcal{R}_a^{\mathcal{N}}(\mathfrak{I}_1))(x) &= \ln(1 + \exp(x + 0)) - \ln(1 + \exp(-x + 0)) + 0 \\
+			&= \ln(1 + \exp(x)) - \ln(1 + \exp(-x)) \\
+			&= \ln\left( \frac{1 + \exp(x)}{1 + \exp(-x)} \right) \\
+			&= \ln\left( \frac{\exp(x)(1 + \exp(-x))}{1 + \exp(-x)} \right) \\
+			&= \ln(\exp(x)) = x
+		\end{aligned}
+	\end{equation}
+	(cf. Definiciones~\ref{def:1.3.4} y~\ref{def:2.2.6}). Combinar esto y la Proposición~\ref{prop:2.2.3} demuestra que para todo $x = (x_1, \dots, x_d) \in \mathbb{R}^d$ se cumple que $\mathcal{R}_a^{\mathcal{N}}(\mathfrak{I}_d) \in C(\mathbb{R}^d, \mathbb{R}^d)$ y
+	\begin{equation}
+		\label{eq:2.79}
+		\begin{aligned}
+			(\mathcal{R}_a^{\mathcal{N}}(\mathfrak{I}_d))(x) &= (\mathcal{R}_a^{\mathcal{N}}(\mathbf{P}_d(\mathfrak{I}_1, \mathfrak{I}_1, \dots, \mathfrak{I}_1)))(x_1, x_2, \dots, x_d) \\
+			&= ((\mathcal{R}_a^{\mathcal{N}}(\mathfrak{I}_1))(x_1), (\mathcal{R}_a^{\mathcal{N}}(\mathfrak{I}_1))(x_2), \dots, (\mathcal{R}_a^{\mathcal{N}}(\mathfrak{I}_1))(x_d)) \\
+			&= (x_1, x_2, \dots, x_d) = x
+		\end{aligned}
+	\end{equation}
+	(cf. Definición~\ref{def:2.2.1}). La demostración del Lema~\ref{lem:2.2.8} queda así completa.
+\end{proof}
+
+\subsection{Extensiones de RNA}
+\label{sec:2.2.3}
+
+\begin{defbox}
+	\textbf{Definición 2.2.9 (Extensiones de RNA).}
+	\label{def:2.2.9}
+	Sean $L \in \mathbb{N}$, $\mathbb{I} \in \mathcal{N}$ que satisfacen $\mathcal{I}(\mathbb{I}) = \mathcal{O}(\mathbb{I})$. Entonces denotamos por
+	\begin{equation}
+		\label{eq:2.80}
+		\mathcal{E}_{L, \mathbb{I}} \colon \{\Phi \in \mathcal{N} \colon (\mathcal{L}(\Phi) \leq L \text{ y } \mathcal{O}(\Phi) = \mathcal{I}(\mathbb{I}))\} \to \mathcal{N}
+	\end{equation}
+	a la función que satisface para todo $\Phi \in \mathcal{N}$ con $\mathcal{L}(\Phi) \leq L$ y $\mathcal{O}(\Phi) = \mathcal{I}(\mathbb{I})$ que
+	\begin{equation}
+		\label{eq:2.81}
+		\mathcal{E}_{L, \mathbb{I}}(\Phi) = (\mathbb{I}^{\bullet (L - \mathcal{L}(\Phi))}) \bullet \Phi
+	\end{equation}
+	(cf. Definiciones~\ref{def:1.3.1},~\ref{def:2.1.1} y~\ref{def:2.1.6}).
+\end{defbox}
+
+\begin{thmbox}
+	\textbf{Lema 2.2.10 (Longitud de extensiones de RNA).}
+	\label{lem:2.2.10}
+	Sean $d, \mathfrak{i} \in \mathbb{N}$, $\Psi \in \mathcal{N}$ que satisfacen $\mathcal{D}(\Psi) = (d, \mathfrak{i}, d)$ (cf. Definición~\ref{def:1.3.1}). Entonces
+	\begin{enumerate}
+		\item[(i)] se cumple para todo $n \in \mathbb{N}_0$ que $\mathcal{H}(\Psi^{\bullet n}) = n$, $\mathcal{L}(\Psi^{\bullet n}) = n + 1$, $\mathcal{D}(\Psi^{\bullet n}) \in \mathbb{N}^{n+2}$, y
+		\begin{equation}
+			\label{eq:2.82}
+			\mathcal{D}(\Psi^{\bullet n}) = \begin{cases}
+				(d, d) & : n = 0 \\
+				(d, \mathfrak{i}, \mathfrak{i}, \dots, \mathfrak{i}, d) & : n \in \mathbb{N}
+			\end{cases}
+		\end{equation}
+		y
+		\item[(ii)] se cumple para todo $\Phi \in \mathcal{N}$, $L \in \mathbb{N} \cap [\mathcal{L}(\Phi), \infty)$ con $\mathcal{O}(\Phi) = d$ que
+		\begin{equation}
+			\label{eq:2.83}
+			\mathcal{L}(\mathcal{E}_{L, \Psi}(\Phi)) = L
+		\end{equation}
+	\end{enumerate}
+	(cf. Definiciones~\ref{def:2.1.6} y~\ref{def:2.2.9}).
+\end{thmbox}
+
+\begin{proof}[Demostración del Lema~\ref{lem:2.2.10}]
+	A lo largo de esta demostración, sea $\Phi \in \mathcal{N}$ que satisface $\mathcal{O}(\Phi) = d$. Observe que el Lema~\ref{lem:2.1.7} y el hecho de que $\mathcal{H}(\Psi) = 1$ prueban que para todo $n \in \mathbb{N}_0$ se cumple que
+	\begin{equation}
+		\label{eq:2.84}
+		\mathcal{H}(\Psi^{\bullet n}) = n \mathcal{H}(\Psi) = n
+	\end{equation}
+	(cf. Definición~\ref{def:2.1.6}). Combinar esto con~\eqref{eq:1.84} y el Lema~\ref{lem:1.3.3} implica que
+	\begin{equation}
+		\label{eq:2.85}
+		\mathcal{H}(\Psi^{\bullet n}) = n, \quad \mathcal{L}(\Psi^{\bullet n}) = n + 1, \quad \text{y} \quad \mathcal{D}(\Psi^{\bullet n}) \in \mathbb{N}^{n+2}.
+	\end{equation}
+	A continuación, afirmamos que para todo $n \in \mathbb{N}_0$ se cumple que
+	\begin{equation}
+		\label{eq:2.86}
+		\mathbb{N}^{n+2} \ni \mathcal{D}(\Psi^{\bullet n}) = \begin{cases}
+			(d, d) & : n = 0 \\
+			(d, \mathfrak{i}, \mathfrak{i}, \dots, \mathfrak{i}, d) & : n \in \mathbb{N}
+		\end{cases}
+	\end{equation}
+	Ahora probamos~\eqref{eq:2.86} por inducción sobre $n \in \mathbb{N}_0$. Note que el hecho de que
+	\begin{equation}
+		\label{eq:2.87}
+		\Psi^{\bullet 0} = (I_d, 0) \in \mathbb{R}^{d \times d} \times \mathbb{R}^d
+	\end{equation}
+	establece~\eqref{eq:2.86} en el caso base $n = 0$ (cf. Definición~\ref{def:1.5.5}). Para el paso de inducción, supongamos que existe $n \in \mathbb{N}_0$ que satisface
+	\begin{equation}
+		\label{eq:2.88}
+		\mathbb{N}^{n+2} \ni \mathcal{D}(\Psi^{\bullet n}) = \begin{cases}
+			(d, d) & : n = 0 \\
+			(d, \mathfrak{i}, \mathfrak{i}, \dots, \mathfrak{i}, d) & : n \in \mathbb{N}
+		\end{cases}
+	\end{equation}
+	Note que~\eqref{eq:2.88},~\eqref{eq:2.39},~\eqref{eq:2.85}, el ítem (i) en la Proposición~\ref{prop:2.1.2}, y el hecho de que $\mathcal{D}(\Psi) = (d, \mathfrak{i}, d) \in \mathbb{N}^3$ implican que
+	\begin{equation}
+		\label{eq:2.89}
+		\mathcal{D}(\Psi^{\bullet (n+1)}) = \mathcal{D}(\Psi \bullet (\Psi^{\bullet n})) = (d, \mathfrak{i}, \mathfrak{i}, \dots, \mathfrak{i}, d) \in \mathbb{N}^{n+3}
+	\end{equation}
+	(cf. Definición~\ref{def:2.1.1}). Por lo tanto, la inducción prueba~\eqref{eq:2.86}. Esto y~\eqref{eq:2.85} establecen el ítem (i). Observe que~\eqref{eq:2.81}, el ítem (iii) en la Proposición~\ref{prop:2.1.2},~\eqref{eq:2.84}, y el hecho de que $\mathcal{H}(\Phi) = \mathcal{L}(\Phi) - 1$ demuestran que para todo $L \in \mathbb{N} \cap [\mathcal{L}(\Phi), \infty)$ se cumple que
+	\begin{equation}
+		\label{eq:2.90}
+		\begin{aligned}
+			\mathcal{H}(\mathcal{E}_{L, \Psi}(\Phi)) &= \mathcal{H}((\Psi^{\bullet (L - \mathcal{L}(\Phi))}) \bullet \Phi) = \mathcal{H}(\Psi^{\bullet (L - \mathcal{L}(\Phi))}) + \mathcal{H}(\Phi) \\
+			&= (L - \mathcal{L}(\Phi)) + \mathcal{H}(\Phi) = L - 1.
+		\end{aligned}
+	\end{equation}
+	El hecho de que $\mathcal{H}(\mathcal{E}_{L, \Psi}(\Phi)) = \mathcal{L}(\mathcal{E}_{L, \Psi}(\Phi)) - 1$ por lo tanto establece que
+	\begin{equation}
+		\label{eq:2.91}
+		\mathcal{L}(\mathcal{E}_{L, \Psi}(\Phi)) = \mathcal{H}(\mathcal{E}_{L, \Psi}(\Phi)) + 1 = L.
+	\end{equation}
+	Esto establece el ítem (ii). La demostración del Lema~\ref{lem:2.2.10} queda así completa.
+\end{proof}
+
+\begin{thmbox}
+	\textbf{Lema 2.2.11 (Realizaciones de extensiones de RNA).}
+	\label{lem:2.2.11}
+	Sean $a \in C(\mathbb{R}, \mathbb{R})$, $\mathbb{I} \in \mathcal{N}$ que satisfacen $\mathcal{R}_a^{\mathcal{N}}(\mathbb{I}) = \operatorname{id}_{\mathbb{R}^{\mathcal{I}(\mathbb{I})}}$ (cf. Definiciones~\ref{def:1.3.1} y~\ref{def:1.3.4}). Entonces
+	\begin{enumerate}
+		\item[(i)] se cumple para todo $n \in \mathbb{N}_0$ que
+		\begin{equation}
+			\label{eq:2.92}
+			\mathcal{R}_a^{\mathcal{N}}(\mathbb{I}^{\bullet n}) = \operatorname{id}_{\mathbb{R}^{\mathcal{I}(\mathbb{I})}}
+		\end{equation}
+		y
+		\item[(ii)] se cumple para todo $\Phi \in \mathcal{N}$, $L \in \mathbb{N} \cap [\mathcal{L}(\Phi), \infty)$ con $\mathcal{O}(\Phi) = \mathcal{I}(\mathbb{I})$ que
+		\begin{equation}
+			\label{eq:2.93}
+			\mathcal{R}_a^{\mathcal{N}}(\mathcal{E}_{L, \mathbb{I}}(\Phi)) = \mathcal{R}_a^{\mathcal{N}}(\Phi)
+		\end{equation}
+	\end{enumerate}
+	(cf. Definiciones~\ref{def:2.1.6} y~\ref{def:2.2.9}).
+\end{thmbox}
+
+\begin{proof}[Demostración del Lema~\ref{lem:2.2.11}]
+	A lo largo de esta demostración, sean $\Phi \in \mathcal{N}$, $L, d \in \mathbb{N}$ que satisfacen $\mathcal{L}(\Phi) \leq L$ y $\mathcal{I}(\mathbb{I}) = \mathcal{O}(\Phi) = d$. Afirmamos que para todo $n \in \mathbb{N}_0$ se cumple que
+	\begin{equation}
+		\label{eq:2.94}
+		\mathcal{R}_a^{\mathcal{N}}(\mathbb{I}^{\bullet n}) \in C(\mathbb{R}^d, \mathbb{R}^d) \quad \text{y} \quad \forall x \in \mathbb{R}^d \colon (\mathcal{R}_a^{\mathcal{N}}(\mathbb{I}^{\bullet n}))(x) = x.
+	\end{equation}
+	Ahora probamos~\eqref{eq:2.94} por inducción sobre $n \in \mathbb{N}_0$. Note que~\eqref{eq:2.39} y el hecho de que $\mathcal{O}(\mathbb{I}) = d$ demuestran que $\mathcal{R}_a^{\mathcal{N}}(\mathbb{I}^{\bullet 0}) \in C(\mathbb{R}^d, \mathbb{R}^d)$ y $\forall x \in \mathbb{R}^d \colon (\mathcal{R}_a^{\mathcal{N}}(\mathbb{I}^{\bullet 0}))(x) = x$. Esto establece~\eqref{eq:2.94} en el caso base $n = 0$. Para el paso de inducción, observe que para todo $n \in \mathbb{N}_0$ con $\mathcal{R}_a^{\mathcal{N}}(\mathbb{I}^{\bullet n}) \in C(\mathbb{R}^d, \mathbb{R}^d)$ y $\forall x \in \mathbb{R}^d \colon (\mathcal{R}_a^{\mathcal{N}}(\mathbb{I}^{\bullet n}))(x) = x$ se cumple que
+	\begin{equation}
+		\label{eq:2.95}
+		\mathcal{R}_a^{\mathcal{N}}(\mathbb{I}^{\bullet (n+1)}) = \mathcal{R}_a^{\mathcal{N}}(\mathbb{I} \bullet (\mathbb{I}^{\bullet n})) = (\mathcal{R}_a^{\mathcal{N}}(\mathbb{I})) \circ (\mathcal{R}_a^{\mathcal{N}}(\mathbb{I}^{\bullet n})) \in C(\mathbb{R}^d, \mathbb{R}^d)
+	\end{equation}
+	y
+	\begin{equation}
+		\label{eq:2.96}
+		\begin{aligned}
+			\forall x \in \mathbb{R}^d \colon (\mathcal{R}_a^{\mathcal{N}}(\mathbb{I}^{\bullet (n+1)}))(x) &= ([\mathcal{R}_a^{\mathcal{N}}(\mathbb{I})] \circ [\mathcal{R}_a^{\mathcal{N}}(\mathbb{I}^{\bullet n})])(x) \\
+			&= (\mathcal{R}_a^{\mathcal{N}}(\mathbb{I}))((\mathcal{R}_a^{\mathcal{N}}(\mathbb{I}^{\bullet n}))(x)) = (\mathcal{R}_a^{\mathcal{N}}(\mathbb{I}))(x) = x.
+		\end{aligned}
+	\end{equation}
+	Inducción por lo tanto prueba~\eqref{eq:2.94}. Esto establece el ítem (i). Además, observe que~\eqref{eq:2.81}, el ítem (v) en la Proposición~\ref{prop:2.1.2}, el ítem (i), y el hecho de que $\mathcal{I}(\mathbb{I}) = \mathcal{O}(\Phi)$ aseguran que
+	\begin{equation}
+		\label{eq:2.97}
+		\begin{aligned}
+			\mathcal{R}_a^{\mathcal{N}}(\mathcal{E}_{L, \mathbb{I}}(\Phi)) &= \mathcal{R}_a^{\mathcal{N}}((\mathbb{I}^{\bullet (L - \mathcal{L}(\Phi))}) \bullet \Phi) \\
+			&\in C(\mathbb{R}^{\mathcal{I}(\Phi)}, \mathbb{R}^{\mathcal{O}(\mathbb{I})}) = C(\mathbb{R}^{\mathcal{I}(\Phi)}, \mathbb{R}^{\mathcal{I}(\mathbb{I})}) = C(\mathbb{R}^{\mathcal{I}(\Phi)}, \mathbb{R}^{\mathcal{O}(\Phi)})
+		\end{aligned}
+	\end{equation}
+	y
+	\begin{equation}
+		\label{eq:2.98}
+		\begin{aligned}
+			\forall x \in \mathbb{R}^{\mathcal{I}(\Phi)} \colon (\mathcal{R}_a^{\mathcal{N}}(\mathcal{E}_{L, \mathbb{I}}(\Phi)))(x) &= (\mathcal{R}_a^{\mathcal{N}}(\mathbb{I}^{\bullet (L - \mathcal{L}(\Phi))}))((\mathcal{R}_a^{\mathcal{N}}(\Phi))(x)) \\
+			&= (\mathcal{R}_a^{\mathcal{N}}(\Phi))(x).
+		\end{aligned}
+	\end{equation}
+	Esto establece el ítem (ii). La demostración del Lema~\ref{lem:2.2.11} queda así completa.
+\end{proof}
+
+\begin{thmbox}
+	\textbf{Lema 2.2.12 (Arquitecturas de extensiones de RNA).}
+	\label{lem:2.2.12}
+	Sean $d, \mathfrak{i}, L, \mathfrak{L} \in \mathbb{N}$, $l_0, l_1, \dots, l_{L-1} \in \mathbb{N}$, $\Phi, \Psi \in \mathcal{N}$ que satisfacen
+	\begin{equation}
+		\label{eq:2.99}
+		\mathfrak{L} \geq L, \quad \mathcal{D}(\Phi) = (l_0, l_1, \dots, l_{L-1}, d), \quad \text{y} \quad \mathcal{D}(\Psi) = (d, \mathfrak{i}, d)
+	\end{equation}
+	(cf. Definición~\ref{def:1.3.1}). Entonces $\mathcal{D}(\mathcal{E}_{\mathfrak{L}, \Psi}(\Phi)) \in \mathbb{N}^{\mathfrak{L}+1}$ y
+	\begin{equation}
+		\label{eq:2.100}
+		\mathcal{D}(\mathcal{E}_{\mathfrak{L}, \Psi}(\Phi)) = \begin{cases}
+			(l_0, l_1, \dots, l_{L-1}, d) & : \mathfrak{L} = L \\
+			(l_0, l_1, \dots, l_{L-1}, \mathfrak{i}, \mathfrak{i}, \dots, \mathfrak{i}, d) & : \mathfrak{L} > L
+		\end{cases}
+	\end{equation}
+	(cf. Definición~\ref{def:2.2.9}).
+\end{thmbox}
+
+\begin{proof}[Demostración del Lema~\ref{lem:2.2.12}]
+	Observe que el ítem (i) en el Lema~\ref{lem:2.2.10} muestra que
+	\begin{equation}
+		\label{eq:2.101}
+		\mathcal{H}(\Psi^{\bullet (\mathfrak{L} - L)}) = \mathfrak{L} - L, \quad \mathcal{D}(\Psi^{\bullet (\mathfrak{L} - L)}) \in \mathbb{N}^{\mathfrak{L} - L + 2},
+	\end{equation}
+	\begin{equation}
+		\label{eq:2.102}
+		\text{y} \quad \mathcal{D}(\Psi^{\bullet (\mathfrak{L} - L)}) = \begin{cases}
+			(d, d) & : \mathfrak{L} = L \\
+			(d, \mathfrak{i}, \mathfrak{i}, \dots, \mathfrak{i}, d) & : \mathfrak{L} > L
+		\end{cases}
+	\end{equation}
+	(cf. Definición~\ref{def:2.1.6}). Combinar esto con la Proposición~\ref{prop:2.1.2} asegura que
+	\begin{equation}
+		\label{eq:2.103}
+		\mathcal{H}((\Psi^{\bullet (\mathfrak{L} - L)}) \bullet \Phi) = \mathcal{H}(\Psi^{\bullet (\mathfrak{L} - L)}) + \mathcal{H}(\Phi) = (\mathfrak{L} - L) + L - 1 = \mathfrak{L} - 1,
+	\end{equation}
+	\begin{equation}
+		\label{eq:2.104}
+		\mathcal{D}((\Psi^{\bullet (\mathfrak{L} - L)}) \bullet \Phi) \in \mathbb{N}^{\mathfrak{L} + 1},
+	\end{equation}
+	\begin{equation}
+		\label{eq:2.105}
+		\text{y} \quad \mathcal{D}((\Psi^{\bullet (\mathfrak{L} - L)}) \bullet \Phi) = \begin{cases}
+			(l_0, l_1, \dots, l_{L-1}, d) & : \mathfrak{L} = L \\
+			(l_0, l_1, \dots, l_{L-1}, \mathfrak{i}, \mathfrak{i}, \dots, \mathfrak{i}, d) & : \mathfrak{L} > L.
+		\end{cases}
+	\end{equation}
+	Esto y~\eqref{eq:2.81} establecen~\eqref{eq:2.100}. La demostración del Lema~\ref{lem:2.2.12} queda así completa.
+\end{proof}
+
+\subsection{Paralelizaciones de RNA con diferente longitud}
+\label{sec:2.2.4}
+
+\begin{defbox}
+	\textbf{Definición 2.2.13 (Paralelización de RNA con diferente longitud).}
+	\label{def:2.2.13}
+	Sean $n \in \mathbb{N}$, $\Psi = (\Psi_1, \dots, \Psi_n) \in \mathcal{N}^n$ que satisfacen para todo $j \in \{1, 2, \dots, n\}$ que
+	\begin{equation}
+		\label{eq:2.106}
+		\mathcal{H}(\Psi_j) = 1 \quad \text{y} \quad \mathcal{I}(\Psi_j) = \mathcal{O}(\Psi_j)
+	\end{equation}
+	(cf. Definición~\ref{def:1.3.1}). Entonces denotamos por
+	\begin{equation}
+		\label{eq:2.107}
+		\mathrm{P}_{n, \Psi} \colon \{\Phi = (\Phi_1, \dots, \Phi_n) \in \mathcal{N}^n \colon (\forall j \in \{1, 2, \dots, n\} \colon \mathcal{O}(\Phi_j) = \mathcal{I}(\Psi_j))\} \to \mathcal{N}
+	\end{equation}
+	a la función que satisface para todo $\Phi = (\Phi_1, \dots, \Phi_n) \in \mathcal{N}^n$ con $\forall j \in \{1, 2, \dots, n\} \colon \mathcal{O}(\Phi_j) = \mathcal{I}(\Psi_j)$ que
+	\begin{equation}
+		\label{eq:2.108}
+		\mathrm{P}_{n, \Psi}(\Phi) = \mathbf{P}_n(\mathcal{E}_{\max_{k \in \{1,2,\dots,n\}} \mathcal{L}(\Phi_k), \Psi_1}(\Phi_1), \dots, \mathcal{E}_{\max_{k \in \{1,2,\dots,n\}} \mathcal{L}(\Phi_k), \Psi_n}(\Phi_n))
+	\end{equation}
+	(cf. Definiciones~\ref{def:2.2.1} y~\ref{def:2.2.9} y Lema~\ref{lem:2.2.10}).
+\end{defbox}
+
+\begin{thmbox}
+	\textbf{Lema 2.2.14 (Realizaciones para paralelizaciones de RNA con diferente longitud).}
+	\label{lem:2.2.14}
+	Sean $a \in C(\mathbb{R}, \mathbb{R})$, $n \in \mathbb{N}$, $\mathbb{I} = (\mathbb{I}_1, \dots, \mathbb{I}_n)$, $\Phi = (\Phi_1, \dots, \Phi_n) \in \mathcal{N}^n$ que satisfacen para todo $j \in \{1, 2, \dots, n\}$, $x \in \mathbb{R}^{\mathcal{O}(\Phi_j)}$ que $\mathcal{H}(\mathbb{I}_j) = 1$, $\mathcal{I}(\mathbb{I}_j) = \mathcal{O}(\mathbb{I}_j) = \mathcal{O}(\Phi_j)$, y $(\mathcal{R}_a^{\mathcal{N}}(\mathbb{I}_j))(x) = x$ (cf. Definiciones~\ref{def:1.3.1} y~\ref{def:1.3.4}). Entonces
+	\begin{enumerate}
+		\item[(i)] se cumple que
+		\begin{equation}
+			\label{eq:2.109}
+			\mathcal{R}_a^{\mathcal{N}}(\mathrm{P}_{n, \mathbb{I}}(\Phi)) \in C\left( \mathbb{R}^{[\sum_{j=1}^n \mathcal{I}(\Phi_j)]}, \mathbb{R}^{[\sum_{j=1}^n \mathcal{O}(\Phi_j)]} \right)
+		\end{equation}
+		y
+		\item[(ii)] se cumple para todo $x_1 \in \mathbb{R}^{\mathcal{I}(\Phi_1)}, x_2 \in \mathbb{R}^{\mathcal{I}(\Phi_2)}, \dots, x_n \in \mathbb{R}^{\mathcal{I}(\Phi_n)}$ que
+		\begin{equation}
+			\label{eq:2.110}
+			\begin{aligned}
+				(\mathcal{R}_a^{\mathcal{N}}(\mathrm{P}_{n, \mathbb{I}}(\Phi)))(x_1, x_2, \dots, x_n) &= ((\mathcal{R}_a^{\mathcal{N}}(\Phi_1))(x_1), (\mathcal{R}_a^{\mathcal{N}}(\Phi_2))(x_2), \dots, (\mathcal{R}_a^{\mathcal{N}}(\Phi_n))(x_n)) \\
+				&\in \mathbb{R}^{[\sum_{j=1}^n \mathcal{O}(\Phi_j)]}
+			\end{aligned}
+		\end{equation}
+	\end{enumerate}
+	(cf. Definición~\ref{def:2.2.13}).
+\end{thmbox}
+
+\begin{proof}[Demostración del Lema~\ref{lem:2.2.14}]
+	A lo largo de esta demostración, sea $L \in \mathbb{N}$ que satisface $L = \max_{j \in \{1, 2, \dots, n\}} \mathcal{L}(\Phi_j)$. Note que el ítem (ii) en el Lema~\ref{lem:2.2.10}, la suposición de que para todo $j \in \{1, 2, \dots, n\}$ se cumple que $\mathcal{H}(\mathbb{I}_j) = 1$,~\eqref{eq:2.81},~\eqref{eq:2.4}, y el ítem (ii) en el Lema~\ref{lem:2.2.11} demuestran
+	\begin{itemize}
+		\item[(I)] que para todo $j \in \{1, 2, \dots, n\}$ se cumple que $\mathcal{L}(\mathcal{E}_{L, \mathbb{I}_j}(\Phi_j)) = L$ y $\mathcal{R}_a^{\mathcal{N}}(\mathcal{E}_{L, \mathbb{I}_j}(\Phi_j)) \in C(\mathbb{R}^{\mathcal{I}(\Phi_j)}, \mathbb{R}^{\mathcal{O}(\Phi_j)})$ y
+		\item[(II)] que para todo $j \in \{1, 2, \dots, n\}$, $x \in \mathbb{R}^{\mathcal{I}(\Phi_j)}$ se cumple que
+		\begin{equation}
+			\label{eq:2.111}
+			(\mathcal{R}_a^{\mathcal{N}}(\mathcal{E}_{L, \mathbb{I}_j}(\Phi_j)))(x) = (\mathcal{R}_a^{\mathcal{N}}(\Phi_j))(x)
+		\end{equation}
+	\end{itemize}
+	(cf. Definición~\ref{def:2.2.9}). Los ítems (i) y (ii) en la Proposición~\ref{prop:2.2.3} por lo tanto implican
+	\begin{itemize}
+		\item[(A)] que
+		\begin{equation}
+			\label{eq:2.112}
+			\mathcal{R}_a^{\mathcal{N}}(\mathbf{P}_n(\mathcal{E}_{L, \mathbb{I}_1}(\Phi_1), \mathcal{E}_{L, \mathbb{I}_2}(\Phi_2), \dots, \mathcal{E}_{L, \mathbb{I}_n}(\Phi_n))) \in C(\mathbb{R}^{[\sum_{j=1}^n \mathcal{I}(\Phi_j)]}, \mathbb{R}^{[\sum_{j=1}^n \mathcal{O}(\Phi_j)]})
+		\end{equation}
+		y
+		\item[(B)] que para todo $x_1 \in \mathbb{R}^{\mathcal{I}(\Phi_1)}, x_2 \in \mathbb{R}^{\mathcal{I}(\Phi_2)}, \dots, x_n \in \mathbb{R}^{\mathcal{I}(\Phi_n)}$ se cumple que
+		\begin{equation}
+			\label{eq:2.113}
+			\begin{aligned}
+				&(\mathcal{R}_a^{\mathcal{N}}(\mathbf{P}_n(\mathcal{E}_{L, \mathbb{I}_1}(\Phi_1), \mathcal{E}_{L, \mathbb{I}_2}(\Phi_2), \dots, \mathcal{E}_{L, \mathbb{I}_n}(\Phi_n))))(x_1, x_2, \dots, x_n) \\
+				&= ((\mathcal{R}_a^{\mathcal{N}}(\mathcal{E}_{L, \mathbb{I}_1}(\Phi_1)))(x_1), (\mathcal{R}_a^{\mathcal{N}}(\mathcal{E}_{L, \mathbb{I}_2}(\Phi_2)))(x_2), \dots, (\mathcal{R}_a^{\mathcal{N}}(\mathcal{E}_{L, \mathbb{I}_n}(\Phi_n)))(x_n)) \\
+				&= ((\mathcal{R}_a^{\mathcal{N}}(\Phi_1))(x_1), (\mathcal{R}_a^{\mathcal{N}}(\Phi_2))(x_2), \dots, (\mathcal{R}_a^{\mathcal{N}}(\Phi_n))(x_n))
+			\end{aligned}
+		\end{equation}
+	\end{itemize}
+	(cf. Definición~\ref{def:2.2.1}). Combinar esto con~\eqref{eq:2.108} y el hecho de que $L = \max_{j \in \{1, 2, \dots, n\}} \mathcal{L}(\Phi_j)$ asegura
+	\begin{itemize}
+		\item[(C)] que
+		\begin{equation}
+			\label{eq:2.114}
+			\mathcal{R}_a^{\mathcal{N}}(\mathrm{P}_{n, \mathbb{I}}(\Phi)) \in C(\mathbb{R}^{[\sum_{j=1}^n \mathcal{I}(\Phi_j)]}, \mathbb{R}^{[\sum_{j=1}^n \mathcal{O}(\Phi_j)]})
+		\end{equation}
+		y
+		\item[(D)] que para todo $x_1 \in \mathbb{R}^{\mathcal{I}(\Phi_1)}, x_2 \in \mathbb{R}^{\mathcal{I}(\Phi_2)}, \dots, x_n \in \mathbb{R}^{\mathcal{I}(\Phi_n)}$ se cumple que
+		\begin{equation}
+			\label{eq:2.115}
+			\begin{aligned}
+				&(\mathcal{R}_a^{\mathcal{N}}(\mathrm{P}_{n, \mathbb{I}}(\Phi)))(x_1, x_2, \dots, x_n) \\
+				&= (\mathcal{R}_a^{\mathcal{N}}(\mathbf{P}_n(\mathcal{E}_{L, \mathbb{I}_1}(\Phi_1), \mathcal{E}_{L, \mathbb{I}_2}(\Phi_2), \dots, \mathcal{E}_{L, \mathbb{I}_n}(\Phi_n))))(x_1, x_2, \dots, x_n) \\
+				&= ((\mathcal{R}_a^{\mathcal{N}}(\Phi_1))(x_1), (\mathcal{R}_a^{\mathcal{N}}(\Phi_2))(x_2), \dots, (\mathcal{R}_a^{\mathcal{N}}(\Phi_n))(x_n)).
+			\end{aligned}
+		\end{equation}
+	\end{itemize}
+	Esto establece los ítems (i) y (ii). La demostración del Lema~\ref{lem:2.2.14} queda así completa.
+\end{proof}
+
+\medskip
+
+\noindent \textbf{Ejercicio 2.2.3.}
+\label{ejr:2.2.3}
+Para cada $d \in \mathbb{N}$ sea $F_d \colon \mathbb{R}^d \to \mathbb{R}^d$ que satisface para todo $x = (x_1, \dots, x_d) \in \mathbb{R}^d$ que
+\begin{equation}
+	\label{eq:2.116}
+	F_d(x) = (\max\{|x_1|\}, \max\{|x_1|, |x_2|\}, \dots, \max\{|x_1|, |x_2|, \dots, |x_d|\}).
+\end{equation}
+Demuestre o refute la siguiente afirmación: Para todo $d \in \mathbb{N}$ existe $\Phi \in \mathcal{N}$ tal que
+\begin{equation}
+	\label{eq:2.117}
+	\mathcal{R}_{\mathfrak{r}}^{\mathcal{N}}(\Phi) = F_d
+\end{equation}
+(cf. Definiciones~\ref{def:1.2.4},~\ref{def:1.3.1} y~\ref{def:1.3.4}).

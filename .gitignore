@@ -1,0 +1,27 @@
+# Archivos temporales de LaTeX
+*.aux
+*.log
+*.out
+*.toc
+*.lof
+*.lol
+*.lot
+*.bbl
+*.blg
+*.bcf
+*.idx
+*.ilg
+*.ind
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+*.run.xml
+*.nav
+*.snm
+*.vrb
+
+# Archivos duplicados o borradores locales en la raíz
+Figura 1.1.png
+Figura 1.2.png
+Introducción-Matemática-Al-Deep-*.pdf
+main.pdf

@@ -17,11 +17,15 @@ En el contexto de un problema de aprendizaje del tipo (1), el objetivo es calcul
 \]
 
 Para lograr esto, se considera el problema de optimización de calcular minimizadores aproximados de la función $\mathfrak{L}\colon C(\mathbb{R}^{d},\mathbb{R})\rightarrow[0,\infty)$ que satisface para todo $\phi\in C(\mathbb{R}^{d},\mathbb{R})$ que
-\[
+\begin{equation}
+\label{eq:3}
 \mathfrak{L}(\phi)=\frac{1}{M}\left[\sum_{m=1}^{M}|\phi(x_{m})-y_{m}|^{2}\right]. \tag{3}
-\]
+\end{equation}
 
-Observe que (1) asegura que $\mathfrak{L}(\mathcal{E})=0$ y, en particular, tenemos que la función desconocida $\mathcal{E}\colon\mathbb{R}^{d}\rightarrow\mathbb{R}$ en (1) anterior es un minimizador de la función $\mathfrak{L}\colon C(\mathbb{R}^{d},\mathbb{R})\rightarrow[0,\infty)$.
+Observe que (1) asegura que $\mathfrak{L}(\mathcal{E})=0$ y, en particular, tenemos que la función desconocida $\mathcal{E}\colon\mathbb{R}^{d}\rightarrow\mathbb{R}$ en (1) anterior es un minimizador de la función
+\[
+\mathfrak{L}\colon C(\mathbb{R}^{d},\mathbb{R})\rightarrow[0,\infty). \tag{4}
+\]
 
 El problema de optimización de calcular minimizadores aproximados de la función $\mathfrak{L}$ no es adecuado para cálculos numéricos discretos en una computadora ya que la función $\mathfrak{L}$ está definida en el espacio vectorial de dimensión infinita $C(\mathbb{R}^{d},\mathbb{R})$.
 
@@ -35,9 +39,10 @@ Pensamos en el conjunto
 \{\psi_{\theta}:\theta\in\mathbb{R}^{\mathfrak{d}}\}\subseteq C(\mathbb{R}^{d},\mathbb{R}) \tag{6}
 \]
 como un conjunto parametrizado de funciones que empleamos para aproximar el espacio vectorial de dimensión infinita $C(\mathbb{R}^{d},\mathbb{R})$ y pensamos en la función
-\[
+\begin{equation}
+\label{eq:7}
 \mathbb{R}^{\mathfrak{d}}\ni\theta\mapsto\psi_{\theta}\in C(\mathbb{R}^{d},\mathbb{R}) \tag{7}
-\]
+\end{equation}
 como la función de parametrización asociada a este conjunto. Por ejemplo, en el caso $d=1$ se podría pensar en (7) como la función de parametrización asociada a polinomios en el sentido de que para todo $\theta=(\theta_{1},\dots,\theta_{\mathfrak{d}})\in\mathbb{R}^{\mathfrak{d}}$, $x\in\mathbb{R}$ se cumple que
 \[
 \psi_{\theta}(x)=\sum_{k=0}^{\mathfrak{d}-1}\theta_{k+1}x^{k} \tag{8}

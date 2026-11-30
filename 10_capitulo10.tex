@@ -1,0 +1,346 @@
+% ==============================================================================
+% CAPÍTULO 10: RNA CON NORMALIZACIÓN POR LOTES (BN)
+% ==============================================================================
+\chapter{RNA con normalización por lotes (BN)}
+\label{cap:10}
+
+En los problemas de aprendizaje basados en datos, los métodos populares que pretenden acelerar los procedimientos de entrenamiento de RNA son los métodos BN. En este capítulo revisamos rigurosamente dichos métodos en detalle. En la literatura, los métodos BN fueron introducidos por primera vez en Ioffe \& Szegedy [228].
+
+Se puede encontrar más investigación sobre técnicas BN y aplicaciones de dichos métodos, por ejemplo, en [4, Sección 12.3.3], [137, Sección 6.2.3], [171, Sección 8.7.1] y [41, 385].
+
+% ==============================================================================
+\section{Normalización por lotes (BN)}
+\label{sec:10.1}
+% ==============================================================================
+
+\begin{defbox}
+	\textbf{Definición 10.1.1 (Lote).}
+	\label{def:10.1.1}
+	Sean $d, M \in \mathbb{N}$. Entonces decimos que $x$ es un lote de puntos de datos $d$-dimensionales de tamaño $M$ (decimos que $x$ es un lote de $M$ puntos de datos $d$-dimensionales, decimos que $x$ es un lote) si y solo si se cumple que $x \in (\mathbb{R}^d)^M$.
+\end{defbox}
+
+\begin{defbox}
+	\textbf{Definición 10.1.2 (Media del lote).}
+	\label{def:10.1.2}
+	Sean $d, M \in \mathbb{N}$, $x = (x^{(m)})_{m \in \{1, 2, \ldots, M\}} \in (\mathbb{R}^d)^M$. Entonces denotamos por $\mathrm{Batchmean}(x) = (\mathrm{Batchmean}_1(x), \ldots, \mathrm{Batchmean}_d(x)) \in \mathbb{R}^d$ el vector dado por
+	\begin{equation}
+		\label{eq:10.1}
+		\mathrm{Batchmean}(x) = \frac{1}{M} \left[ \sum_{m=1}^M x^{(m)} \right]
+	\end{equation}
+	y llamamos a $\mathrm{Batchmean}(x)$ la media del lote del lote $x$.
+\end{defbox}
+
+\begin{defbox}
+	\textbf{Definición 10.1.3 (Varianza del lote).}
+	\label{def:10.1.3}
+	Sean $d, M \in \mathbb{N}$, $x = ((x_i^{(m)})_{i \in \{1, 2, \ldots, d\}})_{m \in \{1, 2, \ldots, M\}} \in (\mathbb{R}^d)^M$. Entonces denotamos por
+	\begin{equation}
+		\label{eq:10.2}
+		\mathrm{Batchvar}(x) = (\mathrm{Batchvar}_1(x), \ldots, \mathrm{Batchvar}_d(x)) \in \mathbb{R}^d
+	\end{equation}
+	el vector que satisface para todo $i \in \{1, 2, \ldots, d\}$ que
+	\begin{equation}
+		\label{eq:10.3}
+		\mathrm{Batchvar}_i(x) = \frac{1}{M} \left[ \sum_{m=1}^M (x_i^{(m)} - \mathrm{Batchmean}_i(x))^2 \right]
+	\end{equation}
+	y llamamos a $\mathrm{Batchvar}(x)$ la varianza del lote del lote $x$ (cf. Definición~\ref{def:10.1.2}).
+\end{defbox}
+
+\begin{thmbox}
+	\textbf{Lema 10.1.4.}
+	\label{lem:10.1.4}
+	Sean $d, M \in \mathbb{N}$, $x = (x^{(m)})_{m \in \{1, 2, \ldots, M\}} = ((x_i^{(m)})_{i \in \{1, 2, \ldots, d\}})_{m \in \{1, 2, \ldots, M\}} \in (\mathbb{R}^d)^M$, sea $(\Omega, \mathcal{F}, \mathbb{P})$ un espacio de probabilidad y sea $U : \Omega \to \{1, 2, \ldots, M\}$ una variable aleatoria uniformemente distribuida en $\{1, 2, \ldots, M\}$. Entonces
+	\begin{enumerate}
+		\item[(i)] se cumple que $\mathrm{Batchmean}(x) = \mathbb{E}[x^{(U)}]$ y
+		\item[(ii)] se cumple para todo $i \in \{1, 2, \ldots, d\}$ que $\mathrm{Batchvar}_i(x) = \mathrm{Var}(x_i^{(U)})$.
+	\end{enumerate}
+\end{thmbox}
+
+\begin{proof}[Demostración del Lema~\ref{lem:10.1.4}]
+	Note que~\eqref{eq:10.1} prueba el ítem (i). Además, note que el ítem (i) y~\eqref{eq:10.3} muestran el ítem (ii). La demostración del Lema~\ref{lem:10.1.4} queda así completa. \qed
+\end{proof}
+
+\begin{defbox}
+	\textbf{Definición 10.1.5 (Operaciones BN para media y varianza de lote dadas).}
+	\label{def:10.1.5}
+	Sean $d \in \mathbb{N}$, $\epsilon \in (0, \infty)$, $\beta = (\beta_1, \ldots, \beta_d)$, $\gamma = (\gamma_1, \ldots, \gamma_d)$, $\mu = (\mu_1, \ldots, \mu_d) \in \mathbb{R}^d$, $V = (V_1, \ldots, V_d) \in [0, \infty)^d$. Entonces denotamos por
+	\begin{equation}
+		\label{eq:10.4}
+		\mathrm{batchnorm}_{\beta, \gamma, \mu, V, \epsilon} : \mathbb{R}^d \to \mathbb{R}^d
+	\end{equation}
+	la función que satisface para todo $x = (x_1, \ldots, x_d) \in \mathbb{R}^d$ que
+	\begin{equation}
+		\label{eq:10.5}
+		\mathrm{batchnorm}_{\beta, \gamma, \mu, V, \epsilon}(x) = \left( \gamma_i \left[ \frac{x_i - \mu_i}{\sqrt{V_i + \epsilon}} \right] + \beta_i \right)_{i \in \{1, 2, \ldots, d\}}
+	\end{equation}
+	y llamamos a $\mathrm{batchnorm}_{\beta, \gamma, \mu, V, \epsilon}$ la operación BN con parámetro de media $\beta$, parámetro de desviación estándar $\gamma$ y parámetro de regularización $\epsilon$ dada la media del lote $\mu$ y la varianza del lote $V$.
+\end{defbox}
+
+\begin{defbox}
+	\textbf{Definición 10.1.6 (Normalización por lotes).}
+	\label{def:10.1.6}
+	Sean $d \in \mathbb{N}$, $\epsilon \in (0, \infty)$, $\beta, \gamma \in \mathbb{R}^d$. Entonces denotamos por
+	\begin{equation}
+		\label{eq:10.6}
+		\mathrm{Batchnorm}_{\beta, \gamma, \epsilon} : \left( \bigcup_{M \in \mathbb{N}} (\mathbb{R}^d)^M \right) \to \left( \bigcup_{M \in \mathbb{N}} (\mathbb{R}^d)^M \right)
+	\end{equation}
+	la función que satisface para todo $M \in \mathbb{N}$, $x = (x^{(m)})_{m \in \{1, 2, \ldots, M\}} \in (\mathbb{R}^d)^M$ que
+	\begin{equation}
+		\label{eq:10.7}
+		\mathrm{Batchnorm}_{\beta, \gamma, \epsilon}(x) = \left( \mathrm{batchnorm}_{\beta, \gamma, \mathrm{Batchmean}(x), \mathrm{Batchvar}(x), \epsilon}(x^{(m)}) \right)_{m \in \{1, 2, \ldots, M\}} \in (\mathbb{R}^d)^M
+	\end{equation}
+	y llamamos a $\mathrm{Batchnorm}_{\beta, \gamma, \epsilon}$ la BN con parámetro de media $\beta$, parámetro de desviación estándar $\gamma$ y parámetro de regularización $\epsilon$ (cf. Definiciones~\ref{def:10.1.2},~\ref{def:10.1.3} y~\ref{def:10.1.5}).
+\end{defbox}
+
+\begin{thmbox}
+	\textbf{Lema 10.1.7.}
+	\label{lem:10.1.7}
+	Sean $d, M \in \mathbb{N}$, $\beta = (\beta_1, \ldots, \beta_d)$, $\gamma = (\gamma_1, \ldots, \gamma_d) \in \mathbb{R}^d$. Entonces
+	\begin{enumerate}
+		\item[(i)] se cumple para todo $\epsilon \in (0, \infty)$, $x = ((x_i^{(m)})_{i \in \{1, 2, \ldots, d\}})_{m \in \{1, 2, \ldots, M\}} \in (\mathbb{R}^d)^M$ que
+		\begin{equation}
+			\label{eq:10.8}
+			\mathrm{Batchnorm}_{\beta, \gamma, \epsilon}(x) = \left( \left( \gamma_i \left[ \frac{x_i^{(m)} - \mathrm{Batchmean}_i(x)}{\sqrt{\mathrm{Batchvar}_i(x) + \epsilon}} \right] + \beta_i \right)_{i \in \{1, 2, \ldots, d\}} \right)_{m \in \{1, 2, \ldots, M\}}
+		\end{equation}
+		\item[(ii)] se cumple para todo $\epsilon \in (0, \infty)$, $x \in (\mathbb{R}^d)^M$ que
+		\begin{equation}
+			\label{eq:10.9}
+			\mathrm{Batchmean}(\mathrm{Batchnorm}_{\beta, \gamma, \epsilon}(x)) = \beta,
+		\end{equation}
+		y
+		\item[(iii)] se cumple para todo $x = ((x_i^{(m)})_{i \in \{1, 2, \ldots, d\}})_{m \in \{1, 2, \ldots, M\}} \in (\mathbb{R}^d)^M$, $i \in \{1, 2, \ldots, d\}$ con $\#(\bigcup_{m=1}^M \{x_i^{(m)}\}) > 1$ que
+		\begin{equation}
+			\label{eq:10.10}
+			\limsup_{\epsilon \searrow 0} \left| \mathrm{Batchvar}_i(\mathrm{Batchnorm}_{\beta, \gamma, \epsilon}(x)) - (\gamma_i)^2 \right| = 0
+		\end{equation}
+		(cf. Definiciones~\ref{def:10.1.2},~\ref{def:10.1.3} y~\ref{def:10.1.6}).
+	\end{enumerate}
+\end{thmbox}
+
+\begin{proof}[Demostración del Lema~\ref{lem:10.1.7}]
+	Note que~\eqref{eq:10.1},~\eqref{eq:10.3},~\eqref{eq:10.5} y~\eqref{eq:10.7} implican el ítem (i). Además, note que el ítem (i) asegura que para todo $\epsilon \in (0, \infty)$, $x = ((x_i^{(m)})_{i \in \{1, 2, \ldots, d\}})_{m \in \{1, 2, \ldots, M\}} \in (\mathbb{R}^d)^M$, $i \in \{1, 2, \ldots, d\}$ se cumple que
+	\begin{align}
+		\mathrm{Batchmean}_i(\mathrm{Batchnorm}_{\beta, \gamma, \epsilon}(x)) & = \frac{1}{M} \sum_{m=1}^M \left( \gamma_i \left[ \frac{x_i^{(m)} - \mathrm{Batchmean}_i(x)}{\sqrt{\mathrm{Batchvar}_i(x) + \epsilon}} \right] + \beta_i \right) \notag \\
+		& = \gamma_i \left[ \frac{\frac{1}{M} (\sum_{m=1}^M x_i^{(m)}) - \mathrm{Batchmean}_i(x)}{\sqrt{\mathrm{Batchvar}_i(x) + \epsilon}} \right] + \beta_i \notag \\
+		& = \gamma_i \left[ \frac{\mathrm{Batchmean}_i(x) - \mathrm{Batchmean}_i(x)}{\sqrt{\mathrm{Batchvar}_i(x) + \epsilon}} \right] + \beta_i = \beta_i. \label{eq:10.11}
+	\end{align}
+	Esto prueba el ítem (ii). Además, observe que el ítem (i) y~\eqref{eq:10.11} establecen que para todo $\epsilon \in (0, \infty)$, $x = ((x_i^{(m)})_{i \in \{1, 2, \ldots, d\}})_{m \in \{1, 2, \ldots, M\}} \in (\mathbb{R}^d)^M$, $i \in \{1, 2, \ldots, d\}$ se cumple que
+	\begin{align}
+		& \mathrm{Batchvar}_i(\mathrm{Batchnorm}_{\beta, \gamma, \epsilon}(x)) \notag \\
+		& = \frac{1}{M} \sum_{m=1}^M \left[ \gamma_i \left[ \frac{x_i^{(m)} - \mathrm{Batchmean}_i(x)}{\sqrt{\mathrm{Batchvar}_i(x) + \epsilon}} \right] + \beta_i - \mathrm{Batchmean}_i(\mathrm{Batchnorm}_{\beta, \gamma, \epsilon}(x)) \right]^2 \notag \\
+		& = \frac{1}{M} \sum_{m=1}^M (\gamma_i)^2 \left[ \frac{x_i^{(m)} - \mathrm{Batchmean}_i(x)}{\sqrt{\mathrm{Batchvar}_i(x) + \epsilon}} \right]^2 \notag \\
+		& = (\gamma_i)^2 \left[ \frac{1}{M} \sum_{m=1}^M (x_i^{(m)} - \mathrm{Batchmean}_i(x))^2 \right] = (\gamma_i)^2 \left[ \frac{\mathrm{Batchvar}_i(x)}{\mathrm{Batchvar}_i(x) + \epsilon} \right]. \label{eq:10.12}
+	\end{align}
+	Combinando esto con el hecho de que para todo $x = ((x_i^{(m)})_{i \in \{1, 2, \ldots, d\}})_{m \in \{1, 2, \ldots, M\}} \in (\mathbb{R}^d)^M$, $i \in \{1, 2, \ldots, d\}$ con $\#(\bigcup_{m=1}^M \{x_i^{(m)}\}) > 1$ se cumple que
+	\begin{equation}
+		\label{eq:10.13}
+		\mathrm{Batchvar}_i(x) > 0
+	\end{equation}
+	implica el ítem (iii). La demostración del Lema~\ref{lem:10.1.7} queda así completa. \qed
+\end{proof}
+
+% ==============================================================================
+\section{Descripción estructurada de RNA con BN para entrenamiento}
+\label{sec:10.2}
+% ==============================================================================
+
+\begin{defbox}
+	\textbf{Definición 10.2.1 (Descripción estructurada de RNA feedforward totalmente conectadas con BN).}
+	\label{def:10.2.1}
+	Denotamos por $\mathbf{B}$ el conjunto dado por
+	\begin{equation}
+		\label{eq:10.14}
+		\mathbf{B} = \bigcup_{L \in \mathbb{N}} \bigcup_{l_0, l_1, \ldots, l_L \in \mathbb{N}} \bigcup_{N \subseteq \{0, 1, \ldots, L\}} \left( \left( \bigtimes_{k=1}^L (\mathbb{R}^{l_k \times l_{k-1}} \times \mathbb{R}^{l_k}) \right) \times \left( \bigtimes_{k \in N} (\mathbb{R}^{l_k})^2 \right) \right).
+	\end{equation}
+\end{defbox}
+
+\begin{defbox}
+	\textbf{Definición 10.2.2 (RNA feedforward totalmente conectadas con BN).}
+	\label{def:10.2.2}
+	Decimos que $\Phi$ es una RNA feedforward totalmente conectada con BN (decimos que $\Phi$ es una RNA con BN) si y solo si se cumple que
+	\begin{equation}
+		\label{eq:10.15}
+		\Phi \in \mathbf{B}
+	\end{equation}
+	(cf. Definición~\ref{def:10.2.1}).
+\end{defbox}
+
+% ==============================================================================
+\section{Realizaciones de RNA feedforward totalmente conectadas con BN para entrenamiento}
+\label{sec:10.3}
+% ==============================================================================
+
+En la siguiente definición aplicamos la versión multidimensional de la Definición~\ref{def:1.2.1} con lotes como entrada. Para esto identificamos implícitamente los lotes con matrices. Esta identificación se ejemplifica en el siguiente ejercicio.
+
+\begin{thmbox}
+	\textbf{Ejercicio 10.3.1.}
+	\label{ejer:10.3.1}
+	Sean $l_0 = 2$, $l_1 = 3$, $M = 4$, $W \in \mathbb{R}^{l_1 \times l_0}$, $B \in \mathbb{R}^{l_1}$, $y \in (\mathbb{R}^{l_0})^M$, $x \in (\mathbb{R}^{l_1})^M$ que satisfacen
+	\begin{equation}
+		\label{eq:10.16}
+		W = \begin{pmatrix} 3 & -1 \\ -1 & 3 \\ 3 & -1 \end{pmatrix}, \quad B = \begin{pmatrix} 1 \\ -1 \\ 1 \end{pmatrix}, \quad y = \left( \begin{pmatrix} 0 \\ 1 \end{pmatrix}, \begin{pmatrix} 1 \\ 0 \end{pmatrix}, \begin{pmatrix} -1 \\ 1 \end{pmatrix}, \begin{pmatrix} 0 \\ -2 \end{pmatrix} \right),
+	\end{equation}
+	y $x = \mathfrak{M}_{t, l_1, M}(W y + (B, B, B, B))$ (cf. Definiciones~\ref{def:1.2.1} y~\ref{def:1.2.4}). Pruebe el siguiente enunciado: Se cumple que
+	\begin{equation}
+		\label{eq:10.17}
+		x = \left( \begin{pmatrix} 0 \\ 2 \\ 0 \end{pmatrix}, \begin{pmatrix} 4 \\ 0 \\ 4 \end{pmatrix}, \begin{pmatrix} 9 \\ 0 \\ 9 \end{pmatrix}, \begin{pmatrix} 0 \\ 3 \\ 0 \end{pmatrix} \right).
+	\end{equation}
+\end{thmbox}
+
+\begin{defbox}
+	\textbf{Definición 10.3.1 (Realizaciones asociadas a RNA feedforward totalmente conectadas con BN).}
+	\label{def:10.3.1}
+	Sean $\epsilon \in (0, \infty)$, $a \in C(\mathbb{R}, \mathbb{R})$. Entonces denotamos por
+	\begin{equation}
+		\label{eq:10.18}
+		\mathcal{R}_{a, \epsilon}^{\mathbf{B}} : \mathbf{B} \to \left( \bigcup_{k, l \in \mathbb{N}} C(\cup_{M \in \mathbb{N}} (\mathbb{R}^k)^M, \cup_{M \in \mathbb{N}} (\mathbb{R}^l)^M) \right)
+	\end{equation}
+	la función que satisface para todo $L, M \in \mathbb{N}$, $l_0, l_1, \ldots, l_L \in \mathbb{N}$, $N \subseteq \{0, 1, \ldots, L\}$, $\Phi = (((W_k, B_k))_{k \in \{1, 2, \ldots, L\}}, ((\beta_k, \gamma_k))_{k \in N}) \in (\times_{k=1}^L (\mathbb{R}^{l_k \times l_{k-1}} \times \mathbb{R}^{l_k})) \times (\times_{k \in N} (\mathbb{R}^{l_k})^2)$, $x_0, y_0 \in (\mathbb{R}^{l_0})^M$, $x_1, y_1 \in (\mathbb{R}^{l_1})^M$, $\ldots$, $x_L, y_L \in (\mathbb{R}^{l_L})^M$ con
+	\begin{equation}
+		\label{eq:10.19}
+		\forall k \in \{0, 1, \ldots, L\} : \quad y_k = \begin{cases}
+			\mathrm{Batchnorm}_{\beta_k, \gamma_k, \epsilon}(x_k) & : k \in N \\
+			x_k & : k \notin N
+		\end{cases} \qquad \text{y}
+	\end{equation}
+	\begin{equation}
+		\label{eq:10.20}
+		\forall k \in \{1, 2, \ldots, L\} : \quad x_k = \mathfrak{M}_{a \mathbb{I}_{(0, L)}(k) + \mathrm{id}_{\mathbb{R}} \mathbb{I}_{\{L\}}(k), l_k, M}(W_k y_{k-1} + (B_k, B_k, \ldots, B_k))
+	\end{equation}
+	que
+	\begin{equation}
+		\label{eq:10.21}
+		\mathcal{R}_{a, \epsilon}^{\mathbf{B}}(\Phi) \in C(\cup_{B \in \mathbb{N}} (\mathbb{R}^{l_0})^B, \cup_{B \in \mathbb{N}} (\mathbb{R}^{l_L})^B) \qquad \text{y} \qquad (\mathcal{R}_{a, \epsilon}^{\mathbf{B}}(\Phi))(x_0) = y_L \in (\mathbb{R}^{l_L})^M
+	\end{equation}
+	y para cada $\Phi \in \mathbf{B}$ llamamos a $\mathcal{R}_{a, \epsilon}^{\mathbf{B}}(\Phi)$ la función de realización de la RNA feedforward totalmente conectada con BN $\Phi$ con función de activación $a$ y parámetro de regularización BN $\epsilon$.
+\end{defbox}
+
+% ==============================================================================
+\section{Descripción estructurada de RNA con BN para inferencia}
+\label{sec:10.4}
+% ==============================================================================
+
+\begin{defbox}
+	\textbf{Definición 10.4.1 (Descripción estructurada de RNA feedforward totalmente conectadas con BN para medias y varianzas de lote dadas).}
+	\label{def:10.4.1}
+	Denotamos por $\mathbf{b}$ el conjunto dado por
+	\begin{equation}
+		\label{eq:10.22}
+		\mathbf{b} = \bigcup_{L \in \mathbb{N}} \bigcup_{l_0, l_1, \ldots, l_L \in \mathbb{N}} \bigcup_{N \subseteq \{0, 1, \ldots, L\}} \left( \left( \bigtimes_{k=1}^L (\mathbb{R}^{l_k \times l_{k-1}} \times \mathbb{R}^{l_k}) \right) \times \left( \bigtimes_{k \in N} ((\mathbb{R}^{l_k})^3 \times [0, \infty)^{l_k}) \right) \right).
+	\end{equation}
+\end{defbox}
+
+\begin{defbox}
+	\textbf{Definición 10.4.2 (RNA feedforward totalmente conectadas con BN para medias y varianzas de lote dadas).}
+	\label{def:10.4.2}
+	Decimos que $\Phi$ es una RNA feedforward totalmente conectada con BN para medias y varianzas de lote dadas (decimos que $\Phi$ es una RNA con BN para medias y varianzas de lote dadas) si y solo si se cumple que
+	\begin{equation}
+		\label{eq:10.23}
+		\Phi \in \mathbf{b}
+	\end{equation}
+	(cf. Definición~\ref{def:10.4.1}).
+\end{defbox}
+
+% ==============================================================================
+\section{Realizaciones de RNA con BN para inferencia}
+\label{sec:10.5}
+% ==============================================================================
+
+\begin{defbox}
+	\textbf{Definición 10.5.1 (Realizaciones asociadas a RNA feedforward totalmente conectadas con BN para medias y varianzas de lote dadas).}
+	\label{def:10.5.1}
+	Sean $\epsilon \in (0, \infty)$, $a \in C(\mathbb{R}, \mathbb{R})$. Entonces denotamos por
+	\begin{equation}
+		\label{eq:10.24}
+		\mathcal{R}_{a, \epsilon}^{\mathbf{b}} : \mathbf{b} \to \left( \bigcup_{k, l \in \mathbb{N}} C(\mathbb{R}^k, \mathbb{R}^l) \right)
+	\end{equation}
+	la función que satisface para todo $L \in \mathbb{N}$, $l_0, l_1, \ldots, l_L \in \mathbb{N}$, $N \subseteq \{0, 1, \ldots, L\}$, $\Phi = (((W_k, B_k))_{k \in \{1, 2, \ldots, L\}}, ((\beta_k, \gamma_k, \mu_k, V_k))_{k \in N}) \in (\times_{k=1}^L (\mathbb{R}^{l_k \times l_{k-1}} \times \mathbb{R}^{l_k})) \times (\times_{k \in N} ((\mathbb{R}^{l_k})^3 \times [0, \infty)^{l_k}))$, $x_0, y_0 \in \mathbb{R}^{l_0}$, $x_1, y_1 \in \mathbb{R}^{l_1}$, $\ldots$, $x_L, y_L \in \mathbb{R}^{l_L}$ con
+	\begin{equation}
+		\label{eq:10.25}
+		\forall k \in \{0, 1, \ldots, L\} : \quad y_k = \begin{cases}
+			\mathrm{batchnorm}_{\beta_k, \gamma_k, \mu_k, V_k, \epsilon}(x_k) & : k \in N \\
+			x_k & : k \notin N
+		\end{cases} \qquad \text{y}
+	\end{equation}
+	\begin{equation}
+		\label{eq:10.26}
+		\forall k \in \{1, 2, \ldots, L\} : \quad x_k = \mathfrak{M}_{a \mathbb{I}_{(0, L)}(k) + \mathrm{id}_{\mathbb{R}} \mathbb{I}_{\{L\}}(k), l_k}(W_k y_{k-1} + B_k)
+	\end{equation}
+	que
+	\begin{equation}
+		\label{eq:10.27}
+		\mathcal{R}_{a, \epsilon}^{\mathbf{b}}(\Phi) \in C(\mathbb{R}^{l_0}, \mathbb{R}^{l_L}) \qquad \text{y} \qquad (\mathcal{R}_{a, \epsilon}^{\mathbf{b}}(\Phi))(x_0) = y_L
+	\end{equation}
+	y para cada $\Phi \in \mathbf{b}$ llamamos a $\mathcal{R}_{a, \epsilon}^{\mathbf{b}}(\Phi)$ la función de realización de la RNA feedforward totalmente conectada con BN para medias y varianzas de lote dadas $\Phi$ con función de activación $a$ y parámetro de regularización BN $\epsilon$ (cf. Definiciones~\ref{def:10.1.5} y~\ref{def:10.4.1}).
+\end{defbox}
+
+% ==============================================================================
+\section{Sobre la conexión entre BN para entrenamiento y BN para inferencia}
+\label{sec:10.6}
+% ==============================================================================
+
+\begin{defbox}
+	\textbf{Definición 10.6.1 (RNA feedforward totalmente conectadas con BN para medias y varianzas de lote dadas asociadas a RNA feedforward totalmente conectadas con BN y lotes de entrada dados).}
+	\label{def:10.6.1}
+	Sean $\epsilon \in (0, \infty)$, $a \in C(\mathbb{R}, \mathbb{R})$, $L, M \in \mathbb{N}$, $l_0, l_1, \ldots, l_L \in \mathbb{N}$, $N \subseteq \{0, 1, \ldots, L\}$, $\Phi = (((W_k, B_k))_{k \in \{1, 2, \ldots, L\}}, ((\beta_k, \gamma_k))_{k \in N}) \in (\times_{k=1}^L (\mathbb{R}^{l_k \times l_{k-1}} \times \mathbb{R}^{l_k})) \times (\times_{k \in N} (\mathbb{R}^{l_k})^2)$, $\mathfrak{x} \in (\mathbb{R}^{l_0})^M$. Entonces decimos que $\Psi$ es la RNA feedforward totalmente conectada con BN para medias y varianzas de lote dadas asociada a $(\Phi, \mathfrak{x}, a, \epsilon)$ si y solo si existen $x_0, y_0 \in (\mathbb{R}^{l_0})^M$, $x_1, y_1 \in (\mathbb{R}^{l_1})^M$, $\ldots$, $x_L, y_L \in (\mathbb{R}^{l_L})^M$ tales que
+	\begin{enumerate}
+		\item[(i)] se cumple que $x_0 = \mathfrak{x}$,
+		\item[(ii)] se cumple para todo $k \in \{0, 1, \ldots, L\}$ que
+		\begin{equation}
+			\label{eq:10.28}
+			y_k = \begin{cases}
+				\mathrm{Batchnorm}_{\beta_k, \gamma_k, \epsilon}(x_k) & : k \in N \\
+				x_k & : k \notin N,
+			\end{cases}
+		\end{equation}
+		\item[(iii)] se cumple para todo $k \in \{1, 2, \ldots, L\}$ que
+		\begin{equation}
+			\label{eq:10.29}
+			x_k = \mathfrak{M}_{a \mathbb{I}_{(0, L)}(k) + \mathrm{id}_{\mathbb{R}} \mathbb{I}_{\{L\}}(k), l_k, M}(W_k y_{k-1} + (B_k, B_k, \ldots, B_k)),
+		\end{equation}
+		y
+		\item[(iv)] se cumple que
+		\begin{equation}
+			\label{eq:10.30}
+			\begin{aligned}
+				\Psi & = (((W_k, B_k))_{k \in \{1, 2, \ldots, L\}}, ((\beta_k, \gamma_k, \mathrm{Batchmean}(x_k), \mathrm{Batchvar}(x_k)))_{k \in N}) \\
+				& \in (\times_{k=1}^L (\mathbb{R}^{l_k \times l_{k-1}} \times \mathbb{R}^{l_k})) \times (\times_{k \in N} (\mathbb{R}^{l_k})^4)
+			\end{aligned}
+		\end{equation}
+		(cf. Definiciones~\ref{def:1.2.1},~\ref{def:10.1.2},~\ref{def:10.1.3} y~\ref{def:10.1.6}).
+	\end{enumerate}
+\end{defbox}
+
+\begin{thmbox}
+	\textbf{Lema 10.6.2.}
+	\label{lem:10.6.2}
+	Sean $\epsilon \in (0, \infty)$, $a \in C(\mathbb{R}, \mathbb{R})$, $L, M \in \mathbb{N}$, $l_0, l_1, \ldots, l_L \in \mathbb{N}$, $N \subseteq \{0, 1, \ldots, L\}$, $\Phi = (((W_k, B_k))_{k \in \{1, 2, \ldots, L\}}, ((\beta_k, \gamma_k))_{k \in N}) \in (\times_{k=1}^L (\mathbb{R}^{l_k \times l_{k-1}} \times \mathbb{R}^{l_k})) \times (\times_{k \in N} (\mathbb{R}^{l_k})^2)$, $x = (x^{(m)})_{m \in \{1, 2, \ldots, M\}} \in (\mathbb{R}^{l_0})^M$ y sea $\Psi$ la RNA feedforward totalmente conectada con BN para medias y varianzas de lote dadas asociada a $(\Phi, x, a, \epsilon)$ (cf. Definición~\ref{def:10.6.1}). Entonces
+	\begin{equation}
+		\label{eq:10.31}
+		(\mathcal{R}_{a, \epsilon}^{\mathbf{B}}(\Phi))(x) = ((\mathcal{R}_{a, \epsilon}^{\mathbf{b}}(\Psi))(x^{(m)}))_{m \in \{1, 2, \ldots, M\}}
+	\end{equation}
+	(cf. Definiciones~\ref{def:10.3.1} y~\ref{def:10.5.1}).
+\end{thmbox}
+
+\begin{proof}[Demostración del Lema~\ref{lem:10.6.2}]
+	Observe que~\eqref{eq:10.19},~\eqref{eq:10.20},~\eqref{eq:10.21},~\eqref{eq:10.25},~\eqref{eq:10.26},~\eqref{eq:10.27},~\eqref{eq:10.28},~\eqref{eq:10.29} y~\eqref{eq:10.30} establecen~\eqref{eq:10.31}. La demostración del Lema~\ref{lem:10.6.2} queda así completa. \qed
+\end{proof}
+
+\begin{thmbox}
+	\textbf{Ejercicio 10.6.1.}
+	\label{ejer:10.6.1}
+	Sean $l_0 = 2$, $l_1 = 3$, $l_2 = 1$, $N = \{0, 1\}$, $\gamma_0 = (2, 2)$, $\beta_0 = (0, 0)$, $\gamma_1 = (1, 1, 1)$, $\beta_1 = (0, 1, 0)$, $x = ((0, 1), (1, 0), (-2, 2), (2, -2))$, $\Phi \in \mathbf{B}$ que satisfacen
+	\begin{equation}
+		\label{eq:10.32}
+		\Phi = \left( \left( \left( \begin{pmatrix} 1 & 2 \\ 3 & 4 \\ 5 & 6 \end{pmatrix}, \begin{pmatrix} -1 \\ 1 \\ -1 \end{pmatrix} \right), \left( \begin{pmatrix} -1 & 1 \\ -1 & -1 \\ 1 & -1 \end{pmatrix}, \begin{pmatrix} -2 \\ 1 \\ 0 \end{pmatrix} \right) \right), ((\gamma_k, \beta_k))_{k \in N} \right)
+	\end{equation}
+	\begin{equation}
+		\label{eq:10.33}
+		\in (\times_{k=1}^2 (\mathbb{R}^{l_k \times l_{k-1}} \times \mathbb{R}^{l_k})) \times (\times_{k \in N} (\mathbb{R}^{l_k})^2)
+	\end{equation}
+	y sea $\Psi \in \mathbf{b}$ la RNA feedforward totalmente conectada con BN para medias y varianzas de lote dadas asociada a $(\Phi, x, \mathbf{r}, 0.01)$. Calcule $(\mathcal{R}_{\mathbf{r}, \frac{1}{100}}^{\mathbf{B}}(\Phi))(x)$ y $(\mathcal{R}_{\mathbf{r}, \frac{1}{100}}^{\mathbf{b}}(\Psi))(-1, 1)$ explícitamente y ¡pruebe que sus resultados son correctos (cf. Definiciones~\ref{def:1.2.4},~\ref{def:10.2.1},~\ref{def:10.3.1},~\ref{def:10.4.1},~\ref{def:10.5.1} y~\ref{def:10.6.1})!
+\end{thmbox}
+
+% ==============================================================================
+% FIN DEL CAPÍTULO 10
+% ==============================================================================

@@ -1,0 +1,400 @@
+% ==============================================================================
+% CAPÍTULO 16: REDES NEURONALES INFORMADAS POR LA FÍSICA (PINNS)
+% ==============================================================================
+\chapter{Redes neuronales informadas por la física (PINNs)}
+\label{cap:16}
+
+Los métodos de aprendizaje profundo no solo se han vuelto muy populares para problemas de aprendizaje basados en datos, sino que hoy en día también se utilizan intensamente para resolver ecuaciones matemáticas como ecuaciones diferenciales ordinarias y parciales (cf., por ejemplo, [125, 196, 368, 400]). En particular, remitimos a los artículos de revisión [24, 58, 91, 152, 251, 376] y las referencias allí citadas para simulaciones numéricas e investigaciones teóricas de métodos de aprendizaje profundo para EDP.
+
+A menudo, los métodos de aprendizaje profundo para EDP se obtienen, primero, reformulando el problema de EDP bajo consideración como un problema de optimización estocástica de dimensión infinita; luego, aproximando el problema de optimización estocástica de dimensión infinita mediante problemas de optimización estocástica de dimensión finita que involucran RNA profundas como aproximaciones para la solución de la EDP y/o sus derivadas; y después, resolviendo aproximadamente los problemas de optimización estocástica de dimensión finita resultantes mediante métodos de optimización de tipo SGD.
+
+Entre los esquemas más básicos de tales métodos de aprendizaje profundo para EDP están las PINNs y los DGMs; véanse [368, 400]. En este capítulo presentamos en el Teorema~\ref{teo:16.1.1} en la Sección~\ref{sec:16.1} una reformulación de problemas de EDP como problemas de optimización estocástica, usamos las consideraciones teóricas de la Sección~\ref{sec:16.1} para esbozar brevemente en la Sección~\ref{sec:16.2} una posible derivación de PINNs y DGMs, y presentamos en las Secciones~\ref{sec:16.3} y~\ref{sec:16.4} simulaciones numéricas para PINNs y DGMs. Por simplicidad y concreción, nos restringimos en este capítulo al caso de EDP de calor semilineales. La presentación específica de este capítulo se basa en Beck et al. [24].
+
+% ==============================================================================
+\section{Reformulación de problemas de EDP como problemas de optimización estocástica}
+\label{sec:16.1}
+% ==============================================================================
+
+Tanto las PINNs como los DGMs se basan en reformulaciones de las EDP consideradas como problemas de optimización estocástica de dimensión infinita adecuados. En el Teorema~\ref{teo:16.1.1} a continuación presentamos el resultado teórico detrás de esta reformulación en el caso especial de EDP de calor semilineales.
+
+\begin{thmbox}
+	\textbf{Teorema 16.1.1.}
+	\label{teo:16.1.1}
+	Sean $T \in (0, \infty)$, $d \in \mathbb{N}$, $g \in C^2(\mathbb{R}^d, \mathbb{R})$, $u \in C^{1, 2}([0, T] \times \mathbb{R}^d, \mathbb{R})$, $\ell \in C([0, T], (0, \infty))$, $\varkappa \in C(\mathbb{R}^d, (0, \infty))$, supóngase que $g$ tiene derivadas parciales que crecen a lo más polinomialmente, sea $(\Omega, \mathcal{F}, \mathbb{P})$ un espacio de probabilidad, sean $\mathcal{T} : \Omega \to [0, T]$ y $\mathcal{X} : \Omega \to \mathbb{R}^d$ variables aleatorias independientes, supóngase para todo $A \in \mathcal{B}([0, T])$, $B \in \mathcal{B}(\mathbb{R}^d)$ que
+	\begin{equation}
+		\label{eq:16.1}
+		\mathbb{P}(\mathcal{T} \in A) = \int_A \ell(t) \mathrm{d}t \qquad \text{y} \qquad \mathbb{P}(\mathcal{X} \in B) = \int_B \varkappa(x) \mathrm{d}x,
+	\end{equation}
+	sea $f : \mathbb{R} \to \mathbb{R}$ Lipschitz continua, y sea $\mathfrak{L} : C^{1, 2}([0, T] \times \mathbb{R}^d, \mathbb{R}) \to [0, \infty]$ que satisface para todo $v = (v(t, x))_{(t, x) \in [0, T] \times \mathbb{R}^d} \in C^{1, 2}([0, T] \times \mathbb{R}^d, \mathbb{R})$ que
+	\begin{equation}
+		\label{eq:16.2}
+		\mathfrak{L}(v) = \mathbb{E}\left[ |v(0, \mathcal{X}) - g(\mathcal{X})|^2 + \left| \left( \frac{\partial v}{\partial t} \right)(\mathcal{T}, \mathcal{X}) - (\Delta_x v)(\mathcal{T}, \mathcal{X}) - f(v(\mathcal{T}, \mathcal{X})) \right|^2 \right].
+	\end{equation}
+	Entonces los siguientes dos enunciados son equivalentes:
+	\begin{enumerate}
+		\item[(i)] Se cumple que $\mathfrak{L}(u) = \inf_{v \in C^{1, 2}([0, T] \times \mathbb{R}^d, \mathbb{R})} \mathfrak{L}(v)$.
+		\item[(ii)] Se cumple para todo $t \in [0, T]$, $x \in \mathbb{R}^d$ que $u(0, x) = g(x)$ y
+		\begin{equation}
+			\label{eq:16.3}
+			\left( \frac{\partial u}{\partial t} \right)(t, x) = (\Delta_x u)(t, x) + f(u(t, x)).
+		\end{equation}
+	\end{enumerate}
+\end{thmbox}
+
+\begin{proof}[Demostración del Teorema~\ref{teo:16.1.1}]
+	Observe que~\eqref{eq:16.2} implica que para todo $v \in C^{1, 2}([0, T] \times \mathbb{R}^d, \mathbb{R})$ con $\forall x \in \mathbb{R}^d : u(0, x) = g(x)$ y $\forall t \in [0, T]$, $x \in \mathbb{R}^d : \left( \frac{\partial u}{\partial t} \right)(t, x) = (\Delta_x u)(t, x) + f(u(t, x))$ se cumple que
+	\begin{equation}
+		\label{eq:16.4}
+		\mathfrak{L}(v) = 0.
+	\end{equation}
+	Esto y el hecho de que para todo $v \in C^{1, 2}([0, T] \times \mathbb{R}^d, \mathbb{R})$ se cumple que $\mathfrak{L}(v) \geq 0$ establecen que (ii) $\rightarrow$ (i). Note que la suposición de que $f$ es Lipschitz continua, la suposición de que $g$ es dos veces continuamente diferenciable y la suposición de que $g$ tiene derivadas parciales que crecen a lo más polinomialmente demuestran que existe $v \in C^{1, 2}([0, T] \times \mathbb{R}^d, \mathbb{R})$ que satisface para todo $t \in [0, T]$, $x \in \mathbb{R}^d$ que $v(0, x) = g(x)$ y
+	\begin{equation}
+		\label{eq:16.5}
+		\left( \frac{\partial v}{\partial t} \right)(t, x) = (\Delta_x v)(t, x) + f(v(t, x))
+	\end{equation}
+	(cf., por ejemplo, Beck et al. [23, Corolario 3.4]). Esto y~\eqref{eq:16.4} muestran que
+	\begin{equation}
+		\label{eq:16.6}
+		\inf_{v \in C^{1, 2}([0, T] \times \mathbb{R}^d, \mathbb{R})} \mathfrak{L}(v) = 0.
+	\end{equation}
+	Además, observe que~\eqref{eq:16.2},~\eqref{eq:16.1} y la suposición de que $\mathcal{T}$ y $\mathcal{X}$ son independientes aseguran que para todo $v \in C^{1, 2}([0, T] \times \mathbb{R}^d, \mathbb{R})$ se cumple que
+	\begin{equation}
+		\label{eq:16.7}
+		\mathfrak{L}(v) = \int_{[0, T] \times \mathbb{R}^d} \left( |v(0, x) - g(x)|^2 + \left| \left( \frac{\partial v}{\partial t} \right)(t, x) - (\Delta_x v)(t, x) - f(v(t, x)) \right|^2 \right) \ell(t) \varkappa(x) \mathrm{d}(t, x).
+	\end{equation}
+	La suposición de que $\ell$ y $\varkappa$ son continuas y el hecho de que para todo $t \in [0, T]$, $x \in \mathbb{R}^d$ se cumple que $\ell(t) \geq 0$ y $\varkappa(x) \geq 0$ por lo tanto prueban que para todo $v \in C^{1, 2}([0, T] \times \mathbb{R}^d, \mathbb{R})$, $t \in [0, T]$, $x \in \mathbb{R}^d$ con $\mathfrak{L}(v) = 0$ se cumple que
+	\begin{equation}
+		\label{eq:16.8}
+		\left( |v(0, x) - g(x)|^2 + \left| \left( \frac{\partial v}{\partial t} \right)(t, x) - (\Delta_x v)(t, x) - f(v(t, x)) \right|^2 \right) \ell(t) \varkappa(x) = 0.
+	\end{equation}
+	Esto y la suposición de que para todo $t \in [0, T]$, $x \in \mathbb{R}^d$ se cumple que $\ell(t) > 0$ y $\varkappa(x) > 0$ muestran que para todo $v \in C^{1, 2}([0, T] \times \mathbb{R}^d, \mathbb{R})$, $t \in [0, T]$, $x \in \mathbb{R}^d$ con $\mathfrak{L}(v) = 0$ se cumple que
+	\begin{equation}
+		\label{eq:16.9}
+		|v(0, x) - g(x)|^2 + \left| \left( \frac{\partial v}{\partial t} \right)(t, x) - (\Delta_x v)(t, x) - f(v(t, x)) \right|^2 = 0.
+	\end{equation}
+	Combinando esto con~\eqref{eq:16.6} se establece que ((i) $\rightarrow$ (ii)). La demostración del Teorema~\ref{teo:16.1.1} queda así completa. \qed
+\end{proof}
+
+% ==============================================================================
+\section{Derivación de PINNs y métodos de Galerkin profundos (DGMs)}
+\label{sec:16.2}
+% ==============================================================================
+
+En esta sección empleamos la reformulación de EDP semilineales como problemas de optimización del Teorema~\ref{teo:16.1.1} para esbozar una derivación informal de esquemas de aprendizaje profundo para aproximar soluciones de EDP de calor semilineales. Para esto, sean $T \in (0, \infty)$, $d \in \mathbb{N}$, $u \in C^{1, 2}([0, T] \times \mathbb{R}^d, \mathbb{R})$, $g \in C^2(\mathbb{R}^d, \mathbb{R})$ que satisfacen que $g$ tiene derivadas parciales que crecen a lo más polinomialmente, sea $f : \mathbb{R} \to \mathbb{R}$ Lipschitz continua, y supóngase para todo $t \in [0, T]$, $x \in \mathbb{R}^d$ que $u(0, x) = g(x)$ y
+\begin{equation}
+	\label{eq:16.10}
+	\left( \frac{\partial u}{\partial t} \right)(t, x) = (\Delta_x u)(t, x) + f(u(t, x)).
+\end{equation}
+En el marco descrito en la oración anterior, pensamos en $u$ como la solución desconocida de la EDP. El objetivo de esta derivación es desarrollar métodos de aprendizaje profundo que apunten a aproximar la función desconocida $u$.
+
+En el primer paso empleamos el Teorema~\ref{teo:16.1.1} para reformular el problema de EDP asociado a~\eqref{eq:16.10} como un problema de optimización estocástica de dimensión infinita sobre un espacio de funciones. Para esto, sean $\ell \in C([0, T], (0, \infty))$, $\varkappa \in C(\mathbb{R}^d, (0, \infty))$, sea $(\Omega, \mathcal{F}, \mathbb{P})$ un espacio de probabilidad, sean $\mathcal{T} : \Omega \to [0, T]$ y $\mathcal{X} : \Omega \to \mathbb{R}^d$ variables aleatorias independientes, supóngase para todo $A \in \mathcal{B}([0, T])$, $B \in \mathcal{B}(\mathbb{R}^d)$ que
+\begin{equation}
+	\label{eq:16.11}
+	\mathbb{P}(\mathcal{T} \in A) = \int_A \ell(t) \mathrm{d}t \qquad \text{y} \qquad \mathbb{P}(\mathcal{X} \in B) = \int_B \varkappa(x) \mathrm{d}x,
+\end{equation}
+y sea $\mathfrak{L} : C^{1, 2}([0, T] \times \mathbb{R}^d, \mathbb{R}) \to [0, \infty]$ que satisface para todo $v = (v(t, x))_{(t, x) \in [0, T] \times \mathbb{R}^d} \in C^{1, 2}([0, T] \times \mathbb{R}^d, \mathbb{R})$ que
+\begin{equation}
+	\label{eq:16.12}
+	\mathfrak{L}(v) = \mathbb{E}\left[ |v(0, \mathcal{X}) - g(\mathcal{X})|^2 + \left| \left( \frac{\partial v}{\partial t} \right)(\mathcal{T}, \mathcal{X}) - (\Delta_x v)(\mathcal{T}, \mathcal{X}) - f(v(\mathcal{T}, \mathcal{X})) \right|^2 \right].
+\end{equation}
+Observe que el Teorema~\ref{teo:16.1.1} asegura que la función desconocida $u$ satisface
+\begin{equation}
+	\label{eq:16.13}
+	\mathfrak{L}(u) = 0
+\end{equation}
+y por lo tanto es un minimizador del problema de optimización asociado a~\eqref{eq:16.12}. Motivados por esto, consideramos apuntar a encontrar aproximaciones de $u$ calculando minimizadores aproximados de la función $\mathfrak{L} : C^{1, 2}([0, T] \times \mathbb{R}^d, \mathbb{R}) \to [0, \infty]$. Debido a su naturaleza infinito-dimensional, este problema de optimización sin embargo aún no es susceptible de cálculos numéricos.
+
+Por esta razón, en el segundo paso reducimos este problema de optimización estocástica de dimensión infinita a un problema de optimización estocástica de dimensión finita que involucra RNA. Específicamente, sea $a : \mathbb{R} \to \mathbb{R}$ diferenciable, sean $h \in \mathbb{N}$, $l_1, l_2, \ldots, l_h, \mathfrak{d} \in \mathbb{N}$ que satisfacen $\mathfrak{d} = l_1(d + 2) + \left[ \sum_{k=2}^h l_k(l_{k-1} + 1) \right] + l_h + 1$, y sea $\mathcal{L} : \mathbb{R}^{\mathfrak{d}} \to [0, \infty)$ que satisface para todo $\theta \in \mathbb{R}^{\mathfrak{d}}$ que
+\begin{align}
+	\mathcal{L}(\theta) & = \mathfrak{L}\left( \mathcal{N}_{\mathfrak{M}_{a, l_1}, \mathfrak{M}_{a, l_2}, \ldots, \mathfrak{M}_{a, l_h}, \mathrm{id}_{\mathbb{R}}}^{\theta, d + 1} \right) \notag \\
+	& = \mathbb{E}\left[ \left| \mathcal{N}_{\mathfrak{M}_{a, l_1}, \mathfrak{M}_{a, l_2}, \ldots, \mathfrak{M}_{a, l_h}, \mathrm{id}_{\mathbb{R}}}^{\theta, d + 1} (0, \mathcal{X}) - g(\mathcal{X}) \right|^2 \right. \notag \\
+	& \quad + \left| \left( \frac{\partial \mathcal{N}_{\mathfrak{M}_{a, l_1}, \mathfrak{M}_{a, l_2}, \ldots, \mathfrak{M}_{a, l_h}, \mathrm{id}_{\mathbb{R}}}^{\theta, d + 1}}{\partial t} \right)(\mathcal{T}, \mathcal{X}) - \left( \Delta_x \mathcal{N}_{\mathfrak{M}_{a, l_1}, \mathfrak{M}_{a, l_2}, \ldots, \mathfrak{M}_{a, l_h}, \mathrm{id}_{\mathbb{R}}}^{\theta, d + 1} \right)(\mathcal{T}, \mathcal{X}) \right. \notag \\
+	& \quad \left. \left. - f\left( \mathcal{N}_{\mathfrak{M}_{a, l_1}, \mathfrak{M}_{a, l_2}, \ldots, \mathfrak{M}_{a, l_h}, \mathrm{id}_{\mathbb{R}}}^{\theta, d + 1} (\mathcal{T}, \mathcal{X}) \right) \right|^2 \right] \label{eq:16.14}
+\end{align}
+(cf. Definiciones~\ref{def:1.1.3} y~\ref{def:1.2.1}). Ahora podemos calcular un minimizador aproximado de la función $\mathcal{L}$ calculando un minimizador aproximado $\vartheta \in \mathbb{R}^{\mathfrak{d}}$ de la función $\mathcal{L}$ y empleando la realización $\mathcal{N}_{\mathfrak{M}_{a, l_1}, \mathfrak{M}_{a, l_2}, \ldots, \mathfrak{M}_{a, l_h}, \mathrm{id}_{\mathbb{R}}}^{\vartheta, d + 1}$ de la RNA asociada a este minimizador aproximado como un minimizador aproximado de $\mathfrak{L}$.
+
+El tercer y último paso de esta derivación es calcular aproximadamente tal minimizador aproximado de $\mathcal{L}$ por medio de métodos de optimización de tipo SGD. Ahora esbozamos esto en el caso del método de optimización SGD puro y simple (cf. Definición~\ref{def:7.2.1}). Sean $\xi \in \mathbb{R}^{\mathfrak{d}}$, $J \in \mathbb{N}$, $(\gamma_n)_{n \in \mathbb{N}} \subseteq [0, \infty)$, para cada $n \in \mathbb{N}$, $j \in \{1, 2, \ldots, J\}$ sean $\mathfrak{T}_{n, j} : \Omega \to [0, T]$ y $\mathfrak{X}_{n, j} : \Omega \to \mathbb{R}^d$ variables aleatorias, supóngase para todo $n \in \mathbb{N}$, $j \in \{1, 2, \ldots, J\}$, $A \in \mathcal{B}([0, T])$, $B \in \mathcal{B}(\mathbb{R}^d)$ que
+\begin{equation}
+	\label{eq:16.15}
+	\mathbb{P}(\mathcal{T} \in A) = \mathbb{P}(\mathfrak{T}_{n, j} \in A) \qquad \text{y} \qquad \mathbb{P}(\mathcal{X} \in B) = \mathbb{P}(\mathfrak{X}_{n, j} \in B),
+\end{equation}
+sea $\mathcal{E} : \mathbb{R}^{\mathfrak{d}} \times [0, T] \times \mathbb{R}^d \to \mathbb{R}$ que satisface para todo $\theta \in \mathbb{R}^{\mathfrak{d}}$, $t \in [0, T]$, $x \in \mathbb{R}^d$ que
+\begin{align}
+	\mathcal{E}(\theta, t, x) & = \left| \mathcal{N}_{\mathfrak{M}_{a, l_1}, \mathfrak{M}_{a, l_2}, \ldots, \mathfrak{M}_{a, l_h}, \mathrm{id}_{\mathbb{R}}}^{\theta, d + 1} (0, x) - g(x) \right|^2 \notag \\
+	& \quad + \left| \left( \frac{\partial \mathcal{N}_{\mathfrak{M}_{a, l_1}, \mathfrak{M}_{a, l_2}, \ldots, \mathfrak{M}_{a, l_h}, \mathrm{id}_{\mathbb{R}}}^{\theta, d + 1}}{\partial t} \right)(t, x) - \left( \Delta_x \mathcal{N}_{\mathfrak{M}_{a, l_1}, \mathfrak{M}_{a, l_2}, \ldots, \mathfrak{M}_{a, l_h}, \mathrm{id}_{\mathbb{R}}}^{\theta, d + 1} \right)(t, x) \right. \notag \\
+	& \quad \left. - f\left( \mathcal{N}_{\mathfrak{M}_{a, l_1}, \mathfrak{M}_{a, l_2}, \ldots, \mathfrak{M}_{a, l_h}, \mathrm{id}_{\mathbb{R}}}^{\theta, d + 1} (t, x) \right) \right|^2, \label{eq:16.16}
+\end{align}
+y sea $\Theta = (\Theta_n)_{n \in \mathbb{N}_0} : \mathbb{N}_0 \times \Omega \to \mathbb{R}^{\mathfrak{d}}$ que satisface para todo $n \in \mathbb{N}$ que
+\begin{equation}
+	\label{eq:16.17}
+	\Theta_0 = \xi \qquad \text{y} \qquad \Theta_n = \Theta_{n-1} - \gamma_n \left[ \frac{1}{J} \sum_{j=1}^J (\nabla_{\theta} \mathcal{E})(\Theta_{n-1}, \mathfrak{T}_{n, j}, \mathfrak{X}_{n, j}) \right].
+\end{equation}
+Finalmente, la idea de las PINNs y los DGMs es entonces elegir para $n \in \mathbb{N}$ suficientemente grande la realización $\mathcal{N}_{\mathfrak{M}_{a, l_1}, \mathfrak{M}_{a, l_2}, \ldots, \mathfrak{M}_{a, l_h}, \mathrm{id}_{\mathbb{R}}}^{\Theta_n, d + 1}$ como una aproximación
+\begin{equation}
+	\label{eq:16.18}
+	\mathcal{N}_{\mathfrak{M}_{a, l_1}, \mathfrak{M}_{a, l_2}, \ldots, \mathfrak{M}_{a, l_h}, \mathrm{id}_{\mathbb{R}}}^{\Theta_n, d + 1} \approx u
+\end{equation}
+de la solución desconocida $u$ de la EDP en~\eqref{eq:16.10}.
+
+Las ideas y los esquemas resultantes en la derivación anterior fueron introducidos por primera vez como PINNs en Raissi et al. [368] y como DGMs en Sirignano \& Spiliopoulos [400]. Hablando muy aproximadamente, las PINNs y los DGMs en su forma original difieren en la manera en que se elegiría la distribución conjunta de las variables aleatorias $(\mathfrak{T}_{n, j}, \mathfrak{X}_{n, j})_{(n, j) \in \mathbb{N} \times \{1, 2, \ldots, J\}}$. Hablando libremente, en el caso de las PINNs la distribución propuesta originalmente para $(\mathfrak{T}_{n, j}, \mathfrak{X}_{n, j})_{(n, j) \in \mathbb{N} \times \{1, 2, \ldots, J\}}$ estaría basada en extraer un número finito de muestras de la variable aleatoria $(\mathcal{T}, \mathcal{X})$ y luego tener la variable aleatoria $(\mathfrak{T}_{n, j}, \mathfrak{X}_{n, j})_{(n, j) \in \mathbb{N} \times \{1, 2, \ldots, J\}}$ elegida aleatoriamente entre esas muestras. En el caso de los DGMs, la proposición original sería elegir $(\mathfrak{T}_{n, j}, \mathfrak{X}_{n, j})_{(n, j) \in \mathbb{N} \times \{1, 2, \ldots, J\}}$ independientes e idénticamente distribuidas. Implementaciones de PINNs y DGMs que emplean métodos de optimización más sofisticados, como el método de optimización Adam SGD, se pueden encontrar en la siguiente sección.
+
+% ==============================================================================
+\section{Implementación de PINNs}
+\label{sec:16.3}
+% ==============================================================================
+
+En el Código Fuente 16.1 a continuación presentamos una implementación simple del método PINN, como se explicó en la Sección~\ref{sec:16.2} anterior, para encontrar una aproximación de una solución $u \in C^{1, 2}([0, 3] \times \mathbb{R}^2)$ de la ecuación de calor semilineal bidimensional de tipo Allen-Cahn
+\begin{equation}
+	\label{eq:16.19}
+	\left( \frac{\partial u}{\partial t} \right)(t, x) = \frac{1}{200} (\Delta_x u)(t, x) + u(t, x) - [u(t, x)]^3
+\end{equation}
+con $u(0, x) = \sin(\|x\|_2^2)$ para $t \in [0, 3]$, $x \in \mathbb{R}^2$. Esta implementación sigue la propuesta original en Raissi et al. [368] en que primero elige 20000 realizaciones de la variable aleatoria $(\mathcal{T}, \mathcal{X})$, donde $\mathcal{T}$ está uniformemente distribuida de forma continua en $[0, 3]$ y donde $\mathcal{X}$ está normalmente distribuida en $\mathbb{R}^2$ con media $0 \in \mathbb{R}^2$ y covarianza $4\mathrm{I}_2 \in \mathbb{R}^{2 \times 2}$ (cf. Definición~\ref{def:1.5.5}). Entrena una RNA \textit{feedforward} totalmente conectada con 4 capas ocultas (con 50 neuronas en cada capa oculta) y usando la función de activación swish con parámetro 1 (cf. Sección~\ref{sec:1.2.8}). El entrenamiento usa lotes de tamaño 256 elegidos de las 20000 realizaciones fijadas de antemano y se realiza utilizando el método de optimización Adam SGD (cf. Sección~\ref{sec:7.9}). Un gráfico de la aproximación resultante de la solución $u$ después de 20000 pasos de entrenamiento se muestra en la Figura~\ref{fig:16.1}.
+
+\begin{lstlisting}[caption={[code/pinn.py]Una implementación simple en PyTorch del método PINN, que calcula una aproximación de la función $u \in C^{1,2}({[0, 3]} \times \mathbb{R}^2, \mathbb{R})$ que satisface la ecuación de calor semilineal de tipo Allen-Cahn bidimensional con condición inicial $u(0, x) = \sin(\|x\|_2^2)$. El gráfico creado por este código se muestra en la Figura~\ref{fig:16.1}.}, label={lst:16.1}]
+	import torch
+	import matplotlib.pyplot as plt
+	from torch.autograd import grad
+	from matplotlib.gridspec import GridSpec
+	from matplotlib.cm import ScalarMappable
+	
+	dev = torch.device("cuda:0" if torch.cuda.is_available() else "cpu")
+	
+	T = 3.0  # el horizonte temporal
+	M = 20000  # el número de muestras de entrenamiento
+	
+	torch.manual_seed(0)
+	
+	x_data = torch.randn(M, 2).to(dev) * 2
+	t_data = torch.rand(M, 1).to(dev) * T
+	
+	# El valor inicial
+	def phi(x):
+	return x.square().sum(axis=1, keepdims=True).sin()
+	
+	# Usamos una red con 4 capas ocultas de 50 neuronas cada una y la
+	# función de activación Swish (llamada SiLU en PyTorch)
+	N = torch.nn.Sequential(
+	torch.nn.Linear(3, 50), torch.nn.SiLU(),
+	torch.nn.Linear(50, 50), torch.nn.SiLU(),
+	torch.nn.Linear(50, 50), torch.nn.SiLU(),
+	torch.nn.Linear(50, 50), torch.nn.SiLU(),
+	torch.nn.Linear(50, 1),
+	).to(dev)
+	
+	optimizer = torch.optim.Adam(N.parameters(), lr=3e-4)
+	
+	J = 256  # el tamaño del lote
+	
+	for i in range(20000):
+	# Elegir un lote aleatorio de muestras de entrenamiento
+	indices = torch.randint(0, M, (J,))
+	x = x_data[indices, :]
+	t = t_data[indices, :]
+	
+	x1, x2 = x[:, 0:1], x[:, 1:2]
+	
+	x1.requires_grad_()
+	x2.requires_grad_()
+	t.requires_grad_()
+	
+	optimizer.zero_grad()
+	
+	# Denotando por u la función de realización de la RNA, calcular
+	# u(0, x) para cada x en el lote
+	u0 = N(torch.hstack((torch.zeros_like(t), x)))
+	# Calcular la pérdida para la condición inicial
+	initial_loss = (u0 - phi(x)).square().mean()
+	
+	# Calcular las derivadas parciales usando diferenciación
+	# automática
+	u = N(torch.hstack((t, x1, x2)))
+	ones = torch.ones_like(u)
+	u_t = grad(u, t, ones, create_graph=True)[0]
+	u_x1 = grad(u, x1, ones, create_graph=True)[0]
+	u_x2 = grad(u, x2, ones, create_graph=True)[0]
+	ones = torch.ones_like(u_x1)
+	u_x1x1 = grad(u_x1, x1, ones, create_graph=True)[0]
+	u_x2x2 = grad(u_x2, x2, ones, create_graph=True)[0]
+	
+	# Calcular la pérdida para la EDP
+	Laplace = u_x1x1 + u_x2x2
+	pde_loss = (u_t - (0.005 * Laplace + u - u**3)).square().mean()
+	
+	# Calcular la pérdida total y realizar un paso de gradiente
+	loss = initial_loss + pde_loss
+	loss.backward()
+	optimizer.step()
+	
+	### Graficar la solución en diferentes tiempos
+	
+	mesh = 128
+	a, b = -3, 3
+	
+	gs = GridSpec(2, 4, width_ratios=[1, 1, 1, 0.05])
+	fig = plt.figure(figsize=(16, 10), dpi=300)
+	
+	x, y = torch.meshgrid(
+	torch.linspace(a, b, mesh),
+	torch.linspace(a, b, mesh),
+	indexing="xy"
+	)
+	
+	x = x.reshape((mesh * mesh, 1)).to(dev)
+	y = y.reshape((mesh * mesh, 1)).to(dev)
+	
+	for i in range(6):
+	t = torch.full((mesh * mesh, 1), i * T / 5).to(dev)
+	z = N(torch.cat((t, x, y), 1))
+	z = z.detach().cpu().numpy().reshape((mesh, mesh))
+	
+	ax = fig.add_subplot(gs[i // 3, i % 3])
+	ax.set_title(f"t = {i * T / 5}")
+	ax.imshow(
+	z, cmap="viridis", extent=[a, b, a, b], vmin=-1.2, vmax=1.2
+	)
+	
+	# Añadir la barra de color a la figura
+	norm = plt.Normalize(vmin=-1.2, vmax=1.2)
+	sm = ScalarMappable(cmap="viridis", norm=norm)
+	cax = fig.add_subplot(gs[:, 3])
+	fig.colorbar(sm, cax=cax, orientation="vertical")
+	
+	fig.savefig("../../plots/pinn.pdf", bbox_inches="tight")
+\end{lstlisting}
+
+\begin{figure}[htbp]
+	\centering
+	\includegraphics[width=0.9\linewidth]{Imagenes/16.1.png}
+	\caption[plots/pinn.pdf]{Gráficos de las funciones $[-3, 3]^2 \ni x \mapsto U(t, x) \in \mathbb{R}$, donde $t \in \{0, 0.6, 1.2, 1.8, 2.4, 3\}$ y donde $U \in C([0, 3] \times \mathbb{R}^2, \mathbb{R})$ es una aproximación de la función $u \in C^{1,2}([0, 3] \times \mathbb{R}^2, \mathbb{R})$ que satisface para todo $t \in [0, 3]$, $x \in \mathbb{R}^2$ que $\frac{\partial u}{\partial t}(t, x) = \frac{1}{200}(\Delta_x u)(t, x) + u(t, x) - [u(t, x)]^3$ y $u(0, x) = \sin(\|x\|_2^2)$, calculada mediante el método PINN implementado en el Código fuente~\ref{lst:16.1} (cf. Definición~\ref{def:3.3.4}).}
+	\label{fig:16.1}
+\end{figure}
+
+% ==============================================================================
+\section{Implementación de DGMs}
+\label{sec:16.4}
+% ==============================================================================
+
+En el Código Fuente 16.2 a continuación presentamos una implementación simple del DGM, como se explicó en la Sección~\ref{sec:16.2} anterior, para encontrar una aproximación para una solución $u \in C^{1, 2}([0, 3] \times \mathbb{R}^2)$ de la ecuación de calor semilineal bidimensional de tipo Allen-Cahn
+\begin{equation}
+	\label{eq:16.20}
+	\left( \frac{\partial u}{\partial t} \right)(t, x) = \frac{1}{200} (\Delta_x u)(t, x) + u(t, x) - [u(t, x)]^3
+\end{equation}
+con $u(0, x) = \sin(x_1) \sin(x_2)$ para $t \in [0, 3]$, $x = (x_1, x_2) \in \mathbb{R}^2$. Como se propuso originalmente en Sirignano \& Spiliopoulos [400], esta implementación elige para cada paso de entrenamiento un lote de 256 realizaciones de la variable aleatoria $(\mathcal{T}, \mathcal{X})$, donde $\mathcal{T}$ está uniformemente distribuida de forma continua en $[0, 3]$ y donde $\mathcal{X}$ está normalmente distribuida en $\mathbb{R}^2$ con media $0 \in \mathbb{R}^2$ y covarianza $4 \mathrm{I}_2 \in \mathbb{R}^{2 \times 2}$ (cf. Definición~\ref{def:1.5.5}). Al igual que la implementación PINN en el Código Fuente 16.1, entrena una RNA feedforward totalmente conectada con 4 capas ocultas (con 50 neuronas en cada capa oculta) y usando la función de activación swish con parámetro 1 (cf. Sección~\ref{sec:1.2.8}). El entrenamiento se realiza utilizando el método de optimización Adam SGD (cf. Sección~\ref{sec:7.9}). Un gráfico de la aproximación resultante de la solución $u$ después de 30000 pasos de entrenamiento se muestra en la Figura~\ref{fig:16.2}.
+
+\begin{lstlisting}[caption={[code/dgm.py]Una implementación simple en PyTorch del método de Galerkin profundo, que calcula una aproximación de la función $u \in C^{1,2}({[0, 3]} \times \mathbb{R}^2, \mathbb{R})$ que satisface la ecuación de calor semilineal de tipo Allen-Cahn bidimensional con condición inicial $u(0, x) = \sin(x_1)\sin(x_2)$. El gráfico creado por este código se muestra en la Figura~\ref{fig:16.2}.}, label={lst:16.2}]
+	import torch
+	import matplotlib.pyplot as plt
+	from torch.autograd import grad
+	from matplotlib.gridspec import GridSpec
+	from matplotlib.cm import ScalarMappable
+	
+	dev = torch.device("cuda:0" if torch.cuda.is_available() else "cpu")
+	
+	T = 3.0  # el horizonte temporal
+	
+	# El valor inicial
+	def phi(x):
+	return x.sin().prod(axis=1, keepdims=True)
+	
+	torch.manual_seed(0)
+	
+	# Usamos una red con 4 capas ocultas de 50 neuronas cada una y la
+	# función de activación Swish (llamada SiLU en PyTorch)
+	N = torch.nn.Sequential(
+	torch.nn.Linear(3, 50), torch.nn.SiLU(),
+	torch.nn.Linear(50, 50), torch.nn.SiLU(),
+	torch.nn.Linear(50, 50), torch.nn.SiLU(),
+	torch.nn.Linear(50, 50), torch.nn.SiLU(),
+	torch.nn.Linear(50, 1),
+	).to(dev)
+	
+	optimizer = torch.optim.Adam(N.parameters(), lr=3e-4)
+	
+	J = 256  # el tamaño del lote
+	
+	for i in range(30000):
+	# Elegir un lote aleatorio de muestras de entrenamiento
+	x = torch.randn(J, 2).to(dev) * 2
+	t = torch.rand(J, 1).to(dev) * T
+	
+	x1 = x[:, 0:1]
+	x2 = x[:, 1:2]
+	
+	x1.requires_grad_()
+	x2.requires_grad_()
+	t.requires_grad_()
+	
+	optimizer.zero_grad()
+	
+	# Denotando por u la función de realización de la RNA, calcular
+	# u(0, x) para cada x en el lote
+	u0 = N(torch.hstack((torch.zeros_like(t), x)))
+	# Calcular la pérdida para la condición inicial
+	initial_loss = (u0 - phi(x)).square().mean()
+	
+	# Calcular las derivadas parciales usando diferenciación
+	# automática
+	u = N(torch.hstack((t, x1, x2)))
+	ones = torch.ones_like(u)
+	u_t = grad(u, t, ones, create_graph=True)[0]
+	u_x1 = grad(u, x1, ones, create_graph=True)[0]
+	u_x2 = grad(u, x2, ones, create_graph=True)[0]
+	ones = torch.ones_like(u_x1)
+	u_x1x1 = grad(u_x1, x1, ones, create_graph=True)[0]
+	u_x2x2 = grad(u_x2, x2, ones, create_graph=True)[0]
+	
+	# Calcular la pérdida para la EDP
+	Laplace = u_x1x1 + u_x2x2
+	pde_loss = (u_t - (0.005 * Laplace + u - u**3)).square().mean()
+	
+	# Calcular la pérdida total y realizar un paso de gradiente
+	loss = initial_loss + pde_loss
+	loss.backward()
+	optimizer.step()
+	
+	### Graficar la solución en diferentes tiempos
+	
+	mesh = 128
+	a, b = -torch.pi, torch.pi
+	
+	gs = GridSpec(2, 4, width_ratios=[1, 1, 1, 0.05])
+	fig = plt.figure(figsize=(16, 10), dpi=300)
+	
+	x, y = torch.meshgrid(
+	torch.linspace(a, b, mesh),
+	torch.linspace(a, b, mesh),
+	indexing="xy"
+	)
+	x = x.reshape((mesh * mesh, 1)).to(dev)
+	y = y.reshape((mesh * mesh, 1)).to(dev)
+	
+	for i in range(6):
+	t = torch.full((mesh * mesh, 1), i * T / 5).to(dev)
+	z = N(torch.cat((t, x, y), 1))
+	z = z.detach().cpu().numpy().reshape((mesh, mesh))
+	
+	ax = fig.add_subplot(gs[i // 3, i % 3])
+	ax.set_title(f"t = {i * T / 5}")
+	ax.imshow(
+	z, cmap="viridis", extent=[a, b, a, b], vmin=-1.2, vmax=1.2
+	)
+	
+	# Añadir la barra de color a la figura
+	norm = plt.Normalize(vmin=-1.2, vmax=1.2)
+	sm = ScalarMappable(cmap="viridis", norm=norm)
+	cax = fig.add_subplot(gs[:, 3])
+	fig.colorbar(sm, cax=cax, orientation='vertical')
+	
+	fig.savefig("../../plots/dgm.pdf", bbox_inches="tight")
+\end{lstlisting}
+
+\begin{figure}[htbp]
+	\centering
+	\includegraphics[width=0.9\linewidth]{Imagenes/16.2.png}
+	\caption[plots/dgm.pdf]{Gráficos de las funciones $[-\pi, \pi]^2 \ni x \mapsto U(t, x) \in \mathbb{R}$, donde $t \in \{0, 0.6, 1.2, 1.8, 2.4, 3\}$ y donde $U \in C([0, 3] \times \mathbb{R}^2, \mathbb{R})$ es una aproximación de la función $u \in C^{1,2}([0, 3] \times \mathbb{R}^2, \mathbb{R})$ que satisface para todo $t \in [0, 3]$, $x = (x_1, x_2) \in \mathbb{R}^2$ que $u(0, x) = \sin(x_1)\sin(x_2)$ y $\frac{\partial u}{\partial t}(t, x) = \frac{1}{200}(\Delta_x u)(t, x) + u(t, x) - [u(t, x)]^3$, calculada mediante el Código fuente~\ref{lst:16.2}.}
+	\label{fig:16.2}
+\end{figure}
+
+% ==============================================================================
+% FIN DEL CAPÍTULO 16
+% ==============================================================================

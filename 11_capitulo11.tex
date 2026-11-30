@@ -1,0 +1,914 @@
+% ==============================================================================
+% CAPÍTULO 11: OPTIMIZACIÓN MEDIANTE INICIALIZACIONES ALEATORIAS
+% ==============================================================================
+\chapter{Optimización mediante inicializaciones aleatorias}
+\label{cap:11}
+
+Además de minimizar una función objetivo a través de pasos iterativos de un método de optimización de tipo SGD, otro enfoque para minimizar una función objetivo es muestrear diferentes inicializaciones aleatorias, calcular iterativamente procesos de optimización SGD comenzando en estas inicializaciones aleatorias y, posteriormente, elegir una trayectoria SGD con la evaluación final más pequeña de la función objetivo. El enfoque de considerar diferentes inicializaciones aleatorias se revisa y analiza en este capítulo en detalle. La presentación específica de este capítulo se basa fuertemente en Jentzen \& Welti [243, Sección 5].
+
+% ==============================================================================
+\section{Análisis del error de optimización}
+\label{sec:11.1}
+% ==============================================================================
+
+\subsection{La fórmula de la función de distribución complementaria}
+\label{sec:11.1.1}
+
+\begin{thmbox}
+	\textbf{Lema 11.1.1 (Fórmula de la función de distribución complementaria).}
+	\label{lem:11.1.1}
+	Sea $\mu : \mathcal{B}([0, \infty)) \to [0, \infty]$ una medida sigma-finita. Entonces
+	\begin{equation}
+		\label{eq:11.1}
+		\int_0^{\infty} x \mu(\mathrm{d}x) = \int_0^{\infty} \mu([x, \infty)) \mathrm{d}x = \int_0^{\infty} \mu((x, \infty)) \mathrm{d}x.
+	\end{equation}
+\end{thmbox}
+
+\begin{proof}[Demostración del Lema~\ref{lem:11.1.1}]
+	En primer lugar, note que
+	\begin{align}
+		\int_0^{\infty} x \mu(\mathrm{d}x) & = \int_0^{\infty} \left[ \int_0^x \mathrm{d}y \right] \mu(\mathrm{d}x) = \int_0^{\infty} \left[ \int_0^{\infty} \mathbb{1}_{(-\infty, x]}(y) \mathrm{d}y \right] \mu(\mathrm{d}x) \notag \\
+		& = \int_0^{\infty} \int_0^{\infty} \mathbb{1}_{[y, \infty)}(x) \mathrm{d}y \mu(\mathrm{d}x). \label{eq:11.2}
+	\end{align}
+	Además, observe que el hecho de que $[0, \infty)^2 \ni (x, y) \mapsto \mathbb{1}_{[y, \infty)}(x) \in \mathbb{R}$ es $(\mathcal{B}([0, \infty)) \otimes \mathcal{B}([0, \infty)))/\mathcal{B}(\mathbb{R})$-medible, la suposición de que $\mu$ es una medida sigma-finita y el teorema de Fubini demuestran que
+	\begin{equation}
+		\label{eq:11.3}
+		\int_0^{\infty} \int_0^{\infty} \mathbb{1}_{[y, \infty)}(x) \mathrm{d}y \mu(\mathrm{d}x) = \int_0^{\infty} \int_0^{\infty} \mathbb{1}_{[y, \infty)}(x) \mu(\mathrm{d}x) \mathrm{d}y = \int_0^{\infty} \mu([y, \infty)) \mathrm{d}y.
+	\end{equation}
+	Combinando esto con~\eqref{eq:11.2} se prueba que para todo $\epsilon \in (0, \infty)$ se cumple que
+	\begin{align}
+		\int_0^{\infty} x \mu(\mathrm{d}x) & = \int_0^{\infty} \mu([y, \infty)) \mathrm{d}y \geq \int_0^{\infty} \mu((y, \infty)) \mathrm{d}y \notag \\
+		& \geq \int_0^{\infty} \mu([y + \epsilon, \infty)) \mathrm{d}y = \int_{\epsilon}^{\infty} \mu([y, \infty)) \mathrm{d}y. \label{eq:11.4}
+	\end{align}
+	El teorema de convergencia monótona de Beppo Levi por lo tanto muestra que
+	\begin{align}
+		\int_0^{\infty} x \mu(\mathrm{d}x) & = \int_0^{\infty} \mu([y, \infty)) \mathrm{d}y \geq \int_0^{\infty} \mu((y, \infty)) \mathrm{d}y \notag \\
+		& \geq \sup_{\epsilon \in (0, \infty)} \left[ \int_{\epsilon}^{\infty} \mu([y, \infty)) \mathrm{d}y \right] \notag \\
+		& = \sup_{\epsilon \in (0, \infty)} \left[ \int_0^{\infty} \mu([y, \infty)) \mathbb{1}_{(\epsilon, \infty)}(y) \mathrm{d}y \right] = \int_0^{\infty} \mu([y, \infty)) \mathrm{d}y. \label{eq:11.5}
+	\end{align}
+	La demostración del Lema~\ref{lem:11.1.1} queda así completa. \qed
+\end{proof}
+
+\subsection{Estimaciones para el error de optimización que involucran funciones de distribución complementarias}
+\label{sec:11.1.2}
+
+\begin{thmbox}
+	\textbf{Lema 11.1.2.}
+	\label{lem:11.1.2}
+	Sea $(E, \delta)$ un espacio métrico, sean $x \in E$, $K \in \mathbb{N}$, $p, L \in (0, \infty)$, sea $(\Omega, \mathcal{F}, \mathbb{P})$ un espacio de probabilidad, sea $\mathcal{R} : E \times \Omega \to \mathbb{R}$ $(\mathcal{B}(E) \otimes \mathcal{F})/\mathcal{B}(\mathbb{R})$-medible, supóngase para todo $y \in E$, $\omega \in \Omega$ que $|\mathcal{R}(x, \omega) - \mathcal{R}(y, \omega)| \leq L \delta(x, y)$, y sean $X_k : \Omega \to E$, $k \in \{1, 2, \ldots, K\}$, variables aleatorias i.i.d. Entonces
+	\begin{equation}
+		\label{eq:11.6}
+		\mathbb{E}\left[\min_{k \in \{1, 2, \ldots, K\}} |\mathcal{R}(X_k) - \mathcal{R}(x)|^p\right] \leq L^p \int_0^{\infty} [\mathbb{P}(\delta(X_1, x) > \epsilon^{1/p})]^K \mathrm{d}\epsilon.
+	\end{equation}
+\end{thmbox}
+
+\begin{proof}[Demostración del Lema~\ref{lem:11.1.2}]
+	A lo largo de esta demostración, sea $Y : \Omega \to [0, \infty)$ que satisface para todo $\omega \in \Omega$ que $Y(\omega) = \min_{k \in \{1, 2, \ldots, K\}} [\delta(X_k(\omega), x)]^p$. Note que el hecho de que $Y$ es una variable aleatoria, la suposición de que $\forall y \in E$, $\omega \in \Omega : |\mathcal{R}(x, \omega) - \mathcal{R}(y, \omega)| \leq L \delta(x, y)$ y el Lema~\ref{lem:11.1.1} implican que
+	\begin{align}
+		\mathbb{E}\left[\min_{k \in \{1, 2, \ldots, K\}} |\mathcal{R}(X_k) - \mathcal{R}(x)|^p\right] & \leq L^p \mathbb{E}\left[\min_{k \in \{1, 2, \ldots, K\}} [\delta(X_k, x)]^p\right] \notag \\
+		& = L^p \mathbb{E}[Y] = L^p \int_0^{\infty} y \mathbb{P}_Y(\mathrm{d}y) = L^p \int_0^{\infty} \mathbb{P}_Y((\epsilon, \infty)) \mathrm{d}\epsilon \notag \\
+		& = L^p \int_0^{\infty} \mathbb{P}(Y > \epsilon) \mathrm{d}\epsilon = L^p \int_0^{\infty} \mathbb{P}\left(\min_{k \in \{1, 2, \ldots, K\}} [\delta(X_k, x)]^p > \epsilon\right) \mathrm{d}\epsilon. \label{eq:11.7}
+	\end{align}
+	Además, observe que la suposición de que $X_k$, $k \in \{1, 2, \ldots, K\}$, son variables aleatorias i.i.d. asegura que para todo $\epsilon \in (0, \infty)$ se cumple que
+	\begin{align}
+		\mathbb{P}\left(\min_{k \in \{1, 2, \ldots, K\}} [\delta(X_k, x)]^p > \epsilon\right) & = \mathbb{P}\left(\forall k \in \{1, 2, \ldots, K\} : [\delta(X_k, x)]^p > \epsilon\right) \notag \\
+		& = \prod_{k=1}^K \mathbb{P}([\delta(X_k, x)]^p > \epsilon) = [\mathbb{P}([\delta(X_1, x)]^p > \epsilon)]^K = [\mathbb{P}(\delta(X_1, x) > \epsilon^{1/p})]^K. \label{eq:11.8}
+	\end{align}
+	Combinando esto con~\eqref{eq:11.7} se prueba~\eqref{eq:11.6}. La demostración del Lema~\ref{lem:11.1.2} queda así completa. \qed
+\end{proof}
+
+% ==============================================================================
+\section{Tasas de convergencia fuertes para el error de optimización}
+\label{sec:11.2}
+% ==============================================================================
+
+\subsection{Propiedades de las funciones gamma y beta}
+\label{sec:11.2.1}
+
+\begin{thmbox}
+	\textbf{Lema 11.2.1.}
+	\label{lem:11.2.1}
+	Sean $\Gamma : (0, \infty) \to (0, \infty)$ y $\mathbb{B} : (0, \infty)^2 \to (0, \infty)$ que satisfacen para todo $x, y \in (0, \infty)$ que $\Gamma(x) = \int_0^{\infty} t^{x-1} e^{-t} \mathrm{d}t$ y $\mathbb{B}(x, y) = \int_0^1 t^{x-1} (1-t)^{y-1} \mathrm{d}t$. Entonces
+	\begin{enumerate}
+		\item[(i)] se cumple para todo $x \in (0, \infty)$ que $\Gamma(x + 1) = x \Gamma(x)$,
+		\item[(ii)] se cumple que $\Gamma(1) = \Gamma(2) = 1$, y
+		\item[(iii)] se cumple para todo $x, y \in (0, \infty)$ que $\mathbb{B}(x, y) = \frac{\Gamma(x) \Gamma(y)}{\Gamma(x + y)}$.
+	\end{enumerate}
+\end{thmbox}
+
+\begin{proof}[Demostración del Lema~\ref{lem:11.2.1}]
+	A lo largo de esta demostración, sean $x, y \in (0, \infty)$, sea $\Phi : (0, \infty) \times (0, 1) \to (0, \infty)^2$ que satisface para todo $u \in (0, \infty)$, $v \in (0, 1)$ que
+	\begin{equation}
+		\label{eq:11.9}
+		\Phi(u, v) = (u(1-v), uv),
+	\end{equation}
+	y sea $f : (0, \infty)^2 \to (0, \infty)$ que satisface para todo $s, t \in (0, \infty)$ que
+	\begin{equation}
+		\label{eq:11.10}
+		f(s, t) = s^{(x-1)} t^{(y-1)} e^{-(s+t)}.
+	\end{equation}
+	Note que la fórmula de integración por partes establece que para todo $x \in (0, \infty)$ se cumple que
+	\begin{align}
+		\Gamma(x + 1) & = \int_0^{\infty} t^{((x+1)-1)} e^{-t} \mathrm{d}t = -\int_0^{\infty} t^x [-e^{-t}] \mathrm{d}t \notag \\
+		& = -\left( [t^x e^{-t}]_{t=0}^{t=\infty} - x \int_0^{\infty} t^{(x-1)} e^{-t} \mathrm{d}t \right) = x \int_0^{\infty} t^{(x-1)} e^{-t} \mathrm{d}t = x \cdot \Gamma(x). \label{eq:11.11}
+	\end{align}
+	Esto prueba el ítem (i). Además, observe que
+	\begin{equation}
+		\label{eq:11.12}
+		\Gamma(1) = \int_0^{\infty} t^0 e^{-t} \mathrm{d}t = [-e^{-t}]_{t=0}^{t=\infty} = 1.
+	\end{equation}
+	Esto y el ítem (i) establecen el ítem (ii). Además, note que el teorema de transformación integral con el difeomorfismo $(1, \infty) \ni t \mapsto \frac{1}{t} \in (0, 1)$ demuestra que
+	\begin{align}
+		\mathbb{B}(x, y) & = \int_0^1 t^{(x-1)} (1-t)^{(y-1)} \mathrm{d}t = \int_1^{\infty} \left[ \frac{1}{t} \right]^{(x-1)} \left[ 1 - \frac{1}{t} \right]^{(y-1)} \frac{1}{t^2} \mathrm{d}t \notag \\
+		& = \int_1^{\infty} t^{(-x-1)} \left[ \frac{t-1}{t} \right]^{(y-1)} \mathrm{d}t = \int_1^{\infty} t^{(-x-y)} (t-1)^{(y-1)} \mathrm{d}t \notag \\
+		& = \int_0^{\infty} (t+1)^{(-x-y)} t^{(y-1)} \mathrm{d}t = \int_0^{\infty} \frac{t^{(y-1)}}{(t+1)^{(x+y)}} \mathrm{d}t. \label{eq:11.13}
+	\end{align}
+	Además, observe que el hecho de que para todo $(u, v) \in (0, \infty) \times (0, 1)$ se cumple que
+	\begin{equation}
+		\label{eq:11.14}
+		\Phi'(u, v) = \begin{bmatrix} 1-v & -u \\ v & u \end{bmatrix}
+	\end{equation}
+	muestra que para todo $(u, v) \in (0, \infty) \times (0, 1)$ se cumple que
+	\begin{equation}
+		\label{eq:11.15}
+		\operatorname{det}(\Phi'(u, v)) = (1-v)u - v(-u) = u - vu + vu = u \in (0, \infty).
+	\end{equation}
+	Esto, el hecho de que
+	\begin{align}
+		\Gamma(x) \cdot \Gamma(y) & = \left[ \int_0^{\infty} t^{(x-1)} e^{-t} \mathrm{d}t \right] \left[ \int_0^{\infty} t^{(y-1)} e^{-t} \mathrm{d}t \right] \notag \\
+		& = \left[ \int_0^{\infty} s^{(x-1)} e^{-s} \mathrm{d}s \right] \left[ \int_0^{\infty} t^{(y-1)} e^{-t} \mathrm{d}t \right] \notag \\
+		& = \int_0^{\infty} \int_0^{\infty} s^{(x-1)} t^{(y-1)} e^{-(s+t)} \mathrm{d}t \mathrm{d}s \notag \\
+		& = \int_{(0, \infty)^2} f(s, t) \mathrm{d}(s, t), \label{eq:11.16}
+	\end{align}
+	y el teorema de transformación integral implican que
+	\begin{align}
+		\Gamma(x) \cdot \Gamma(y) & = \int_{(0, \infty) \times (0, 1)} f(\Phi(u, v)) |\operatorname{det}(\Phi'(u, v))| \mathrm{d}(u, v) \notag \\
+		& = \int_0^{\infty} \int_0^1 (u(1-v))^{(x-1)} (uv)^{(y-1)} e^{-(u(1-v) + uv)} u \mathrm{d}v \mathrm{d}u \notag \\
+		& = \int_0^{\infty} \int_0^1 u^{(x+y-1)} e^{-u} v^{(y-1)} (1-v)^{(x-1)} \mathrm{d}v \mathrm{d}u \notag \\
+		& = \left[ \int_0^{\infty} u^{(x+y-1)} e^{-u} \mathrm{d}u \right] \left[ \int_0^1 v^{(y-1)} (1-v)^{(x-1)} \mathrm{d}v \right] \notag \\
+		& = \Gamma(x+y) \mathbb{B}(y, x). \label{eq:11.17}
+	\end{align}
+	Esto establece el ítem (iii). La demostración del Lema~\ref{lem:11.2.1} queda así completa. \qed
+\end{proof}
+
+\begin{thmbox}
+	\textbf{Lema 11.2.2.}
+	\label{lem:11.2.2}
+	Se cumple para todo $\alpha, x \in [0, 1]$ que $(1-x)^{\alpha} \leq 1 - \alpha x$.
+\end{thmbox}
+
+\begin{proof}[Demostración del Lema~\ref{lem:11.2.2}]
+	Note que el hecho de que para todo $y \in [0, \infty)$ se cumple que $[0, \infty) \ni z \mapsto y^z \in [0, \infty)$ es convexa asegura que para todo $\alpha, x \in [0, 1]$ se cumple que
+	\begin{align}
+		(1-x)^{\alpha} & \leq \alpha(1-x)^1 + (1-\alpha)(1-x)^0 \notag \\
+		& = \alpha - \alpha x + 1 - \alpha = 1 - \alpha x. \label{eq:11.18}
+	\end{align}
+	La demostración del Lema~\ref{lem:11.2.2} queda así completa. \qed
+\end{proof}
+
+\begin{thmbox}
+	\textbf{Proposición 11.2.3.}
+	\label{prop:11.2.3}
+	Sean $\Gamma : (0, \infty) \to (0, \infty)$ y $\lfloor \cdot \rfloor : (0, \infty) \to \mathbb{N}_0$ que satisfacen para todo $x \in (0, \infty)$ que $\Gamma(x) = \int_0^{\infty} t^{x-1} e^{-t} \mathrm{d}t$ y $\lfloor x \rfloor = \max([0, x) \cap \mathbb{N}_0)$. Entonces
+	\begin{enumerate}
+		\item[(i)] se cumple que $\Gamma : (0, \infty) \to (0, \infty)$ es convexa,
+		\item[(ii)] se cumple para todo $x \in (0, \infty)$ que $\Gamma(x + 1) = x \Gamma(x) \leq x^{\lfloor x \rfloor} \leq \max\{1, x^x\}$,
+		\item[(iii)] se cumple para todo $x \in (0, \infty)$, $\alpha \in [0, 1]$ que
+		\begin{equation}
+			\label{eq:11.19}
+			(\max\{x + \alpha - 1, 0\})^{\alpha} \leq \frac{x}{(x + \alpha)^{1 - \alpha}} \leq \frac{\Gamma(x + \alpha)}{\Gamma(x)} \leq x^{\alpha},
+		\end{equation}
+		y
+		\item[(iv)] se cumple para todo $x \in (0, \infty)$, $\alpha \in [0, \infty)$ que
+		\begin{equation}
+			\label{eq:11.20}
+			(\max\{x + \min\{\alpha - 1, 0\}, 0\})^{\alpha} \leq \frac{\Gamma(x + \alpha)}{\Gamma(x)} \leq (x + \max\{\alpha - 1, 0\})^{\alpha}.
+		\end{equation}
+	\end{enumerate}
+\end{thmbox}
+
+\begin{proof}[Demostración de la Proposición~\ref{prop:11.2.3}]
+	A lo largo de esta demostración, sea $\lfloor \cdot \rfloor : [0, \infty) \to \mathbb{N}_0$ que satisface para todo $x \in [0, \infty)$ que $\lfloor x \rfloor = \max([0, x] \cap \mathbb{N}_0)$. Observe que el hecho de que para todo $t \in (0, \infty)$ se cumple que $\mathbb{R} \ni x \mapsto t^x \in (0, \infty)$ es convexa prueba que para todo $x, y \in (0, \infty)$, $\alpha \in [0, 1]$ se cumple que
+	\begin{align}
+		\Gamma(\alpha x + (1-\alpha)y) & = \int_0^{\infty} t^{\alpha x + (1-\alpha)y - 1} e^{-t} \mathrm{d}t = \int_0^{\infty} t^{\alpha x + (1-\alpha)y} t^{-1} e^{-t} \mathrm{d}t \notag \\
+		& \leq \int_0^{\infty} (\alpha t^x + (1-\alpha) t^y) t^{-1} e^{-t} \mathrm{d}t \notag \\
+		& = \alpha \int_0^{\infty} t^{x-1} e^{-t} \mathrm{d}t + (1-\alpha) \int_0^{\infty} t^{y-1} e^{-t} \mathrm{d}t \notag \\
+		& = \alpha \Gamma(x) + (1-\alpha) \Gamma(y). \label{eq:11.21}
+	\end{align}
+	Esto establece el ítem (i). Además, note que el ítem (ii) en el Lema~\ref{lem:11.2.1} y el ítem (i) demuestran que para todo $\alpha \in [0, 1]$ se cumple que
+	\begin{equation}
+		\label{eq:11.22}
+		\Gamma(\alpha + 1) = \Gamma(\alpha \cdot 2 + (1-\alpha) \cdot 1) \leq \alpha \Gamma(2) + (1-\alpha) \Gamma(1) = \alpha + (1-\alpha) = 1.
+	\end{equation}
+	Esto muestra para todo $x \in (0, 1]$ que
+	\begin{equation}
+		\label{eq:11.23}
+		\Gamma(x + 1) \leq 1 = x^{\lfloor x \rfloor} = \max\{1, x^x\}.
+	\end{equation}
+	La inducción, el ítem (i) en el Lema~\ref{lem:11.2.1} y el hecho de que $\forall x \in (0, \infty) : x - \lfloor x \rfloor \in (0, 1]$ por lo tanto implican que para todo $x \in [1, \infty)$ se cumple que
+	\begin{equation}
+		\label{eq:11.24}
+		\Gamma(x + 1) = \left[ \prod_{i=1}^{\lfloor x \rfloor} (x - i + 1) \right] \Gamma(x - \lfloor x \rfloor + 1) \leq x^{\lfloor x \rfloor} \Gamma(x - \lfloor x \rfloor + 1) \leq x^{\lfloor x \rfloor} \leq x^x = \max\{1, x^x\}.
+	\end{equation}
+	Combinando esto y~\eqref{eq:11.23} con el ítem (i) en el Lema~\ref{lem:11.2.1} se prueba el ítem (ii). Además, observe que la desigualdad de Hölder y el ítem (i) en el Lema~\ref{lem:11.2.1} aseguran que para todo $x \in (0, \infty)$, $\alpha \in [0, 1]$ se cumple que
+	\begin{align}
+		\Gamma(x + \alpha) & = \int_0^{\infty} t^{x + \alpha - 1} e^{-t} \mathrm{d}t = \int_0^{\infty} t^{\alpha x} e^{-\alpha t} t^{(1-\alpha)x - (1-\alpha)} e^{-(1-\alpha)t} \mathrm{d}t \notag \\
+		& = \int_0^{\infty} [t^x e^{-t}]^{\alpha} [t^{x-1} e^{-t}]^{1-\alpha} \mathrm{d}t \notag \\
+		& \leq \left( \int_0^{\infty} t^x e^{-t} \mathrm{d}t \right)^{\alpha} \left( \int_0^{\infty} t^{x-1} e^{-t} \mathrm{d}t \right)^{1-\alpha} \notag \\
+		& = [\Gamma(x + 1)]^{\alpha} [\Gamma(x)]^{1-\alpha} = x^{\alpha} [\Gamma(x)]^{\alpha} [\Gamma(x)]^{1-\alpha} \notag \\
+		& = x^{\alpha} \Gamma(x). \label{eq:11.25}
+	\end{align}
+	Esto y el ítem (i) en el Lema~\ref{lem:11.2.1} establecen que para todo $x \in (0, \infty)$, $\alpha \in [0, 1]$ se cumple que
+	\begin{equation}
+		\label{eq:11.26}
+		x \Gamma(x) = \Gamma(x + 1) = \Gamma(x + \alpha + (1-\alpha)) \leq (x + \alpha)^{1-\alpha} \Gamma(x + \alpha).
+	\end{equation}
+	Combinando~\eqref{eq:11.25} y~\eqref{eq:11.26} se demuestra que para todo $x \in (0, \infty)$, $\alpha \in [0, 1]$ se cumple que
+	\begin{equation}
+		\label{eq:11.27}
+		\frac{x}{(x + \alpha)^{1-\alpha}} \leq \frac{\Gamma(x + \alpha)}{\Gamma(x)} \leq x^{\alpha}.
+	\end{equation}
+	Además, note que el ítem (i) en el Lema~\ref{lem:11.2.1} y~\eqref{eq:11.27} muestran que para todo $x \in (0, \infty)$, $\alpha \in [0, 1]$ se cumple que
+	\begin{equation}
+		\label{eq:11.28}
+		\frac{\Gamma(x + \alpha)}{\Gamma(x + 1)} = \frac{\Gamma(x + \alpha)}{x \Gamma(x)} \leq x^{\alpha - 1}.
+	\end{equation}
+	Esto implica para todo $\alpha \in [0, 1]$, $x \in (\alpha, \infty)$ que
+	\begin{equation}
+		\label{eq:11.29}
+		\frac{\Gamma(x)}{\Gamma(x + (1-\alpha))} = \frac{\Gamma((x-\alpha) + \alpha)}{\Gamma((x-\alpha) + 1)} \leq (x-\alpha)^{\alpha - 1} = \frac{1}{(x-\alpha)^{1-\alpha}}.
+	\end{equation}
+	Esto, a su vez, prueba para todo $\alpha \in [0, 1]$, $x \in (1-\alpha, \infty)$ que
+	\begin{equation}
+		\label{eq:11.30}
+		(x + \alpha - 1)^{\alpha} = (x - (1-\alpha))^{\alpha} \leq \frac{\Gamma(x + \alpha)}{\Gamma(x)}.
+	\end{equation}
+	A continuación, observe que el Lema~\ref{lem:11.2.2} asegura que para todo $x \in (0, \infty)$, $\alpha \in [0, 1]$ se cumple que
+	\begin{align}
+		(\max\{x + \alpha - 1, 0\})^{\alpha} & = (x + \alpha)^{\alpha} \left( \frac{\max\{x + \alpha - 1, 0\}}{x + \alpha} \right)^{\alpha} \notag \\
+		& = (x + \alpha)^{\alpha} \left( \max\left\{ 1 - \frac{1}{x + \alpha}, 0 \right\} \right)^{\alpha} \notag \\
+		& \leq (x + \alpha)^{\alpha} \left( 1 - \frac{\alpha}{x + \alpha} \right) = (x + \alpha)^{\alpha} \left( \frac{x}{x + \alpha} \right) \notag \\
+		& = \frac{x}{(x + \alpha)^{1-\alpha}}. \label{eq:11.31}
+	\end{align}
+	Esto y~\eqref{eq:11.27} establecen el ítem (iii). Además, note que la inducción, el ítem (i) en el Lema~\ref{lem:11.2.1}, el hecho de que $\forall \alpha \in [0, \infty) : \alpha - \lfloor \alpha \rfloor \in [0, 1)$ y el ítem (iii) demuestran que para todo $x \in (0, \infty)$, $\alpha \in [0, \infty)$ se cumple que
+	\begin{align}
+		\frac{\Gamma(x + \alpha)}{\Gamma(x)} & = \left[ \prod_{i=1}^{\lfloor \alpha \rfloor} (x + \alpha - i) \right] \frac{\Gamma(x + \alpha - \lfloor \alpha \rfloor)}{\Gamma(x)} \leq \left[ \prod_{i=1}^{\lfloor \alpha \rfloor} (x + \alpha - i) \right] x^{\alpha - \lfloor \alpha \rfloor} \notag \\
+		& \leq (x + \alpha - 1)^{\lfloor \alpha \rfloor} x^{\alpha - \lfloor \alpha \rfloor} \notag \\
+		& \leq (x + \max\{\alpha - 1, 0\})^{\lfloor \alpha \rfloor} (x + \max\{\alpha - 1, 0\})^{\alpha - \lfloor \alpha \rfloor} \notag \\
+		& = (x + \max\{\alpha - 1, 0\})^{\alpha}. \label{eq:11.32}
+	\end{align}
+	Además, observe que el hecho de que $\forall \alpha \in [0, \infty) : \alpha - \lfloor \alpha \rfloor \in [0, 1)$, el ítem (iii), la inducción y el ítem (i) en el Lema~\ref{lem:11.2.1} muestran que para todo $x \in (0, \infty)$, $\alpha \in [0, \infty)$ se cumple que
+	\begin{align}
+		\frac{\Gamma(x + \alpha)}{\Gamma(x)} & = \frac{\Gamma(x + \lfloor \alpha \rfloor + \alpha - \lfloor \alpha \rfloor)}{\Gamma(x)} \notag \\
+		& \geq (\max\{x + \lfloor \alpha \rfloor + \alpha - \lfloor \alpha \rfloor - 1, 0\})^{\alpha - \lfloor \alpha \rfloor} \left[ \frac{\Gamma(x + \lfloor \alpha \rfloor)}{\Gamma(x)} \right] \notag \\
+		& = (\max\{x + \alpha - 1, 0\})^{\alpha - \lfloor \alpha \rfloor} \left[ \prod_{i=1}^{\lfloor \alpha \rfloor} (x + \lfloor \alpha \rfloor - i) \right] \frac{\Gamma(x)}{\Gamma(x)} \notag \\
+		& \geq (\max\{x + \alpha - 1, 0\})^{\alpha - \lfloor \alpha \rfloor} x^{\lfloor \alpha \rfloor} \notag \\
+		& = (\max\{x + \alpha - 1, 0\})^{\alpha - \lfloor \alpha \rfloor} (\max\{x, 0\})^{\lfloor \alpha \rfloor} \notag \\
+		& \geq (\max\{x + \min\{\alpha - 1, 0\}, 0\})^{\alpha - \lfloor \alpha \rfloor} (\max\{x + \min\{\alpha - 1, 0\}, 0\})^{\lfloor \alpha \rfloor} \notag \\
+		& = (\max\{x + \min\{\alpha - 1, 0\}, 0\})^{\alpha}. \label{eq:11.33}
+	\end{align}
+	Combinando esto con~\eqref{eq:11.32} se prueba el ítem (iv). La demostración de la Proposición~\ref{prop:11.2.3} queda así completa. \qed
+\end{proof}
+
+\begin{thmbox}
+	\textbf{Corolario 11.2.4.}
+	\label{cor:11.2.4}
+	Sean $\mathbb{B} : (0, \infty)^2 \to (0, \infty)$ que satisfacen para todo $x, y \in (0, \infty)$ que $\mathbb{B}(x, y) = \int_0^1 t^{x-1} (1-t)^{y-1} \mathrm{d}t$ y $\Gamma : (0, \infty) \to (0, \infty)$ que satisface para todo $x \in (0, \infty)$ que $\Gamma(x) = \int_0^{\infty} t^{x-1} e^{-t} \mathrm{d}t$. Entonces se cumple para todo $x, y \in (0, \infty)$ con $x + y > 1$ que
+	\begin{equation}
+		\label{eq:11.34}
+		\frac{\Gamma(x)}{(y + \max\{x - 1, 0\})^x} \leq \mathbb{B}(x, y) \leq \frac{\Gamma(x)}{(y + \min\{x - 1, 0\})^x} \leq \frac{\max\{1, x^x\}}{x(y + \min\{x - 1, 0\})^x}.
+	\end{equation}
+\end{thmbox}
+
+\begin{proof}[Demostración del Corolario~\ref{cor:11.2.4}]
+	Note que el ítem (iii) en el Lema~\ref{lem:11.2.1} implica que para todo $x, y \in (0, \infty)$ se cumple que
+	\begin{equation}
+		\label{eq:11.35}
+		\mathbb{B}(x, y) = \frac{\Gamma(x) \Gamma(y)}{\Gamma(y + x)}.
+	\end{equation}
+	Además, observe que el hecho de que para todo $x, y \in (0, \infty)$ con $x + y > 1$ se cumple que $y + \min\{x - 1, 0\} > 0$ y el ítem (iv) en la Proposición~\ref{prop:11.2.3} asegura que para todo $x, y \in (0, \infty)$ con $x + y > 1$ se cumple que
+	\begin{equation}
+		\label{eq:11.36}
+		0 < (y + \min\{x - 1, 0\})^x \leq \frac{\Gamma(y + x)}{\Gamma(y)} \leq (y + \max\{x - 1, 0\})^x.
+	\end{equation}
+	Combinando esto con~\eqref{eq:11.35} y el ítem (ii) en la Proposición~\ref{prop:11.2.3} se establece que para todo $x, y \in (0, \infty)$ con $x + y > 1$ se cumple que
+	\begin{equation}
+		\label{eq:11.37}
+		\frac{\Gamma(x)}{(y + \max\{x - 1, 0\})^x} \leq \mathbb{B}(x, y) \leq \frac{\Gamma(x)}{(y + \min\{x - 1, 0\})^x} \leq \frac{\max\{1, x^x\}}{x (y + \min\{x - 1, 0\})^x}.
+	\end{equation}
+	La demostración del Corolario~\ref{cor:11.2.4} queda así completa. \qed
+\end{proof}
+
+\subsection{Medibilidad producto de campos aleatorios continuos}
+\label{sec:11.2.2}
+
+\begin{thmbox}
+	\textbf{Lema 11.2.5 (Proyecciones en espacios métricos).}
+	\label{lem:11.2.5}
+	Sea $(E, d)$ un espacio métrico, sean $n \in \mathbb{N}$, $e_1, e_2, \ldots, e_n \in E$ y sea $P : E \to E$ que satisface para todo $x \in E$ que
+	\begin{equation}
+		\label{eq:11.38}
+		P(x) = e_{\min\{k \in \{1, 2, \ldots, n\} : d(x, e_k) = \min\{d(x, e_1), d(x, e_2), \ldots, d(x, e_n)\}\}}.
+	\end{equation}
+	Entonces
+	\begin{enumerate}
+		\item[(i)] se cumple para todo $x \in E$ que
+		\begin{equation}
+			\label{eq:11.39}
+			d(x, P(x)) = \min_{k \in \{1, 2, \ldots, n\}} d(x, e_k)
+		\end{equation}
+		y
+		\item[(ii)] se cumple para todo $A \subseteq E$ que $P^{-1}(A) \in \mathcal{B}(E)$.
+	\end{enumerate}
+\end{thmbox}
+
+\begin{proof}[Demostración del Lema~\ref{lem:11.2.5}]
+	A lo largo de esta demostración, sea $D = (D_1, \ldots, D_n) : E \to \mathbb{R}^n$ que satisface para todo $x \in E$ que
+	\begin{equation}
+		\label{eq:11.40}
+		D(x) = (D_1(x), D_2(x), \ldots, D_n(x)) = (d(x, e_1), d(x, e_2), \ldots, d(x, e_n)).
+	\end{equation}
+	Note que~\eqref{eq:11.38} demuestra que para todo $x \in E$ se cumple que
+	\begin{align}
+		d(x, P(x)) & = d(x, e_{\min\{k \in \{1, 2, \ldots, n\} : d(x, e_k) = \min\{d(x, e_1), d(x, e_2), \ldots, d(x, e_n)\}\}}) \notag \\
+		& = \min_{k \in \{1, 2, \ldots, n\}} d(x, e_k). \label{eq:11.41}
+	\end{align}
+	Esto prueba el ítem (i). Queda por probar el ítem (ii). Para esto observe que el hecho de que $d : E \times E \to [0, \infty)$ es continua muestra que $D : E \to \mathbb{R}^n$ es continua. Por lo tanto, obtenemos que $D : E \to \mathbb{R}^n$ es $\mathcal{B}(E)/\mathcal{B}(\mathbb{R}^n)$-medible. Además, note que el ítem (i) implica que para todo $k \in \{1, 2, \ldots, n\}$, $x \in P^{-1}(\{e_k\})$ se cumple que
+	\begin{equation}
+		\label{eq:11.42}
+		d(x, e_k) = d(x, P(x)) = \min_{l \in \{1, 2, \ldots, n\}} d(x, e_l).
+	\end{equation}
+	Por lo tanto, obtenemos que para todo $k \in \{1, 2, \ldots, n\}$, $x \in P^{-1}(\{e_k\})$ se cumple que
+	\begin{equation}
+		\label{eq:11.43}
+		k \geq \min\{l \in \{1, 2, \ldots, n\} : d(x, e_l) = \min\{d(x, e_1), d(x, e_2), \ldots, d(x, e_n)\}\}.
+	\end{equation}
+	Además, observe que~\eqref{eq:11.38} asegura que para todo $k \in \{1, 2, \ldots, n\}$, $x \in P^{-1}(\{e_k\})$ se cumple que
+	\begin{align}
+		& \min\{l \in \{1, 2, \ldots, n\} : d(x, e_l) = \min_{u \in \{1, 2, \ldots, n\}} d(x, e_u)\} \notag \\
+		& \in \{l \in \{1, 2, \ldots, n\} : e_l = e_k\} \subseteq \{k, k+1, \ldots, n\}. \label{eq:11.44}
+	\end{align}
+	Por lo tanto, obtenemos que para todo $k \in \{1, 2, \ldots, n\}$, $x \in P^{-1}(\{e_k\})$ con $e_k \notin (\bigcup_{l \in \mathbb{N} \cap [0, k)} \{e_l\})$ se cumple que
+	\begin{equation}
+		\label{eq:11.45}
+		\min\{l \in \{1, 2, \ldots, n\} : d(x, e_l) = \min_{u \in \{1, 2, \ldots, n\}} d(x, e_u)\} \geq k.
+	\end{equation}
+	Combinando esto con~\eqref{eq:11.43} se establece que para todo $k \in \{1, 2, \ldots, n\}$, $x \in P^{-1}(\{e_k\})$ con $e_k \notin (\bigcup_{l \in \mathbb{N} \cap [0, k)} \{e_l\})$ se cumple que
+	\begin{equation}
+		\label{eq:11.46}
+		\min\{l \in \{1, 2, \ldots, n\} : d(x, e_l) = \min_{u \in \{1, 2, \ldots, n\}} d(x, e_u)\} = k.
+	\end{equation}
+	Por lo tanto, obtenemos que para todo $k \in \{1, 2, \ldots, n\}$ con $e_k \notin (\bigcup_{l \in \mathbb{N} \cap [0, k)} \{e_l\})$ se cumple que
+	\begin{equation}
+		\label{eq:11.47}
+		P^{-1}(\{e_k\}) \subseteq \left\{ x \in E : \min\{l \in \{1, 2, \ldots, n\} : d(x, e_l) = \min_{u \in \{1, 2, \ldots, n\}} d(x, e_u)\} = k \right\}.
+	\end{equation}
+	Esto y~\eqref{eq:11.38} demuestran que para todo $k \in \{1, 2, \ldots, n\}$ con $e_k \notin (\bigcup_{l \in \mathbb{N} \cap [0, k)} \{e_l\})$ se cumple que
+	\begin{equation}
+		\label{eq:11.48}
+		P^{-1}(\{e_k\}) = \left\{ x \in E : \min\{l \in \{1, 2, \ldots, n\} : d(x, e_l) = \min_{u \in \{1, 2, \ldots, n\}} d(x, e_u)\} = k \right\}.
+	\end{equation}
+	Combinando~\eqref{eq:11.40} con el hecho de que $D : E \to \mathbb{R}^n$ es $\mathcal{B}(E)/\mathcal{B}(\mathbb{R}^n)$-medible por lo tanto prueba que para todo $k \in \{1, 2, \ldots, n\}$ con $e_k \notin (\bigcup_{l \in \mathbb{N} \cap [0, k)} \{e_l\})$ se cumple que
+	\begin{align}
+		P^{-1}(\{e_k\}) & = \left\{ x \in E : \min\{l \in \{1, 2, \ldots, n\} : d(x, e_l) = \min_{u \in \{1, 2, \ldots, n\}} d(x, e_u)\} = k \right\} \notag \\
+		& = \left\{ x \in E : \min\{l \in \{1, 2, \ldots, n\} : D_l(x) = \min_{u \in \{1, 2, \ldots, n\}} D_u(x)\} = k \right\} \notag \\
+		& = \left\{ x \in E : \left( \begin{array}{l} \forall l \in \mathbb{N} \cap [0, k) : D_k(x) < D_l(x) \text{ y} \\ \forall l \in \{1, 2, \ldots, n\} : D_k(x) \leq D_l(x) \end{array} \right) \right\} \notag \\
+		& = \left[ \bigcap_{l=1}^{k-1} \{x \in E : D_k(x) < D_l(x)\} \right] \bigcap \left[ \bigcap_{l=1}^n \{x \in E : D_k(x) \leq D_l(x)\} \right] \in \mathcal{B}(E). \label{eq:11.49}
+	\end{align}
+	Por lo tanto, obtenemos que para todo $f \in \{e_1, e_2, \ldots, e_n\}$ se cumple que
+	\begin{equation}
+		\label{eq:11.50}
+		P^{-1}(\{f\}) \in \mathcal{B}(E).
+	\end{equation}
+	Por lo tanto, obtenemos que para todo $A \subseteq E$ se cumple que
+	\begin{equation}
+		\label{eq:11.51}
+		P^{-1}(A) = P^{-1}(A \cap \{e_1, e_2, \ldots, e_n\}) = \bigcup_{f \in A \cap \{e_1, e_2, \ldots, e_n\}} P^{-1}(\{f\}) \in \mathcal{B}(E).
+	\end{equation}
+	Esto establece el ítem (ii). La demostración del Lema~\ref{lem:11.2.5} queda así completa. \qed
+\end{proof}
+
+\begin{thmbox}
+	\textbf{Lema 11.2.6.}
+	\label{lem:11.2.6}
+	Sea $(E, d)$ un espacio métrico separable, sea $(\mathcal{E}, \delta)$ un espacio métrico, sea $(\Omega, \mathbb{F})$ un espacio medible, sea $X : E \times \Omega \to \mathcal{E}$, supóngase para todo $e \in E$ que $\Omega \ni \omega \mapsto X(e, \omega) \in \mathcal{E}$ es $\mathbb{F}/\mathcal{B}(\mathcal{E})$-medible, y supóngase para todo $\omega \in \Omega$ que $E \ni e \mapsto X(e, \omega) \in \mathcal{E}$ es continua. Entonces $X : E \times \Omega \to \mathcal{E}$ es $(\mathcal{B}(E) \otimes \mathbb{F})/\mathcal{B}(\mathcal{E})$-medible.
+\end{thmbox}
+
+\begin{proof}[Demostración del Lema~\ref{lem:11.2.6}]
+	A lo largo de esta demostración, sea $e = (e_m)_{m \in \mathbb{N}} : \mathbb{N} \to E$ que satisface
+	\begin{equation}
+		\label{eq:11.52}
+		\overline{\{e_m : m \in \mathbb{N}\}} = E,
+	\end{equation}
+	sea $P_n : E \to E$, $n \in \mathbb{N}$, que satisface para todo $n \in \mathbb{N}$, $x \in E$ que
+	\begin{equation}
+		\label{eq:11.53}
+		P_n(x) = e_{\min\{k \in \{1, 2, \ldots, n\} : d(x, e_k) = \min\{d(x, e_1), d(x, e_2), \ldots, d(x, e_n)\}\}},
+	\end{equation}
+	y sea $\mathcal{X}_n : E \times \Omega \to \mathcal{E}$, $n \in \mathbb{N}$, que satisface para todo $n \in \mathbb{N}$, $x \in E$, $\omega \in \Omega$ que
+	\begin{equation}
+		\label{eq:11.54}
+		\mathcal{X}_n(x, \omega) = X(P_n(x), \omega).
+	\end{equation}
+	Note que~\eqref{eq:11.54} muestra que para todo $n \in \mathbb{N}$, $B \in \mathcal{B}(\mathcal{E})$ se cumple que
+	\begin{align}
+		(\mathcal{X}_n)^{-1}(B) & = \{(x, \omega) \in E \times \Omega : \mathcal{X}_n(x, \omega) \in B\} \notag \\
+		& = \bigcup_{y \in \mathrm{Im}(P_n)} ([(X_n)^{-1}(B)] \cap [(P_n)^{-1}(\{y\}) \times \Omega]) \notag \\
+		& = \bigcup_{y \in \mathrm{Im}(P_n)} \{(x, \omega) \in E \times \Omega : [\mathcal{X}_n(x, \omega) \in B \text{ y } x \in (P_n)^{-1}(\{y\})]\} \notag \\
+		& = \bigcup_{y \in \mathrm{Im}(P_n)} \{(x, \omega) \in E \times \Omega : [X(P_n(x), \omega) \in B \text{ y } x \in (P_n)^{-1}(\{y\})]\}. \label{eq:11.55}
+	\end{align}
+	El ítem (ii) en el Lema~\ref{lem:11.2.5} por lo tanto implica que para todo $n \in \mathbb{N}$, $B \in \mathcal{B}(\mathcal{E})$ se cumple que
+	\begin{align}
+		(\mathcal{X}_n)^{-1}(B) & = \bigcup_{y \in \mathrm{Im}(P_n)} \{(x, \omega) \in E \times \Omega : [X(y, \omega) \in B \text{ y } x \in (P_n)^{-1}(\{y\})]\} \notag \\
+		& = \bigcup_{y \in \mathrm{Im}(P_n)} (\{(x, \omega) \in E \times \Omega : X(y, \omega) \in B\} \cap [(P_n)^{-1}(\{y\}) \times \Omega]) \notag \\
+		& = \bigcup_{y \in \mathrm{Im}(P_n)} ([E \times ((X(y, \cdot))^{-1}(B))] \cap [(P_n)^{-1}(\{y\}) \times \Omega]) \in (\mathcal{B}(E) \otimes \mathbb{F}). \label{eq:11.56}
+	\end{align}
+	Esto asegura que para todo $n \in \mathbb{N}$ se cumple que $\mathcal{X}_n$ es $(\mathcal{B}(E) \otimes \mathbb{F})/\mathcal{B}(\mathcal{E})$-medible. Además, observe que el ítem (i) en el Lema~\ref{lem:11.2.5} y la suposición de que para todo $\omega \in \Omega$ se cumple que $E \ni x \mapsto X(x, \omega) \in \mathcal{E}$ es continua demuestran que para todo $x \in E$, $\omega \in \Omega$ se cumple que
+	\begin{equation}
+		\label{eq:11.57}
+		\lim_{n \to \infty} \mathcal{X}_n(x, \omega) = \lim_{n \to \infty} X(P_n(x), \omega) = X(x, \omega).
+	\end{equation}
+	Combinando esto con el hecho de que para todo $n \in \mathbb{N}$ se cumple que $X_n : E \times \Omega \to \mathcal{E}$ es $(\mathcal{B}(E) \otimes \mathbb{F})/\mathcal{B}(\mathcal{E})$-medible se prueba que $X : E \times \Omega \to \mathcal{E}$ es $(\mathcal{B}(E) \otimes \mathbb{F})/\mathcal{B}(\mathcal{E})$-medible. La demostración del Lema~\ref{lem:11.2.6} queda así completa. \qed
+\end{proof}
+
+\subsection{Tasas de convergencia fuertes para el error de optimización}
+\label{sec:11.2.3}
+
+\begin{thmbox}
+	\textbf{Proposición 11.2.7.}
+	\label{prop:11.2.7}
+	Sean $\mathbf{d}, K \in \mathbb{N}$, $L, \alpha \in \mathbb{R}$, $\beta \in (\alpha, \infty)$, sea $(\Omega, \mathcal{F}, \mathbb{P})$ un espacio de probabilidad, sea $\mathcal{R} : [\alpha, \beta]^{\mathbf{d}} \times \Omega \to \mathbb{R}$ un campo aleatorio, supóngase para todo $\theta, \vartheta \in [\alpha, \beta]^{\mathbf{d}}$, $\omega \in \Omega$ que $|\mathcal{R}(\theta, \omega) - \mathcal{R}(\vartheta, \omega)| \leq L \| \theta - \vartheta \|_{\infty}$, sean $\Theta_k : \Omega \to [\alpha, \beta]^{\mathbf{d}}$, $k \in \{1, 2, \ldots, K\}$, variables aleatorias i.i.d., y supóngase que $\Theta_1$ está uniformemente distribuida de forma continua en $[\alpha, \beta]^{\mathbf{d}}$ (cf. Definición~\ref{def:3.3.4}). Entonces
+	\begin{enumerate}
+		\item[(i)] se cumple que $\mathcal{R}$ es $(\mathcal{B}([\alpha, \beta]^{\mathbf{d}}) \otimes \mathcal{F})/\mathcal{B}(\mathbb{R})$-medible y
+		\item[(ii)] se cumple para todo $\theta \in [\alpha, \beta]^{\mathbf{d}}$, $p \in (0, \infty)$ que
+		\begin{align}
+			\left( \mathbb{E}\left[ \min_{k \in \{1, 2, \ldots, K\}} |\mathcal{R}(\Theta_k) - \mathcal{R}(\theta)|^p \right] \right)^{1/p} & \leq \frac{L(\beta - \alpha) \max\{1, (p/\mathbf{d})^{1/\mathbf{d}}\}}{K^{1/\mathbf{d}}} \notag \\
+			& \leq \frac{L(\beta - \alpha) \max\{1, p\}}{K^{1/\mathbf{d}}}. \label{eq:11.58}
+		\end{align}
+	\end{enumerate}
+\end{thmbox}
+
+\begin{proof}[Demostración de la Proposición~\ref{prop:11.2.7}]
+	A lo largo de esta demostración, supóngase sin pérdida de generalidad que $L > 0$, sea $\delta : ([\alpha, \beta]^{\mathbf{d}}) \times ([\alpha, \beta]^{\mathbf{d}}) \to [0, \infty)$ que satisface para todo $\theta, \vartheta \in [\alpha, \beta]^{\mathbf{d}}$ que
+	\begin{equation}
+		\label{eq:11.59}
+		\delta(\theta, \vartheta) = \| \theta - \vartheta \|_{\infty},
+	\end{equation}
+	sea $\mathbb{B} : (0, \infty)^2 \to (0, \infty)$ que satisface para todo $x, y \in (0, \infty)$ que
+	\begin{equation}
+		\label{eq:11.60}
+		\mathbb{B}(x, y) = \int_0^1 t^{x-1} (1-t)^{y-1} \mathrm{d}t,
+	\end{equation}
+	y sean $\Theta_{1,1}, \Theta_{1,2}, \ldots, \Theta_{1,\mathbf{d}} : \Omega \to [\alpha, \beta]$ que satisfacen $\Theta_1 = (\Theta_{1,1}, \Theta_{1,2}, \ldots, \Theta_{1,\mathbf{d}})$. En primer lugar, note que la suposición de que para todo $\theta, \vartheta \in [\alpha, \beta]^{\mathbf{d}}$, $\omega \in \Omega$ se cumple que
+	\begin{equation}
+		\label{eq:11.61}
+		|\mathcal{R}(\theta, \omega) - \mathcal{R}(\vartheta, \omega)| \leq L \| \theta - \vartheta \|_{\infty}
+	\end{equation}
+	establece que para todo $\omega \in \Omega$ se cumple que $[\alpha, \beta]^{\mathbf{d}} \ni \theta \mapsto \mathcal{R}(\theta, \omega) \in \mathbb{R}$ es continua. Combinando esto con el hecho de que $([\alpha, \beta]^{\mathbf{d}}, \delta)$ es un espacio métrico separable, el hecho de que para todo $\theta \in [\alpha, \beta]^{\mathbf{d}}$ se cumple que $\Omega \ni \omega \mapsto \mathcal{R}(\theta, \omega) \in \mathbb{R}$ es $\mathcal{F}/\mathcal{B}(\mathbb{R})$-medible y el Lema~\ref{lem:11.2.6} se prueba el ítem (i). Observe que el hecho de que para todo $\theta \in [\alpha, \beta]$, $\epsilon \in [0, \infty)$ se cumple que
+	\begin{align}
+		\min\{\theta + \epsilon, \beta\} - \max\{\theta - \epsilon, \alpha\} & = \min\{\theta + \epsilon, \beta\} + \min\{\epsilon - \theta, -\alpha\} \notag \\
+		& = \min\{\theta + \epsilon + \min\{\epsilon - \theta, -\alpha\}, \beta + \min\{\epsilon - \theta, -\alpha\}\} \notag \\
+		& = \min\{\min\{2\epsilon, \theta - \alpha + \epsilon\}, \min\{\beta - \theta + \epsilon, \beta - \alpha\}\} \notag \\
+		& \geq \min\{\min\{2\epsilon, \alpha - \alpha + \epsilon\}, \min\{\beta - \beta + \epsilon, \beta - \alpha\}\} \notag \\
+		& = \min\{2\epsilon, \epsilon, \epsilon, \beta - \alpha\} = \min\{\epsilon, \beta - \alpha\} \label{eq:11.62}
+	\end{align}
+	y la suposición de que $\Theta_1$ está uniformemente distribuida de forma continua en $[\alpha, \beta]^{\mathbf{d}}$ muestran que para todo $\theta = (\theta_1, \theta_2, \ldots, \theta_{\mathbf{d}}) \in [\alpha, \beta]^{\mathbf{d}}$, $\epsilon \in [0, \infty)$ se cumple que
+	\begin{align}
+		\mathbb{P}(\| \Theta_1 - \theta \|_{\infty} \leq \epsilon) & = \mathbb{P}\left( \max_{i \in \{1, 2, \ldots, \mathbf{d}\}} |\Theta_{1,i} - \theta_i| \leq \epsilon \right) \notag \\
+		& = \mathbb{P}(\forall i \in \{1, 2, \ldots, \mathbf{d}\} : -\epsilon \leq \Theta_{1,i} - \theta_i \leq \epsilon) \notag \\
+		& = \mathbb{P}(\forall i \in \{1, 2, \ldots, \mathbf{d}\} : \theta_i - \epsilon \leq \Theta_{1,i} \leq \theta_i + \epsilon) \notag \\
+		& = \mathbb{P}(\forall i \in \{1, 2, \ldots, \mathbf{d}\} : \max\{\theta_i - \epsilon, \alpha\} \leq \Theta_{1,i} \leq \min\{\theta_i + \epsilon, \beta\}) \notag \\
+		& = \mathbb{P}(\Theta_1 \in [\mathbf{\times}_{i=1}^{\mathbf{d}} [\max\{\theta_i - \epsilon, \alpha\}, \min\{\theta_i + \epsilon, \beta\}]] ) \notag \\
+		& = \frac{\mathbf{d}}{(\beta - \alpha)^{\mathbf{d}}} \prod_{i=1}^{\mathbf{d}} (\min\{\theta_i + \epsilon, \beta\} - \max\{\theta_i - \epsilon, \alpha\}) \notag \\
+		& \geq \frac{\mathbf{d}}{(\beta - \alpha)^{\mathbf{d}}} [\min\{\epsilon, \beta - \alpha\}]^{\mathbf{d}} = \min\left\{1, \frac{\epsilon^{\mathbf{d}}}{(\beta - \alpha)^{\mathbf{d}}}\right\}. \label{eq:11.63}
+	\end{align}
+	Por lo tanto, obtenemos para todo $\theta \in [\alpha, \beta]^{\mathbf{d}}$, $p \in (0, \infty)$, $\epsilon \in [0, \infty)$ que
+	\begin{align}
+		\mathbb{P}(\| \Theta_1 - \theta \|_{\infty} > \epsilon^{1/p}) & = 1 - \mathbb{P}(\| \Theta_1 - \theta \|_{\infty} \leq \epsilon^{1/p}) \notag \\
+		& \leq 1 - \min\left\{1, \frac{\epsilon^{\mathbf{d}/p}}{(\beta - \alpha)^{\mathbf{d}}}\right\} = \max\left\{0, 1 - \frac{\epsilon^{\mathbf{d}/p}}{(\beta - \alpha)^{\mathbf{d}}}\right\}. \label{eq:11.64}
+	\end{align}
+	Esto, el ítem (i), la suposición de que para todo $\theta, \vartheta \in [\alpha, \beta]^{\mathbf{d}}$, $\omega \in \Omega$ se cumple que
+	\begin{equation}
+		\label{eq:11.65}
+		|\mathcal{R}(\theta, \omega) - \mathcal{R}(\vartheta, \omega)| \leq L \| \theta - \vartheta \|_{\infty},
+	\end{equation}
+	la suposición de que $\Theta_k$, $k \in \{1, 2, \ldots, K\}$, son variables aleatorias i.i.d. y el Lema~\ref{lem:11.1.2} (aplicado con $(E, \delta) \curvearrowleft ([\alpha, \beta]^{\mathbf{d}}, \delta)$, $(X_k)_{k \in \{1, 2, \ldots, K\}} \curvearrowleft (\Theta_k)_{k \in \{1, 2, \ldots, K\}}$ en la notación del Lema~\ref{lem:11.1.2}) implican que para todo $\theta \in [\alpha, \beta]^{\mathbf{d}}$, $p \in (0, \infty)$ se cumple que
+	\begin{align}
+		\mathbb{E}\left[ \min_{k \in \{1, 2, \ldots, K\}} |\mathcal{R}(\Theta_k) - \mathcal{R}(\theta)|^p \right] & \leq L^p \int_0^{\infty} [\mathbb{P}(\| \Theta_1 - \theta \|_{\infty} > \epsilon^{1/p})]^K \mathrm{d}\epsilon \notag \\
+		& \leq L^p \int_0^{\infty} \left[ \max\left\{0, 1 - \frac{\epsilon^{\mathbf{d}/p}}{(\beta - \alpha)^{\mathbf{d}}}\right\} \right]^K \mathrm{d}\epsilon \notag \\
+		& = L^p \int_0^{(\beta - \alpha)^p} \left( 1 - \frac{\epsilon^{\mathbf{d}/p}}{(\beta - \alpha)^{\mathbf{d}}} \right)^K \mathrm{d}\epsilon \notag \\
+		& = \frac{p}{\mathbf{d}} L^p (\beta - \alpha)^p \int_0^1 t^{p/\mathbf{d} - 1} (1-t)^K \mathrm{d}t \notag \\
+		& = \frac{p}{\mathbf{d}} L^p (\beta - \alpha)^p \mathbb{B}(p/\mathbf{d}, K+1). \label{eq:11.66}
+	\end{align}
+	El Corolario~\ref{cor:11.2.4} (aplicado con $x \curvearrowleft p/\mathbf{d}$, $y \curvearrowleft K+1$ para $p \in (0, \infty)$ en la notación de~\eqref{eq:11.34} en el Corolario~\ref{cor:11.2.4}) por lo tanto asegura que para todo $\theta \in [\alpha, \beta]^{\mathbf{d}}$, $p \in (0, \infty)$ se cumple que
+	\begin{align}
+		\mathbb{E}\left[ \min_{k \in \{1, 2, \ldots, K\}} |\mathcal{R}(\Theta_k) - \mathcal{R}(\theta)|^p \right] & \leq \frac{\frac{p}{\mathbf{d}} L^p (\beta - \alpha)^p \max\{1, (p/\mathbf{d})^{p/\mathbf{d}}\}}{\frac{p}{\mathbf{d}} (K + 1 + \min\{p/\mathbf{d} - 1, 0\})^{p/\mathbf{d}}} \notag \\
+		& \leq \frac{L^p (\beta - \alpha)^p \max\{1, (p/\mathbf{d})^{p/\mathbf{d}}\}}{K^{p/\mathbf{d}}}. \label{eq:11.67}
+	\end{align}
+	Esto demuestra para todo $\theta \in [\alpha, \beta]^{\mathbf{d}}$, $p \in (0, \infty)$ que
+	\begin{align}
+		\left( \mathbb{E}\left[ \min_{k \in \{1, 2, \ldots, K\}} |\mathcal{R}(\Theta_k) - \mathcal{R}(\theta)|^p \right] \right)^{1/p} & \leq \frac{L(\beta - \alpha) \max\{1, (p/\mathbf{d})^{1/\mathbf{d}}\}}{K^{1/\mathbf{d}}} \notag \\
+		& \leq \frac{L(\beta - \alpha) \max\{1, p\}}{K^{1/\mathbf{d}}}. \label{eq:11.68}
+	\end{align}
+	Esto establece el ítem (ii). La demostración de la Proposición~\ref{prop:11.2.7} queda así completa. \qed
+\end{proof}
+
+% ==============================================================================
+\section{Tasas de convergencia fuertes para el error de optimización que involucran RNA}
+\label{sec:11.3}
+% ==============================================================================
+
+\subsection{Estimaciones de continuidad de Lipschitz local para las funciones de parametrización de RNA}
+\label{sec:11.3.1}
+
+\begin{thmbox}
+	\textbf{Lema 11.3.1.}
+	\label{lem:11.3.1}
+	Sean $a, x, y \in \mathbb{R}$. Entonces
+	\begin{equation}
+		\label{eq:11.69}
+		|\max\{x, a\} - \max\{y, a\}| \leq \max\{x, y\} - \min\{x, y\} = |x - y|.
+	\end{equation}
+\end{thmbox}
+
+\begin{proof}[Demostración del Lema~\ref{lem:11.3.1}]
+	Note que el hecho de que
+	\begin{align}
+		|\max\{x, a\} - \max\{y, a\}| & = |\max\{\max\{x, y\}, a\} - \max\{\min\{x, y\}, a\}| \notag \\
+		& = \max\{\max\{x, y\}, a\} - \max\{\min\{x, y\}, a\} \notag \\
+		& = \max\{\max\{x, y\} - \max\{\min\{x, y\}, a\}, a - \max\{\min\{x, y\}, a\}\} \notag \\
+		& \leq \max\{\max\{x, y\} - \max\{\min\{x, y\}, a\}, a - a\} \notag \\
+		& = \max\{\max\{x, y\} - \max\{\min\{x, y\}, a\}, 0\} \leq \max\{\max\{x, y\} - \min\{x, y\}, 0\} \notag \\
+		& = \max\{x, y\} - \min\{x, y\} = |\max\{x, y\} - \min\{x, y\}| = |x - y| \label{eq:11.70}
+	\end{align}
+	prueba~\eqref{eq:11.69}. La demostración del Lema~\ref{lem:11.3.1} queda así completa. \qed
+\end{proof}
+
+\begin{thmbox}
+	\textbf{Corolario 11.3.2.}
+	\label{cor:11.3.2}
+	Sean $a, x, y \in \mathbb{R}$. Entonces
+	\begin{equation}
+		\label{eq:11.71}
+		|\min\{x, a\} - \min\{y, a\}| \leq \max\{x, y\} - \min\{x, y\} = |x - y|.
+	\end{equation}
+\end{thmbox}
+
+\begin{proof}[Demostración del Corolario~\ref{cor:11.3.2}]
+	Observe que el Lema~\ref{lem:11.3.1} muestra que
+	\begin{align}
+		|\min\{x, a\} - \min\{y, a\}| & = |-(\min\{x, a\} - \min\{y, a\})| \notag \\
+		& = |\max\{-x, -a\} - \max\{-y, -a\}| \notag \\
+		& \leq |(-x) - (-y)| = |x - y|. \label{eq:11.72}
+	\end{align}
+	La demostración del Corolario~\ref{cor:11.3.2} queda así completa. \qed
+\end{proof}
+
+\begin{thmbox}
+	\textbf{Lema 11.3.3.}
+	\label{lem:11.3.3}
+	Sean $d \in \mathbb{N}$. Entonces se cumple para todo $x, y \in \mathbb{R}^d$ que
+	\begin{equation}
+		\label{eq:11.73}
+		\| \mathfrak{R}_d(x) - \mathfrak{R}_d(y) \|_{\infty} \leq \| x - y \|_{\infty}
+	\end{equation}
+	(cf. Definiciones~\ref{def:1.2.5} y~\ref{def:3.3.4}).
+\end{thmbox}
+
+\begin{proof}[Demostración del Lema~\ref{lem:11.3.3}]
+	Observe que el Lema~\ref{lem:11.3.1} demuestra~\eqref{eq:11.73}. La demostración del Lema~\ref{lem:11.3.3} queda así completa. \qed
+\end{proof}
+
+\begin{thmbox}
+	\textbf{Lema 11.3.4.}
+	\label{lem:11.3.4}
+	Sean $d \in \mathbb{N}$, $u \in [-\infty, \infty)$, $v \in (u, \infty]$. Entonces se cumple para todo $x, y \in \mathbb{R}^d$ que
+	\begin{equation}
+		\label{eq:11.74}
+		\| \mathfrak{C}_{u,v,d}(x) - \mathfrak{C}_{u,v,d}(y) \|_{\infty} \leq \| x - y \|_{\infty}
+	\end{equation}
+	(cf. Definiciones~\ref{def:1.2.10} y~\ref{def:3.3.4}).
+\end{thmbox}
+
+\begin{proof}[Demostración del Lema~\ref{lem:11.3.4}]
+	Note que el Lema~\ref{lem:11.3.1}, el Corolario~\ref{cor:11.3.2} y el hecho de que para todo $x \in \mathbb{R}$ se cumple que $\max\{-\infty, x\} = x = \min\{x, \infty\}$ implican que para todo $x, y \in \mathbb{R}$ se cumple que
+	\begin{align}
+		|\mathfrak{c}_{u,v}(x) - \mathfrak{c}_{u,v}(y)| & = |\max\{u, \min\{x, v\}\} - \max\{u, \min\{y, v\}\}| \notag \\
+		& \leq |\min\{x, v\} - \min\{y, v\}| \leq |x - y| \label{eq:11.75}
+	\end{align}
+	(cf. Definición~\ref{def:1.2.9}). Por lo tanto, obtenemos que para todo $x = (x_1, x_2, \ldots, x_d), y = (y_1, y_2, \ldots, y_d) \in \mathbb{R}^d$ se cumple que
+	\begin{align}
+		\| \mathfrak{C}_{u,v,d}(x) - \mathfrak{C}_{u,v,d}(y) \|_{\infty} & = \max_{i \in \{1, 2, \ldots, d\}} |\mathfrak{c}_{u,v}(x_i) - \mathfrak{c}_{u,v}(y_i)| \notag \\
+		& \leq \max_{i \in \{1, 2, \ldots, d\}} |x_i - y_i| = \| x - y \|_{\infty} \label{eq:11.76}
+	\end{align}
+	(cf. Definiciones~\ref{def:1.2.10} y~\ref{def:3.3.4}). La demostración del Lema~\ref{lem:11.3.4} queda así completa. \qed
+\end{proof}
+
+\begin{thmbox}
+	\textbf{Lema 11.3.5 (Norma de suma por filas, norma de operador inducida por la norma del máximo).}
+	\label{lem:11.3.5}
+	Sean $a, b \in \mathbb{N}$, $M = (M_{i,j})_{(i,j) \in \{1, 2, \ldots, a\} \times \{1, 2, \ldots, b\}} \in \mathbb{R}^{a \times b}$. Entonces
+	\begin{equation}
+		\label{eq:11.77}
+		\sup_{v \in \mathbb{R}^b \backslash \{0\}} \left[ \frac{\| Mv \|_{\infty}}{\| v \|_{\infty}} \right] = \max_{i \in \{1, 2, \ldots, a\}} \left[ \sum_{j=1}^b |M_{i,j}| \right] \leq b \left[ \max_{i \in \{1, 2, \ldots, a\}} \max_{j \in \{1, 2, \ldots, b\}} |M_{i,j}| \right]
+	\end{equation}
+	(cf. Definición~\ref{def:3.3.4}).
+\end{thmbox}
+
+\begin{proof}[Demostración del Lema~\ref{lem:11.3.5}]
+	Observe que
+	\begin{align}
+		\sup_{v \in \mathbb{R}^b \backslash \{0\}} \left[ \frac{\| Mv \|_{\infty}}{\| v \|_{\infty}} \right] & = \sup_{v \in \mathbb{R}^b, \| v \|_{\infty} \leq 1} \| Mv \|_{\infty} \notag \\
+		& = \sup_{v = (v_1, v_2, \ldots, v_b) \in [-1, 1]^b} \| Mv \|_{\infty} \notag \\
+		& = \sup_{v = (v_1, v_2, \ldots, v_b) \in [-1, 1]^b} \left( \max_{i \in \{1, 2, \ldots, a\}} \left| \sum_{j=1}^b M_{i,j} v_j \right| \right) \notag \\
+		& = \max_{i \in \{1, 2, \ldots, a\}} \left( \sup_{v = (v_1, v_2, \ldots, v_b) \in [-1, 1]^b} \left| \sum_{j=1}^b M_{i,j} v_j \right| \right) \notag \\
+		& = \max_{i \in \{1, 2, \ldots, a\}} \left( \sum_{j=1}^b |M_{i,j}| \right) \label{eq:11.78}
+	\end{align}
+	(cf. Definición~\ref{def:3.3.4}). La demostración del Lema~\ref{lem:11.3.5} queda así completa. \qed
+\end{proof}
+
+\begin{thmbox}
+	\textbf{Teorema 11.3.6.}
+	\label{teo:11.3.6}
+	Sean $a \in \mathbb{R}$, $b \in [a, \infty)$, $d, L \in \mathbb{N}$, $l = (l_0, l_1, \ldots, l_L) \in \mathbb{N}^{L+1}$ que satisfacen
+	\begin{equation}
+		\label{eq:11.79}
+		d \geq \sum_{k=1}^L l_k (l_{k-1} + 1).
+	\end{equation}
+	Entonces se cumple para todo $\theta, \vartheta \in \mathbb{R}^d$ que
+	\begin{align}
+		& \sup_{x \in [a, b]^{l_0}} \| \mathcal{N}_{-\infty, \infty}^{\theta, l}(x) - \mathcal{N}_{-\infty, \infty}^{\vartheta, l}(x) \|_{\infty} \notag \\
+		& \leq \max\{1, |a|, |b|\} \| \theta - \vartheta \|_{\infty} \left[ \prod_{m=0}^{L-1} (l_m + 1) \right] \left[ \sum_{n=0}^{L-1} (\max\{1, \| \theta \|_{\infty}^n\} \| \vartheta \|_{\infty}^{L-1-n}) \right] \notag \\
+		& \leq L \max\{1, |a|, |b|\} (\max\{1, \| \theta \|_{\infty}, \| \vartheta \|_{\infty}\})^{L-1} \left[ \prod_{m=0}^{L-1} (l_m + 1) \right] \| \theta - \vartheta \|_{\infty} \notag \\
+		& \leq L \max\{1, |a|, |b|\} (\| l \|_{\infty} + 1)^L (\max\{1, \| \theta \|_{\infty}, \| \vartheta \|_{\infty}\})^{L-1} \| \theta - \vartheta \|_{\infty} \label{eq:11.80}
+	\end{align}
+	(cf. Definiciones~\ref{def:3.3.4} y~\ref{def:4.4.1}).
+\end{thmbox}
+
+\begin{proof}[Demostración del Teorema~\ref{teo:11.3.6}]
+	A lo largo de esta demostración, sean $\theta_j = (\theta_{j,1}, \theta_{j,2}, \ldots, \theta_{j,d}) \in \mathbb{R}^d$, $j \in \{1, 2\}$, sea $\mathfrak{d} \in \mathbb{N}$ que satisface
+	\begin{equation}
+		\label{eq:11.81}
+		\mathfrak{d} = \sum_{k=1}^L l_k (l_{k-1} + 1),
+	\end{equation}
+	sean $W_{j,k} \in \mathbb{R}^{l_k \times l_{k-1}}$, $k \in \{1, 2, \ldots, L\}$, $j \in \{1, 2\}$, y $B_{j,k} \in \mathbb{R}^{l_k}$, $k \in \{1, 2, \ldots, L\}$, $j \in \{1, 2\}$, que satisfacen para todo $j \in \{1, 2\}$, $k \in \{1, 2, \ldots, L\}$ que
+	\begin{equation}
+		\label{eq:11.82}
+		\mathcal{T}(((W_{j,1}, B_{j,1}), (W_{j,2}, B_{j,2}), \ldots, (W_{j,L}, B_{j,L}))) = (\theta_{j,1}, \theta_{j,2}, \ldots, \theta_{j,\mathfrak{d}}),
+	\end{equation}
+	sean $\phi_{j,k} \in \mathbf{N}$, $k \in \{1, 2, \ldots, L\}$, $j \in \{1, 2\}$, que satisfacen para todo $j \in \{1, 2\}$, $k \in \{1, 2, \ldots, L\}$ que
+	\begin{equation}
+		\label{eq:11.83}
+		\phi_{j,k} = ((W_{j,1}, B_{j,1}), (W_{j,2}, B_{j,2}), \ldots, (W_{j,k}, B_{j,k})) \in \left[ \times_{i=1}^k (\mathbb{R}^{l_i \times l_{i-1}} \times \mathbb{R}^{l_i}) \right],
+	\end{equation}
+	sea $D = [a, b]^{l_0}$, sean $\mathbf{m}_{j,k} \in [0, \infty)$, $j \in \{1, 2\}$, $k \in \{0, 1, \ldots, L\}$, que satisfacen para todo $j \in \{1, 2\}$, $k \in \{0, 1, \ldots, L\}$ que
+	\begin{equation}
+		\label{eq:11.84}
+		\mathbf{m}_{j,k} = \begin{cases}
+			\max\{1, |a|, |b|\} & : k = 0 \\
+			\max\{1, \sup_{x \in D} \| (\mathcal{R}_{\mathfrak{t}}^{\mathbf{N}}(\phi_{j,k}))(x) \|_{\infty}\} & : k > 0,
+		\end{cases}
+	\end{equation}
+	y sean $\mathfrak{e}_k \in [0, \infty)$, $k \in \{0, 1, \ldots, L\}$, que satisfacen para todo $k \in \{0, 1, \ldots, L\}$ que
+	\begin{equation}
+		\label{eq:11.85}
+		\mathfrak{e}_k = \begin{cases}
+			0 & : k = 0 \\
+			\sup_{x \in D} \| (\mathcal{R}_{\mathfrak{t}}^{\mathbf{N}}(\phi_{1,k}))(x) - (\mathcal{R}_{\mathfrak{t}}^{\mathbf{N}}(\phi_{2,k}))(x) \|_{\infty} & : k > 0
+		\end{cases}
+	\end{equation}
+	(cf. Definiciones~\ref{def:1.2.4},~\ref{def:1.3.1},~\ref{def:1.3.4},~\ref{def:1.3.6} y~\ref{def:3.3.4}). Note que el Lema~\ref{lem:11.3.5} asegura que
+	\begin{align}
+		\mathfrak{e}_1 & = \sup_{x \in D} \| (\mathcal{R}_{\mathfrak{t}}^{\mathbf{N}}(\phi_{1,1}))(x) - (\mathcal{R}_{\mathfrak{t}}^{\mathbf{N}}(\phi_{2,1}))(x) \|_{\infty} \notag \\
+		& = \sup_{x \in D} \| (W_{1,1} x + B_{1,1}) - (W_{2,1} x + B_{2,1}) \|_{\infty} \notag \\
+		& \leq \left[ \sup_{x \in D} \| (W_{1,1} - W_{2,1}) x \|_{\infty} \right] + \| B_{1,1} - B_{2,1} \|_{\infty} \notag \\
+		& \leq \left[ \sup_{v \in \mathbb{R}^{l_0} \backslash \{0\}} \left( \frac{\| (W_{1,1} - W_{2,1}) v \|_{\infty}}{\| v \|_{\infty}} \right) \right] \left[ \sup_{x \in D} \| x \|_{\infty} \right] + \| B_{1,1} - B_{2,1} \|_{\infty} \notag \\
+		& \leq l_0 \| \theta_1 - \theta_2 \|_{\infty} \max\{|a|, |b|\} + \| B_{1,1} - B_{2,1} \|_{\infty} \notag \\
+		& \leq l_0 \| \theta_1 - \theta_2 \|_{\infty} \max\{|a|, |b|\} + \| \theta_1 - \theta_2 \|_{\infty} \notag \\
+		& = \| \theta_1 - \theta_2 \|_{\infty} (l_0 \max\{|a|, |b|\} + 1) \leq \mathfrak{m}_{1,0} \| \theta_1 - \theta_2 \|_{\infty} (l_0 + 1). \label{eq:11.86}
+	\end{align}
+	Además, observe que la desigualdad triangular establece que para todo $k \in \{1, 2, \ldots, L\} \cap (1, \infty)$ se cumple que
+	\begin{align}
+		\mathfrak{e}_k & = \sup_{x \in D} \| (\mathcal{R}_{\mathfrak{t}}^{\mathbf{N}}(\phi_{1,k}))(x) - (\mathcal{R}_{\mathfrak{t}}^{\mathbf{N}}(\phi_{2,k}))(x) \|_{\infty} \notag \\
+		& = \sup_{x \in D} \left\| [W_{1,k} (\mathfrak{R}_{l_{k-1}} ((\mathcal{R}_{\mathfrak{t}}^{\mathbf{N}}(\phi_{1,k-1}))(x))) + B_{1,k}] \right. \notag \\
+		& \qquad \qquad \left. - [W_{2,k} (\mathfrak{R}_{l_{k-1}} ((\mathcal{R}_{\mathfrak{t}}^{\mathbf{N}}(\phi_{2,k-1}))(x))) + B_{2,k}] \right\|_{\infty} \notag \\
+		& \leq \left[ \sup_{x \in D} \| W_{1,k} (\mathfrak{R}_{l_{k-1}} ((\mathcal{R}_{\mathfrak{t}}^{\mathbf{N}}(\phi_{1,k-1}))(x))) - W_{2,k} (\mathfrak{R}_{l_{k-1}} ((\mathcal{R}_{\mathfrak{t}}^{\mathbf{N}}(\phi_{2,k-1}))(x))) \|_{\infty} \right] \notag \\
+		& \qquad + \| \theta_1 - \theta_2 \|_{\infty}. \label{eq:11.87}
+	\end{align}
+	La desigualdad triangular por lo tanto prueba que para todo $j \in \{1, 2\}$, $k \in \{1, 2, \ldots, L\} \cap (1, \infty)$ se cumple que
+	\begin{align}
+		\mathfrak{e}_k & \leq \left[ \sup_{x \in D} \| (W_{1,k} - W_{2,k}) (\mathfrak{R}_{l_{k-1}} ((\mathcal{R}_{\mathfrak{t}}^{\mathbf{N}}(\phi_{j,k-1}))(x))) \|_{\infty} \right] \notag \\
+		& \quad + \left[ \sup_{x \in D} \| W_{3-j,k} (\mathfrak{R}_{l_{k-1}} ((\mathcal{R}_{\mathfrak{t}}^{\mathbf{N}}(\phi_{1,k-1}))(x)) - \mathfrak{R}_{l_{k-1}} ((\mathcal{R}_{\mathfrak{t}}^{\mathbf{N}}(\phi_{2,k-1}))(x))) \|_{\infty} \right] \notag \\
+		& \quad + \| \theta_1 - \theta_2 \|_{\infty} \notag \\
+		& \leq \left[ \sup_{v \in \mathbb{R}^{l_k} \backslash \{0\}} \left( \frac{\| (W_{1,k} - W_{2,k}) v \|_{\infty}}{\| v \|_{\infty}} \right) \right] \left[ \sup_{x \in D} \| \mathfrak{R}_{l_{k-1}} ((\mathcal{R}_{\mathfrak{t}}^{\mathbf{N}}(\phi_{j,k-1}))(x)) \|_{\infty} \right] \notag \\
+		& \quad + \left[ \sup_{v \in \mathbb{R}^{l_k} \backslash \{0\}} \left( \frac{\| W_{3-j,k} v \|_{\infty}}{\| v \|_{\infty}} \right) \right] \left[ \sup_{x \in D} \| \mathfrak{R}_{l_{k-1}} ((\mathcal{R}_{\mathfrak{t}}^{\mathbf{N}}(\phi_{1,k-1}))(x)) \right. \notag \\
+		& \qquad \qquad \left. - \mathfrak{R}_{l_{k-1}} ((\mathcal{R}_{\mathfrak{t}}^{\mathbf{N}}(\phi_{2,k-1}))(x)) \|_{\infty} \right] + \| \theta_1 - \theta_2 \|_{\infty}. \label{eq:11.88}
+	\end{align}
+	El Lema~\ref{lem:11.3.5} y el Lema~\ref{lem:11.3.3} por lo tanto muestran que para todo $j \in \{1, 2\}$, $k \in \{1, 2, \ldots, L\} \cap (1, \infty)$ se cumple que
+	\begin{align}
+		\mathfrak{e}_k & \leq l_{k-1} \| \theta_1 - \theta_2 \|_{\infty} \left[ \sup_{x \in D} \| \mathfrak{R}_{l_{k-1}} ((\mathcal{R}_{\mathfrak{t}}^{\mathbf{N}}(\phi_{j,k-1}))(x)) \|_{\infty} \right] + \| \theta_1 - \theta_2 \|_{\infty} \notag \\
+		& \quad + l_{k-1} \| \theta_{3-j} \|_{\infty} \left[ \sup_{x \in D} \| \mathfrak{R}_{l_{k-1}} ((\mathcal{R}_{\mathfrak{t}}^{\mathbf{N}}(\phi_{1,k-1}))(x)) - \mathfrak{R}_{l_{k-1}} ((\mathcal{R}_{\mathfrak{t}}^{\mathbf{N}}(\phi_{2,k-1}))(x)) \|_{\infty} \right] \notag \\
+		& \leq l_{k-1} \| \theta_1 - \theta_2 \|_{\infty} \left[ \sup_{x \in D} \| (\mathcal{R}_{\mathfrak{t}}^{\mathbf{N}}(\phi_{j,k-1}))(x) \|_{\infty} \right] + \| \theta_1 - \theta_2 \|_{\infty} \notag \\
+		& \quad + l_{k-1} \| \theta_{3-j} \|_{\infty} \left[ \sup_{x \in D} \| (\mathcal{R}_{\mathfrak{t}}^{\mathbf{N}}(\phi_{1,k-1}))(x) - (\mathcal{R}_{\mathfrak{t}}^{\mathbf{N}}(\phi_{2,k-1}))(x) \|_{\infty} \right] \notag \\
+		& \leq \| \theta_1 - \theta_2 \|_{\infty} (l_{k-1} \mathfrak{m}_{j,k-1} + 1) + l_{k-1} \| \theta_{3-j} \|_{\infty} \mathfrak{e}_{k-1}. \label{eq:11.89}
+	\end{align}
+	Por lo tanto, obtenemos que para todo $j \in \{1, 2\}$, $k \in \{1, 2, \ldots, L\} \cap (1, \infty)$ se cumple que
+	\begin{equation}
+		\label{eq:11.90}
+		\mathfrak{e}_k \leq \mathfrak{m}_{j,k-1} \| \theta_1 - \theta_2 \|_{\infty} (l_{k-1} + 1) + l_{k-1} \| \theta_{3-j} \|_{\infty} \mathfrak{e}_{k-1}.
+	\end{equation}
+	Combinando esto con~\eqref{eq:11.86}, el hecho de que $\mathfrak{e}_0 = 0$ y el hecho de que $\mathfrak{m}_{1,0} = \mathfrak{m}_{2,0}$ demuestra que para todo $j \in \{1, 2\}$, $k \in \{1, 2, \ldots, L\}$ se cumple que
+	\begin{equation}
+		\label{eq:11.91}
+		\mathfrak{e}_k \leq \mathfrak{m}_{j,k-1} (l_{k-1} + 1) \| \theta_1 - \theta_2 \|_{\infty} + l_{k-1} \| \theta_{3-j} \|_{\infty} \mathfrak{e}_{k-1}.
+	\end{equation}
+	Esto implica que para todo $j = (j_n)_{n \in \{0, 1, \ldots, L\}} : \{0, 1, \ldots, L\} \to \{1, 2\}$ y todo $k \in \{1, 2, \ldots, L\}$ se cumple que
+	\begin{equation}
+		\label{eq:11.92}
+		\mathfrak{e}_k \leq \mathfrak{m}_{j_{k-1}, k-1} (l_{k-1} + 1) \| \theta_1 - \theta_2 \|_{\infty} + l_{k-1} \| \theta_{3-j_{k-1}} \|_{\infty} \mathfrak{e}_{k-1}.
+	\end{equation}
+	Por lo tanto, obtenemos que para todo $j = (j_n)_{n \in \{0, 1, \ldots, L\}} : \{0, 1, \ldots, L\} \to \{1, 2\}$ y todo $k \in \{1, 2, \ldots, L\}$ se cumple que
+	\begin{align}
+		\mathfrak{e}_k & \leq \sum_{n=0}^{k-1} \left( \left[ \prod_{m=n+1}^{k-1} (l_m \| \theta_{3-j_m} \|_{\infty}) \right] \mathfrak{m}_{j_n, n} (l_n + 1) \| \theta_1 - \theta_2 \|_{\infty} \right) \notag \\
+		& = \| \theta_1 - \theta_2 \|_{\infty} \left[ \sum_{n=0}^{k-1} \left( \left[ \prod_{m=n+1}^{k-1} (l_m \| \theta_{3-j_m} \|_{\infty}) \right] \mathfrak{m}_{j_n, n} (l_n + 1) \right) \right]. \label{eq:11.93}
+	\end{align}
+	Además, note que el Lema~\ref{lem:11.3.5} asegura que para todo $j \in \{1, 2\}$, $k \in \{1, 2, \ldots, L\} \cap (1, \infty)$, $x \in D$ se cumple que
+	\begin{align}
+		& \| (\mathcal{R}_{\mathfrak{t}}^{\mathbf{N}}(\phi_{j,k}))(x) \|_{\infty} \notag \\
+		& = \left\| W_{j,k} (\mathfrak{R}_{l_{k-1}} ((\mathcal{R}_{\mathfrak{t}}^{\mathbf{N}}(\phi_{j,k-1}))(x))) + B_{j,k} \right\|_{\infty} \notag \\
+		& \leq \left[ \sup_{v \in \mathbb{R}^{l_{k-1}} \backslash \{0\}} \frac{\| W_{j,k} v \|_{\infty}}{\| v \|_{\infty}} \right] \| \mathfrak{R}_{l_{k-1}} ((\mathcal{R}_{\mathfrak{t}}^{\mathbf{N}}(\phi_{j,k-1}))(x)) \|_{\infty} + \| B_{j,k} \|_{\infty} \notag \\
+		& \leq l_{k-1} \| \theta_j \|_{\infty} \| \mathfrak{R}_{l_{k-1}} ((\mathcal{R}_{\mathfrak{t}}^{\mathbf{N}}(\phi_{j,k-1}))(x)) \|_{\infty} + \| \theta_j \|_{\infty} \notag \\
+		& \leq l_{k-1} \| \theta_j \|_{\infty} \| (\mathcal{R}_{\mathfrak{t}}^{\mathbf{N}}(\phi_{j,k-1}))(x) \|_{\infty} + \| \theta_j \|_{\infty} \notag \\
+		& = (l_{k-1} \| (\mathcal{R}_{\mathfrak{t}}^{\mathbf{N}}(\phi_{j,k-1}))(x) \|_{\infty} + 1) \| \theta_j \|_{\infty} \notag \\
+		& \leq (l_{k-1} \mathfrak{m}_{j,k-1} + 1) \| \theta_j \|_{\infty} \leq \mathfrak{m}_{j,k-1} (l_{k-1} + 1) \| \theta_j \|_{\infty}. \label{eq:11.94}
+	\end{align}
+	Por lo tanto, obtenemos que para todo $j \in \{1, 2\}$, $k \in \{1, 2, \ldots, L\} \cap (1, \infty)$ se cumple que
+	\begin{equation}
+		\label{eq:11.95}
+		\mathfrak{m}_{j,k} \leq \max\{1, \mathfrak{m}_{j,k-1} (l_{k-1} + 1) \| \theta_j \|_{\infty}\}.
+	\end{equation}
+	Además, observe que el Lema~\ref{lem:11.3.5} establece que para todo $j \in \{1, 2\}$, $x \in D$ se cumple que
+	\begin{align}
+		\| (\mathcal{R}_{\mathfrak{t}}^{\mathbf{N}}(\phi_{j,1}))(x) \|_{\infty} & = \| W_{j,1} x + B_{j,1} \|_{\infty} \notag \\
+		& \leq \left[ \sup_{v \in \mathbb{R}^{l_0} \backslash \{0\}} \frac{\| W_{j,1} v \|_{\infty}}{\| v \|_{\infty}} \right] \| x \|_{\infty} + \| B_{j,1} \|_{\infty} \notag \\
+		& \leq l_0 \| \theta_j \|_{\infty} \| x \|_{\infty} + \| \theta_j \|_{\infty} \leq l_0 \| \theta_j \|_{\infty} \max\{|a|, |b|\} + \| \theta_j \|_{\infty} \notag \\
+		& = (l_0 \max\{|a|, |b|\} + 1) \| \theta_j \|_{\infty} \leq \mathfrak{m}_{1,0} (l_0 + 1) \| \theta_j \|_{\infty}. \label{eq:11.96}
+	\end{align}
+	Por lo tanto, obtenemos que para todo $j \in \{1, 2\}$ se cumple que
+	\begin{equation}
+		\label{eq:11.97}
+		\mathfrak{m}_{j,1} \leq \max\{1, \mathfrak{m}_{j,0} (l_0 + 1) \| \theta_j \|_{\infty}\}.
+	\end{equation}
+	Combinando esto con~\eqref{eq:11.95} se prueba que para todo $j \in \{1, 2\}$, $k \in \{1, 2, \ldots, L\}$ se cumple que
+	\begin{equation}
+		\label{eq:11.98}
+		\mathfrak{m}_{j,k} \leq \max\{1, \mathfrak{m}_{j,k-1} (l_{k-1} + 1) \| \theta_j \|_{\infty}\}.
+	\end{equation}
+	Por lo tanto, obtenemos que para todo $j \in \{1, 2\}$, $k \in \{0, 1, \ldots, L\}$ se cumple que
+	\begin{equation}
+		\label{eq:11.99}
+		\mathfrak{m}_{j,k} \leq \mathfrak{m}_{j,0} \left[ \prod_{n=0}^{k-1} (l_n + 1) \right] \left[ \max\{1, \| \theta_j \|_{\infty}\} \right]^k.
+	\end{equation}
+	Combinando esto con~\eqref{eq:11.93} se muestra que para todo $j = (j_n)_{n \in \{0, 1, \ldots, L\}} : \{0, 1, \ldots, L\} \to \{1, 2\}$ y todo $k \in \{1, 2, \ldots, L\}$ se cumple que
+	\begin{align}
+		\mathfrak{e}_k & \leq \| \theta_1 - \theta_2 \|_{\infty} \left[ \sum_{n=0}^{k-1} \left( \prod_{m=n+1}^{k-1} (l_m \| \theta_{3-j_m} \|_{\infty}) \right) \right. \notag \\
+		& \qquad \left. \cdot \left( \mathfrak{m}_{j_n, 0} \left[ \prod_{v=0}^{n-1} (l_v + 1) \right] \max\{1, \| \theta_{j_n} \|_{\infty}^n\} (l_n + 1) \right) \right] \notag \\
+		& = \mathfrak{m}_{1,0} \| \theta_1 - \theta_2 \|_{\infty} \left[ \sum_{n=0}^{k-1} \left( \prod_{m=n+1}^{k-1} (l_m \| \theta_{3-j_m} \|_{\infty}) \right) \left( \prod_{v=0}^n (l_v + 1) \right) \max\{1, \| \theta_{j_n} \|_{\infty}^n\} \right] \notag \\
+		& \leq \mathfrak{m}_{1,0} \| \theta_1 - \theta_2 \|_{\infty} \left[ \sum_{n=0}^{k-1} \left( \prod_{m=n+1}^{k-1} \| \theta_{3-j_m} \|_{\infty} \right) \left[ \prod_{v=0}^{k-1} (l_v + 1) \right] \max\{1, \| \theta_{j_n} \|_{\infty}^n\} \right] \notag \\
+		& = \mathfrak{m}_{1,0} \| \theta_1 - \theta_2 \|_{\infty} \left[ \prod_{n=0}^{k-1} (l_n + 1) \right] \left[ \sum_{n=0}^{k-1} \left( \prod_{m=n+1}^{k-1} \| \theta_{3-j_m} \|_{\infty} \right) \max\{1, \| \theta_{j_n} \|_{\infty}^n\} \right]. \label{eq:11.100}
+	\end{align}
+	Por lo tanto, obtenemos que para todo $j \in \{1, 2\}$, $k \in \{1, 2, \ldots, L\}$ se cumple que
+	\begin{align}
+		\mathfrak{e}_k & \leq \mathfrak{m}_{1,0} \| \theta_1 - \theta_2 \|_{\infty} \left[ \prod_{n=0}^{k-1} (l_n + 1) \right] \left[ \sum_{n=0}^{k-1} \left( \left[ \prod_{m=n+1}^{k-1} \| \theta_{3-j} \|_{\infty} \right] \max\{1, \| \theta_j \|_{\infty}^n\} \right) \right] \notag \\
+		& = \mathfrak{m}_{1,0} \| \theta_1 - \theta_2 \|_{\infty} \left[ \prod_{n=0}^{k-1} (l_n + 1) \right] \left[ \sum_{n=0}^{k-1} (\max\{1, \| \theta_j \|_{\infty}^n\} \| \theta_{3-j} \|_{\infty}^{k-1-n}) \right] \notag \\
+		& \leq k \mathfrak{m}_{1,0} \| \theta_1 - \theta_2 \|_{\infty} (\max\{1, \| \theta_1 \|_{\infty}, \| \theta_2 \|_{\infty}\})^{k-1} \left[ \prod_{m=0}^{k-1} (l_m + 1) \right]. \label{eq:11.101}
+	\end{align}
+	La demostración del Teorema~\ref{teo:11.3.6} queda así completa. \qed
+\end{proof}
+
+\begin{thmbox}
+	\textbf{Corolario 11.3.7.}
+	\label{cor:11.3.7}
+	Sean $a \in \mathbb{R}$, $b \in [a, \infty)$, $u \in [-\infty, \infty)$, $v \in (u, \infty]$, $d, L \in \mathbb{N}$, $l = (l_0, l_1, \ldots, l_L) \in \mathbb{N}^{L+1}$ que satisfacen
+	\begin{equation}
+		\label{eq:11.102}
+		d \geq \sum_{k=1}^L l_k (l_{k-1} + 1).
+	\end{equation}
+	Entonces se cumple para todo $\theta, \vartheta \in \mathbb{R}^d$ que
+	\begin{align}
+		& \sup_{x \in [a, b]^{l_0}} \| \mathcal{N}_{u, v}^{\theta, l}(x) - \mathcal{N}_{u, v}^{\vartheta, l}(x) \|_{\infty} \notag \\
+		& \leq L \max\{1, |a|, |b|\} (\| l \|_{\infty} + 1)^L (\max\{1, \| \theta \|_{\infty}, \| \vartheta \|_{\infty}\})^{L-1} \| \theta - \vartheta \|_{\infty} \label{eq:11.103}
+	\end{align}
+	(cf. Definiciones~\ref{def:3.3.4} y~\ref{def:4.4.1}).
+\end{thmbox}
+
+\begin{proof}[Demostración del Corolario~\ref{cor:11.3.7}]
+	Note que el Lema~\ref{lem:11.3.4} y el Teorema~\ref{teo:11.3.6} demuestran que para todo $\theta, \vartheta \in \mathbb{R}^d$ se cumple que
+	\begin{align}
+		& \sup_{x \in [a, b]^{l_0}} \| \mathcal{N}_{u, v}^{\theta, l}(x) - \mathcal{N}_{u, v}^{\vartheta, l}(x) \|_{\infty} \notag \\
+		& = \sup_{x \in [a, b]^{l_0}} \| \mathfrak{C}_{u, v, l_L} (\mathcal{N}_{-\infty, \infty}^{\theta, l}(x)) - \mathfrak{C}_{u, v, l_L} (\mathcal{N}_{-\infty, \infty}^{\vartheta, l}(x)) \|_{\infty} \notag \\
+		& \leq \sup_{x \in [a, b]^{l_0}} \| \mathcal{N}_{-\infty, \infty}^{\theta, l}(x) - \mathcal{N}_{-\infty, \infty}^{\vartheta, l}(x) \|_{\infty} \notag \\
+		& \leq L \max\{1, |a|, |b|\} (\| l \|_{\infty} + 1)^L (\max\{1, \| \theta \|_{\infty}, \| \vartheta \|_{\infty}\})^{L-1} \| \theta - \vartheta \|_{\infty} \label{eq:11.104}
+	\end{align}
+	(cf. Definiciones~\ref{def:1.2.10},~\ref{def:3.3.4} y~\ref{def:4.4.1}). La demostración del Corolario~\ref{cor:11.3.7} queda así completa. \qed
+\end{proof}
+
+\subsection{Tasas de convergencia fuertes para el error de optimización que involucran RNA}
+\label{sec:11.3.2}
+
+\begin{thmbox}
+	\textbf{Lema 11.3.8.}
+	\label{lem:11.3.8}
+	Sean $d, \mathbf{d}, \mathbf{L}, M \in \mathbb{N}$, $B, b \in [1, \infty)$, $u \in \mathbb{R}$, $v \in (u, \infty)$, $\mathbf{l} = (\mathbf{l}_0, \mathbf{l}_1, \ldots, \mathbf{l}_{\mathbf{L}}) \in \mathbb{N}^{\mathbf{L}+1}$, $D \subseteq [-b, b]^d$, supóngase $\mathbf{l}_0 = d$, $\mathbf{l}_{\mathbf{L}} = 1$, y $\mathbf{d} \geq \sum_{i=1}^{\mathbf{L}} \mathbf{l}_i (\mathbf{l}_{i-1} + 1)$, sea $\Omega$ un conjunto, sean $X_j : \Omega \to D$, $j \in \{1, 2, \ldots, M\}$, y $Y_j : \Omega \to [u, v]$, $j \in \{1, 2, \ldots, M\}$, funciones, y sea $\mathcal{R} : [-B, B]^{\mathbf{d}} \times \Omega \to [0, \infty)$ que satisface para todo $\theta \in [-B, B]^{\mathbf{d}}$, $\omega \in \Omega$ que
+	\begin{equation}
+		\label{eq:11.105}
+		\mathcal{R}(\theta, \omega) = \frac{1}{M} \left[ \sum_{j=1}^M |\mathcal{N}_{u, v}^{\theta, \mathbf{l}}(X_j(\omega)) - Y_j(\omega)|^2 \right]
+	\end{equation}
+	(cf. Definición~\ref{def:4.4.1}). Entonces se cumple para todo $\theta, \vartheta \in [-B, B]^{\mathbf{d}}$, $\omega \in \Omega$ que
+	\begin{equation}
+		\label{eq:11.106}
+		|\mathcal{R}(\theta, \omega) - \mathcal{R}(\vartheta, \omega)| \leq 2(v - u) b \mathbf{L} (\| \mathbf{l} \|_{\infty} + 1)^{\mathbf{L}} B^{\mathbf{L}-1} \| \theta - \vartheta \|_{\infty}
+	\end{equation}
+	(cf. Definición~\ref{def:3.3.4}).
+\end{thmbox}
+
+\begin{proof}[Demostración del Lema~\ref{lem:11.3.8}]
+	Observe que el hecho de que para todo $x_1, x_2, y \in \mathbb{R}$ se cumple que $(x_1 - y)^2 - (x_2 - y)^2 = (x_1 - x_2)((x_1 - y) + (x_2 - y))$, el hecho de que para todo $\theta \in \mathbb{R}^{\mathbf{d}}$, $x \in \mathbb{R}^d$ se cumple que $\mathcal{N}_{u, v}^{\theta, \mathbf{l}}(x) \in [u, v]$, y la suposición de que para todo $j \in \{1, 2, \ldots, M\}$, $\omega \in \Omega$ se cumple que $Y_j(\omega) \in [u, v]$ implican que para todo $\theta, \vartheta \in [-B, B]^{\mathbf{d}}$, $\omega \in \Omega$ se cumple que
+	\begin{align}
+		& |\mathcal{R}(\theta, \omega) - \mathcal{R}(\vartheta, \omega)| \notag \\
+		& = \frac{1}{M} \left| \left[ \sum_{j=1}^M |\mathcal{N}_{u, v}^{\theta, \mathbf{l}}(X_j(\omega)) - Y_j(\omega)|^2 \right] - \left[ \sum_{j=1}^M |\mathcal{N}_{u, v}^{\vartheta, \mathbf{l}}(X_j(\omega)) - Y_j(\omega)|^2 \right] \right| \notag \\
+		& \leq \frac{1}{M} \sum_{j=1}^M \left| |\mathcal{N}_{u, v}^{\theta, \mathbf{l}}(X_j(\omega)) - Y_j(\omega)|^2 - |\mathcal{N}_{u, v}^{\vartheta, \mathbf{l}}(X_j(\omega)) - Y_j(\omega)|^2 \right| \notag \\
+		& = \frac{1}{M} \sum_{j=1}^M \left( |\mathcal{N}_{u, v}^{\theta, \mathbf{l}}(X_j(\omega)) - \mathcal{N}_{u, v}^{\vartheta, \mathbf{l}}(X_j(\omega))| \right. \notag \\
+		& \qquad \left. \cdot \left[ |\mathcal{N}_{u, v}^{\theta, \mathbf{l}}(X_j(\omega)) - Y_j(\omega)| + |\mathcal{N}_{u, v}^{\vartheta, \mathbf{l}}(X_j(\omega)) - Y_j(\omega)| \right] \right) \notag \\
+		& \leq \frac{2}{M} \sum_{j=1}^M \left( \left[ \sup_{x \in D} |\mathcal{N}_{u, v}^{\theta, \mathbf{l}}(x) - \mathcal{N}_{u, v}^{\vartheta, \mathbf{l}}(x)| \right] \left[ \sup_{y_1, y_2 \in [u, v]} |y_1 - y_2| \right] \right) \notag \\
+		& = 2(v - u) \left[ \sup_{x \in D} |\mathcal{N}_{u, v}^{\theta, \mathbf{l}}(x) - \mathcal{N}_{u, v}^{\vartheta, \mathbf{l}}(x)| \right]. \label{eq:11.107}
+	\end{align}
+	Además, note que la suposición de que $D \subseteq [-b, b]^d$, $\mathbf{d} \geq \sum_{i=1}^{\mathbf{L}} \mathbf{l}_i (\mathbf{l}_{i-1} + 1)$, $\mathbf{l}_0 = d$, $\mathbf{l}_{\mathbf{L}} = 1$, $b \geq 1$, $B \geq 1$ y el Corolario~\ref{cor:11.3.7} (aplicado con $a \curvearrowleft -b$, $b \curvearrowleft b$, $u \curvearrowleft u$, $v \curvearrowleft v$, $d \curvearrowleft \mathbf{d}$, $L \curvearrowleft \mathbf{L}$, $l \curvearrowleft \mathbf{l}$ en la notación del Corolario~\ref{cor:11.3.7}) aseguran que para todo $\theta, \vartheta \in [-B, B]^{\mathbf{d}}$ se cumple que
+	\begin{align}
+		\sup_{x \in D} |\mathcal{N}_{u, v}^{\theta, \mathbf{l}}(x) - \mathcal{N}_{u, v}^{\vartheta, \mathbf{l}}(x)| & \leq \sup_{x \in [-b, b]^d} |\mathcal{N}_{u, v}^{\theta, \mathbf{l}}(x) - \mathcal{N}_{u, v}^{\vartheta, \mathbf{l}}(x)| \notag \\
+		& \leq \mathbf{L} \max\{1, b\} (\| \mathbf{l} \|_{\infty} + 1)^{\mathbf{L}} (\max\{1, \| \theta \|_{\infty}, \| \vartheta \|_{\infty}\})^{\mathbf{L}-1} \| \theta - \vartheta \|_{\infty} \notag \\
+		& \leq b \mathbf{L} (\| \mathbf{l} \|_{\infty} + 1)^{\mathbf{L}} B^{\mathbf{L}-1} \| \theta - \vartheta \|_{\infty} \label{eq:11.108}
+	\end{align}
+	(cf. Definición~\ref{def:3.3.4}). Esto y~\eqref{eq:11.107} establecen que para todo $\theta, \vartheta \in [-B, B]^{\mathbf{d}}$, $\omega \in \Omega$ se cumple que
+	\begin{equation}
+		\label{eq:11.109}
+		|\mathcal{R}(\theta, \omega) - \mathcal{R}(\vartheta, \omega)| \leq 2(v - u) b \mathbf{L} (\| \mathbf{l} \|_{\infty} + 1)^{\mathbf{L}} B^{\mathbf{L}-1} \| \theta - \vartheta \|_{\infty}.
+	\end{equation}
+	La demostración del Lema~\ref{lem:11.3.8} queda así completa. \qed
+\end{proof}
+
+\begin{thmbox}
+	\textbf{Corolario 11.3.9.}
+	\label{cor:11.3.9}
+	Sean $d, \mathbf{d}, \mathfrak{d}, \mathbf{L}, M, K \in \mathbb{N}$, $B, b \in [1, \infty)$, $u \in \mathbb{R}$, $v \in (u, \infty)$, $\mathbf{l} = (\mathbf{l}_0, \mathbf{l}_1, \ldots, \mathbf{l}_{\mathbf{L}}) \in \mathbb{N}^{\mathbf{L}+1}$, $D \subseteq [-b, b]^d$, supóngase $\mathbf{l}_0 = d$, $\mathbf{l}_{\mathbf{L}} = 1$, y $\mathbf{d} \geq \mathfrak{d} = \sum_{i=1}^{\mathbf{L}} \mathbf{l}_i (\mathbf{l}_{i-1} + 1)$, sea $(\Omega, \mathcal{F}, \mathbb{P})$ un espacio de probabilidad, sean $\Theta_k : \Omega \to [-B, B]^{\mathbf{d}}$, $k \in \{1, 2, \ldots, K\}$, variables aleatorias i.i.d., supóngase que $\Theta_1$ está uniformemente distribuida de forma continua en $[-B, B]^{\mathbf{d}}$, sean $X_j : \Omega \to D$, $j \in \{1, 2, \ldots, M\}$, y $Y_j : \Omega \to [u, v]$, $j \in \{1, 2, \ldots, M\}$, variables aleatorias, y sea $\mathcal{R} : [-B, B]^{\mathbf{d}} \times \Omega \to [0, \infty)$ que satisface para todo $\theta \in [-B, B]^{\mathbf{d}}$, $\omega \in \Omega$ que
+	\begin{equation}
+		\label{eq:11.110}
+		\mathcal{R}(\theta, \omega) = \frac{1}{M} \left[ \sum_{j=1}^M |\mathcal{N}_{u, v}^{\theta, \mathbf{l}}(X_j(\omega)) - Y_j(\omega)|^2 \right]
+	\end{equation}
+	(cf. Definición~\ref{def:4.4.1}). Entonces
+	\begin{enumerate}
+		\item[(i)] se cumple que $\mathcal{R}$ es una función $(\mathcal{B}([-B, B]^{\mathbf{d}}) \otimes \mathcal{F})/\mathcal{B}([0, \infty))$-medible y
+		\item[(ii)] se cumple para todo $\theta \in [-B, B]^{\mathbf{d}}$, $p \in (0, \infty)$ que
+		\begin{align}
+			& \left( \mathbb{E}\left[ \min_{k \in \{1, 2, \ldots, K\}} |\mathcal{R}(\Theta_k) - \mathcal{R}(\theta)|^p \right] \right)^{1/p} \notag \\
+			& \leq \frac{4(v - u) b \mathbf{L} (\| \mathbf{l} \|_{\infty} + 1)^{\mathbf{L}} B^{\mathbf{L}} \sqrt{\max\{1, p/\mathfrak{d}\}}}{K^{1/\mathfrak{d}}} \notag \\
+			& \leq \frac{4(v - u) b \mathbf{L} (\| \mathbf{l} \|_{\infty} + 1)^{\mathbf{L}} B^{\mathbf{L}} \max\{1, p\}}{K^{[\mathbf{L}^{-1} (\| \mathbf{l} \|_{\infty} + 1)^{-2}]}} \label{eq:11.111}
+		\end{align}
+		(cf. Definición~\ref{def:3.3.4}).
+	\end{enumerate}
+\end{thmbox}
+
+\begin{proof}[Demostración del Corolario~\ref{cor:11.3.9}]
+	A lo largo de esta demostración, sea $L = 2(v - u) b \mathbf{L} (\| \mathbf{l} \|_{\infty} + 1)^{\mathbf{L}} B^{\mathbf{L}-1}$, sea $P : [-B, B]^{\mathbf{d}} \to [-B, B]^{\mathfrak{d}}$ que satisface para todo $\theta = (\theta_1, \theta_2, \ldots, \theta_{\mathbf{d}}) \in [-B, B]^{\mathbf{d}}$ que $P(\theta) = (\theta_1, \theta_2, \ldots, \theta_{\mathfrak{d}})$, y sea $R : [-B, B]^{\mathfrak{d}} \times \Omega \to \mathbb{R}$ que satisface para todo $\theta \in [-B, B]^{\mathfrak{d}}$, $\omega \in \Omega$ que
+	\begin{equation}
+		\label{eq:11.112}
+		R(\theta, \omega) = \frac{1}{M} \left[ \sum_{j=1}^M |\mathcal{N}_{u, v}^{\theta, \mathbf{l}}(X_j(\omega)) - Y_j(\omega)|^2 \right].
+	\end{equation}
+	Observe que el hecho de que $\forall \theta \in [-B, B]^{\mathbf{d}} : \mathcal{N}_{u, v}^{\theta, \mathbf{l}} = \mathcal{N}_{u, v}^{P(\theta), \mathbf{l}}$ prueba que para todo $\theta \in [-B, B]^{\mathbf{d}}$, $\omega \in \Omega$ se cumple que
+	\begin{align}
+		\mathcal{R}(\theta, \omega) & = \frac{1}{M} \left[ \sum_{j=1}^M |\mathcal{N}_{u, v}^{\theta, \mathbf{l}}(X_j(\omega)) - Y_j(\omega)|^2 \right] \notag \\
+		& = \frac{1}{M} \left[ \sum_{j=1}^M |\mathcal{N}_{u, v}^{P(\theta), \mathbf{l}}(X_j(\omega)) - Y_j(\omega)|^2 \right] = R(P(\theta), \omega). \label{eq:11.113}
+	\end{align}
+	Además, note que el Lema~\ref{lem:11.3.8} (aplicado con $\mathbf{d} \curvearrowleft \mathfrak{d}$, $\mathcal{R} \curvearrowleft ([-B, B]^{\mathfrak{d}} \times \Omega \ni (\theta, \omega) \mapsto R(\theta, \omega) \in [0, \infty))$ en la notación del Lema~\ref{lem:11.3.8}) muestra que para todo $\theta, \vartheta \in [-B, B]^{\mathfrak{d}}$, $\omega \in \Omega$ se cumple que
+	\begin{equation}
+		\label{eq:11.114}
+		|R(\theta, \omega) - R(\vartheta, \omega)| \leq 2(v - u) b \mathbf{L} (\| \mathbf{l} \|_{\infty} + 1)^{\mathbf{L}} B^{\mathbf{L}-1} \| \theta - \vartheta \|_{\infty} = L \| \theta - \vartheta \|_{\infty}.
+	\end{equation}
+	Además, observe que la suposición de que $X_j$, $j \in \{1, 2, \ldots, M\}$, y $Y_j$, $j \in \{1, 2, \ldots, M\}$, son variables aleatorias demuestra que $R : [-B, B]^{\mathfrak{d}} \times \Omega \to \mathbb{R}$ es un campo aleatorio. Esto,~\eqref{eq:11.114}, el hecho de que $P \circ \Theta_k : \Omega \to [-B, B]^{\mathfrak{d}}$, $k \in \{1, 2, \ldots, K\}$, son variables aleatorias i.i.d., el hecho de que $P \circ \Theta_1$ está uniformemente distribuida de forma continua en $[-B, B]^{\mathfrak{d}}$, y la Proposición~\ref{prop:11.2.7} (aplicada con $\mathbf{d} \curvearrowleft \mathfrak{d}$, $\alpha \curvearrowleft -B$, $\beta \curvearrowleft B$, $\mathcal{R} \curvearrowleft R$, $(\Theta_k)_{k \in \{1, 2, \ldots, K\}} \curvearrowleft (P \circ \Theta_k)_{k \in \{1, 2, \ldots, K\}}$ en la notación de la Proposición~\ref{prop:11.2.7}) implican que para todo $\theta \in [-B, B]^{\mathbf{d}}$, $p \in (0, \infty)$ se cumple que $R$ es $(\mathcal{B}([-B, B]^{\mathfrak{d}}) \otimes \mathcal{F})/\mathcal{B}(\mathbb{R})$-medible y
+	\begin{align}
+		& \left( \mathbb{E}\left[ \min_{k \in \{1, 2, \ldots, K\}} |R(P(\Theta_k)) - R(P(\theta))|^p \right] \right)^{1/p} \notag \\
+		& \leq \frac{L(2B) \max\{1, (p/\mathfrak{d})^{1/\mathfrak{d}}\}}{K^{1/\mathfrak{d}}} = \frac{4(v - u) b \mathbf{L} (\| \mathbf{l} \|_{\infty} + 1)^{\mathbf{L}} B^{\mathbf{L}} \max\{1, (p/\mathfrak{d})^{1/\mathfrak{d}}\}}{K^{1/\mathfrak{d}}}. \label{eq:11.115}
+	\end{align}
+	El hecho de que $P$ es $\mathcal{B}([-B, B]^{\mathbf{d}})/\mathcal{B}([-B, B]^{\mathfrak{d}})$-medible y~\eqref{eq:11.113} por lo tanto establecen el ítem (i). Además, note que~\eqref{eq:11.113},~\eqref{eq:11.115} y el hecho de que $2 \leq \mathfrak{d} = \sum_{i=1}^{\mathbf{L}} \mathbf{l}_i (\mathbf{l}_{i-1} + 1) \leq \mathbf{L} (\| \mathbf{l} \|_{\infty} + 1)^2$ aseguran que para todo $\theta \in [-B, B]^{\mathbf{d}}$, $p \in (0, \infty)$ se cumple que
+	\begin{align}
+		& \left( \mathbb{E}\left[ \min_{k \in \{1, 2, \ldots, K\}} |\mathcal{R}(\Theta_k) - \mathcal{R}(\theta)|^p \right] \right)^{1/p} \notag \\
+		& = \left( \mathbb{E}\left[ \min_{k \in \{1, 2, \ldots, K\}} |R(P(\Theta_k)) - R(P(\theta))|^p \right] \right)^{1/p} \notag \\
+		& \leq \frac{4(v - u) b \mathbf{L} (\| \mathbf{l} \|_{\infty} + 1)^{\mathbf{L}} B^{\mathbf{L}} \sqrt{\max\{1, p/\mathfrak{d}\}}}{K^{1/\mathfrak{d}}} \notag \\
+		& \leq \frac{4(v - u) b \mathbf{L} (\| \mathbf{l} \|_{\infty} + 1)^{\mathbf{L}} B^{\mathbf{L}} \max\{1, p\}}{K^{[\mathbf{L}^{-1} (\| \mathbf{l} \|_{\infty} + 1)^{-2}]}}. \label{eq:11.116}
+	\end{align}
+	Esto prueba el ítem (ii). La demostración del Corolario~\ref{cor:11.3.9} queda así completa. \qed
+\end{proof}
+
+% ==============================================================================
+% FIN DEL CAPÍTULO 11
+% ==============================================================================

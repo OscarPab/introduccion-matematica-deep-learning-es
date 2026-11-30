@@ -1,0 +1,1265 @@
+% ==============================================================================
+\section{Funciones de activación}
+\label{sec:1.2}
+% ==============================================================================
+
+En esta sección revisamos algunas funciones de activación populares de la literatura (cf. la Definición~\ref{def:1.1.3} anterior y la Definición~\ref{def:1.3.4} a continuación para el uso de funciones de activación en el contexto de RNA \textit{feedforward} totalmente conectadas, cf. la Definición~\ref{def:1.4.5} a continuación para el uso de funciones de activación en el contexto de CNN, cf. la Definición~\ref{def:1.5.4} a continuación para el uso de funciones de activación en el contexto de ResNets, y cf. las Definiciones~\ref{def:1.6.3} y~\ref{def:1.6.4} a continuación para el uso de funciones de activación en el contexto de RNN).
+
+% ==============================================================================
+\subsection{Versiones multidimensionales}
+\label{sec:1.2.1}
+% ==============================================================================
+
+Para describir funciones de activación multidimensionales, frecuentemente empleamos el concepto de la versión multidimensional de una función. Este concepto es el tema de la siguiente noción.
+
+\begin{defbox}
+	\textbf{Definición 1.2.1 (Versiones multidimensionales de funciones unidimensionales).}
+	\label{def:1.2.1}
+	Sean $T \in \mathbb{N}$, $d_1, d_2, \dots, d_T \in \mathbb{N}$ y sea $\psi \colon \mathbb{R} \to \mathbb{R}$ una función. Entonces denotamos por
+	\begin{equation}
+		\label{eq:1.17}
+		\mathfrak{M}_{\psi, d_1, d_2, \dots, d_T} \colon \mathbb{R}^{d_1 \times d_2 \times \dots \times d_T} \to \mathbb{R}^{d_1 \times d_2 \times \dots \times d_T}
+	\end{equation}
+	a la función que satisface para todo $x = (x_{k_1, k_2, \dots, k_T})_{(k_1, k_2, \dots, k_T) \in (\times_{t=1}^T \{1, 2, \dots, d_t\})} \in \mathbb{R}^{d_1 \times d_2 \times \dots \times d_T}$, $y = (y_{k_1, k_2, \dots, k_T})_{(k_1, k_2, \dots, k_T) \in (\times_{t=1}^T \{1, 2, \dots, d_t\})} \in \mathbb{R}^{d_1 \times d_2 \times \dots \times d_T}$ con $\forall k_1 \in \{1, 2, \dots, d_1\}, k_2 \in \{1, 2, \dots, d_2\}, \dots, k_T \in \{1, 2, \dots, d_T\} \colon y_{k_1, k_2, \dots, k_T} = \psi(x_{k_1, k_2, \dots, k_T})$ que
+	\begin{equation}
+		\label{eq:1.18}
+		\mathfrak{M}_{\psi, d_1, d_2, \dots, d_T}(x) = y
+	\end{equation}
+	y llamamos a $\mathfrak{M}_{\psi, d_1, d_2, \dots, d_T}$ la versión $d_1 \times d_2 \times \dots \times d_T$-dimensional de $\psi$.
+\end{defbox}
+
+\noindent \textbf{Ejemplo 1.2.2 (Ejemplo para la Definición~\ref{def:1.2.1}).}
+\label{ej:1.2.2}
+Sea $A \in \mathbb{R}^{3 \times 1 \times 2}$ tal que
+\begin{equation}
+	\label{eq:1.19}
+	A = \left( \begin{pmatrix} 1 & -1 \end{pmatrix}, \begin{pmatrix} -2 & 2 \end{pmatrix}, \begin{pmatrix} 3 & -3 \end{pmatrix} \right)
+\end{equation}
+y sea $\psi \colon \mathbb{R} \to \mathbb{R}$ tal que para todo $x \in \mathbb{R}$ se cumple que $\psi(x) = x^2$. Entonces
+\begin{equation}
+	\label{eq:1.20}
+	\mathfrak{M}_{\psi, 3, 1, 2}(A) = \left( \begin{pmatrix} 1 & 1 \end{pmatrix}, \begin{pmatrix} 4 & 4 \end{pmatrix}, \begin{pmatrix} 9 & 9 \end{pmatrix} \right).
+\end{equation}
+
+\begin{proof}[Demostración para el Ejemplo~\ref{ej:1.2.2}]
+	Observe que~\eqref{eq:1.18} establece~\eqref{eq:1.20}. La demostración para el Ejemplo~\ref{ej:1.2.2} queda así completa.
+\end{proof}
+
+\noindent \textbf{Ejercicio 1.2.1.}
+\label{ejr:1.2.1}
+Sean $A \in \mathbb{R}^{2 \times 3}$, $B \in \mathbb{R}^{2 \times 2 \times 2}$ tales que
+\begin{equation}
+	\label{eq:1.21}
+	A = \begin{pmatrix} 3 & -2 & 5 \\ 1 & 0 & -2 \end{pmatrix} \quad \text{y} \quad B = \left( \begin{pmatrix} 0 & 1 \\ -1 & 0 \end{pmatrix}, \begin{pmatrix} -3 & -4 \\ 5 & 2 \end{pmatrix} \right)
+\end{equation}
+y sea $\psi \colon \mathbb{R} \to \mathbb{R}$ tal que para todo $x \in \mathbb{R}$ se cumple que $\psi(x) = |x|$. Especifique $\mathfrak{M}_{\psi, 2, 3}(A)$ y $\mathfrak{M}_{\psi, 2, 2, 2}(B)$ explícitamente y demuestre que sus resultados son correctos (cf. Definición~\ref{def:1.2.1}).
+
+\noindent \textbf{Ejercicio 1.2.2.}
+\label{ejr:1.2.2}
+Sea $\theta = (\theta_1, \theta_2, \dots, \theta_{14}) \in \mathbb{R}^{14}$ tal que
+\begin{equation}
+	\label{eq:1.22}
+	(\theta_1, \theta_2, \dots, \theta_{14}) = (0, 1, 2, 2, 1, 0, 1, 1, 1, -3, -1, 4, 0, 1)
+\end{equation}
+y sean $f \colon \mathbb{R} \to \mathbb{R}$ y $g \colon \mathbb{R} \to \mathbb{R}$ tales que para todo $x \in \mathbb{R}$ se cumple que
+\begin{equation}
+	\label{eq:1.23}
+	f(x) = \frac{1}{1+|x|} \quad \text{y} \quad g(x) = x^2.
+\end{equation}
+Especifique $(\mathcal{N}_{\mathfrak{M}_{f,3}, \mathfrak{M}_{g,2}}^{\theta, 1})(1)$ y $(\mathcal{N}_{\mathfrak{M}_{g,2}, \mathfrak{M}_{f,3}}^{\theta, 1})(1)$ explícitamente y demuestre que sus resultados son correctos (cf. Definiciones~\ref{def:1.1.3} y~\ref{def:1.2.1}).
+
+% ==============================================================================
+\subsection{RNA \textit{feedforward} totalmente conectadas con una sola capa oculta}
+\label{sec:1.2.2}
+% ==============================================================================
+
+\begin{figure}[htbp]
+	\centering
+	\includegraphics[width=0.5\linewidth]{Imagenes/Figura 1.3.png}
+	\caption[Ilustración gráfica de una RNA feedforward con dos transformaciones afines]{Ilustración gráfica de una RNA \textit{feedforward} totalmente conectada que consta de dos transformaciones afines (es decir, que consta de 3 capas: una capa de entrada, una capa oculta y una capa de salida) con $\mathcal{I} \in \mathbb{N}$ neuronas en la capa de entrada (es decir, con capa de entrada de dimensión $\mathcal{I}$), con $\mathcal{H} \in \mathbb{N}$ neuronas en la capa oculta (es decir, con capa oculta de dimensión $\mathcal{H}$), y con una neurona en la capa de salida (es decir, con capa de salida unidimensional).}
+	\label{fig:1.3}
+\end{figure}
+
+\begin{thmbox}
+	\textbf{Lema 1.2.3 (RNA \textit{feedforward} totalmente conectada con una capa oculta).}
+	\label{lem:1.2.3}
+	Sean $\mathcal{I}, \mathcal{H} \in \mathbb{N}$, $\theta = (\theta_1, \dots, \theta_{\mathcal{H}\mathcal{I}+2\mathcal{H}+1}) \in \mathbb{R}^{\mathcal{H}\mathcal{I}+2\mathcal{H}+1}$, $x = (x_1, \dots, x_{\mathcal{I}}) \in \mathbb{R}^{\mathcal{I}}$ y sea $\psi \colon \mathbb{R} \to \mathbb{R}$ una función. Entonces
+	\begin{equation}
+		\label{eq:1.24}
+		\mathcal{N}_{\mathfrak{M}_{\psi, \mathcal{H}}, \operatorname{id}_{\mathbb{R}}}^{\theta, \mathcal{I}}(x) = \left[ \sum_{k=1}^{\mathcal{H}} \theta_{\mathcal{H}\mathcal{I}+\mathcal{H}+k} \psi \left( \left[ \sum_{i=1}^{\mathcal{I}} x_i \theta_{(k-1)\mathcal{I}+i} \right] + \theta_{\mathcal{H}\mathcal{I}+k} \right) \right] + \theta_{\mathcal{H}\mathcal{I}+2\mathcal{H}+1}
+	\end{equation}
+	(cf. Definiciones~\ref{def:1.1.1},~\ref{def:1.1.3} y~\ref{def:1.2.1}).
+\end{thmbox}
+
+\begin{proof}[Demostración del Lema~\ref{lem:1.2.3}]
+	Observe que~\eqref{eq:1.5} y~\eqref{eq:1.18} muestran que
+	\begin{equation}
+		\label{eq:1.25}
+		\begin{split}
+			\mathcal{N}_{\mathfrak{M}_{\psi, \mathcal{H}}, \operatorname{id}_{\mathbb{R}}}^{\theta, \mathcal{I}}(x) &= (\operatorname{id}_{\mathbb{R}} \circ \mathcal{A}_{1, \mathcal{H}}^{\theta, \mathcal{H}\mathcal{I}+\mathcal{H}} \circ \mathfrak{M}_{\psi, \mathcal{H}} \circ \mathcal{A}_{\mathcal{H}, \mathcal{I}}^{\theta, 0})(x) \\
+			&= \mathcal{A}_{1, \mathcal{H}}^{\theta, \mathcal{H}\mathcal{I}+\mathcal{H}}\left( \mathfrak{M}_{\psi, \mathcal{H}}(\mathcal{A}_{\mathcal{H}, \mathcal{I}}^{\theta, 0}(x)) \right) \\
+			&= \left[ \sum_{k=1}^{\mathcal{H}} \theta_{\mathcal{H}\mathcal{I}+\mathcal{H}+k} \psi \left( \left[ \sum_{i=1}^{\mathcal{I}} x_i \theta_{(k-1)\mathcal{I}+i} \right] + \theta_{\mathcal{H}\mathcal{I}+k} \right) \right] + \theta_{\mathcal{H}\mathcal{I}+2\mathcal{H}+1}.
+		\end{split}
+	\end{equation}
+	La demostración del Lema~\ref{lem:1.2.3} queda así completa.
+\end{proof}
+
+% ==============================================================================
+\subsection{Activación de unidad lineal rectificada (ReLU)}
+\label{sec:1.2.3}
+% ==============================================================================
+
+En esta subsección formulamos la función ReLU, que es una de las funciones de activación más utilizadas en aplicaciones de Deep Learning (cf., por ejemplo, LeCun et al.~\cite{ref277}).
+
+\begin{defbox}
+	\textbf{Definición 1.2.4 (Función de activación ReLU).}
+	\label{def:1.2.4}
+	Denotamos por $\mathfrak{r} \colon \mathbb{R} \to \mathbb{R}$ a la función que satisface para todo $x \in \mathbb{R}$ que
+	\begin{equation}
+		\label{eq:1.26}
+		\mathfrak{r}(x) = \max\{x, 0\}
+	\end{equation}
+	y llamamos a $\mathfrak{r}$ la función de activación ReLU (llamamos a $\mathfrak{r}$ la función rectificadora).
+\end{defbox}
+
+\begin{lstlisting}[caption={[code/activation\_functions/plot\_util.py]Código de PYTHON para el módulo PLOT\_UTIL usado en los listados de código de esta subsección}, label={lst:1.1}]
+import matplotlib.pyplot as plt
+
+def setup_axis(xlim, ylim):
+    fig, ax = plt.subplots()
+    ax.set_aspect("equal")
+    ax.set_xlim(xlim)
+    ax.set_ylim(ylim)
+    ax.spines["left"].set_position("zero")
+    ax.spines["bottom"].set_position("zero")
+    ax.spines["right"].set_color("none")
+    ax.spines["top"].set_color("none")
+    for s in ax.spines.values():
+        s.set_zorder(0)
+    return ax
+\end{lstlisting}
+
+\begin{figure}[htbp]
+	\centering
+	\includegraphics[width=0.5\linewidth]{Imagenes/Figura 1.4.png}
+	\caption[plots/relu.pdf]{Un gráfico de la función de activación ReLU.}
+	\label{fig:1.4}
+\end{figure}
+
+\begin{lstlisting}[caption={[code/activation\_functions/relu\_plot.py]Código de PYTHON utilizado para crear la Figura 1.4}, label={lst:1.2}]
+import numpy as np
+import tensorflow as tf
+import matplotlib.pyplot as plt
+import plot_util
+
+ax = plot_util.setup_axis((-2,2), (-.5,2))
+
+x = np.linspace(-2, 2, 100)
+
+ax.plot(x, tf.keras.activations.relu(x))
+
+plt.savefig("../../plots/relu.pdf", bbox_inches='tight')
+\end{lstlisting}
+
+\begin{defbox}
+	\textbf{Definición 1.2.5 (Funciones de activación ReLU multidimensionales).}
+	\label{def:1.2.5}
+	Sea $d \in \mathbb{N}$. Entonces denotamos por $\mathfrak{R}_d \colon \mathbb{R}^d \to \mathbb{R}^d$ a la función dada por
+	\begin{equation}
+		\label{eq:1.27}
+		\mathfrak{R}_d = \mathfrak{M}_{\mathfrak{r}, d}
+	\end{equation}
+	y llamamos a $\mathfrak{R}_d$ la función de activación ReLU $d$-dimensional (llamamos a $\mathfrak{R}_d$ la función rectificadora $d$-dimensional) (cf. Definiciones~\ref{def:1.2.1} y~\ref{def:1.2.4}).
+\end{defbox}
+
+\begin{thmbox}
+	\textbf{Lema 1.2.6 (Una RNA con la función de activación ReLU como función de activación).}
+	\label{lem:1.2.6}
+	Sean $W_1 = w_1 = 1$, $W_2 = w_2 = -1$, $b_1 = b_2 = B = 0$. Entonces se cumple para todo $x \in \mathbb{R}$ que
+	\begin{equation}
+		\label{eq:1.28}
+		x = W_1 \max\{w_1 x + b_1, 0\} + W_2 \max\{w_2 x + b_2, 0\} + B.
+	\end{equation}
+\end{thmbox}
+
+\begin{proof}[Demostración del Lema~\ref{lem:1.2.6}]
+	Observe que para todo $x \in \mathbb{R}$ se cumple que
+	\begin{equation}
+		\label{eq:1.29}
+		\begin{split}
+			W_1 \max\{w_1 x + b_1, 0\} &+ W_2 \max\{w_2 x + b_2, 0\} + B \\
+			&= \max\{x, 0\} - \max\{-x, 0\} \\
+			&= \max\{x, 0\} + \min\{x, 0\} = x.
+		\end{split}
+	\end{equation}
+	La demostración del Lema~\ref{lem:1.2.6} queda así completa.
+\end{proof}
+
+\noindent \textbf{Ejercicio 1.2.3.}
+\label{ejr:1.2.3}
+Demuestre o refute la siguiente afirmación: Existen $\mathfrak{d}, H \in \mathbb{N}$, $l_1, \dots, l_H \in \mathbb{N}$, $\theta \in \mathbb{R}^{\mathfrak{d}}$ con $\mathfrak{d} \ge 2l_1 + \left[ \sum_{k=2}^H l_k(l_{k-1}+1) \right] + l_H + 1$ tales que para todo $x \in \mathbb{R}$ se cumple que
+\begin{equation}
+	\label{eq:1.30}
+	(\mathcal{N}_{\mathfrak{R}_{l_1}, \mathfrak{R}_{l_2}, \dots, \mathfrak{R}_{l_H}, \operatorname{id}_{\mathbb{R}}}^{\theta, 1})(x) = x
+\end{equation}
+(cf. Definiciones~\ref{def:1.1.3} y~\ref{def:1.2.5}).
+
+El enunciado del siguiente lema, el Lema~\ref{lem:1.2.7}, proporciona una respuesta parcial al Ejercicio~\ref{ejr:1.2.3}.
+
+\begin{thmbox}
+	\textbf{Lema 1.2.7 (Identidad real).}
+	\label{lem:1.2.7}
+	Sea $\theta = (1, -1, 0, 0, 1, -1, 0) \in \mathbb{R}^7$. Entonces se cumple para todo $x \in \mathbb{R}$ que
+	\begin{equation}
+		\label{eq:1.31}
+		(\mathcal{N}_{\mathfrak{R}_2, \operatorname{id}_{\mathbb{R}}}^{\theta, 1})(x) = x
+	\end{equation}
+	(cf. Definiciones~\ref{def:1.1.3} y~\ref{def:1.2.5}).
+\end{thmbox}
+
+\begin{proof}[Demostración del Lema~\ref{lem:1.2.7}]
+	Note que~\eqref{eq:1.1},~\eqref{eq:1.5} y~\eqref{eq:1.26} implican que para todo $x \in \mathbb{R}$ se cumple que
+	\begin{equation}
+		\label{eq:1.32}
+		\begin{split}
+			(\mathcal{N}_{\mathfrak{R}_2, \operatorname{id}_{\mathbb{R}}}^{\theta, 1})(x) &= \max\{x+0, 0\} - \max\{-x+0, 0\} + 0 \\
+			&= \max\{x, 0\} - \max\{-x, 0\} = x
+		\end{split}
+	\end{equation}
+	(cf. Definiciones~\ref{def:1.1.3} y~\ref{def:1.2.5}). La demostración del Lema~\ref{lem:1.2.7} queda así completa.
+\end{proof}
+
+\noindent \textbf{Ejercicio 1.2.4.}
+\label{ejr:1.2.4}
+Demuestre o refute la siguiente afirmación: Existen $\mathfrak{d}, H \in \mathbb{N}$, $l_1, l_2, \dots, l_H \in \mathbb{N}$, $\theta \in \mathbb{R}^{\mathfrak{d}}$ con $\mathfrak{d} \ge 2l_1 + \left[ \sum_{k=2}^H l_k(l_{k-1}+1) \right] + l_H + 1$ tales que para todo $x \in \mathbb{R}$ se cumple que
+\begin{equation}
+	\label{eq:1.33}
+	(\mathcal{N}_{\mathfrak{R}_{l_1}, \mathfrak{R}_{l_2}, \dots, \mathfrak{R}_{l_H}, \operatorname{id}_{\mathbb{R}}}^{\theta, 1})(x) = |x|
+\end{equation}
+(cf. Definiciones~\ref{def:1.1.3} y~\ref{def:1.2.5}).
+
+\noindent \textbf{Ejercicio 1.2.5.}
+\label{ejr:1.2.5}
+Demuestre o refute la siguiente afirmación: Existen $\mathfrak{d}, H \in \mathbb{N}$, $l_1, l_2, \dots, l_H \in \mathbb{N}$, $\theta \in \mathbb{R}^{\mathfrak{d}}$ con $\mathfrak{d} \ge 2l_1 + \left[ \sum_{k=2}^H l_k(l_{k-1}+1) \right] + l_H + 1$ tales que para todo $x \in \mathbb{R}$ se cumple que
+\begin{equation}
+	\label{eq:1.34}
+	(\mathcal{N}_{\mathfrak{R}_{l_1}, \mathfrak{R}_{l_2}, \dots, \mathfrak{R}_{l_H}, \operatorname{id}_{\mathbb{R}}}^{\theta, 1})(x) = e^x
+\end{equation}
+(cf. Definiciones~\ref{def:1.1.3} y~\ref{def:1.2.5}).
+
+\noindent \textbf{Ejercicio 1.2.6.}
+\label{ejr:1.2.6}
+Demuestre o refute la siguiente afirmación: Existen $\mathfrak{d}, H \in \mathbb{N}$, $l_1, l_2, \dots, l_H \in \mathbb{N}$, $\theta \in \mathbb{R}^{\mathfrak{d}}$ con $\mathfrak{d} \ge 3l_1 + \left[ \sum_{k=2}^H l_k(l_{k-1}+1) \right] + l_H + 1$ tales que para todo $x, y \in \mathbb{R}$ se cumple que
+\begin{equation}
+	\label{eq:1.35}
+	(\mathcal{N}_{\mathfrak{R}_{l_1}, \mathfrak{R}_{l_2}, \dots, \mathfrak{R}_{l_H}, \operatorname{id}_{\mathbb{R}}}^{\theta, 2})(x, y) = \max\{x, y\}
+\end{equation}
+(cf. Definiciones~\ref{def:1.1.3} y~\ref{def:1.2.5}).
+
+\noindent \textbf{Ejercicio 1.2.7.}
+\label{ejr:1.2.7}
+Demuestre o refute la siguiente afirmación: Existen $l_1, l_2, \mathfrak{d} \in \mathbb{N}$, $\theta \in \mathbb{R}^{\mathfrak{d}}$ con $\mathfrak{d} \ge 2l_1 + l_1 l_2 + 2l_2 + 1$ tales que para todo $x \in \mathbb{R}$ se cumple que
+\begin{equation}
+	\label{eq:1.36}
+	(\mathcal{N}_{\mathfrak{R}_{l_1}, \mathfrak{R}_{l_2}, \operatorname{id}_{\mathbb{R}}}^{\theta, 1})(x) = x
+\end{equation}
+(cf. Definiciones~\ref{def:1.1.3} y~\ref{def:1.2.5}).
+
+El enunciado del siguiente lema, el Lema~\ref{lem:1.2.8}, proporciona una respuesta parcial al Ejercicio~\ref{ejr:1.2.7}.
+
+\begin{thmbox}
+	\textbf{Lema 1.2.8 (Identidad real con dos capas ocultas).}
+	\label{lem:1.2.8}
+	Sea $\theta = (1, -1, 0, 0, 1, -1, -1, 1, 0, 0, 1, -1, 0) \in \mathbb{R}^{13}$. Entonces se cumple para todo $x \in \mathbb{R}$ que
+	\begin{equation}
+		\label{eq:1.37}
+		(\mathcal{N}_{\mathfrak{R}_2, \mathfrak{R}_2, \operatorname{id}_{\mathbb{R}}}^{\theta, 1})(x) = x
+	\end{equation}
+	(cf. Definiciones~\ref{def:1.1.3} y~\ref{def:1.2.5}).
+\end{thmbox}
+
+\begin{proof}[Demostración del Lema~\ref{lem:1.2.8}]
+	Observe que~\eqref{eq:1.1},~\eqref{eq:1.5} y~\eqref{eq:1.26} prueban que para todo $x \in \mathbb{R}$ se cumple que
+	\begin{equation}
+		\label{eq:1.38}
+		\begin{split}
+			(\mathcal{N}_{\mathfrak{R}_2, \mathfrak{R}_2, \operatorname{id}_{\mathbb{R}}}^{\theta, 1})(x) &= \begin{pmatrix} 1 & -1 \end{pmatrix} \mathfrak{R}_2 \left( \begin{pmatrix} 1 & -1 \\ -1 & 1 \end{pmatrix} \mathfrak{R}_2 \left( \begin{pmatrix} 1 \\ -1 \end{pmatrix} x + \begin{pmatrix} 0 \\ 0 \end{pmatrix} \right) + \begin{pmatrix} 0 \\ 0 \end{pmatrix} \right) + 0 \\
+			&= \begin{pmatrix} 1 & -1 \end{pmatrix} \mathfrak{R}_2 \begin{pmatrix} \max\{x, 0\} - \max\{-x, 0\} \\ -\max\{x, 0\} + \max\{-x, 0\} \end{pmatrix} \\
+			&= \begin{pmatrix} 1 & -1 \end{pmatrix} \mathfrak{R}_2 \begin{pmatrix} x \\ -x \end{pmatrix} \\
+			&= \max\{x, 0\} - \max\{-x, 0\} = x.
+		\end{split}
+	\end{equation}
+	(cf. Definiciones~\ref{def:1.1.3} y~\ref{def:1.2.5}). La demostración del Lema~\ref{lem:1.2.8} queda así completa.
+\end{proof}
+
+\noindent \textbf{Ejercicio 1.2.8.}
+\label{ejr:1.2.8}
+Demuestre o refute la siguiente afirmación: Existen $\mathfrak{d}, H \in \mathbb{N}, l_1, l_2, \dots, l_H \in \mathbb{N}$, $\theta \in \mathbb{R}^{\mathfrak{d}}$ con $\mathfrak{d} \ge 4l_1 + \left[ \sum_{k=2}^H l_k(l_{k-1}+1) \right] + l_H + 1$ tales que para todo $x, y, z \in \mathbb{R}$ se cumple que
+\begin{equation}
+	\label{eq:1.39}
+	(\mathcal{N}_{\mathfrak{R}_{l_1}, \mathfrak{R}_{l_2}, \dots, \mathfrak{R}_{l_H}, \operatorname{id}_{\mathbb{R}}}^{\theta, 3})(x, y, z) = \max\{x, y, z\}
+\end{equation}
+(cf. Definiciones~\ref{def:1.1.3} y~\ref{def:1.2.5}).
+
+\noindent \textbf{Ejercicio 1.2.9.}
+\label{ejr:1.2.9}
+Demuestre o refute la siguiente afirmación: Para cada $k \in \mathbb{N}$ existen $\mathfrak{d}, H \in \mathbb{N}, l_1, l_2, \dots, l_H \in \mathbb{N}$, $\theta \in \mathbb{R}^{\mathfrak{d}}$ con $\mathfrak{d} \ge (k+1)l_1 + \left[ \sum_{j=2}^H l_j(l_{j-1}+1) \right] + l_H + 1$ tales que para todo $x_1, x_2, \dots, x_k \in \mathbb{R}$ se cumple que
+\begin{equation}
+	\label{eq:1.40}
+	(\mathcal{N}_{\mathfrak{R}_{l_1}, \mathfrak{R}_{l_2}, \dots, \mathfrak{R}_{l_H}, \operatorname{id}_{\mathbb{R}}}^{\theta, k})(x_1, x_2, \dots, x_k) = \max\{x_1, x_2, \dots, x_k\}
+\end{equation}
+(cf. Definiciones~\ref{def:1.1.3} y~\ref{def:1.2.5}).
+
+\noindent \textbf{Ejercicio 1.2.10.}
+\label{ejr:1.2.10}
+Demuestre o refute la siguiente afirmación: Existen $\mathfrak{d}, H \in \mathbb{N}, l_1, l_2, \dots, l_H \in \mathbb{N}$, $\theta \in \mathbb{R}^{\mathfrak{d}}$ con $\mathfrak{d} \ge 2l_1 + \left[ \sum_{k=2}^H l_k(l_{k-1}+1) \right] + (l_H + 1)$ tales que para todo $x \in \mathbb{R}$ se cumple que
+\begin{equation}
+	\label{eq:1.41}
+	(\mathcal{N}_{\mathfrak{R}_{l_1}, \mathfrak{R}_{l_2}, \dots, \mathfrak{R}_{l_H}, \operatorname{id}_{\mathbb{R}}}^{\theta, 1})(x) = \max\left\{x, \frac{x}{2}\right\}
+\end{equation}
+(cf. Definiciones~\ref{def:1.1.3} y~\ref{def:1.2.5}).
+
+\noindent \textbf{Ejercicio 1.2.11.}
+\label{ejr:1.2.11}
+Demuestre o refute la siguiente afirmación: Existen $\mathfrak{d}, l \in \mathbb{N}$, $\theta \in \mathbb{R}^{\mathfrak{d}}$ con $\mathfrak{d} \ge 3l+1$ tales que para todo $x \in \mathbb{R}$ se cumple que
+\begin{equation}
+	\label{eq:1.42}
+	(\mathcal{N}_{\mathfrak{R}_l, \operatorname{id}_{\mathbb{R}}}^{\theta, 1})(x) = 
+	\begin{cases} 
+		1 & \colon x \le 2 \\ 
+		x-1 & \colon 2 < x \le 3 \\ 
+		5-x & \colon 3 < x \le 4 \\ 
+		1 & \colon x > 4 
+	\end{cases}
+\end{equation}
+(cf. Definiciones~\ref{def:1.1.3} y~\ref{def:1.2.5}).
+
+\noindent \textbf{Ejercicio 1.2.12.}
+\label{ejr:1.2.12}
+Demuestre o refute la siguiente afirmación: Existen $\mathfrak{d}, l \in \mathbb{N}$, $\theta \in \mathbb{R}^{\mathfrak{d}}$ con $\mathfrak{d} \ge 3l+1$ tales que para todo $x \in \mathbb{R}$ se cumple que
+\begin{equation}
+	\label{eq:1.43}
+	(\mathcal{N}_{\mathfrak{R}_l, \operatorname{id}_{\mathbb{R}}}^{\theta, 1})(x) = 
+	\begin{cases} 
+		-2 & \colon x \le 1 \\ 
+		2x-4 & \colon 1 < x \le 3 \\ 
+		2 & \colon x > 3 
+	\end{cases}
+\end{equation}
+(cf. Definiciones~\ref{def:1.1.3} y~\ref{def:1.2.5}).
+
+\noindent \textbf{Ejercicio 1.2.13.}
+\label{ejr:1.2.13}
+Demuestre o refute la siguiente afirmación: Existen $\mathfrak{d}, H \in \mathbb{N}, l_1, l_2, \dots, l_H \in \mathbb{N}$, $\theta \in \mathbb{R}^{\mathfrak{d}}$ con $\mathfrak{d} \ge 2l_1 + \left[ \sum_{k=2}^H l_k(l_{k-1}+1) \right] + (l_H + 1)$ tales que para todo $x \in \mathbb{R}$ se cumple que
+\begin{equation}
+	\label{eq:1.44}
+	(\mathcal{N}_{\mathfrak{R}_{l_1}, \mathfrak{R}_{l_2}, \dots, \mathfrak{R}_{l_H}, \operatorname{id}_{\mathbb{R}}}^{\theta, 1})(x) = 
+	\begin{cases} 
+		0 & \colon x \le 1 \\ 
+		x-1 & \colon 1 \le x \le 2 \\ 
+		1 & \colon x \ge 2 
+	\end{cases}
+\end{equation}
+(cf. Definiciones~\ref{def:1.1.3} y~\ref{def:1.2.5}).
+
+\noindent \textbf{Ejercicio 1.2.14.}
+\label{ejr:1.2.14}
+Demuestre o refute la siguiente afirmación: Existen $\mathfrak{d}, l \in \mathbb{N}$, $\theta \in \mathbb{R}^{\mathfrak{d}}$ con $\mathfrak{d} \ge 3l+1$ tales que para todo $x \in [0, 1]$ se cumple que
+\begin{equation}
+	\label{eq:1.45}
+	(\mathcal{N}_{\mathfrak{R}_l, \operatorname{id}_{\mathbb{R}}}^{\theta, 1})(x) = x^2
+\end{equation}
+(cf. Definiciones~\ref{def:1.1.3} y~\ref{def:1.2.5}).
+
+\noindent \textbf{Ejercicio 1.2.15.}
+\label{ejr:1.2.15}
+Demuestre o refute la siguiente afirmación: Existen $\mathfrak{d}, H \in \mathbb{N}, l_1, l_2, \dots, l_H \in \mathbb{N}$, $\theta \in \mathbb{R}^{\mathfrak{d}}$ con $\mathfrak{d} \ge 2l_1 + \left[ \sum_{k=2}^H l_k(l_{k-1}+1) \right] + (l_H + 1)$ tales que
+\begin{equation}
+	\label{eq:1.46}
+	\sup_{x \in [-3, -2]} \left| (\mathcal{N}_{\mathfrak{R}_{l_1}, \mathfrak{R}_{l_2}, \dots, \mathfrak{R}_{l_H}, \operatorname{id}_{\mathbb{R}}}^{\theta, 1})(x) - (x+2)^2 \right| \le \frac{1}{4}
+\end{equation}
+(cf. Definiciones~\ref{def:1.1.3} y~\ref{def:1.2.5}).
+
+% ==============================================================================
+\subsection{Activación de recorte (Clipping)}
+\label{sec:1.2.4}
+% ==============================================================================
+
+\begin{defbox}
+	\textbf{Definición 1.2.9 (Funciones de activación de recorte).}
+	\label{def:1.2.9}
+	Sean $u \in [-\infty, \infty)$, $v \in (u, \infty]$. Entonces denotamos por $\mathfrak{c}_{u,v} \colon \mathbb{R} \to \mathbb{R}$ a la función que satisface para todo $x \in \mathbb{R}$ que
+	\begin{equation}
+		\label{eq:1.47}
+		\mathfrak{c}_{u,v}(x) = \max\{u, \min\{x, v\}\}
+	\end{equation}
+	y llamamos a $\mathfrak{c}_{u,v}$ la función de activación de recorte $(u, v)$ (o \textit{clipping}).
+\end{defbox}
+
+\begin{figure}[htbp]
+	\centering
+	\includegraphics[width=0.5\linewidth]{Imagenes/Figura 1.5.png}
+	\caption[plots/clipping.pdf]{Un gráfico de la función de activación de recorte $(0, 1)$ y la función de activación ReLU.}
+	\label{fig:1.5}
+\end{figure}
+
+\begin{lstlisting}[caption={[code/activation\_functions/clipping\_plot.py]Código de PYTHON utilizado para crear la Figura 1.5}, label={lst:1.3}]
+import numpy as np
+import tensorflow as tf
+import matplotlib.pyplot as plt
+import plot_util
+
+ax = plot_util.setup_axis((-2,2), (-.5,2))
+x = np.linspace(-2, 2, 100)
+
+ax.plot(x, tf.keras.activations.relu(x), linewidth=3, label='ReLU')
+ax.plot(x, tf.keras.activations.relu(x, max_value=1), label='(0,1)-clipping')
+ax.legend()
+
+plt.savefig("../../plots/clipping.pdf", bbox_inches='tight')
+\end{lstlisting}
+
+\begin{defbox}
+	\textbf{Definición 1.2.10 (Funciones de activación de recorte multidimensionales).}
+	\label{def:1.2.10}
+	Sean $d \in \mathbb{N}$, $u \in [-\infty, \infty)$, $v \in (u, \infty]$. Entonces denotamos por $\mathfrak{C}_{u,v,d} \colon \mathbb{R}^d \to \mathbb{R}^d$ a la función dada por
+	\begin{equation}
+		\label{eq:1.48}
+		\mathfrak{C}_{u,v,d} = \mathfrak{M}_{\mathfrak{c}_{u,v}, d}
+	\end{equation}
+	y llamamos a $\mathfrak{C}_{u,v,d}$ la función de activación de recorte $(u, v)$ $d$-dimensional (cf. Definiciones~\ref{def:1.2.1} y~\ref{def:1.2.9}).
+\end{defbox}
+
+% ==============================================================================
+\subsection{Activación Softplus}
+\label{sec:1.2.5}
+% ==============================================================================
+
+\begin{defbox}
+	\textbf{Definición 1.2.11 (Función de activación Softplus).}
+	\label{def:1.2.11}
+	Decimos que $\mathfrak{s}$ es la función de activación Softplus si y solo si se cumple que $\mathfrak{s} \colon \mathbb{R} \to \mathbb{R}$ es la función de $\mathbb{R}$ a $\mathbb{R}$ que satisface para todo $x \in \mathbb{R}$ que
+	\begin{equation}
+		\label{eq:1.49}
+		\mathfrak{s}(x) = \ln(1 + \exp(x)).
+	\end{equation}
+\end{defbox}
+
+\begin{figure}[htbp]
+	\centering
+	\includegraphics[width=0.5\linewidth]{Imagenes/Figura 1.6.png}
+	\caption[plots/softplus.pdf]{Un gráfico de la función de activación Softplus y la función de activación ReLU.}
+	\label{fig:1.6}
+\end{figure}
+
+\begin{lstlisting}[caption={[code/activation\_functions/softplus\_plot.py]Código de PYTHON utilizado para crear la Figura 1.6}, label={lst:1.4}]
+import numpy as np
+import tensorflow as tf
+import matplotlib.pyplot as plt
+import plot_util
+
+ax = plot_util.setup_axis((-4,4), (-.5,4))
+x = np.linspace(-4, 4, 100)
+
+ax.plot(x, tf.keras.activations.relu(x), label='ReLU')
+ax.plot(x, tf.keras.activations.softplus(x), label='softplus')
+ax.legend()
+
+plt.savefig("../../plots/softplus.pdf", bbox_inches='tight')
+\end{lstlisting}
+
+El siguiente resultado, el Lema~\ref{lem:1.2.12} a continuación, presenta algunas propiedades elementales de la función Softplus.
+
+\begin{thmbox}
+	\textbf{Lema 1.2.12 (Propiedades de la función Softplus).}
+	\label{lem:1.2.12}
+	Sea $\mathfrak{s}$ la función de activación Softplus (cf. Definición~\ref{def:1.2.11}). Entonces
+	\begin{enumerate}
+		\item[(i)] se cumple para todo $x \in [0, \infty)$ que $x \le \mathfrak{s}(x) \le x+1$,
+		\item[(ii)] se cumple que $\lim_{x \to -\infty} \mathfrak{s}(x) = 0$,
+		\item[(iii)] se cumple que $\lim_{x \to \infty} \mathfrak{s}(x) = \infty$, y
+		\item[(iv)] se cumple que $\mathfrak{s}(0) = \ln(2)$
+	\end{enumerate}
+	(cf. Definición~\ref{def:1.2.11}).
+\end{thmbox}
+
+\begin{proof}[Demostración del Lema~\ref{lem:1.2.12}]
+	Observe que el hecho de que $2 \le \exp(1)$ asegura que para todo $x \in [0, \infty)$ se cumple que
+	\begin{equation}
+		\label{eq:1.50}
+		\begin{split}
+			x &= \ln(\exp(x)) \le \ln(1 + \exp(x)) = \ln(\exp(0) + \exp(x)) \\
+			&\le \ln(\exp(x) + \exp(x)) = \ln(2 \exp(x)) \le \ln(\exp(1) \exp(x)) \\
+			&= \ln(\exp(x+1)) = x + 1.
+		\end{split}
+	\end{equation}
+	La demostración del Lema~\ref{lem:1.2.12} queda así completa.
+\end{proof}
+
+Note que el Lema~\ref{lem:1.2.12} asegura que $\mathfrak{s}(0) = \ln(2) = 0.693\dots$ (cf. Definición~\ref{def:1.2.11}). En el siguiente paso introducimos la versión multidimensional de la función Softplus (cf. Definiciones~\ref{def:1.2.1} y~\ref{def:1.2.11} anteriores).
+
+\begin{defbox}
+	\textbf{Definición 1.2.13 (Funciones de activación Softplus multidimensionales).}
+	\label{def:1.2.13}
+	Sea $d \in \mathbb{N}$ y sea $\mathfrak{s}$ la función de activación Softplus (cf. Definición~\ref{def:1.2.11}). Entonces decimos que $A$ es la función de activación Softplus $d$-dimensional si y solo si $A = \mathfrak{M}_{\mathfrak{s}, d}$ (cf. Definición~\ref{def:1.2.1}).
+\end{defbox}
+
+\begin{thmbox}
+	\textbf{Lema 1.2.14.}
+	\label{lem:1.2.14}
+	Sea $d \in \mathbb{N}$ y sea $A \colon \mathbb{R}^d \to \mathbb{R}^d$ una función. Entonces $A$ es la función de activación Softplus $d$-dimensional si y solo si se cumple para todo $x = (x_1, \dots, x_d) \in \mathbb{R}^d$ que
+	\begin{equation}
+		\label{eq:1.51}
+		A(x) = (\ln(1 + \exp(x_1)), \ln(1 + \exp(x_2)), \dots, \ln(1 + \exp(x_d)))
+	\end{equation}
+	(cf. Definición~\ref{def:1.2.13}).
+\end{thmbox}
+
+\begin{proof}[Demostración del Lema~\ref{lem:1.2.14}]
+	A lo largo de esta demostración, sea $\mathfrak{s}$ la función de activación Softplus (cf. Definición~\ref{def:1.2.11}). Note que~\eqref{eq:1.18} y~\eqref{eq:1.49} establecen que para todo $x = (x_1, \dots, x_d) \in \mathbb{R}^d$ se cumple que
+	\begin{equation}
+		\label{eq:1.52}
+		\mathfrak{M}_{\mathfrak{s}, d}(x) = (\ln(1 + \exp(x_1)), \ln(1 + \exp(x_2)), \dots, \ln(1 + \exp(x_d)))
+	\end{equation}
+	(cf. Definición~\ref{def:1.2.1}). El hecho de que $A$ es la función de activación Softplus $d$-dimensional (cf. Definición~\ref{def:1.2.13}) si y solo si $A = \mathfrak{M}_{\mathfrak{s}, d}$ implica por lo tanto~\eqref{eq:1.51}. La demostración del Lema~\ref{lem:1.2.14} queda así completa.
+\end{proof}
+
+\noindent \textbf{Ejercicio 1.2.16.}
+\label{ejr:1.2.16}
+Para cada $d \in \mathbb{N}$ sea $A_d$ la función de activación Softplus $d$-dimensional (cf. Definición~\ref{def:1.2.13}). Demuestre o refute la siguiente afirmación: Existen $\mathfrak{d}, H \in \mathbb{N}$, $l_1, l_2, \dots, l_H \in \mathbb{N}$, $\theta \in \mathbb{R}^{\mathfrak{d}}$ con $\mathfrak{d} \ge 2l_1 + \left[ \sum_{k=2}^H l_k(l_{k-1}+1) \right] + l_H + 1$ tales que para todo $x \in \mathbb{R}$ se cumple que
+\begin{equation}
+	\label{eq:1.53}
+	(\mathcal{N}_{A_{l_1}, A_{l_2}, \dots, A_{l_H}, \operatorname{id}_{\mathbb{R}}}^{\theta, 1})(x) = x
+\end{equation}
+(cf. Definición~\ref{def:1.1.3}).
+
+El enunciado del siguiente lema, el Lema~\ref{lem:1.2.15}, proporciona una respuesta parcial al Ejercicio~\ref{ejr:1.2.16} (cf. también el Lema~\ref{lem:2.2.8} más adelante).
+
+\begin{thmbox}
+	\textbf{Lema 1.2.15 (Identidad real para la función de activación Softplus).}
+	\label{lem:1.2.15}
+	Sea $\mathfrak{s}$ la función de activación Softplus y sea $\theta = (1, -1, 0, 0, 1, -1, 0) \in \mathbb{R}^7$ (cf. Definición~\ref{def:1.2.11}). Entonces se cumple para todo $x \in \mathbb{R}$ que
+	\begin{equation}
+		\label{eq:1.54}
+		(\mathcal{N}_{\mathfrak{M}_{\mathfrak{s}, 2}, \operatorname{id}_{\mathbb{R}}}^{\theta, 1})(x) = x
+	\end{equation}
+	(cf. Definiciones~\ref{def:1.1.3} y~\ref{def:1.2.1}).
+\end{thmbox}
+
+\begin{proof}[Demostración del Lema~\ref{lem:1.2.15}]
+	Observe que~\eqref{eq:1.1},~\eqref{eq:1.5} y~\eqref{eq:1.49} demuestran que para todo $x \in \mathbb{R}$ se cumple que
+	\begin{equation}
+		\label{eq:1.55}
+		\begin{split}
+			(\mathcal{N}_{\mathfrak{M}_{\mathfrak{s}, 2}, \operatorname{id}_{\mathbb{R}}}^{\theta, 1})(x) &= \ln(1 + \exp(x+0)) - \ln(1 + \exp(-x+0)) + 0 \\
+			&= \ln(1 + \exp(x)) - \ln(1 + \exp(-x)) \\
+			&= \ln\left( \frac{1 + \exp(x)}{1 + \exp(-x)} \right) \\
+			&= \ln\left( \frac{\exp(x)(1 + \exp(-x))}{1 + \exp(-x)} \right) \\
+			&= \ln(\exp(x)) = x
+		\end{split}
+	\end{equation}
+	(cf. Definiciones~\ref{def:1.1.3} y~\ref{def:1.2.1}). La demostración del Lema~\ref{lem:1.2.15} queda así completa.
+\end{proof}
+
+% ==============================================================================
+\subsection{Activación de unidad lineal de error gaussiano (GELU)}
+\label{sec:1.2.6}
+% ==============================================================================
+
+Otra función de activación popular es la función de activación GELU introducida por primera vez en Hendrycks \& Gimpel~\cite{ref203}. Esta función de activación es el tema de la siguiente definición.
+
+\begin{defbox}
+	\textbf{Definición 1.2.16 (Función de activación GELU).}
+	\label{def:1.2.16}
+	Decimos que $\mathfrak{g}$ es la función de activación de unidad lineal de error gaussiano (decimos que $\mathfrak{g}$ es la función de activación GELU) si y solo si se cumple que $\mathfrak{g} \colon \mathbb{R} \to \mathbb{R}$ es la función de $\mathbb{R}$ a $\mathbb{R}$ que satisface para todo $x \in \mathbb{R}$ que
+	\begin{equation}
+		\label{eq:1.56}
+		\mathfrak{g}(x) = \frac{x}{\sqrt{2\pi}} \left[ \int_{-\infty}^x \exp\left(-\frac{z^2}{2}\right) dz \right].
+	\end{equation}
+\end{defbox}
+
+\begin{figure}[htbp]
+	\centering
+	\includegraphics[width=0.5\linewidth]{Imagenes/Figura 1.7.png}
+	\caption[plots/gelu.pdf]{Un gráfico de la función de activación GELU, la función de activación ReLU y la función de activación Softplus.}
+	\label{fig:1.7}
+\end{figure}
+
+\begin{lstlisting}[caption={[code/activation\_functions/gelu\_plot.py]Código de PYTHON utilizado para crear la Figura 1.7}, label={lst:1.5}]
+import numpy as np
+import tensorflow as tf
+import matplotlib.pyplot as plt
+import plot_util
+
+ax = plot_util.setup_axis((-4,3), (-.5,3))
+x = np.linspace(-4, 3, 100)
+
+ax.plot(x, tf.keras.activations.relu(x), label='ReLU')
+ax.plot(x, tf.keras.activations.softplus(x), label='softplus')
+ax.plot(x, tf.keras.activations.gelu(x), label='GELU')
+ax.legend()
+
+plt.savefig("../../plots/gelu.pdf", bbox_inches='tight')
+\end{lstlisting}
+
+\begin{thmbox}
+	\textbf{Lema 1.2.17.}
+	\label{lem:1.2.17}
+	Sea $x \in \mathbb{R}$ y sea $\mathfrak{g}$ la función de activación GELU (cf. Definición~\ref{def:1.2.16}). Entonces las siguientes dos afirmaciones son equivalentes:
+	\begin{enumerate}
+		\item[(i)] Se cumple que $\mathfrak{g}(x) > 0$.
+		\item[(ii)] Se cumple que $\mathfrak{r}(x) > 0$ (cf. Definición~\ref{def:1.2.4}).
+	\end{enumerate}
+\end{thmbox}
+
+\begin{proof}[Demostración del Lema~\ref{lem:1.2.17}]
+	Note que~\eqref{eq:1.26} y~\eqref{eq:1.56} muestran que ((i) $\Leftrightarrow$ (ii)). La demostración del Lema~\ref{lem:1.2.17} queda así completa.
+\end{proof}
+
+\begin{defbox}
+	\textbf{Definición 1.2.18 (Funciones de activación GELU multidimensionales).}
+	\label{def:1.2.18}
+	Sea $d \in \mathbb{N}$ y sea $\mathfrak{g}$ la función de activación GELU (cf. Definición~\ref{def:1.2.16}). Entonces decimos que $A$ es la función de activación GELU $d$-dimensional si y solo si $A = \mathfrak{M}_{\mathfrak{g}, d}$ (cf. Definición~\ref{def:1.2.1}).
+\end{defbox}
+
+% ==============================================================================
+\subsection{Activación logística estándar}
+\label{sec:1.2.7}
+% ==============================================================================
+
+\begin{defbox}
+	\textbf{Definición 1.2.19 (Función de activación logística estándar).}
+	\label{def:1.2.19}
+	Decimos que $\mathfrak{l}$ es la función de activación logística estándar si y solo si se cumple que $\mathfrak{l} \colon \mathbb{R} \to \mathbb{R}$ es la función de $\mathbb{R}$ a $\mathbb{R}$ que satisface para todo $x \in \mathbb{R}$ que
+	\begin{equation}
+		\label{eq:1.57}
+		\mathfrak{l}(x) = \frac{1}{1 + \exp(-x)} = \frac{\exp(x)}{\exp(x) + 1}.
+	\end{equation}
+\end{defbox}
+
+\begin{figure}[htbp]
+	\centering
+	\includegraphics[width=0.5\linewidth]{Imagenes/Figura 1.8.png}
+	\caption[plots/logistic.pdf]{Un gráfico de la función de activación logística estándar y la función de activación de recorte $(0, 1)$.}
+	\label{fig:1.8}
+\end{figure}
+
+\begin{lstlisting}[caption={[code/activation\_functions/logistic\_plot.py]Código de PYTHON utilizado para crear la Figura 1.8}, label={lst:1.6}]
+import numpy as np
+import tensorflow as tf
+import matplotlib.pyplot as plt
+import plot_util
+
+ax = plot_util.setup_axis((-3,3), (-.5,1.5))
+x = np.linspace(-3, 3, 100)
+
+ax.plot(x, tf.keras.activations.relu(x, max_value=1), label='(0,1)-clipping')
+ax.plot(x, tf.keras.activations.sigmoid(x), label='standard logistic')
+ax.legend()
+
+plt.savefig("../../plots/logistic.pdf", bbox_inches='tight')
+\end{lstlisting}
+
+\begin{defbox}
+	\textbf{Definición 1.2.20 (Funciones de activación logística estándar multidimensionales).}
+	\label{def:1.2.20}
+	Sea $d \in \mathbb{N}$ y sea $\mathfrak{l}$ la función de activación logística estándar (cf. Definición~\ref{def:1.2.19}). Entonces decimos que $A$ es la función de activación logística estándar $d$-dimensional si y solo si $A = \mathfrak{M}_{\mathfrak{l}, d}$ (cf. Definición~\ref{def:1.2.1}).
+\end{defbox}
+
+% ==============================================================================
+\subsubsection{Derivada de la función de activación logística estándar}
+\label{sec:1.2.7.1}
+% ==============================================================================
+
+\begin{thmbox}
+	\textbf{Proposición 1.2.21 (EDO logística).}
+	\label{prop:1.2.21}
+	Sea $\mathfrak{l}$ la función de activación logística estándar (cf. Definición~\ref{def:1.2.19}). Entonces
+	\begin{enumerate}
+		\item[(i)] se cumple que $\mathfrak{l} \colon \mathbb{R} \to \mathbb{R}$ es infinitamente diferenciable y
+		\item[(ii)] se cumple para todo $x \in \mathbb{R}$ que
+		\begin{equation}
+			\label{eq:1.58}
+			\mathfrak{l}(0) = \frac{1}{2}, \quad \mathfrak{l}'(x) = \mathfrak{l}(x)(1 - \mathfrak{l}(x)) = \mathfrak{l}(x) - [\mathfrak{l}(x)]^2,
+		\end{equation}
+		y
+		\begin{equation}
+			\label{eq:1.59}
+			\mathfrak{l}''(x) = \mathfrak{l}(x)(1 - \mathfrak{l}(x))(1 - 2\mathfrak{l}(x)) = 2[\mathfrak{l}(x)]^3 - 3[\mathfrak{l}(x)]^2 + \mathfrak{l}(x).
+		\end{equation}
+	\end{enumerate}
+\end{thmbox}
+
+\begin{proof}[Demostración de la Proposición~\ref{prop:1.2.21}]
+	Note que~\eqref{eq:1.57} implica el ítem (i). A continuación, note que~\eqref{eq:1.57} asegura que para todo $x \in \mathbb{R}$ se cumple que
+	\begin{equation}
+		\label{eq:1.60}
+		\begin{split}
+			\mathfrak{l}'(x) &= \frac{\exp(-x)}{(1 + \exp(-x))^2} = \mathfrak{l}(x) \left( \frac{\exp(-x)}{1 + \exp(-x)} \right) \\
+			&= \mathfrak{l}(x) \left( \frac{1 + \exp(-x) - 1}{1 + \exp(-x)} \right) = \mathfrak{l}(x) \left( 1 - \frac{1}{1 + \exp(-x)} \right) \\
+			&= \mathfrak{l}(x)(1 - \mathfrak{l}(x)).
+		\end{split}
+	\end{equation}
+	Por lo tanto, obtenemos que para todo $x \in \mathbb{R}$ se cumple que
+	\begin{equation}
+		\label{eq:1.61}
+		\begin{split}
+			\mathfrak{l}''(x) &= [\mathfrak{l}(x)(1 - \mathfrak{l}(x))]' = \mathfrak{l}'(x)(1 - \mathfrak{l}(x)) + \mathfrak{l}(x)(1 - \mathfrak{l}(x))' \\
+			&= \mathfrak{l}'(x)(1 - \mathfrak{l}(x)) - \mathfrak{l}(x)\mathfrak{l}'(x) = \mathfrak{l}'(x)(1 - 2\mathfrak{l}(x)) \\
+			&= \mathfrak{l}(x)(1 - \mathfrak{l}(x))(1 - 2\mathfrak{l}(x)) \\
+			&= (\mathfrak{l}(x) - [\mathfrak{l}(x)]^2)(1 - 2\mathfrak{l}(x)) = \mathfrak{l}(x) - [\mathfrak{l}(x)]^2 - 2[\mathfrak{l}(x)]^2 + 2[\mathfrak{l}(x)]^3 \\
+			&= 2[\mathfrak{l}(x)]^3 - 3[\mathfrak{l}(x)]^2 + \mathfrak{l}(x).
+		\end{split}
+	\end{equation}
+	Esto establece el ítem (ii). La demostración de la Proposición~\ref{prop:1.2.21} queda así completa.
+\end{proof}
+
+% ==============================================================================
+\subsubsection{Integral de la función de activación logística estándar}
+\label{sec:1.2.7.2}
+% ==============================================================================
+
+\begin{thmbox}
+	\textbf{Lema 1.2.22 (Primitiva de la función de activación logística estándar).}
+	\label{lem:1.2.22}
+	Sea $\mathfrak{s}$ la función de activación Softplus y sea $\mathfrak{l}$ la función de activación logística estándar (cf. Definiciones~\ref{def:1.2.11} y~\ref{def:1.2.19}). Entonces se cumple para todo $x \in \mathbb{R}$ que
+	\begin{equation}
+		\label{eq:1.62}
+		\int_{-\infty}^x \mathfrak{l}(y) \, dy = \int_{-\infty}^x \left( \frac{1}{1 + e^{-y}} \right) dy = \ln(1 + \exp(x)) = \mathfrak{s}(x).
+	\end{equation}
+\end{thmbox}
+
+\begin{proof}[Demostración del Lema~\ref{lem:1.2.22}]
+	Observe que~\eqref{eq:1.49} implica que para todo $x \in \mathbb{R}$ se cumple que
+	\begin{equation}
+		\label{eq:1.63}
+		\mathfrak{s}'(x) = \left[ \frac{1}{1 + \exp(x)} \right] \exp(x) = \mathfrak{l}(x).
+	\end{equation}
+	El teorema fundamental del cálculo muestra entonces que para todos $w, x \in \mathbb{R}$ con $w \le x$ se cumple que
+	\begin{equation}
+		\label{eq:1.64}
+		\int_w^x \underbrace{\mathfrak{l}(y)}_{\ge 0} \, dy = \mathfrak{s}(x) - \mathfrak{s}(w).
+	\end{equation}
+	Combinando esto con el hecho de que $\lim_{w \to -\infty} \mathfrak{s}(w) = 0$ se establece~\eqref{eq:1.62}. La demostración del Lema~\ref{lem:1.2.22} queda así completa.
+\end{proof}
+
+% ==============================================================================
+\subsection{Activaciones Swish y unidad lineal sigmoidea (SiLU)}
+\label{sec:1.2.8}
+% ==============================================================================
+
+En esta sección introducimos la función de activación Swish y la función de activación de unidad lineal sigmoidea (SiLU), la cual es un caso especial de la función de activación Swish.
+
+\begin{defbox}
+	\textbf{Definición 1.2.23 (Funciones de activación Swish).}
+	\label{def:1.2.23}
+	Sea $\beta \in \mathbb{R}$. Entonces decimos que $\mathfrak{s}$ es la función de activación Swish con parámetro $\beta$ si y solo si se cumple que $\mathfrak{s} \colon \mathbb{R} \to \mathbb{R}$ es la función de $\mathbb{R}$ a $\mathbb{R}$ que satisface para todo $x \in \mathbb{R}$ que
+	\begin{equation}
+		\label{eq:1.65}
+		\mathfrak{s}(x) = \frac{x}{1 + \exp(-\beta x)}.
+	\end{equation}
+\end{defbox}
+
+\begin{defbox}
+	\textbf{Definición 1.2.24 (Funciones de activación SiLU).}
+	\label{def:1.2.24}
+	Decimos que $\mathfrak{S}$ es la función de activación SiLU si y solo si se cumple que $\mathfrak{S} \colon \mathbb{R} \to \mathbb{R}$ es la función de $\mathbb{R}$ a $\mathbb{R}$ que satisface para todo $x \in \mathbb{R}$ que
+	\begin{equation}
+		\label{eq:1.66}
+		\mathfrak{S}(x) = \frac{x}{1 + \exp(-x)}.
+	\end{equation}
+\end{defbox}
+
+\begin{thmbox}
+	\textbf{Lema 1.2.25 (Relación entre la función de activación SiLU y la función de activación Swish).}
+	\label{lem:1.2.25}
+	Sea $\mathfrak{S}$ la función de activación SiLU y sea $\mathfrak{s}$ la función de activación Swish con parámetro 1 (cf. Definiciones~\ref{def:1.2.23} y~\ref{def:1.2.24}). Entonces $\mathfrak{S} = \mathfrak{s}$.
+\end{thmbox}
+
+\begin{proof}[Demostración del Lema~\ref{lem:1.2.25}]
+	Observe que~\eqref{eq:1.66} y~\eqref{eq:1.65} establecen que $\mathfrak{S} = \mathfrak{s}$. La demostración del Lema~\ref{lem:1.2.25} queda así completa.
+\end{proof}
+
+\begin{figure}[htbp]
+	\centering
+	\includegraphics[width=0.5\linewidth]{Imagenes/Figura 1.9.png}
+	\caption[plots/swish.pdf]{Un gráfico de la función de activación Swish con parámetro 1, la función de activación GELU y la función de activación ReLU.}
+	\label{fig:1.9}
+\end{figure}
+
+\begin{lstlisting}[caption={[code/activation\_functions/swish\_plot.py]Código de PYTHON utilizado para crear la Figura 1.9}, label={lst:1.7}]
+import numpy as np
+import tensorflow as tf
+import matplotlib.pyplot as plt
+import plot_util
+
+ax = plot_util.setup_axis((-4,3), (-.5,3))
+x = np.linspace(-4, 3, 100)
+
+ax.plot(x, tf.keras.activations.relu(x), label='ReLU')
+ax.plot(x, tf.keras.activations.gelu(x), label='GELU')
+ax.plot(x, tf.keras.activations.swish(x), label='swish')
+ax.legend()
+
+plt.savefig("../../plots/swish.pdf", bbox_inches='tight')
+\end{lstlisting}
+
+\begin{thmbox}
+	\textbf{Lema 1.2.26 (Relación entre las funciones de activación Swish y la función de activación logística).}
+	\label{lem:1.2.26}
+	Sea $\beta \in \mathbb{R}$, sea $\mathfrak{s}$ la función de activación Swish con parámetro $\beta$, y sea $\mathfrak{l}$ la función de activación logística estándar (cf. Definiciones~\ref{def:1.2.19} y~\ref{def:1.2.23}). Entonces se cumple para todo $x \in \mathbb{R}$ que
+	\begin{equation}
+		\label{eq:1.67}
+		\mathfrak{s}(x) = x\mathfrak{l}(\beta x).
+	\end{equation}
+\end{thmbox}
+
+\begin{proof}[Demostración del Lema~\ref{lem:1.2.26}]
+	Observe que~\eqref{eq:1.65} y~\eqref{eq:1.57} establecen~\eqref{eq:1.67}. La demostración del Lema~\ref{lem:1.2.26} queda así completa.
+\end{proof}
+
+\begin{defbox}
+	\textbf{Definición 1.2.27 (Funciones de activación Swish multidimensionales).}
+	\label{def:1.2.27}
+	Sea $d \in \mathbb{N}$, $\beta \in \mathbb{R}$ y sea $\mathfrak{s}$ la función de activación Swish con parámetro $\beta$ (cf. Definición~\ref{def:1.2.23}). Entonces decimos que $A$ es la función de activación Swish $d$-dimensional con parámetro $\beta$ si y solo si $A = \mathfrak{M}_{\mathfrak{s}, d}$ (cf. Definición~\ref{def:1.2.1}).
+\end{defbox}
+
+\begin{defbox}
+	\textbf{Definición 1.2.28 (Funciones de activación SiLU multidimensionales).}
+	\label{def:1.2.28}
+	Sea $d \in \mathbb{N}$ y sea $\mathfrak{S}$ la función de activación SiLU (cf. Definición~\ref{def:1.2.24}). Entonces decimos que $A$ es la función de activación SiLU $d$-dimensional si y solo si $A = \mathfrak{M}_{\mathfrak{S}, d}$ (cf. Definición~\ref{def:1.2.1}).
+\end{defbox}
+
+% ==============================================================================
+\subsection{Activación tangente hiperbólica}
+\label{sec:1.2.9}
+% ==============================================================================
+
+\begin{defbox}
+	\textbf{Definición 1.2.29 (Función de activación tangente hiperbólica).}
+	\label{def:1.2.29}
+	Denotamos por $\tanh \colon \mathbb{R} \to \mathbb{R}$ a la función que satisface para todo $x \in \mathbb{R}$ que
+	\begin{equation}
+		\label{eq:1.68}
+		\tanh(x) = \frac{\exp(x) - \exp(-x)}{\exp(x) + \exp(-x)}
+	\end{equation}
+	y llamamos a $\tanh$ la función de activación tangente hiperbólica (llamamos a $\tanh$ la tangente hiperbólica).
+\end{defbox}
+
+\begin{figure}[htbp]
+	\centering
+	\includegraphics[width=0.5\linewidth]{Imagenes/Figura 1.10.png}
+	\caption[plots/tanh.pdf]{Un gráfico de la tangente hiperbólica, la función de activación de recorte $(-1, 1)$ y la función de activación logística estándar.}
+	\label{fig:1.10}
+\end{figure}
+
+\begin{lstlisting}[caption={[code/activation\_functions/tanh\_plot.py]Código de PYTHON utilizado para crear la Figura 1.10}, label={lst:1.8}]
+import numpy as np
+import tensorflow as tf
+import matplotlib.pyplot as plt
+import plot_util
+
+ax = plot_util.setup_axis((-3,3), (-1.5,1.5))
+x = np.linspace(-3, 3, 100)
+
+ax.plot(x, tf.keras.activations.relu(x+1, max_value=2)-1, label='(-1,1)-clipping')
+ax.plot(x, tf.keras.activations.sigmoid(x), label='standard logistic')
+ax.plot(x, tf.keras.activations.tanh(x), label='tanh')
+ax.legend()
+
+plt.savefig("../../plots/tanh.pdf", bbox_inches='tight')
+\end{lstlisting}
+
+\begin{defbox}
+	\textbf{Definición 1.2.30 (Funciones de activación tangente hiperbólica multidimensionales).}
+	\label{def:1.2.30}
+	Sea $d \in \mathbb{N}$. Entonces decimos que $A$ es la función de activación tangente hiperbólica $d$-dimensional si y solo si $A = \mathfrak{M}_{\tanh, d}$ (cf. Definiciones~\ref{def:1.2.1} y~\ref{def:1.2.29}).
+\end{defbox}
+
+\begin{thmbox}
+	\textbf{Lema 1.2.31.}
+	\label{lem:1.2.31}
+	Sea $\mathfrak{l}$ la función de activación logística estándar (cf. Definición~\ref{def:1.2.19}). Entonces se cumple para todo $x \in \mathbb{R}$ que
+	\begin{equation}
+		\label{eq:1.69}
+		\tanh(x) = 2\mathfrak{l}(2x) - 1
+	\end{equation}
+	(cf. Definiciones~\ref{def:1.2.19} y~\ref{def:1.2.29}).
+\end{thmbox}
+
+\begin{proof}[Demostración del Lema~\ref{lem:1.2.31}]
+	Observe que~\eqref{eq:1.57} y~\eqref{eq:1.68} aseguran que para todo $x \in \mathbb{R}$ se cumple que
+	\begin{equation}
+		\label{eq:1.70}
+		\begin{split}
+			2\mathfrak{l}(2x) - 1 &= 2\left(\frac{\exp(2x)}{\exp(2x) + 1}\right) - 1 = \frac{2\exp(2x) - (\exp(2x) + 1)}{\exp(2x) + 1} \\
+			&= \frac{\exp(2x) - 1}{\exp(2x) + 1} = \frac{\exp(x)(\exp(x) - \exp(-x))}{\exp(x)(\exp(x) + \exp(-x))} \\
+			&= \frac{\exp(x) - \exp(-x)}{\exp(x) + \exp(-x)} = \tanh(x).
+		\end{split}
+	\end{equation}
+	La demostración del Lema~\ref{lem:1.2.31} queda así completa.
+\end{proof}
+
+\noindent \textbf{Ejercicio 1.2.17.}
+\label{ejr:1.2.17}
+Sea $\mathfrak{l}$ la función de activación logística estándar (cf. Definición~\ref{def:1.2.19}). Demuestre o refute la siguiente afirmación: Existen $L \in \{2, 3, \dots\}, \mathfrak{d}, l_1, l_2, \dots, l_{L-1} \in \mathbb{N}$, $\theta \in \mathbb{R}^{\mathfrak{d}}$ con $\mathfrak{d} \ge 2l_1 + \left[ \sum_{k=2}^{L-1} l_k(l_{k-1}+1) \right] + (l_{L-1} + 1)$ tales que para todo $x \in \mathbb{R}$ se cumple que
+\begin{equation}
+	\label{eq:1.71}
+	(\mathcal{N}_{\mathfrak{M}_{\mathfrak{l}, l_1}, \mathfrak{M}_{\mathfrak{l}, l_2}, \dots, \mathfrak{M}_{\mathfrak{l}, l_{L-1}}, \operatorname{id}_{\mathbb{R}}}^{\theta, 1})(x) = \tanh(x)
+\end{equation}
+(cf. Definiciones~\ref{def:1.1.3},~\ref{def:1.2.1} y~\ref{def:1.2.29}).
+
+% ==============================================================================
+\subsection{Activación Softsign}
+\label{sec:1.2.10}
+% ==============================================================================
+
+\begin{defbox}
+	\textbf{Definición 1.2.32 (Función de activación Softsign).}
+	\label{def:1.2.32}
+	Decimos que $\mathfrak{a}$ es la función de activación Softsign si y solo si se cumple que $\mathfrak{a} \colon \mathbb{R} \to \mathbb{R}$ es la función de $\mathbb{R}$ a $\mathbb{R}$ que satisface para todo $x \in \mathbb{R}$ que
+	\begin{equation}
+		\label{eq:1.72}
+		\mathfrak{a}(x) = \frac{x}{|x| + 1}.
+	\end{equation}
+\end{defbox}
+
+\begin{figure}[htbp]
+	\centering
+	\includegraphics[width=0.5\linewidth]{Imagenes/Figura 1.11.png}
+	\caption[plots/softsign.pdf]{Un gráfico de la función de activación Softsign y la tangente hiperbólica.}
+	\label{fig:1.11}
+\end{figure}
+
+\begin{lstlisting}[caption={[code/activation\_functions/softsign\_plot.py]Código de PYTHON utilizado para crear la Figura 1.11}, label={lst:1.9}]
+import numpy as np
+import tensorflow as tf
+import matplotlib.pyplot as plt
+import plot_util
+
+ax = plot_util.setup_axis((-5,5), (-1.5,1.5))
+x = np.linspace(-5, 5, 100)
+
+ax.plot(x, tf.keras.activations.tanh(x), label='tanh')
+ax.plot(x, tf.keras.activations.softsign(x), label='softsign')
+ax.legend()
+
+plt.savefig("../../plots/softsign.pdf", bbox_inches='tight')
+\end{lstlisting}
+
+\begin{defbox}
+	\textbf{Definición 1.2.33 (Funciones de activación Softsign multidimensionales).}
+	\label{def:1.2.33}
+	Sea $d \in \mathbb{N}$ y sea $\mathfrak{a}$ la función de activación Softsign (cf. Definición~\ref{def:1.2.32}). Entonces decimos que $A$ es la función de activación Softsign $d$-dimensional si y solo si $A = \mathfrak{M}_{\mathfrak{a}, d}$ (cf. Definición~\ref{def:1.2.1}).
+\end{defbox}
+
+% ==============================================================================
+\subsection{Activación de unidad lineal rectificada con fuga (Leaky ReLU)}
+\label{sec:1.2.11}
+% ==============================================================================
+
+\begin{defbox}
+	\textbf{Definición 1.2.34 (Funciones de activación Leaky ReLU).}
+	\label{def:1.2.34}
+	Sea $\gamma \in [0, \infty)$. Entonces decimos que $\mathfrak{a}$ es la función de activación Leaky ReLU con factor de fuga $\gamma$ si y solo si se cumple que $\mathfrak{a} \colon \mathbb{R} \to \mathbb{R}$ es la función de $\mathbb{R}$ a $\mathbb{R}$ que satisface para todo $x \in \mathbb{R}$ que
+	\begin{equation}
+		\label{eq:1.73}
+		\mathfrak{a}(x) = \begin{cases} x & \colon x > 0 \\ \gamma x & \colon x \le 0. \end{cases}
+	\end{equation}
+\end{defbox}
+
+\begin{figure}[htbp]
+	\centering
+	\includegraphics[width=0.5\linewidth]{Imagenes/Figura 1.12.png}
+	\caption[plots/leaky\_relu.pdf]{Un gráfico de la función de activación Leaky ReLU con factor de fuga $1/10$ y la función de activación ReLU.}
+	\label{fig:1.12}
+\end{figure}
+
+\begin{lstlisting}[caption={[code/activation\_functions/leaky\_relu\_plot.py]Código de PYTHON utilizado para crear la Figura 1.12}, label={lst:1.10}]
+import numpy as np
+import tensorflow as tf
+import matplotlib.pyplot as plt
+import plot_util
+
+ax = plot_util.setup_axis((-2,2), (-.5,2))
+x = np.linspace(-2, 2, 100)
+
+ax.plot(x, tf.keras.activations.relu(x), linewidth=3, label='ReLU')
+ax.plot(x, tf.keras.activations.relu(x, alpha=0.1), label='leaky ReLU')
+ax.legend()
+
+plt.savefig("../../plots/leaky_relu.pdf", bbox_inches='tight')
+\end{lstlisting}
+
+\begin{thmbox}
+	\textbf{Lema 1.2.35.}
+	\label{lem:1.2.35}
+	Sea $\gamma \in [0, 1]$ y sea $\mathfrak{a} \colon \mathbb{R} \to \mathbb{R}$ una función. Entonces $\mathfrak{a}$ es la función de activación Leaky ReLU con factor de fuga $\gamma$ si y solo si se cumple para todo $x \in \mathbb{R}$ que
+	\begin{equation}
+		\label{eq:1.74}
+		\mathfrak{a}(x) = \max\{x, \gamma x\}
+	\end{equation}
+	(cf. Definición~\ref{def:1.2.34}).
+\end{thmbox}
+
+\begin{proof}[Demostración del Lema~\ref{lem:1.2.35}]
+	Note que el hecho de que $\gamma \le 1$ y~\eqref{eq:1.73} implican~\eqref{eq:1.74}. La demostración del Lema~\ref{lem:1.2.35} queda así completa.
+\end{proof}
+
+\begin{thmbox}
+	\textbf{Lema 1.2.36.}
+	\label{lem:1.2.36}
+	Sean $u, \beta \in \mathbb{R}$, $v \in (u, \infty)$, $\alpha \in (-\infty, 0]$, sea $\mathfrak{a}_1$ la función de activación Softplus, sea $\mathfrak{a}_2$ la función de activación GELU, sea $\mathfrak{a}_3$ la función de activación logística estándar, sea $\mathfrak{a}_4$ la función de activación Swish con parámetro $\beta$, sea $\mathfrak{a}_5$ la función de activación Softsign, y sea $\ell$ la función de activación Leaky ReLU con parámetro de fuga $\gamma$ (cf. Definiciones~\ref{def:1.2.11},~\ref{def:1.2.16},~\ref{def:1.2.19},~\ref{def:1.2.23},~\ref{def:1.2.32} y~\ref{def:1.2.34}). Entonces
+	\begin{enumerate}
+		\item[(i)] se cumple para toda $f \in \{\mathfrak{r}, \mathfrak{c}_{u,v}, \tanh, \mathfrak{a}_1, \mathfrak{a}_2, \dots, \mathfrak{a}_5\}$ que $\limsup_{x \to -\infty} |f'(x)| = 0$ y
+		\item[(ii)] se cumple que $\lim_{x \to -\infty} \ell'(x) = \gamma$
+	\end{enumerate}
+	(cf. Definiciones~\ref{def:1.2.4},~\ref{def:1.2.9} y~\ref{def:1.2.29}).
+\end{thmbox}
+
+\begin{proof}[Demostración del Lema~\ref{lem:1.2.36}]
+	Note que~\eqref{eq:1.26},~\eqref{eq:1.47},~\eqref{eq:1.49},~\eqref{eq:1.56},~\eqref{eq:1.57},~\eqref{eq:1.65},~\eqref{eq:1.68} y~\eqref{eq:1.72} demuestran el ítem (i). Observe que~\eqref{eq:1.73} establece el ítem (ii). La demostración del Lema~\ref{lem:1.2.36} queda así completa.
+\end{proof}
+
+\begin{defbox}
+	\textbf{Definición 1.2.37 (Funciones de activación Leaky ReLU multidimensionales).}
+	\label{def:1.2.37}
+	Sea $d \in \mathbb{N}$, $\gamma \in [0, \infty)$ y sea $\mathfrak{a}$ la función de activación Leaky ReLU con factor de fuga $\gamma$ (cf. Definición~\ref{def:1.2.34}). Entonces decimos que $A$ es la función de activación Leaky ReLU $d$-dimensional con factor de fuga $\gamma$ si y solo si $A = \mathfrak{M}_{\mathfrak{a}, d}$ (cf. Definición~\ref{def:1.2.1}).
+\end{defbox}
+
+% ==============================================================================
+\subsection{Activación de unidad lineal exponencial (ELU)}
+\label{sec:1.2.12}
+% ==============================================================================
+
+Otra función de activación popular es la llamada función de activación de unidad lineal exponencial (ELU) que fue introducida en Clevert et al.~\cite{ref86}. Esta función de activación es el tema de la siguiente noción.
+
+\begin{defbox}
+	\textbf{Definición 1.2.38 (Funciones de activación ELU).}
+	\label{def:1.2.38}
+	Sea $\gamma \in (-\infty, 0]$. Entonces decimos que $\mathfrak{a}$ es la función de activación ELU con asíntota $\gamma$ si y solo si se cumple que $\mathfrak{a} \colon \mathbb{R} \to \mathbb{R}$ es la función de $\mathbb{R}$ a $\mathbb{R}$ que satisface para todo $x \in \mathbb{R}$ que
+	\begin{equation}
+		\label{eq:1.75}
+		\mathfrak{a}(x) = \begin{cases} x & \colon x > 0 \\ \gamma(1 - \exp(x)) & \colon x \le 0. \end{cases}
+	\end{equation}
+\end{defbox}
+
+\begin{figure}[htbp]
+	\centering
+	\includegraphics[width=0.5\linewidth]{Imagenes/Figura 1.13.png}
+	\caption[plots/elu.pdf]{Un gráfico de la función de activación ELU con asíntota $-1$, la función de activación Leaky ReLU con factor de fuga $1/10$ y la función de activación ReLU.}
+	\label{fig:1.13}
+\end{figure}
+
+\begin{lstlisting}[caption={[code/activation\_functions/elu\_plot.py]Código de PYTHON utilizado para crear la Figura 1.13}, label={lst:1.11}]
+import numpy as np
+import tensorflow as tf
+import matplotlib.pyplot as plt
+import plot_util
+
+ax = plot_util.setup_axis((-2,2), (-1,2))
+x = np.linspace(-2, 2, 100)
+
+ax.plot(x, tf.keras.activations.relu(x), linewidth=3, label='ReLU')
+ax.plot(x, tf.keras.activations.relu(x, alpha=0.1), linewidth=2, label='leaky ReLU')
+ax.plot(x, tf.keras.activations.elu(x), linewidth=0.9, label='ELU')
+ax.legend()
+
+plt.savefig("../../plots/elu.pdf", bbox_inches='tight')
+\end{lstlisting}
+
+\begin{thmbox}
+	\textbf{Lema 1.2.39.}
+	\label{lem:1.2.39}
+	Sea $\gamma \in (-\infty, 0]$ y sea $\mathfrak{a}$ la función de activación ELU con asíntota $\gamma$ (cf. Definición~\ref{def:1.2.38}). Entonces
+	\begin{equation}
+		\label{eq:1.76}
+		\lim_{x \to -\infty} \mathfrak{a}(x) = \liminf_{x \to -\infty} \mathfrak{a}(x) = \gamma.
+	\end{equation}
+\end{thmbox}
+
+\begin{proof}[Demostración del Lema~\ref{lem:1.2.39}]
+	Observe que~\eqref{eq:1.75} muestra~\eqref{eq:1.76}. La demostración del Lema~\ref{lem:1.2.39} queda así completa.
+\end{proof}
+
+\begin{defbox}
+	\textbf{Definición 1.2.40 (Funciones de activación ELU multidimensionales).}
+	\label{def:1.2.40}
+	Sea $d \in \mathbb{N}$, $\gamma \in (-\infty, 0]$ y sea $\mathfrak{a}$ la función de activación ELU con asíntota $\gamma$ (cf. Definición~\ref{def:1.2.38}). Entonces decimos que $A$ es la función de activación ELU $d$-dimensional con asíntota $\gamma$ si y solo si $A = \mathfrak{M}_{\mathfrak{a}, d}$ (cf. Definición~\ref{def:1.2.1}).
+\end{defbox}
+
+% ==============================================================================
+\subsection{Activación de unidad de potencia rectificada (RePU)}
+\label{sec:1.2.13}
+% ==============================================================================
+
+Otra función de activación popular es la llamada función de activación de unidad de potencia rectificada (RePU). Este concepto es el tema de la siguiente noción.
+
+\begin{defbox}
+	\textbf{Definición 1.2.41 (Funciones de activación RePU).}
+	\label{def:1.2.41}
+	Sea $p \in \mathbb{N}$. Entonces decimos que $\mathfrak{a}$ es la función de activación RePU con potencia $p$ si y solo si se cumple que $\mathfrak{a} \colon \mathbb{R} \to \mathbb{R}$ es la función de $\mathbb{R}$ a $\mathbb{R}$ que satisface para todo $x \in \mathbb{R}$ que
+	\begin{equation}
+		\label{eq:1.77}
+		\mathfrak{a}(x) = (\max\{x, 0\})^p.
+	\end{equation}
+\end{defbox}
+
+\begin{figure}[htbp]
+	\centering
+	\includegraphics[width=0.5\linewidth]{Imagenes/Figura 1.14.png}
+	\caption[plots/repu.pdf]{Un gráfico de la función de activación RePU con potencia 2 y la función de activación ReLU.}
+	\label{fig:1.14}
+\end{figure}
+
+\begin{lstlisting}[caption={[code/activation\_functions/repu\_plot.py]Código de PYTHON utilizado para crear la Figura 1.14}, label={lst:1.12}]
+import numpy as np
+import tensorflow as tf
+import matplotlib.pyplot as plt
+import plot_util
+
+ax = plot_util.setup_axis((-2,2), (-.5,3))
+ax.set_ylim(-.5, 3)
+
+x = np.linspace(-2, 2, 100)
+
+ax.plot(x, tf.keras.activations.relu(x), linewidth=3, label='ReLU')
+ax.plot(x, tf.keras.activations.relu(x)**2, label='RePU')
+ax.legend()
+
+plt.savefig("../../plots/repu.pdf", bbox_inches='tight')
+\end{lstlisting}
+
+\begin{defbox}
+	\textbf{Definición 1.2.42 (Funciones de activación RePU multidimensionales).}
+	\label{def:1.2.42}
+	Sean $d, p \in \mathbb{N}$ y sea $\mathfrak{a}$ la función de activación RePU con potencia $p$ (cf. Definición~\ref{def:1.2.41}). Entonces decimos que $A$ es la función de activación RePU $d$-dimensional con potencia $p$ si y solo si se cumple que $A = \mathfrak{M}_{\mathfrak{a}, d}$ (cf. Definición~\ref{def:1.2.1}).
+\end{defbox}
+
+% ==============================================================================
+\subsection{Activación seno}
+\label{sec:1.2.14}
+% ==============================================================================
+
+La función seno ha sido propuesta como función de activación en Sitzmann et al.~\cite{ref401}. Esto se formula en la siguiente noción.
+
+\begin{defbox}
+	\textbf{Definición 1.2.43 (Función de activación seno).}
+	\label{def:1.2.43}
+	Decimos que $\mathfrak{a}$ es la función de activación seno si y solo si se cumple que $\mathfrak{a} \colon \mathbb{R} \to \mathbb{R}$ es la función de $\mathbb{R}$ a $\mathbb{R}$ que satisface para todo $x \in \mathbb{R}$ que
+	\begin{equation}
+		\label{eq:1.78}
+		\mathfrak{a}(x) = \sin(x).
+	\end{equation}
+\end{defbox}
+
+\begin{figure}[htbp]
+	\centering
+	\includegraphics[width=0.5\linewidth]{Imagenes/Figura 1.15.png}
+	\caption[plots/sine.pdf]{Un gráfico de la función de activación seno.}
+	\label{fig:1.15}
+\end{figure}
+
+\begin{lstlisting}[caption={[code/activation\_functions/sine\_plot.py]Código de PYTHON utilizado para crear la Figura 1.15}, label={lst:1.13}]
+import numpy as np
+import tensorflow as tf
+import matplotlib.pyplot as plt
+import plot_util
+
+ax = plot_util.setup_axis((-2*np.pi, 2*np.pi), (-1.5, 1.5))
+x = np.linspace(-2*np.pi, 2*np.pi, 100)
+
+ax.plot(x, np.sin(x))
+
+plt.savefig("../../plots/sine.pdf", bbox_inches='tight')
+\end{lstlisting}
+
+\begin{defbox}
+	\textbf{Definición 1.2.44 (Funciones de activación seno multidimensionales).}
+	\label{def:1.2.44}
+	Sea $d \in \mathbb{N}$ y sea $\mathfrak{a}$ la función de activación seno (cf. Definición~\ref{def:1.2.43}). Entonces decimos que $A$ es la función de activación seno $d$-dimensional si y solo si se cumple que $A = \mathfrak{M}_{\mathfrak{a}, d}$ (cf. Definición~\ref{def:1.2.1}).
+\end{defbox}
+
+% ==============================================================================
+\subsection{Activación de Heaviside}
+\label{sec:1.2.15}
+% ==============================================================================
+
+\begin{defbox}
+	\textbf{Definición 1.2.45 (Función de activación de Heaviside).}
+	\label{def:1.2.45}
+	Decimos que $\mathfrak{a}$ es la función de activación de Heaviside (decimos que $\mathfrak{a}$ es la función escalón de Heaviside, decimos que $\mathfrak{a}$ es la función escalón unitario) si y solo si se cumple que $\mathfrak{a} \colon \mathbb{R} \to \mathbb{R}$ es la función de $\mathbb{R}$ a $\mathbb{R}$ que satisface para todo $x \in \mathbb{R}$ que
+	\begin{equation}
+		\label{eq:1.79}
+		\mathfrak{a}(x) = \mathbb{I}_{[0, \infty)}(x) = \begin{cases} 1 & \colon x \ge 0 \\ 0 & \colon x < 0. \end{cases}
+	\end{equation}
+\end{defbox}
+
+\begin{figure}[htbp]
+	\centering
+	\includegraphics[width=0.5\linewidth]{Imagenes/Figura 1.16.png}
+	\caption[plots/heaviside.pdf]{Un gráfico de la función de activación de Heaviside y la función de activación logística estándar.}
+	\label{fig:1.16}
+\end{figure}
+
+\begin{lstlisting}[caption={[code/activation\_functions/heaviside\_plot.py]Código de PYTHON utilizado para crear la Figura 1.16}, label={lst:1.14}]
+import numpy as np
+import tensorflow as tf
+import matplotlib.pyplot as plt
+import plot_util
+
+ax = plot_util.setup_axis((-3,3), (-.5,1.5))
+x = np.linspace(-3, 3, 100)
+
+ax.plot(x[0:50], [0]*50, 'C0')
+ax.plot(x[50:100], [1]*50, 'C0', label='Heaviside')
+ax.plot(x, tf.keras.activations.sigmoid(x), 'C1', label='standard logistic')
+ax.legend()
+
+plt.savefig("../../plots/heaviside.pdf", bbox_inches='tight')
+\end{lstlisting}
+
+\begin{defbox}
+	\textbf{Definición 1.2.46 (Funciones de activación de Heaviside multidimensionales).}
+	\label{def:1.2.46}
+	Sea $d \in \mathbb{N}$ y sea $\mathfrak{a}$ la función de activación de Heaviside (cf. Definición~\ref{def:1.2.45}). Entonces decimos que $A$ es la función de activación de Heaviside $d$-dimensional (decimos que $A$ es la función escalón de Heaviside $d$-dimensional, decimos que $A$ es la función escalón unitario $d$-dimensional) si y solo si se cumple que $A = \mathfrak{M}_{\mathfrak{a}, d}$ (cf. Definición~\ref{def:1.2.1}).
+\end{defbox}
+
+% ==============================================================================
+\subsection{Activación Softmax}
+\label{sec:1.2.16}
+% ==============================================================================
+
+\begin{defbox}
+	\textbf{Definición 1.2.47 (Funciones de activación Softmax).}
+	\label{def:1.2.47}
+	Sea $d \in \mathbb{N}$. Entonces decimos que $A$ es la función de activación Softmax $d$-dimensional si y solo si se cumple que $A \colon \mathbb{R}^d \to \mathbb{R}^d$ es la función de $\mathbb{R}^d$ a $\mathbb{R}^d$ que satisface para todo $x = (x_1, \dots, x_d) \in \mathbb{R}^d$ que
+	\begin{equation}
+		\label{eq:1.80}
+		A(x) = \left( \frac{\exp(x_1)}{\sum_{i=1}^d \exp(x_i)}, \frac{\exp(x_2)}{\sum_{i=1}^d \exp(x_i)}, \dots, \frac{\exp(x_d)}{\sum_{i=1}^d \exp(x_i)} \right).
+	\end{equation}
+\end{defbox}
+
+\begin{thmbox}
+	\textbf{Lema 1.2.48.}
+	\label{lem:1.2.48}
+	Sea $d \in \mathbb{N}$ y sea $A = (A_1, \dots, A_d)$ la función de activación Softmax $d$-dimensional (cf. Definición~\ref{def:1.2.47}). Entonces
+	\begin{enumerate}
+		\item[(i)] se cumple para todo $x \in \mathbb{R}^d$, $k \in \{1, 2, \dots, d\}$ que $A_k(x) \in (0, 1]$ y
+		\item[(ii)] se cumple para todo $x \in \mathbb{R}^d$ que
+		\begin{equation}
+			\label{eq:1.81}
+			\sum_{k=1}^d A_k(x) = 1
+		\end{equation}
+	\end{enumerate}
+	(cf. Definición~\ref{def:1.2.47}).
+\end{thmbox}
+
+\begin{proof}[Demostración del Lema~\ref{lem:1.2.48}]
+	Observe que~\eqref{eq:1.80} demuestra que para todo $x = (x_1, \dots, x_d) \in \mathbb{R}^d$ se cumple que
+	\begin{equation}
+		\label{eq:1.82}
+		\sum_{k=1}^d A_k(x) = \sum_{k=1}^d \frac{\exp(x_k)}{\sum_{i=1}^d \exp(x_i)} = \frac{\sum_{k=1}^d \exp(x_k)}{\sum_{i=1}^d \exp(x_i)} = 1.
+	\end{equation}
+	La demostración del Lema~\ref{lem:1.2.48} queda así completa.
+\end{proof}

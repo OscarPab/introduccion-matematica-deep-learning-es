@@ -1,0 +1,583 @@
+% ==============================================================================
+% CAPÍTULO 13: ESTIMACIONES FUERTES DEL ERROR DE GENERALIZACIÓN
+% ==============================================================================
+\chapter{Estimaciones fuertes del error de generalización}
+\label{cap:13}
+
+En el Capítulo~\ref{cap:12} anterior revisamos estimaciones del error de generalización en el sentido probabilístico. Además de tales estimaciones probabilísticas del error de generalización, en la literatura también se consideran estimaciones del error de generalización en el sentido fuerte de $L^p$ y en nuestro análisis de error global en el Capítulo~\ref{cap:15} a continuación empleamos tales estimaciones fuertes del error de generalización. Estas estimaciones son precisamente el tema de este capítulo (cf. Corolario~\ref{cor:13.3.3} a continuación).
+
+Remitimos al comienzo del Capítulo~\ref{cap:12} para una breve lista de referencias en la literatura que tratan estimaciones similares del error de generalización. El material específico en este capítulo consiste principalmente en extractos ligeramente modificados de Jentzen \& Welti [243, Sección 4].
+
+% ==============================================================================
+\section{Estimaciones de Monte Carlo}
+\label{sec:13.1}
+% ==============================================================================
+
+\begin{thmbox}
+	\textbf{Proposición 13.1.1.}
+	\label{prop:13.1.1}
+	Sean $d, M \in \mathbb{N}$, sea $(\Omega, \mathcal{F}, \mathbb{P})$ un espacio de probabilidad, sean $X_j : \Omega \to \mathbb{R}^d$, $j \in \{1, 2, \ldots, M\}$, variables aleatorias independientes, y supóngase que $\max_{j \in \{1, 2, \ldots, M\}} \mathbb{E}[\|X_j\|_2] < \infty$ (cf. Definición~\ref{def:3.3.4}). Entonces
+	\begin{equation}
+		\label{eq:13.1}
+		\begin{aligned}
+			& \left( \mathbb{E}\left[ \left\| \frac{1}{M} \left[ \sum_{j=1}^M X_j \right] - \mathbb{E}\left[ \frac{1}{M} \left[ \sum_{j=1}^M X_j \right] \right] \right\|_2^2 \right] \right)^{1/2} \\
+			& \leq \frac{1}{\sqrt{M}} \left[ \max_{j \in \{1, 2, \ldots, M\}} \left( \mathbb{E}\left[ \left\| X_j - \mathbb{E}[X_j] \right\|_2^2 \right] \right) \right]^{1/2}.
+		\end{aligned}
+	\end{equation}
+\end{thmbox}
+
+\begin{proof}[Demostración de la Proposición~\ref{prop:13.1.1}]
+	Observe que el hecho de que para todo $x \in \mathbb{R}^d$ se cumple que $\langle x, x \rangle = \|x\|_2^2$ demuestra que
+	\begin{align}
+		\left\| \frac{1}{M} \left[ \sum_{j=1}^M X_j \right] - \mathbb{E}\left[ \frac{1}{M} \sum_{j=1}^M X_j \right] \right\|_2^2 & = \frac{1}{M^2} \left\| \left[ \sum_{j=1}^M X_j \right] - \mathbb{E}\left[ \sum_{j=1}^M X_j \right] \right\|_2^2 \notag \\
+		& = \frac{1}{M^2} \left\| \sum_{j=1}^M (X_j - \mathbb{E}[X_j]) \right\|_2^2 \notag \\
+		& = \frac{1}{M^2} \left[ \sum_{i, j=1}^M \langle X_i - \mathbb{E}[X_i], X_j - \mathbb{E}[X_j] \rangle \right] \notag \\
+		& = \frac{1}{M^2} \left[ \sum_{j=1}^M \| X_j - \mathbb{E}[X_j] \|_2^2 \right] \notag \\
+		& \quad + \frac{1}{M^2} \left[ \sum_{(i, j) \in \{1, 2, \ldots, M\}^2, i \neq j} \langle X_i - \mathbb{E}[X_i], X_j - \mathbb{E}[X_j] \rangle \right] \label{eq:13.2}
+	\end{align}
+	(cf. Definición~\ref{def:1.4.7}). Esto, el hecho de que para todas las variables aleatorias independientes $Y : \Omega \to \mathbb{R}^d$ y $Z : \Omega \to \mathbb{R}^d$ con $\mathbb{E}[\|Y\|_2 + \|Z\|_2] < \infty$ se cumple que $\mathbb{E}[\langle Y, Z \rangle] < \infty$ y $\mathbb{E}[\langle Y, Z \rangle] = \langle \mathbb{E}[Y], \mathbb{E}[Z] \rangle$, y la suposición de que $X_j : \Omega \to \mathbb{R}^d$, $j \in \{1, 2, \ldots, M\}$, son variables aleatorias independientes prueban que
+	\begin{align}
+		\mathbb{E}\left[ \left\| \frac{1}{M} \left[ \sum_{j=1}^M X_j \right] - \mathbb{E}\left[ \frac{1}{M} \sum_{j=1}^M X_j \right] \right\|_2^2 \right] & = \frac{1}{M^2} \left[ \sum_{j=1}^M \mathbb{E}[\| X_j - \mathbb{E}[X_j] \|_2^2] \right] \notag \\
+		& \quad + \frac{1}{M^2} \left[ \sum_{(i, j) \in \{1, 2, \ldots, M\}^2, i \neq j} \langle \mathbb{E}[X_i - \mathbb{E}[X_i]], \mathbb{E}[X_j - \mathbb{E}[X_j]] \rangle \right] \notag \\
+		& = \frac{1}{M^2} \left[ \sum_{j=1}^M \mathbb{E}[\| X_j - \mathbb{E}[X_j] \|_2^2] \right] \notag \\
+		& \leq \frac{1}{M} \left[ \max_{j \in \{1, 2, \ldots, M\}} \mathbb{E}[\| X_j - \mathbb{E}[X_j] \|_2^2] \right]. \label{eq:13.3}
+	\end{align}
+	La demostración de la Proposición~\ref{prop:13.1.1} queda así completa. \qed
+\end{proof}
+
+\begin{defbox}
+	\textbf{Definición 13.1.2 (Familia de Rademacher).}
+	\label{def:13.1.2}
+	Sea $(\Omega, \mathcal{F}, \mathbb{P})$ un espacio de probabilidad y sea $J$ un conjunto. Entonces decimos que $(r_j)_{j \in J}$ es una familia $\mathbb{P}$-Rademacher si y solo si se cumple que $r_j : \Omega \to \{-1, 1\}$, $j \in J$, son variables aleatorias independientes con
+	\begin{equation}
+		\label{eq:13.4}
+		\forall j \in J : \mathbb{P}(r_j = 1) = \mathbb{P}(r_j = -1).
+	\end{equation}
+\end{defbox}
+
+\begin{defbox}
+	\textbf{Definición 13.1.3 (Constante $p$-Kahane-Khintchine).}
+	\label{def:13.1.3}
+	Sea $p \in (0, \infty)$. Entonces denotamos por $\mathfrak{R}_p \in (0, \infty]$ el número real extendido dado por
+	\begin{equation}
+		\label{eq:13.5}
+		\mathfrak{R}_p = \sup \left\{ c \in [0, \infty) : \left[ \begin{array}{l} \exists \text{ espacio de Banach } \mathbb{R} \ (E, \| \cdot \|) : \\ \exists \text{ espacio de probabilidad } (\Omega, \mathcal{F}, \mathbb{P}) : \\ \exists \text{ familia } \mathbb{P}\text{-Rademacher } (r_j)_{j \in \mathbb{N}} : \\ \exists k \in \mathbb{N} : \exists x_1, x_2, \ldots, x_k \in E \backslash \{0\} : \\ \left( \mathbb{E}\left[ \left\| \sum_{j=1}^k r_j x_j \right\|^p \right] \right)^{1/p} = c \left( \mathbb{E}\left[ \left\| \sum_{j=1}^k r_j x_j \right\|^2 \right] \right)^{1/2} \end{array} \right] \right\}
+	\end{equation}
+	(cf. Definición~\ref{def:13.1.2}).
+\end{defbox}
+
+\begin{thmbox}
+	\textbf{Lema 13.1.4.}
+	\label{lem:13.1.4}
+	Se cumple para todo $p \in [2, \infty)$ que
+	\begin{equation}
+		\label{eq:13.6}
+		\mathfrak{R}_p \leq \sqrt{p - 1} < \infty
+	\end{equation}
+	(cf. Definición~\ref{def:13.1.3}).
+\end{thmbox}
+
+\begin{proof}[Demostración del Lema~\ref{lem:13.1.4}]
+	Note que~\eqref{eq:13.5} y Grohs et al. [186, Corolario 2.5] implican~\eqref{eq:13.6}. La demostración del Lema~\ref{lem:13.1.4} queda así completa. \qed
+\end{proof}
+
+\begin{thmbox}
+	\textbf{Proposición 13.1.5.}
+	\label{prop:13.1.5}
+	Sean $d, M \in \mathbb{N}$, $p \in [2, \infty)$, sea $(\Omega, \mathcal{F}, \mathbb{P})$ un espacio de probabilidad, sean $X_j : \Omega \to \mathbb{R}^d$, $j \in \{1, 2, \ldots, M\}$, variables aleatorias independientes, y supóngase que
+	\begin{equation}
+		\label{eq:13.7}
+		\max_{j \in \{1, 2, \ldots, M\}} \mathbb{E}[\| X_j \|_2] < \infty
+	\end{equation}
+	(cf. Definición~\ref{def:3.3.4}). Entonces
+	\begin{equation}
+		\label{eq:13.8}
+		\left( \mathbb{E}\left[ \left\| \left[ \sum_{j=1}^M X_j \right] - \mathbb{E}\left[ \sum_{j=1}^M X_j \right] \right\|_2^p \right] \right)^{1/p} \leq 2 \mathfrak{R}_p \left[ \sum_{j=1}^M \left( \mathbb{E}\left[ \| X_j - \mathbb{E}[X_j] \|_2^p \right] \right)^{2/p} \right]^{1/2}
+	\end{equation}
+	(cf. Definición~\ref{def:13.1.3} y Lema~\ref{lem:13.1.4}).
+\end{thmbox}
+
+\begin{proof}[Demostración de la Proposición~\ref{prop:13.1.5}]
+	Observe que~\eqref{eq:13.5} y Cox et al. [89, Corolario 5.11] aseguran~\eqref{eq:13.6}. La demostración de la Proposición~\ref{prop:13.1.5} queda así completa. \qed
+\end{proof}
+
+\begin{thmbox}
+	\textbf{Corolario 13.1.6.}
+	\label{cor:13.1.6}
+	Sean $d, M \in \mathbb{N}$, $p \in [2, \infty)$, sea $(\Omega, \mathcal{F}, \mathbb{P})$ un espacio de probabilidad, sean $X_j : \Omega \to \mathbb{R}^d$, $j \in \{1, 2, \ldots, M\}$, variables aleatorias independientes, y supóngase que
+	\begin{equation}
+		\label{eq:13.9}
+		\max_{j \in \{1, 2, \ldots, M\}} \mathbb{E}[\| X_j \|_2] < \infty
+	\end{equation}
+	(cf. Definición~\ref{def:3.3.4}). Entonces
+	\begin{equation}
+		\label{eq:13.10}
+		\left( \mathbb{E}\left[ \left\| \frac{1}{M} \left[ \sum_{j=1}^M X_j \right] - \mathbb{E}\left[ \frac{1}{M} \sum_{j=1}^M X_j \right] \right\|_2^p \right] \right)^{1/p} \leq \frac{2\sqrt{p-1}}{\sqrt{M}} \left[ \max_{j \in \{1, 2, \ldots, M\}} \left( \mathbb{E}\left[ \| X_j - \mathbb{E}[X_j] \|_2^p \right] \right)^{1/p} \right].
+	\end{equation}
+\end{thmbox}
+
+\begin{proof}[Demostración del Corolario~\ref{cor:13.1.6}]
+	Note que la Proposición~\ref{prop:13.1.5} y el Lema~\ref{lem:13.1.4} muestran que
+	\begin{align}
+		& \left( \mathbb{E}\left[ \left\| \frac{1}{M} \left[ \sum_{j=1}^M X_j \right] - \mathbb{E}\left[ \frac{1}{M} \sum_{j=1}^M X_j \right] \right\|_2^p \right] \right)^{1/p} \notag \\
+		& = \frac{1}{M} \left( \mathbb{E}\left[ \left\| \left[ \sum_{j=1}^M X_j \right] - \mathbb{E}\left[ \sum_{j=1}^M X_j \right] \right\|_2^p \right] \right)^{1/p} \notag \\
+		& \leq \frac{2\mathfrak{R}_p}{M} \left[ \sum_{j=1}^M \left( \mathbb{E}\left[ \| X_j - \mathbb{E}[X_j] \|_2^p \right] \right)^{2/p} \right]^{1/2} \notag \\
+		& \leq \frac{2\mathfrak{R}_p}{M} \left[ M \left( \max_{j \in \{1, 2, \ldots, M\}} \left( \mathbb{E}\left[ \| X_j - \mathbb{E}[X_j] \|_2^p \right] \right)^{2/p} \right) \right]^{1/2} \notag \\
+		& = \frac{2\mathfrak{R}_p}{\sqrt{M}} \left[ \max_{j \in \{1, 2, \ldots, M\}} \left( \mathbb{E}\left[ \| X_j - \mathbb{E}[X_j] \|_2^p \right] \right)^{1/p} \right] \notag \\
+		& \leq \frac{2\sqrt{p-1}}{\sqrt{M}} \left[ \max_{j \in \{1, 2, \ldots, M\}} \left( \mathbb{E}\left[ \| X_j - \mathbb{E}[X_j] \|_2^p \right] \right)^{1/p} \right] \label{eq:13.11}
+	\end{align}
+	(cf. Definición~\ref{def:13.1.3}). La demostración del Corolario~\ref{cor:13.1.6} queda así completa. \qed
+\end{proof}
+
+% ==============================================================================
+\section{Estimaciones uniformes fuertes del error para campos aleatorios}
+\label{sec:13.2}
+% ==============================================================================
+
+\begin{thmbox}
+	\textbf{Lema 13.2.1.}
+	\label{lem:13.2.1}
+	Sea $(E, \delta)$ un espacio métrico separable, sean $N \in \mathbb{N}$, $r_1, r_2, \ldots, r_N \in [0, \infty)$, $z_1, z_2, \ldots, z_N \in E$ que satisfacen
+	\begin{equation}
+		\label{eq:13.12}
+		E \subseteq \bigcup_{n=1}^N \{x \in E : \delta(x, z_n) \leq r_n\},
+	\end{equation}
+	sea $(\Omega, \mathcal{F}, \mathbb{P})$ un espacio de probabilidad, para cada $x \in E$ sea $Z_x : \Omega \to \mathbb{R}$ una variable aleatoria, sea $L \in [0, \infty)$ que satisface para todo $x, y \in E$ que $|Z_x - Z_y| \leq L \delta(x, y)$, y sea $p \in [0, \infty)$. Entonces
+	\begin{equation}
+		\label{eq:13.13}
+		\mathbb{E}[\sup_{x \in E} |Z_x|^p] \leq \sum_{n=1}^N \mathbb{E}[(Lr_n + |Z_{z_n}|)^p]
+	\end{equation}
+	(cf. Lema~\ref{lem:12.3.2}).
+\end{thmbox}
+
+\begin{proof}[Demostración del Lema~\ref{lem:13.2.1}]
+	A lo largo de esta demostración, para cada $n \in \{1, 2, \ldots, N\}$ sea
+	\begin{equation}
+		\label{eq:13.14}
+		B_n = \{x \in E : \delta(x, z_n) \leq r_n\}.
+	\end{equation}
+	Observe que~\eqref{eq:13.12} y~\eqref{eq:13.14} establecen que
+	\begin{equation}
+		\label{eq:13.15}
+		E \subseteq \bigcup_{n=1}^N B_n \qquad \text{y} \qquad E \supseteq \bigcup_{n=1}^N B_n.
+	\end{equation}
+	Por lo tanto, obtenemos que
+	\begin{equation}
+		\label{eq:13.16}
+		\sup_{x \in E} |Z_x| = \sup_{x \in (\bigcup_{n=1}^N B_n)} |Z_x| = \max_{n \in \{1, 2, \ldots, N\}} \sup_{x \in B_n} |Z_x|.
+	\end{equation}
+	Por lo tanto, obtenemos que
+	\begin{align}
+		\mathbb{E}[\sup_{x \in E} |Z_x|^p] & = \mathbb{E}[\max_{n \in \{1, 2, \ldots, N\}} \sup_{x \in B_n} |Z_x|^p] \notag \\
+		& \leq \mathbb{E}\left[ \sum_{n=1}^N \sup_{x \in B_n} |Z_x|^p \right] = \sum_{n=1}^N \mathbb{E}[\sup_{x \in B_n} |Z_x|^p]. \label{eq:13.17}
+	\end{align}
+	(cf. Lema~\ref{lem:12.3.2}). Además, note que la suposición de que para todo $x, y \in E$ se cumple que $|Z_x - Z_y| \leq L \delta(x, y)$ demuestra que para todo $n \in \{1, 2, \ldots, N\}$, $x \in B_n$ se cumple que
+	\begin{equation}
+		\label{eq:13.18}
+		|Z_x| = |Z_x - Z_{z_n} + Z_{z_n}| \leq |Z_x - Z_{z_n}| + |Z_{z_n}| \leq L \delta(x, z_n) + |Z_{z_n}| \leq L r_n + |Z_{z_n}|.
+	\end{equation}
+	Esto y~\eqref{eq:13.17} prueban que
+	\begin{equation}
+		\label{eq:13.19}
+		\mathbb{E}[\sup_{x \in E} |Z_x|^p] \leq \sum_{n=1}^N \mathbb{E}[(Lr_n + |Z_{z_n}|)^p].
+	\end{equation}
+	La demostración del Lema~\ref{lem:13.2.1} queda así completa. \qed
+\end{proof}
+
+\begin{thmbox}
+	\textbf{Lema 13.2.2.}
+	\label{lem:13.2.2}
+	Sea $(E, \delta)$ un espacio métrico separable no vacío, sea $(\Omega, \mathcal{F}, \mathbb{P})$ un espacio de probabilidad, para cada $x \in E$ sea $Z_x : \Omega \to \mathbb{R}$ una variable aleatoria, sea $L \in (0, \infty)$ que satisface para todo $x, y \in E$ que $|Z_x - Z_y| \leq L \delta(x, y)$, y sean $p, r \in (0, \infty)$. Entonces
+	\begin{equation}
+		\label{eq:13.20}
+		\mathbb{E}[\sup_{x \in E} |Z_x|^p] \leq \mathcal{C}^{(E, \delta), r} \left[ \sup_{x \in E} \mathbb{E}[(Lr + |Z_x|)^p] \right]
+	\end{equation}
+	(cf. Definición~\ref{def:4.3.2} y Lema~\ref{lem:12.3.2}).
+\end{thmbox}
+
+\begin{proof}[Demostración del Lema~\ref{lem:13.2.2}]
+	A lo largo de esta demostración, supóngase sin pérdida de generalidad que $\mathcal{C}^{(E, \delta), r} < \infty$, sea $N = \mathcal{C}^{(E, \delta), r}$, y sean $z_1, z_2, \ldots, z_N \in E$ que satisfacen
+	\begin{equation}
+		\label{eq:13.21}
+		E \subseteq \bigcup_{n=1}^N \{x \in E : \delta(x, z_n) \leq r\}
+	\end{equation}
+	(cf. Definición~\ref{def:4.3.2}). Observe que el Lema~\ref{lem:13.2.1} (aplicado con $r_1 \curvearrowleft r$, $r_2 \curvearrowleft r$, $\ldots$, $r_N \curvearrowleft r$ en la notación del Lema~\ref{lem:13.2.1}) implica que
+	\begin{align}
+		\mathbb{E}[\sup_{x \in E} |Z_x|^p] & \leq \sum_{i=1}^N \mathbb{E}[(Lr + |Z_{z_i}|)^p] \notag \\
+		& \leq \sum_{i=1}^N \left[ \sup_{x \in E} \mathbb{E}[(Lr + |Z_x|)^p] \right] = N \left[ \sup_{x \in E} \mathbb{E}[(Lr + |Z_x|)^p] \right]. \label{eq:13.22}
+	\end{align}
+	(cf. Lema~\ref{lem:12.3.2}). La demostración del Lema~\ref{lem:13.2.2} queda así completa. \qed
+\end{proof}
+
+\begin{thmbox}
+	\textbf{Lema 13.2.3.}
+	\label{lem:13.2.3}
+	Sea $(E, \delta)$ un espacio métrico separable no vacío, sea $(\Omega, \mathcal{F}, \mathbb{P})$ un espacio de probabilidad, para cada $x \in E$ sea $Z_x : \Omega \to \mathbb{R}$ una variable aleatoria con $\mathbb{E}[|Z_x|] < \infty$, sea $L \in (0, \infty)$ que satisface para todo $x, y \in E$ que $|Z_x - Z_y| \leq L \delta(x, y)$, y sean $p \in [1, \infty)$, $r \in (0, \infty)$. Entonces
+	\begin{equation}
+		\label{eq:13.23}
+		(\mathbb{E}[\sup_{x \in E} |Z_x - \mathbb{E}[Z_x]|^p])^{1/p} \leq (\mathcal{C}^{(E, \delta), r})^{1/p} \left[ 2Lr + \sup_{x \in E} (\mathbb{E}[|Z_x - \mathbb{E}[Z_x]|^p])^{1/p} \right]
+	\end{equation}
+	(cf. Definición~\ref{def:4.3.2} y Lema~\ref{lem:12.3.5}).
+\end{thmbox}
+
+\begin{proof}[Demostración del Lema~\ref{lem:13.2.3}]
+	A lo largo de esta demostración, para cada $x \in E$ sea $Y_x : \Omega \to \mathbb{R}$ que satisface para todo $\omega \in \Omega$ que
+	\begin{equation}
+		\label{eq:13.24}
+		Y_x(\omega) = Z_x(\omega) - \mathbb{E}[Z_x].
+	\end{equation}
+	Note que~\eqref{eq:13.24} y la desigualdad triangular aseguran que para todo $x, y \in E$ se cumple que
+	\begin{align}
+		|Y_x - Y_y| & = |(Z_x - \mathbb{E}[Z_x]) - (Z_y - \mathbb{E}[Z_y])| \notag \\
+		& = |(Z_x - Z_y) - (\mathbb{E}[Z_x] - \mathbb{E}[Z_y])| \notag \\
+		& \leq |Z_x - Z_y| + |\mathbb{E}[Z_x] - \mathbb{E}[Z_y]| \notag \\
+		& \leq L \delta(x, y) + \mathbb{E}[|Z_x - Z_y|] \leq 2L \delta(x, y). \label{eq:13.25}
+	\end{align}
+	El Lema~\ref{lem:13.2.2} (aplicado con $L \curvearrowleft 2L$, $(\Omega, \mathcal{F}, \mathbb{P}) \curvearrowleft (\Omega, \mathcal{F}, \mathbb{P})$, $(Z_x)_{x \in E} \curvearrowleft (Y_x)_{x \in E}$ en la notación del Lema~\ref{lem:13.2.2}) por lo tanto muestra que
+	\begin{align}
+		(\mathbb{E}[\sup_{x \in E} |Z_x - \mathbb{E}[Z_x]|^p])^{1/p} & = (\mathbb{E}[\sup_{x \in E} |Y_x|^p])^{1/p} \notag \\
+		& \leq (\mathcal{C}^{(E, \delta), r})^{1/p} \left[ \sup_{x \in E} (\mathbb{E}[(2Lr + |Y_x|)^p])^{1/p} \right] \notag \\
+		& \leq (\mathcal{C}^{(E, \delta), r})^{1/p} \left[ 2Lr + \sup_{x \in E} (\mathbb{E}[|Y_x|^p])^{1/p} \right] \notag \\
+		& = (\mathcal{C}^{(E, \delta), r})^{1/p} \left[ 2Lr + \sup_{x \in E} (\mathbb{E}[|Z_x - \mathbb{E}[Z_x]|^p])^{1/p} \right]. \label{eq:13.26}
+	\end{align}
+	La demostración del Lema~\ref{lem:13.2.3} queda así completa. \qed
+\end{proof}
+
+\begin{thmbox}
+	\textbf{Lema 13.2.4.}
+	\label{lem:13.2.4}
+	Sea $(E, \delta)$ un espacio métrico separable no vacío, sea $(\Omega, \mathcal{F}, \mathbb{P})$ un espacio de probabilidad, sea $M \in \mathbb{N}$, para cada $x \in E$ sean $Y_{x, m} : \Omega \to \mathbb{R}$, $m \in \{1, 2, \ldots, M\}$, variables aleatorias independientes con $\mathbb{E}[|Y_{x, 1}| + |Y_{x, 2}| + \ldots + |Y_{x, m}|] < \infty$, sea $L \in (0, \infty)$ que satisface para todo $x, y \in E$, $m \in \{1, 2, \ldots, M\}$ que
+	\begin{equation}
+		\label{eq:13.27}
+		|Y_{x, m} - Y_{y, m}| \leq L \delta(x, y),
+	\end{equation}
+	y para cada $x \in E$ sea $Z_x : \Omega \to \mathbb{R}$ que satisface
+	\begin{equation}
+		\label{eq:13.28}
+		Z_x = \frac{1}{M} \left[ \sum_{m=1}^M Y_{x, m} \right].
+	\end{equation}
+	Entonces
+	\begin{enumerate}
+		\item[(i)] se cumple para todo $x \in E$ que $\mathbb{E}[|Z_x|] < \infty$,
+		\item[(ii)] se cumple que $\Omega \ni \omega \mapsto \sup_{x \in E} |Z_x(\omega) - \mathbb{E}[Z_x]| \in [0, \infty]$ es $\mathcal{F}/\mathcal{B}([0, \infty])$-medible, y
+		\item[(iii)] se cumple para todo $p \in [2, \infty)$, $r \in (0, \infty)$ que
+		\begin{align}
+			& (\mathbb{E}[\sup_{x \in E} |Z_x - \mathbb{E}[Z_x]|^p])^{1/p} \notag \\
+			& \leq 2 (\mathcal{C}^{(E, \delta), r})^{1/p} \left[ Lr + \frac{\sqrt{p-1}}{\sqrt{M}} \left( \sup_{x \in E} \max_{m \in \{1, 2, \ldots, M\}} (\mathbb{E}[|Y_{x, m} - \mathbb{E}[Y_{x, m}]|^p])^{1/p} \right) \right] \label{eq:13.29}
+		\end{align}
+		(cf. Definición~\ref{def:4.3.2}).
+	\end{enumerate}
+\end{thmbox}
+
+\begin{proof}[Demostración del Lema~\ref{lem:13.2.4}]
+	Observe que la suposición de que para todo $x \in E$, $m \in \{1, 2, \ldots, M\}$ se cumple que $\mathbb{E}[|Y_{x, m}|] < \infty$ establece que para todo $x \in E$ se cumple que
+	\begin{equation}
+		\label{eq:13.30}
+		\mathbb{E}[|Z_x|] = \mathbb{E}\left[ \frac{1}{M} \left| \sum_{m=1}^M Y_{x, m} \right| \right] \leq \frac{1}{M} \left[ \sum_{m=1}^M \mathbb{E}[|Y_{x, m}|] \right] \leq \max_{m \in \{1, 2, \ldots, M\}} \mathbb{E}[|Y_{x, m}|] < \infty.
+	\end{equation}
+	Esto prueba el ítem (i). Note que~\eqref{eq:13.27} demuestra que para todo $x, y \in E$ se cumple que
+	\begin{equation}
+		\label{eq:13.31}
+		|Z_x - Z_y| = \frac{1}{M} \left| \left[ \sum_{m=1}^M Y_{x, m} \right] - \left[ \sum_{m=1}^M Y_{y, m} \right] \right| \leq \frac{1}{M} \left[ \sum_{m=1}^M |Y_{x, m} - Y_{y, m}| \right] \leq L \delta(x, y).
+	\end{equation}
+	El ítem (i) y el Lema~\ref{lem:12.3.5} por lo tanto establecen el ítem (ii). Queda por mostrar el ítem (iii). Para esto observe que el ítem (i),~\eqref{eq:13.31} y el Lema~\ref{lem:13.2.3} implican que para todo $p \in [1, \infty)$, $r \in (0, \infty)$ se cumple que
+	\begin{equation}
+		\label{eq:13.32}
+		(\mathbb{E}[\sup_{x \in E} |Z_x - \mathbb{E}[Z_x]|^p])^{1/p} \leq (\mathcal{C}^{(E, \delta), r})^{1/p} \left[ 2Lr + \sup_{x \in E} (\mathbb{E}[|Z_x - \mathbb{E}[Z_x]|^p])^{1/p} \right]
+	\end{equation}
+	(cf. Definición~\ref{def:4.3.2}). Además, note que~\eqref{eq:13.30} y el Corolario~\ref{cor:13.1.6} (aplicado con $d \curvearrowleft 1$, $(X_m)_{m \in \{1, 2, \ldots, M\}} \curvearrowleft (Y_{x, m})_{m \in \{1, 2, \ldots, M\}}$ para $x \in E$ en la notación del Corolario~\ref{cor:13.1.6}) aseguran que para todo $x \in E$, $p \in [2, \infty)$, $r \in (0, \infty)$ se cumple que
+	\begin{align}
+		(\mathbb{E}[|Z_x - \mathbb{E}[Z_x]|^p])^{1/p} & = \left( \mathbb{E}\left[ \left| \frac{1}{M} \left[ \sum_{m=1}^M Y_{x, m} \right] - \mathbb{E}\left[ \frac{1}{M} \sum_{m=1}^M Y_{x, m} \right] \right|^p \right] \right)^{1/p} \notag \\
+		& \leq \frac{2\sqrt{p-1}}{\sqrt{M}} \left[ \max_{m \in \{1, 2, \ldots, M\}} (\mathbb{E}[|Y_{x, m} - \mathbb{E}[Y_{x, m}]|^p])^{1/p} \right]. \label{eq:13.33}
+	\end{align}
+	Combinando esto con~\eqref{eq:13.32} se muestra que para todo $p \in [2, \infty)$, $r \in (0, \infty)$ se cumple que
+	\begin{align}
+		& (\mathbb{E}[\sup_{x \in E} |Z_x - \mathbb{E}[Z_x]|^p])^{1/p} \notag \\
+		& \leq (\mathcal{C}^{(E, \delta), r})^{1/p} \left[ 2Lr + \frac{2\sqrt{p-1}}{\sqrt{M}} \left( \sup_{x \in E} \max_{m \in \{1, 2, \ldots, M\}} (\mathbb{E}[|Y_{x, m} - \mathbb{E}[Y_{x, m}]|^p])^{1/p} \right) \right] \notag \\
+		& = 2 (\mathcal{C}^{(E, \delta), r})^{1/p} \left[ Lr + \frac{\sqrt{p-1}}{\sqrt{M}} \left( \sup_{x \in E} \max_{m \in \{1, 2, \ldots, M\}} (\mathbb{E}[|Y_{x, m} - \mathbb{E}[Y_{x, m}]|^p])^{1/p} \right) \right]. \label{eq:13.34}
+	\end{align}
+	La demostración del Lema~\ref{lem:13.2.4} queda así completa. \qed
+\end{proof}
+
+\begin{thmbox}
+	\textbf{Corolario 13.2.5.}
+	\label{cor:13.2.5}
+	Sea $(E, \delta)$ un espacio métrico separable no vacío, sea $(\Omega, \mathcal{F}, \mathbb{P})$ un espacio de probabilidad, sea $M \in \mathbb{N}$, para cada $x \in E$ sean $Y_{x, m} : \Omega \to \mathbb{R}$, $m \in \{1, 2, \ldots, M\}$, variables aleatorias independientes con $\mathbb{E}[|Y_{x, 1}| + |Y_{x, 2}| + \ldots + |Y_{x, m}|] < \infty$, sea $L \in (0, \infty)$ que satisface para todo $x, y \in E$, $m \in \{1, 2, \ldots, M\}$ que $|Y_{x, m} - Y_{y, m}| \leq L \delta(x, y)$, y para cada $x \in E$ sea $Z_x : \Omega \to \mathbb{R}$ que satisface
+	\begin{equation}
+		\label{eq:13.35}
+		Z_x = \frac{1}{M} \left[ \sum_{m=1}^M Y_{x, m} \right].
+	\end{equation}
+	Entonces
+	\begin{enumerate}
+		\item[(i)] se cumple para todo $x \in E$ que $\mathbb{E}[|Z_x|] < \infty$,
+		\item[(ii)] se cumple que $\Omega \ni \omega \mapsto \sup_{x \in E} |Z_x(\omega) - \mathbb{E}[Z_x]| \in [0, \infty]$ es $\mathcal{F}/\mathcal{B}([0, \infty])$-medible, y
+		\item[(iii)] se cumple para todo $p \in [2, \infty)$, $c \in (0, \infty)$ que
+		\begin{align}
+			& (\mathbb{E}[\sup_{x \in E} |Z_x - \mathbb{E}[Z_x]|^p])^{1/p} \notag \\
+			& \leq \frac{2\sqrt{p-1}}{\sqrt{M}} \left( \mathcal{C}^{(E, \delta), \frac{c\sqrt{p-1}}{L\sqrt{M}}} \right)^{1/p} \left[ c + \sup_{x \in E} \max_{m \in \{1, 2, \ldots, M\}} (\mathbb{E}[|Y_{x, m} - \mathbb{E}[Y_{x, m}]|^p])^{1/p} \right] \label{eq:13.36}
+		\end{align}
+		(cf. Definición~\ref{def:4.3.2}).
+	\end{enumerate}
+\end{thmbox}
+
+\begin{proof}[Demostración del Corolario~\ref{cor:13.2.5}]
+	Observe que el Lema~\ref{lem:13.2.4} prueba los ítems (i) y (ii). Note que el Lema~\ref{lem:13.2.4} (aplicado con $r \curvearrowleft c\sqrt{p-1}/(L\sqrt{M})$ para $c \in (0, \infty)$ en la notación del Lema~\ref{lem:13.2.4}) demuestra que para todo $p \in [2, \infty)$, $c \in (0, \infty)$ se cumple que
+	\begin{align}
+		& (\mathbb{E}[\sup_{x \in E} |Z_x - \mathbb{E}[Z_x]|^p])^{1/p} \notag \\
+		& \leq 2 \left( \mathcal{C}^{(E, \delta), \frac{c\sqrt{p-1}}{L\sqrt{M}}} \right)^{1/p} \left[ L \frac{c\sqrt{p-1}}{L\sqrt{M}} \right. \notag \\
+		& \qquad \left. + \frac{\sqrt{p-1}}{\sqrt{M}} \left( \sup_{x \in E} \max_{m \in \{1, 2, \ldots, M\}} (\mathbb{E}[|Y_{x, m} - \mathbb{E}[Y_{x, m}]|^p])^{1/p} \right) \right] \notag \\
+		& = \frac{2\sqrt{p-1}}{\sqrt{M}} \left( \mathcal{C}^{(E, \delta), \frac{c\sqrt{p-1}}{L\sqrt{M}}} \right)^{1/p} \left[ c + \sup_{x \in E} \max_{m \in \{1, 2, \ldots, M\}} (\mathbb{E}[|Y_{x, m} - \mathbb{E}[Y_{x, m}]|^p])^{1/p} \right] \label{eq:13.37}
+	\end{align}
+	(cf. Definición~\ref{def:4.3.2}). Esto establece el ítem (iii). La demostración del Corolario~\ref{cor:13.2.5} queda así completa. \qed
+\end{proof}
+
+% ==============================================================================
+\section{Tasas de convergencia fuertes para el error de generalización}
+\label{sec:13.3}
+% ==============================================================================
+
+\begin{thmbox}
+	\textbf{Lema 13.3.1.}
+	\label{lem:13.3.1}
+	Sea $(E, \delta)$ un espacio métrico separable, supóngase $E \neq \emptyset$, sea $(\Omega, \mathcal{F}, \mathbb{P})$ un espacio de probabilidad, sea $M \in \mathbb{N}$, sean $X_{x, m} : \Omega \to \mathbb{R}$, $m \in \{1, 2, \ldots, M\}$, $x \in E$, y $Y_m : \Omega \to \mathbb{R}$, $m \in \{1, 2, \ldots, M\}$, funciones, supóngase para todo $x \in E$ que $(X_{x, m}, Y_m)$, $m \in \{1, 2, \ldots, M\}$, son variables aleatorias i.i.d., sean $L, b \in (0, \infty)$ que satisfacen para todo $x, y \in E$, $m \in \{1, 2, \ldots, M\}$ que
+	\begin{equation}
+		\label{eq:13.38}
+		|X_{x, m} - Y_m| \leq b \qquad \text{y} \qquad |X_{x, m} - X_{y, m}| \leq L \delta(x, y),
+	\end{equation}
+	y sean $\mathbf{R} : E \to [0, \infty)$ y $\mathcal{R} : E \times \Omega \to [0, \infty)$ que satisfacen para todo $x \in E$, $\omega \in \Omega$ que
+	\begin{equation}
+		\label{eq:13.39}
+		\mathbf{R}(x) = \mathbb{E}[|X_{x, 1} - Y_1|^2] \qquad \text{y} \qquad \mathcal{R}(x, \omega) = \frac{1}{M} \left[ \sum_{m=1}^M |X_{x, m}(\omega) - Y_m(\omega)|^2 \right].
+	\end{equation}
+	Entonces
+	\begin{enumerate}
+		\item[(i)] se cumple que $\Omega \ni \omega \mapsto \sup_{x \in E} |\mathcal{R}(x, \omega) - \mathbf{R}(x)| \in [0, \infty]$ es $\mathcal{F}/\mathcal{B}([0, \infty])$-medible y
+		\item[(ii)] se cumple para todo $p \in [2, \infty)$, $c \in (0, \infty)$ que
+		\begin{equation}
+			\label{eq:13.40}
+			(\mathbb{E}[\sup_{x \in E} |\mathcal{R}(x) - \mathbf{R}(x)|^p])^{1/p} \leq \left( \mathcal{C}^{(E, \delta), \frac{c\sqrt{p-1}}{2L\sqrt{M}}} \right)^{1/p} \left[ \frac{2(c + 1)b^2\sqrt{p-1}}{\sqrt{M}} \right]
+		\end{equation}
+		(cf. Definición~\ref{def:4.3.2}).
+	\end{enumerate}
+\end{thmbox}
+
+\begin{proof}[Demostración del Lema~\ref{lem:13.3.1}]
+	A lo largo de esta demostración, para cada $x \in E$, $m \in \{1, 2, \ldots, M\}$ sea $\mathcal{Y}_{x, m} : \Omega \to \mathbb{R}$ que satisface $\mathcal{Y}_{x, m} = |X_{x, m} - Y_m|^2$. Observe que la suposición de que para todo $x \in E$ se cumple que $(X_{x, m}, Y_m)$, $m \in \{1, 2, \ldots, M\}$, son variables aleatorias i.i.d. implica que para todo $x \in E$ se cumple que
+	\begin{equation}
+		\label{eq:13.41}
+		\mathbb{E}[\mathcal{R}(x)] = \frac{1}{M} \left[ \sum_{m=1}^M \mathbb{E}[|X_{x, m} - Y_m|^2] \right] = \frac{M \mathbb{E}[|X_{x, 1} - Y_1|^2]}{M} = \mathbf{R}(x).
+	\end{equation}
+	Además, note que la suposición de que para todo $x \in E$, $m \in \{1, 2, \ldots, M\}$ se cumple que $|X_{x, m} - Y_m| \leq b$ muestra que para todo $x \in E$, $m \in \{1, 2, \ldots, M\}$ se cumple que
+	\begin{equation}
+		\label{eq:13.42}
+		\mathbb{E}[|\mathcal{Y}_{x, m}|] = \mathbb{E}[|X_{x, m} - Y_m|^2] \leq b^2 < \infty,
+	\end{equation}
+	\begin{equation}
+		\label{eq:13.43}
+		\mathcal{Y}_{x, m} - \mathbb{E}[\mathcal{Y}_{x, m}] = |X_{x, m} - Y_m|^2 - \mathbb{E}[|X_{x, m} - Y_m|^2] \leq |X_{x, m} - Y_m|^2 \leq b^2,
+	\end{equation}
+	y
+	\begin{equation}
+		\label{eq:13.44}
+		\mathbb{E}[\mathcal{Y}_{x, m}] - \mathcal{Y}_{x, m} = \mathbb{E}[|X_{x, m} - Y_m|^2] - |X_{x, m} - Y_m|^2 \leq \mathbb{E}[|X_{x, m} - Y_m|^2] \leq b^2.
+	\end{equation}
+	Observe que~\eqref{eq:13.42},~\eqref{eq:13.43} y~\eqref{eq:13.44} aseguran para todo $x \in E$, $m \in \{1, 2, \ldots, M\}$, $p \in (0, \infty)$ que
+	\begin{equation}
+		\label{eq:13.45}
+		(\mathbb{E}[|\mathcal{Y}_{x, m} - \mathbb{E}[\mathcal{Y}_{x, m}]|^p])^{1/p} \leq (\mathbb{E}[b^{2p}])^{1/p} = b^2.
+	\end{equation}
+	Además, note que~\eqref{eq:13.38} y el hecho de que para todo $x_1, x_2, y \in \mathbb{R}$ se cumple que $(x_1 - y)^2 - (x_2 - y)^2 = (x_1 - x_2)((x_1 - y) + (x_2 - y))$ muestran que para todo $x, y \in E$, $m \in \{1, 2, \ldots, M\}$ se cumple que
+	\begin{align}
+		|\mathcal{Y}_{x, m} - \mathcal{Y}_{y, m}| & = |(X_{x, m} - Y_m)^2 - (X_{y, m} - Y_m)^2| \notag \\
+		& \leq |X_{x, m} - X_{y, m}| (|X_{x, m} - Y_m| + |X_{y, m} - Y_m|) \notag \\
+		& \leq 2b |X_{x, m} - X_{y, m}| \leq 2bL \delta(x, y). \label{eq:13.46}
+	\end{align}
+	El hecho de que para todo $x \in E$ se cumple que $\mathcal{Y}_{x, m}$, $m \in \{1, 2, \ldots, M\}$, son variables aleatorias independientes,~\eqref{eq:13.42} y el Corolario~\ref{cor:13.2.5} (aplicado con $(Y_{x, m})_{x \in E, m \in \{1, 2, \ldots, M\}} \curvearrowleft (\mathcal{Y}_{x, m})_{x \in E, m \in \{1, 2, \ldots, M\}}$, $L \curvearrowleft 2bL$, $(Z_x)_{x \in E} \curvearrowleft (\Omega \ni \omega \mapsto \mathcal{R}(x, \omega) \in \mathbb{R})_{x \in E}$ en la notación del Corolario~\ref{cor:13.2.5}) por lo tanto prueban que
+	\begin{enumerate}
+		\item[(I)] se cumple que $\Omega \ni \omega \mapsto \sup_{x \in E} |\mathcal{R}(x, \omega) - \mathbf{R}(x)| \in [0, \infty]$ es $\mathcal{F}/\mathcal{B}([0, \infty])$-medible y
+		\item[(II)] se cumple para todo $p \in [2, \infty)$, $c \in (0, \infty)$ que
+		\begin{align}
+			& (\mathbb{E}[\sup_{x \in E} |\mathcal{R}(x) - \mathbb{E}[\mathcal{R}(x)]|^p])^{1/p} \leq \frac{2\sqrt{p-1}}{\sqrt{M}} \left( \mathcal{C}^{(E, \delta), \frac{c b^2 \sqrt{p-1}}{2b L \sqrt{M}}} \right)^{1/p} \left[ c b^2 \right. \notag \\
+			& \qquad \left. + \sup_{x \in E} \max_{m \in \{1, 2, \ldots, M\}} (\mathbb{E}[|\mathcal{Y}_{x, m} - \mathbb{E}[\mathcal{Y}_{x, m}]|^p])^{1/p} \right]. \label{eq:13.47}
+		\end{align}
+	\end{enumerate}
+	Observe que el ítem (II),~\eqref{eq:13.41},~\eqref{eq:13.42} y~\eqref{eq:13.45} demuestran que para todo $p \in [2, \infty)$, $c \in (0, \infty)$ se cumple que
+	\begin{align}
+		(\mathbb{E}[\sup_{x \in E} |\mathcal{R}(x) - \mathbf{R}(x)|^p])^{1/p} & \leq \frac{2\sqrt{p-1}}{\sqrt{M}} \left( \mathcal{C}^{(E, \delta), \frac{c b \sqrt{p-1}}{2L\sqrt{M}}} \right)^{1/p} [c b^2 + b^2] \notag \\
+		& = \left( \mathcal{C}^{(E, \delta), \frac{c b \sqrt{p-1}}{2L\sqrt{M}}} \right)^{1/p} \left[ \frac{2(c + 1)b^2\sqrt{p-1}}{\sqrt{M}} \right]. \label{eq:13.48}
+	\end{align}
+	Esto y el ítem (I) establecen los ítems (i) y (ii). La demostración del Lema~\ref{lem:13.3.1} queda así completa. \qed
+\end{proof}
+
+\begin{thmbox}
+	\textbf{Proposición 13.3.2.}
+	\label{prop:13.3.2}
+	Sean $d \in \mathbb{N}$, $D \subseteq \mathbb{R}^d$, sea $(\Omega, \mathcal{F}, \mathbb{P})$ un espacio de probabilidad, sea $M \in \mathbb{N}$, sean $\mathbb{X}_m = (X_m, Y_m) : \Omega \to (D \times \mathbb{R})$, $m \in \{1, 2, \ldots, M\}$, variables aleatorias i.i.d., sean $\alpha \in \mathbb{R}$, $\beta \in (\alpha, \infty)$, $\mathbf{d} \in \mathbb{N}$, sea $f = (f_{\theta})_{\theta \in [\alpha, \beta]^{\mathbf{d}}} : [\alpha, \beta]^{\mathbf{d}} \to C(D, \mathbb{R})$, sean $L, b \in (0, \infty)$ que satisfacen para todo $\theta, \vartheta \in [\alpha, \beta]^{\mathbf{d}}$, $m \in \{1, 2, \ldots, M\}$, $x \in D$ que
+	\begin{equation}
+		\label{eq:13.49}
+		|f_{\theta}(X_m) - Y_m| \leq b \qquad \text{y} \qquad |f_{\theta}(x) - f_{\vartheta}(x)| \leq L \| \theta - \vartheta \|_{\infty},
+	\end{equation}
+	y sean $\mathbf{R} : [\alpha, \beta]^{\mathbf{d}} \to [0, \infty)$ y $\mathcal{R} : [\alpha, \beta]^{\mathbf{d}} \times \Omega \to [0, \infty)$ que satisfacen para todo $\theta \in [\alpha, \beta]^{\mathbf{d}}$, $\omega \in \Omega$ que
+	\begin{equation}
+		\label{eq:13.50}
+		\mathbf{R}(\theta) = \mathbb{E}[|f_{\theta}(X_1) - Y_1|^2] \qquad \text{y} \qquad \mathcal{R}(\theta, \omega) = \frac{1}{M} \left[ \sum_{m=1}^M |f_{\theta}(X_m(\omega)) - Y_m(\omega)|^2 \right]
+	\end{equation}
+	(cf. Definición~\ref{def:3.3.4}). Entonces
+	\begin{enumerate}
+		\item[(i)] se cumple que $\Omega \ni \omega \mapsto \sup_{\theta \in [\alpha, \beta]^{\mathbf{d}}} |\mathcal{R}(\theta, \omega) - \mathbf{R}(\theta)| \in [0, \infty]$ es $\mathcal{F}/\mathcal{B}([0, \infty])$-medible y
+		\item[(ii)] se cumple para todo $p \in (0, \infty)$ que
+		\begin{align}
+			& (\mathbb{E}[\sup_{\theta \in [\alpha, \beta]^{\mathbf{d}}} |\mathcal{R}(\theta) - \mathbf{R}(\theta)|^p])^{1/p} \notag \\
+			& \leq \inf_{c, \epsilon \in (0, \infty)} \left[ \frac{2(c + 1)b^2 \max\{1, |2\sqrt{M}L(\beta - \alpha)(cb)^{-1}|^{\epsilon}\} \sqrt{\max\{1, p, \mathbf{d}/\epsilon\}}}{\sqrt{M}} \right] \notag \\
+			& \leq \inf_{c \in (0, \infty)} \left[ \frac{2(c + 1)b^2 \sqrt{e \max\{1, p, \mathbf{d} \ln(4ML^2(\beta - \alpha)^2(cb)^{-2})\}}}{\sqrt{M}} \right]. \label{eq:13.51}
+		\end{align}
+	\end{enumerate}
+\end{thmbox}
+
+\begin{proof}[Demostración de la Proposición~\ref{prop:13.3.2}]
+	A lo largo de esta demostración, sea $(\kappa_c)_{c \in (0, \infty)} \subseteq (0, \infty)$ que satisface para todo $c \in (0, \infty)$ que
+	\begin{equation}
+		\label{eq:13.52}
+		\kappa_c = \frac{2\sqrt{M} L (\beta - \alpha)}{c b},
+	\end{equation}
+	sean $\mathcal{X}_{\theta, m} : \Omega \to \mathbb{R}$, $m \in \{1, 2, \ldots, M\}$, $\theta \in [\alpha, \beta]^{\mathbf{d}}$, que satisfacen para todo $\theta \in [\alpha, \beta]^{\mathbf{d}}$, $m \in \{1, 2, \ldots, M\}$ que
+	\begin{equation}
+		\label{eq:13.53}
+		\mathcal{X}_{\theta, m} = f_{\theta}(X_m),
+	\end{equation}
+	y sea $\delta : [\alpha, \beta]^{\mathbf{d}} \times [\alpha, \beta]^{\mathbf{d}} \to [0, \infty)$ que satisface para todo $\theta, \vartheta \in [\alpha, \beta]^{\mathbf{d}}$ que
+	\begin{equation}
+		\label{eq:13.54}
+		\delta(\theta, \vartheta) = \| \theta - \vartheta \|_{\infty}.
+	\end{equation}
+	En primer lugar, note que la suposición de que para todo $\theta \in [\alpha, \beta]^{\mathbf{d}}$, $m \in \{1, 2, \ldots, M\}$ se cumple que $|f_{\theta}(X_m) - Y_m| \leq b$ implica para todo $\theta \in [\alpha, \beta]^{\mathbf{d}}$, $m \in \{1, 2, \ldots, M\}$ que
+	\begin{equation}
+		\label{eq:13.55}
+		|\mathcal{X}_{\theta, m} - Y_m| = |f_{\theta}(X_m) - Y_m| \leq b.
+	\end{equation}
+	Además, observe que la suposición de que para todo $\theta, \vartheta \in [\alpha, \beta]^{\mathbf{d}}$, $x \in D$ se cumple que $|f_{\theta}(x) - f_{\vartheta}(x)| \leq L \| \theta - \vartheta \|_{\infty}$ asegura para todo $\theta, \vartheta \in [\alpha, \beta]^{\mathbf{d}}$, $m \in \{1, 2, \ldots, M\}$ que
+	\begin{equation}
+		\label{eq:13.56}
+		|\mathcal{X}_{\theta, m} - \mathcal{X}_{\vartheta, m}| = |f_{\theta}(X_m) - f_{\vartheta}(X_m)| \leq \sup_{x \in D} |f_{\theta}(x) - f_{\vartheta}(x)| \leq L \| \theta - \vartheta \|_{\infty} = L \delta(\theta, \vartheta).
+	\end{equation}
+	El hecho de que para todo $\theta \in [\alpha, \beta]^{\mathbf{d}}$ se cumple que $(\mathcal{X}_{\theta, m}, Y_m)$, $m \in \{1, 2, \ldots, M\}$, son variables aleatorias i.i.d.,~\eqref{eq:13.55} y el Lema~\ref{lem:13.3.1} (aplicado con $p \curvearrowleft q$, $C \curvearrowleft c$, $(E, \delta) \curvearrowleft ([\alpha, \beta]^{\mathbf{d}}, \delta)$, $(X_{x, m})_{x \in E, m \in \{1, 2, \ldots, M\}} \curvearrowleft (\mathcal{X}_{\theta, m})_{\theta \in [\alpha, \beta]^{\mathbf{d}}, m \in \{1, 2, \ldots, M\}}$ para $p \in [2, \infty)$, $C \in (0, \infty)$ en la notación del Lema~\ref{lem:13.3.1}) por lo tanto aseguran que para todo $p \in [2, \infty)$, $c \in (0, \infty)$ se cumple que $\Omega \ni \omega \mapsto \sup_{\theta \in [\alpha, \beta]^{\mathbf{d}}} |\mathcal{R}(\theta, \omega) - \mathbf{R}(\theta)| \in [0, \infty]$ es $\mathcal{F}/\mathcal{B}([0, \infty])$-medible y
+	\begin{equation}
+		\label{eq:13.57}
+		(\mathbb{E}[\sup_{\theta \in [\alpha, \beta]^{\mathbf{d}}} |\mathcal{R}(\theta) - \mathbf{R}(\theta)|^p])^{1/p} \leq \left( \mathcal{C}^{([\alpha, \beta]^{\mathbf{d}}, \delta), \frac{c b \sqrt{p-1}}{2L\sqrt{M}}} \right)^{1/p} \left[ \frac{2(c + 1)b^2\sqrt{p-1}}{\sqrt{M}} \right]^{1/p}
+	\end{equation}
+	(cf. Definición~\ref{def:4.3.2}). Esto prueba el ítem (i). Note que la Proposición~\ref{prop:12.2.21} (aplicada con $d \curvearrowleft \mathbf{d}$, $a \curvearrowleft \alpha$, $b \curvearrowleft \beta$, $r \curvearrowleft r$ para $r \in (0, \infty)$ en la notación de la Proposición~\ref{prop:12.2.21}) muestra que para todo $r \in (0, \infty)$ se cumple que
+	\begin{align}
+		\mathcal{C}^{([\alpha, \beta]^{\mathbf{d}}, \delta), r} & \leq \mathbb{1}_{[0, r]}\left( \frac{\beta - \alpha}{2} \right) + \left( \frac{\beta - \alpha}{r} \right)^{\mathbf{d}} \mathbb{1}_{(r, \infty)}\left( \frac{\beta - \alpha}{2} \right) \notag \\
+		& \leq \max\left\{ 1, \left( \frac{\beta - \alpha}{r} \right)^{\mathbf{d}} \right\} \left( \mathbb{1}_{[0, r]}\left( \frac{\beta - \alpha}{2} \right) + \mathbb{1}_{(r, \infty)}\left( \frac{\beta - \alpha}{2} \right) \right) \notag \\
+		& = \max\left\{ 1, \left( \frac{\beta - \alpha}{r} \right)^{\mathbf{d}} \right\}. \label{eq:13.58}
+	\end{align}
+	Por lo tanto, obtenemos para todo $c \in (0, \infty)$, $p \in [2, \infty)$ que
+	\begin{align}
+		\left( \mathcal{C}^{([\alpha, \beta]^{\mathbf{d}}, \delta), \frac{c b \sqrt{p-1}}{2L\sqrt{M}}} \right)^{1/p} & \leq \max\left\{ 1, \left( \frac{2(\beta - \alpha)L\sqrt{M}}{c b \sqrt{p-1}} \right)^{\mathbf{d}/p} \right\} \notag \\
+		& \leq \max\left\{ 1, \left( \frac{2(\beta - \alpha)L\sqrt{M}}{c b} \right)^{\mathbf{d}/p} \right\} = \max\{1, (\kappa_c)^{\mathbf{d}/p}\}. \label{eq:13.59}
+	\end{align}
+	Esto,~\eqref{eq:13.57} y la desigualdad de Jensen demuestran que para todo $c, \epsilon, p \in (0, \infty)$ se cumple que
+	\begin{align}
+		& (\mathbb{E}[\sup_{\theta \in [\alpha, \beta]^{\mathbf{d}}} |\mathcal{R}(\theta) - \mathbf{R}(\theta)|^p])^{1/p} \notag \\
+		& \leq (\mathbb{E}[\sup_{\theta \in [\alpha, \beta]^{\mathbf{d}}} |\mathcal{R}(\theta) - \mathbf{R}(\theta)|^{\max\{2, p, \mathbf{d}/\epsilon\}}])^{\frac{1}{\max\{2, p, \mathbf{d}/\epsilon\}}} \notag \\
+		& \leq \max\left\{ 1, (\kappa_c)^{\frac{\mathbf{d}}{\max\{2, p, \mathbf{d}/\epsilon\}}} \right\} \frac{2(c + 1)b^2 \sqrt{\max\{2, p, \mathbf{d}/\epsilon\} - 1}}{\sqrt{M}} \notag \\
+		& = \max\left\{ 1, (\kappa_c)^{\min\{\mathbf{d}/2, \mathbf{d}/p, \epsilon\}} \right\} \frac{2(c + 1)b^2 \sqrt{\max\{1, p - 1, \mathbf{d}/\epsilon\} - 1}}{\sqrt{M}} \notag \\
+		& \leq \frac{2(c + 1)b^2 \max\{1, (\kappa_c)^{\epsilon}\} \sqrt{\max\{1, p, \mathbf{d}/\epsilon\}}}{\sqrt{M}}. \label{eq:13.60}
+	\end{align}
+	Además, observe que el hecho de que para todo $a \in (1, \infty)$ se cumple que
+	\begin{equation}
+		\label{eq:13.61}
+		a^{1/(2\ln(a))} = e^{\ln(a)/(2\ln(a))} = e^{1/2} = \sqrt{e} \geq 1
+	\end{equation}
+	establece que para todo $c, p \in (0, \infty)$ con $\kappa_c > 1$ se cumple que
+	\begin{align}
+		& \inf_{\epsilon \in (0, \infty)} \left[ \frac{2(c + 1)b^2 \max\{1, (\kappa_c)^{\epsilon}\} \sqrt{\max\{1, p, \mathbf{d}/\epsilon\}}}{\sqrt{M}} \right] \notag \\
+		& \leq \frac{2(c + 1)b^2 \max\{1, (\kappa_c)^{1/(2\ln(\kappa_c))}\} \sqrt{\max\{1, p, 2\mathbf{d}\ln(\kappa_c)\}}}{\sqrt{M}} \notag \\
+		& = \frac{2(c + 1)b^2 \sqrt{e \max\{1, p, \mathbf{d}\ln([\kappa_c]^2)\}}}{\sqrt{M}}. \label{eq:13.62}
+	\end{align}
+	El hecho de que para todo $c, p \in (0, \infty)$ con $\kappa_c \leq 1$ se cumple que
+	\begin{align}
+		& \inf_{\epsilon \in (0, \infty)} \left[ \frac{2(c + 1)b^2 \max\{1, (\kappa_c)^{\epsilon}\} \sqrt{\max\{1, p, \mathbf{d}/\epsilon\}}}{\sqrt{M}} \right] \notag \\
+		& = \inf_{\epsilon \in (0, \infty)} \left[ \frac{2(c + 1)b^2 \sqrt{\max\{1, p, \mathbf{d}/\epsilon\}}}{\sqrt{M}} \right] \leq \frac{2(c + 1)b^2 \sqrt{\max\{1, p\}}}{\sqrt{M}} \notag \\
+		& \leq \frac{2(c + 1)b^2 \sqrt{e \max\{1, p, \mathbf{d}\ln([\kappa_c]^2)\}}}{\sqrt{M}}. \label{eq:13.63}
+	\end{align}
+	Combinando~\eqref{eq:13.60} se implica que para todo $p \in (0, \infty)$ se cumple que
+	\begin{align}
+		& (\mathbb{E}[\sup_{\theta \in [\alpha, \beta]^{\mathbf{d}}} |\mathcal{R}(\theta) - \mathbf{R}(\theta)|^p])^{1/p} \notag \\
+		& \leq \inf_{c, \epsilon \in (0, \infty)} \left[ \frac{2(c + 1)b^2 \max\{1, (\kappa_c)^{\epsilon}\} \sqrt{\max\{1, p, \mathbf{d}/\epsilon\}}}{\sqrt{M}} \right] \notag \\
+		& = \inf_{c, \epsilon \in (0, \infty)} \left[ \frac{2(c + 1)b^2 \max\{1, [2\sqrt{M}L(\beta - \alpha)(cb)^{-1}]^{\epsilon}\} \sqrt{\max\{1, p, \mathbf{d}/\epsilon\}}}{\sqrt{M}} \right] \notag \\
+		& \leq \inf_{c \in (0, \infty)} \left[ \frac{2(c + 1)b^2 \sqrt{e \max\{1, p, \mathbf{d}\ln([\kappa_c]^2)\}}}{\sqrt{M}} \right] \notag \\
+		& = \inf_{c \in (0, \infty)} \left[ \frac{2(c + 1)b^2 \sqrt{e \max\{1, p, \mathbf{d}\ln(4ML^2(\beta - \alpha)^2(cb)^{-2})\}}}{\sqrt{M}} \right]. \label{eq:13.64}
+	\end{align}
+	Esto prueba el ítem (ii). La demostración de la Proposición~\ref{prop:13.3.2} queda así completa. \qed
+\end{proof}
+
+\begin{thmbox}
+	\textbf{Corolario 13.3.3.}
+	\label{cor:13.3.3}
+	Sean $d, M \in \mathbb{N}$, $b \in [1, \infty)$, $u \in \mathbb{R}$, $v \in [u + 1, \infty)$, $D \subseteq [-b, b]^d$, sea $(\Omega, \mathcal{F}, \mathbb{P})$ un espacio de probabilidad, sean $\mathbb{X}_m = (X_m, Y_m) : \Omega \to (D \times [u, v])$, $m \in \{1, 2, \ldots, M\}$, variables aleatorias i.i.d., sean $B \in [1, \infty)$, $\mathbf{L}, \mathbf{d} \in \mathbb{N}$, $\mathbf{l} = (\mathbf{l}_0, \mathbf{l}_1, \ldots, \mathbf{l}_{\mathbf{L}}) \in \mathbb{N}^{\mathbf{L}+1}$ que satisfacen $\mathbf{l}_0 = d$, $\mathbf{l}_{\mathbf{L}} = 1$, y $\mathbf{d} \geq \sum_{i=1}^{\mathbf{L}} \mathbf{l}_i(\mathbf{l}_{i-1} + 1)$, sean $\mathbf{R} : [-B, B]^{\mathbf{d}} \to [0, \infty)$ y $\mathcal{R} : [-B, B]^{\mathbf{d}} \times \Omega \to [0, \infty)$ que satisfacen para todo $\theta \in [-B, B]^{\mathbf{d}}$, $\omega \in \Omega$ que
+	\begin{equation}
+		\label{eq:13.65}
+		\mathbf{R}(\theta) = \mathbb{E}[|\mathcal{N}_{u, v}^{\theta, \mathbf{l}}(X_1) - Y_1|^2] \quad \text{y} \quad \mathcal{R}(\theta, \omega) = \frac{1}{M} \left[ \sum_{m=1}^M |\mathcal{N}_{u, v}^{\theta, \mathbf{l}}(X_m(\omega)) - Y_m(\omega)|^2 \right]
+	\end{equation}
+	(cf. Definición~\ref{def:4.4.1}). Entonces
+	\begin{enumerate}
+		\item[(i)] se cumple que $\Omega \ni \omega \mapsto \sup_{\theta \in [-B, B]^{\mathbf{d}}} |\mathcal{R}(\theta, \omega) - \mathbf{R}(\theta)| \in [0, \infty]$ es $\mathcal{F}/\mathcal{B}([0, \infty])$-medible y
+		\item[(ii)] se cumple para todo $p \in (0, \infty)$ que
+		\begin{align}
+			& (\mathbb{E}[\sup_{\theta \in [-B, B]^{\mathbf{d}}} |\mathcal{R}(\theta) - \mathbf{R}(\theta)|^p])^{1/p} \notag \\
+			& \leq \frac{9(v - u)^2 \mathbf{L} (\|\mathbf{l}\|_{\infty} + 1) \sqrt{\max\{p, \ln(4(Mb)^{1/\mathbf{L}}(\|\mathbf{l}\|_{\infty} + 1)B)\}}}{\sqrt{M}} \notag \\
+			& \leq \frac{9(v - u)^2 \mathbf{L} (\|\mathbf{l}\|_{\infty} + 1)^2 \max\{p, \ln(3MBb)\}}{\sqrt{M}} \label{eq:13.66}
+		\end{align}
+		(cf. Definición~\ref{def:3.3.4}).
+	\end{enumerate}
+\end{thmbox}
+
+\begin{proof}[Demostración del Corolario~\ref{cor:13.3.3}]
+	A lo largo de esta demostración, sea $\mathfrak{d} = \sum_{i=1}^{\mathbf{L}} \mathbf{l}_i(\mathbf{l}_{i-1} + 1) \in \mathbb{N}$, sea $L = b \mathbf{L} (\|\mathbf{l}\|_{\infty} + 1)^{\mathbf{L}} B^{\mathbf{L}-1} \in (0, \infty)$, para cada $\theta \in [-B, B]^{\mathfrak{d}}$ sea $f_{\theta} : D \to \mathbb{R}$ que satisface para todo $x \in D$ que
+	\begin{equation}
+		\label{eq:13.67}
+		f_{\theta}(x) = \mathcal{N}_{u, v}^{\theta, \mathbf{l}}(x),
+	\end{equation}
+	sea $\mathcal{R} : [-B, B]^{\mathfrak{d}} \to [0, \infty)$ que satisface para todo $\theta \in [-B, B]^{\mathfrak{d}}$ que
+	\begin{equation}
+		\label{eq:13.68}
+		\mathcal{R}(\theta) = \mathbb{E}[|f_{\theta}(X_1) - Y_1|^2] = \mathbb{E}[|\mathcal{N}_{u, v}^{\theta, \mathbf{l}}(X_1) - Y_1|^2],
+	\end{equation}
+	y sea $R : [-B, B]^{\mathfrak{d}} \times \Omega \to [0, \infty)$ que satisface para todo $\theta \in [-B, B]^{\mathfrak{d}}$, $\omega \in \Omega$ que
+	\begin{equation}
+		\label{eq:13.69}
+		R(\theta, \omega) = \frac{1}{M} \left[ \sum_{m=1}^M |f_{\theta}(X_m(\omega)) - Y_m(\omega)|^2 \right] = \frac{1}{M} \left[ \sum_{m=1}^M |\mathcal{N}_{u, v}^{\theta, \mathbf{l}}(X_m(\omega)) - Y_m(\omega)|^2 \right]
+	\end{equation}
+	(cf. Definición~\ref{def:3.3.4}). Note que el hecho de que para todo $\theta \in \mathbb{R}^{\mathfrak{d}}$, $x \in \mathbb{R}^d$ se cumple que $\mathcal{N}_{u, v}^{\theta, \mathbf{l}}(x) \in [u, v]$ y la suposición de que para todo $m \in \{1, 2, \ldots, M\}$ se cumple que $Y_m(\Omega) \subseteq [u, v]$ aseguran para todo $\theta \in [-B, B]^{\mathfrak{d}}$, $m \in \{1, 2, \ldots, M\}$ que
+	\begin{equation}
+		\label{eq:13.70}
+		|f_{\theta}(X_m) - Y_m| = |\mathcal{N}_{u, v}^{\theta, \mathbf{l}}(X_m) - Y_m| \leq \sup_{y_1, y_2 \in [u, v]} |y_1 - y_2| = v - u.
+	\end{equation}
+	Además, observe que la suposición de que $D \subseteq [-b, b]^d$, $\mathbf{l}_0 = d$, y $\mathbf{l}_{\mathbf{L}} = 1$, el Corolario~\ref{cor:11.3.7} (aplicado con $a \curvearrowleft -b$, $b \curvearrowleft b$, $u \curvearrowleft u$, $v \curvearrowleft v$, $d \curvearrowleft \mathfrak{d}$, $L \curvearrowleft \mathbf{L}$, $l \curvearrowleft \mathbf{l}$ en la notación del Corolario~\ref{cor:11.3.7}), y la suposición de que $b \geq 1$ y $B \geq 1$ muestran que para todo $\theta, \vartheta \in [-B, B]^{\mathfrak{d}}$, $x \in D$ se cumple que
+	\begin{align}
+		|f_{\theta}(x) - f_{\vartheta}(x)| & \leq \sup_{y \in [-b, b]^d} |\mathcal{N}_{u, v}^{\theta, \mathbf{l}}(y) - \mathcal{N}_{u, v}^{\vartheta, \mathbf{l}}(y)| \notag \\
+		& \leq \mathbf{L} \max\{1, b\} (\|\mathbf{l}\|_{\infty} + 1)^{\mathbf{L}} (\max\{1, \|\theta\|_{\infty}, \|\vartheta\|_{\infty}\})^{\mathbf{L}-1} \|\theta - \vartheta\|_{\infty} \notag \\
+		& \leq b \mathbf{L} (\|\mathbf{l}\|_{\infty} + 1)^{\mathbf{L}} B^{\mathbf{L}-1} \|\theta - \vartheta\|_{\infty} = L \|\theta - \vartheta\|_{\infty}. \label{eq:13.71}
+	\end{align}
+	Además, note que el hecho de que $\mathbf{d} \geq \mathfrak{d}$ y el hecho de que para todo $\theta = (\theta_1, \theta_2, \ldots, \theta_{\mathbf{d}}) \in \mathbb{R}^{\mathbf{d}}$ se cumple que $\mathcal{N}_{u, v}^{\theta, \mathbf{l}} = \mathcal{N}_{u, v}^{(\theta_1, \theta_2, \ldots, \theta_{\mathfrak{d}}), \mathbf{l}}$ demuestran que para todo $\omega \in \Omega$ se cumple que
+	\begin{equation}
+		\label{eq:13.72}
+		\sup_{\theta \in [-B, B]^{\mathfrak{d}}} |\mathcal{R}(\theta, \omega) - \mathbf{R}(\theta)| = \sup_{\theta \in [-B, B]^{\mathfrak{d}}} |R(\theta, \omega) - \mathcal{R}(\theta)|.
+	\end{equation}
+	Además, observe que~\eqref{eq:13.70},~\eqref{eq:13.71}, la Proposición~\ref{prop:13.3.2} (aplicada con $\alpha \curvearrowleft -B$, $\beta \curvearrowleft B$, $\mathbf{d} \curvearrowleft \mathfrak{d}$, $b \curvearrowleft v - u$, $\mathbf{R} \curvearrowleft \mathcal{R}$, $\mathcal{R} \curvearrowleft R$ en la notación de la Proposición~\ref{prop:13.3.2}), el hecho de que
+	\begin{equation}
+		\label{eq:13.73}
+		v - u \geq (u + 1) - u = 1
+	\end{equation}
+	y el hecho de que
+	\begin{equation}
+		\label{eq:13.74}
+		\mathfrak{d} \leq \mathbf{L} \|\mathbf{l}\|_{\infty} (\|\mathbf{l}\|_{\infty} + 1) \leq \mathbf{L} (\|\mathbf{l}\|_{\infty} + 1)^2
+	\end{equation}
+	establecen el ítem (i) y el ítem (ii). La demostración del Corolario~\ref{cor:13.3.3} queda así completa. \qed
+\end{proof}
+
+% ==============================================================================
+% FIN DEL CAPÍTULO 13
+% ==============================================================================

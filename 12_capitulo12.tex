@@ -1,0 +1,1665 @@
+% ==============================================================================
+% CAPÍTULO 12: ESTIMACIONES PROBABILÍSTICAS DEL ERROR DE GENERALIZACIÓN
+% ==============================================================================
+\chapter{Estimaciones probabilísticas del error de generalización}
+\label{cap:12}
+
+En el Capítulo~\ref{cap:15} a continuación establecemos un análisis de error completo para el entrenamiento de RNA en la situación específica de métodos de optimización de tipo GD con muchas inicializaciones aleatorias independientes (véase el Corolario~\ref{cor:15.2.3}). Para este análisis de error combinado no solo empleamos estimaciones para el error de aproximación (véase la Parte~II arriba) y el error de optimización (véase la Parte~III arriba), sino que también empleamos estimaciones adecuadas del error de generalización. Tales estimaciones del error de generalización son el tema de este capítulo (cf. Corolario~\ref{cor:12.3.10} a continuación) y del siguiente (cf. Corolario~\ref{cor:13.3.3} a continuación). Mientras que en este capítulo tratamos estimaciones probabilísticas del error de generalización, en el Capítulo~\ref{cap:13} presentaremos estimaciones del error de generalización en el sentido fuerte de $L^p$.
+
+En la literatura, se pueden encontrar estimaciones relacionadas del error de generalización, por ejemplo, en los artículos de revisión y libros [25, 35, 36, 90, 394] y las referencias allí citadas. El material específico en la Sección~\ref{sec:12.1} está inspirado en Duchi [122], el material específico en la Sección~\ref{sec:12.2} está inspirado en Cucker \& Smale [90, Sección 6 en el Capítulo I] y Carl \& Stephani [63, Sección 1.1], y la presentación específica de la Sección~\ref{sec:12.3} se basa fuertemente en Beck et al. [25, Sección 3.2].
+
+% ==============================================================================
+\section{Desigualdades de concentración para variables aleatorias}
+\label{sec:12.1}
+% ==============================================================================
+
+\subsection{Desigualdad de Markov}
+\label{sec:12.1.1}
+
+\begin{thmbox}
+	\textbf{Lema 12.1.1 (Desigualdad de Markov).}
+	\label{lem:12.1.1}
+	Sea $(\Omega, \mathcal{F}, \mu)$ un espacio de medida, sea $X : \Omega \to [0, \infty)$ $\mathcal{F}/\mathcal{B}([0, \infty))$-medible, y sea $\epsilon \in (0, \infty)$. Entonces
+	\begin{equation}
+		\label{eq:12.1}
+		\mu(X \geq \epsilon) \leq \frac{\int_{\Omega} X \mathrm{d}\mu}{\epsilon}.
+	\end{equation}
+\end{thmbox}
+
+\begin{proof}[Demostración del Lema~\ref{lem:12.1.1}]
+	Observe que el hecho de que $X \geq 0$ prueba que
+	\begin{equation}
+		\label{eq:12.2}
+		\mathbb{1}_{\{X \geq \epsilon\}} = \frac{\epsilon \mathbb{1}_{\{X \geq \epsilon\}}}{\epsilon} \leq \frac{X \mathbb{1}_{\{X \geq \epsilon\}}}{\epsilon} \leq \frac{X}{\epsilon}.
+	\end{equation}
+	Por lo tanto, obtenemos que
+	\begin{equation}
+		\label{eq:12.3}
+		\mu(X \geq \epsilon) = \int_{\Omega} \mathbb{1}_{\{X \geq \epsilon\}} \mathrm{d}\mu \leq \frac{\int_{\Omega} X \mathrm{d}\mu}{\epsilon}.
+	\end{equation}
+	La demostración del Lema~\ref{lem:12.1.1} queda así completa. \qed
+\end{proof}
+
+\subsection{Una primera desigualdad de concentración}
+\label{sec:12.1.2}
+
+\subsubsection{Sobre la varianza de variables aleatorias acotadas}
+\label{sec:12.1.2.1}
+
+\begin{thmbox}
+	\textbf{Lema 12.1.2.}
+	\label{lem:12.1.2}
+	Sean $x \in [0, 1]$, $y \in \mathbb{R}$. Entonces
+	\begin{equation}
+		\label{eq:12.4}
+		(x - y)^2 \leq (1 - x) y^2 + x (1 - y)^2.
+	\end{equation}
+\end{thmbox}
+
+\begin{proof}[Demostración del Lema~\ref{lem:12.1.2}]
+	Observe que la suposición de que $x \in [0, 1]$ asegura que
+	\begin{equation}
+		\label{eq:12.5}
+		(1 - x) y^2 + x (1 - y)^2 = y^2 - x y^2 + x - 2xy + x y^2 \geq y^2 + x^2 - 2xy = (x - y)^2.
+	\end{equation}
+	Esto establece~\eqref{eq:12.4}. La demostración del Lema~\ref{lem:12.1.2} queda así completa. \qed
+\end{proof}
+
+\begin{thmbox}
+	\textbf{Lema 12.1.3.}
+	\label{lem:12.1.3}
+	Se cumple que $\sup_{p \in \mathbb{R}} p(1 - p) = \frac{1}{4}$.
+\end{thmbox}
+
+\begin{proof}[Demostración del Lema~\ref{lem:12.1.3}]
+	A lo largo de esta demostración, sea $f : \mathbb{R} \to \mathbb{R}$ que satisface para todo $p \in \mathbb{R}$ que $f(p) = p(1 - p)$. Observe que el hecho de que $\forall p \in \mathbb{R} : f'(p) = 1 - 2p$ implica que $\{p \in \mathbb{R} : f'(p) = 0\} = \{1/2\}$. Combinando esto con el hecho de que $f$ es estrictamente cóncava implica que
+	\begin{equation}
+		\label{eq:12.6}
+		\sup_{p \in \mathbb{R}} p(1 - p) = \sup_{p \in \mathbb{R}} f(p) = f(1/2) = 1/4.
+	\end{equation}
+	La demostración del Lema~\ref{lem:12.1.3} queda así completa. \qed
+\end{proof}
+
+\begin{thmbox}
+	\textbf{Lema 12.1.4.}
+	\label{lem:12.1.4}
+	Sea $(\Omega, \mathcal{F}, \mathbb{P})$ un espacio de probabilidad y sea $X : \Omega \to [0, 1]$ una variable aleatoria. Entonces
+	\begin{equation}
+		\label{eq:12.7}
+		\mathrm{Var}(X) \leq \frac{1}{4}.
+	\end{equation}
+\end{thmbox}
+
+\begin{proof}[Demostración del Lema~\ref{lem:12.1.4}]
+	Observe que el Lema~\ref{lem:12.1.2} implica que
+	\begin{align}
+		\mathrm{Var}(X) & = \mathbb{E}[(X - \mathbb{E}[X])^2] \leq \mathbb{E}[(1 - X)(\mathbb{E}[X])^2 + X(1 - \mathbb{E}[X])^2] \notag \\
+		& = (1 - \mathbb{E}[X])(\mathbb{E}[X])^2 + \mathbb{E}[X](1 - \mathbb{E}[X])^2 \notag \\
+		& = (1 - \mathbb{E}[X])\mathbb{E}[X](\mathbb{E}[X] + (1 - \mathbb{E}[X])) \notag \\
+		& = (1 - \mathbb{E}[X])\mathbb{E}[X]. \label{eq:12.8}
+	\end{align}
+	Esto y el Lema~\ref{lem:12.1.3} demuestran que $\mathrm{Var}(X) \leq \frac{1}{4}$. La demostración del Lema~\ref{lem:12.1.4} queda así completa. \qed
+\end{proof}
+
+\begin{thmbox}
+	\textbf{Lema 12.1.5.}
+	\label{lem:12.1.5}
+	Sea $(\Omega, \mathcal{F}, \mathbb{P})$ un espacio de probabilidad, sean $a \in \mathbb{R}$, $b \in [a, \infty)$, y sea $X : \Omega \to [a, b]$ una variable aleatoria. Entonces
+	\begin{equation}
+		\label{eq:12.9}
+		\mathrm{Var}(X) \leq \frac{(b - a)^2}{4}.
+	\end{equation}
+\end{thmbox}
+
+\begin{proof}[Demostración del Lema~\ref{lem:12.1.5}]
+	A lo largo de esta demostración, supóngase sin pérdida de generalidad que $a < b$. Observe que el Lema~\ref{lem:12.1.4} implica que
+	\begin{align}
+		\mathrm{Var}(X) & = \mathbb{E}[(X - \mathbb{E}[X])^2] = (b - a)^2 \mathbb{E}\left[ \left( \frac{X - a - (\mathbb{E}[X] - a)}{b - a} \right)^2 \right] \notag \\
+		& = (b - a)^2 \mathbb{E}\left[ \left( \frac{X - a}{b - a} - \mathbb{E}\left[ \frac{X - a}{b - a} \right] \right)^2 \right] \notag \\
+		& = (b - a)^2 \mathrm{Var}\left( \frac{X - a}{b - a} \right) \leq (b - a)^2 \left( \frac{1}{4} \right) = \frac{(b - a)^2}{4}. \label{eq:12.10}
+	\end{align}
+	La demostración del Lema~\ref{lem:12.1.5} queda así completa. \qed
+\end{proof}
+
+\subsubsection{Una desigualdad de concentración}
+\label{sec:12.1.2.2}
+
+\begin{thmbox}
+	\textbf{Lema 12.1.6.}
+	\label{lem:12.1.6}
+	Sea $(\Omega, \mathcal{F}, \mathbb{P})$ un espacio de probabilidad, sean $N \in \mathbb{N}$, $\epsilon \in (0, \infty)$, $a_1, a_2, \ldots, a_N \in \mathbb{R}$, $b_1 \in [a_1, \infty)$, $b_2 \in [a_2, \infty)$, $\ldots$, $b_N \in [a_N, \infty)$, y sean $X_n : \Omega \to [a_n, b_n]$, $n \in \{1, 2, \ldots, N\}$, variables aleatorias independientes. Entonces
+	\begin{equation}
+		\label{eq:12.11}
+		\mathbb{P}\left( \left| \sum_{n=1}^N (X_n - \mathbb{E}[X_n]) \right| \geq \epsilon \right) \leq \frac{\sum_{n=1}^N (b_n - a_n)^2}{4\epsilon^2}.
+	\end{equation}
+\end{thmbox}
+
+\begin{proof}[Demostración del Lema~\ref{lem:12.1.6}]
+	Note que el Lema~\ref{lem:12.1.1} asegura que
+	\begin{align}
+		\mathbb{P}\left( \left| \sum_{n=1}^N (X_n - \mathbb{E}[X_n]) \right| \geq \epsilon \right) & = \mathbb{P}\left( \left| \sum_{n=1}^N (X_n - \mathbb{E}[X_n]) \right|^2 \geq \epsilon^2 \right) \notag \\
+		& \leq \frac{\mathbb{E}\left[ \left| \sum_{n=1}^N (X_n - \mathbb{E}[X_n]) \right|^2 \right]}{\epsilon^2}. \label{eq:12.12}
+	\end{align}
+	Además, note que la suposición de que $X_n : \Omega \to [a_n, b_n]$, $n \in \{1, 2, \ldots, N\}$, son variables independientes y el Lema~\ref{lem:12.1.5} demuestran que
+	\begin{align}
+		\mathbb{E}\left[ \left| \sum_{n=1}^N (X_n - \mathbb{E}[X_n]) \right|^2 \right] & = \sum_{n,m=1}^N \mathbb{E}[(X_n - \mathbb{E}[X_n])(X_m - \mathbb{E}[X_m])] \notag \\
+		& = \sum_{n=1}^N \mathbb{E}[(X_n - \mathbb{E}[X_n])^2] \leq \frac{\sum_{n=1}^N (b_n - a_n)^2}{4}. \label{eq:12.13}
+	\end{align}
+	Combinando esto con~\eqref{eq:12.12} se establece
+	\begin{equation}
+		\label{eq:12.14}
+		\mathbb{P}\left( \left| \sum_{n=1}^N (X_n - \mathbb{E}[X_n]) \right| \geq \epsilon \right) \leq \frac{\sum_{n=1}^N (b_n - a_n)^2}{4\epsilon^2}.
+	\end{equation}
+	La demostración del Lema~\ref{lem:12.1.6} queda así completa. \qed
+\end{proof}
+
+\subsection{Funciones generadoras de momentos}
+\label{sec:12.1.3}
+
+\begin{defbox}
+	\textbf{Definición 12.1.7 (Funciones generadoras de momentos).}
+	\label{def:12.1.7}
+	Sea $(\Omega, \mathcal{F}, \mathbb{P})$ un espacio de probabilidad y sea $X : \Omega \to \mathbb{R}$ una variable aleatoria. Entonces denotamos por $\mathbb{M}_{X, \mathbb{P}} : \mathbb{R} \to [0, \infty]$ (denotamos por $\mathbb{M}_X : \mathbb{R} \to [0, \infty]$) la función que satisface para todo $t \in \mathbb{R}$ que
+	\begin{equation}
+		\label{eq:12.15}
+		\mathbb{M}_{X, \mathbb{P}}(t) = \mathbb{E}[e^{tX}]
+	\end{equation}
+	y llamamos a $\mathbb{M}_{X, \mathbb{P}}$ la función generadora de momentos de $X$ con respecto a $\mathbb{P}$ (llamamos a $\mathbb{M}_{X, \mathbb{P}}$ la función generadora de momentos de $X$).
+\end{defbox}
+
+\subsubsection{Función generadora de momentos para la suma de variables aleatorias independientes}
+\label{sec:12.1.3.1}
+
+\begin{thmbox}
+	\textbf{Lema 12.1.8.}
+	\label{lem:12.1.8}
+	Sea $(\Omega, \mathcal{F}, \mathbb{P})$ un espacio de probabilidad, sean $t \in \mathbb{R}$, $N \in \mathbb{N}$, y sean $X_n : \Omega \to \mathbb{R}$, $n \in \{1, 2, \ldots, N\}$, variables aleatorias independientes. Entonces
+	\begin{equation}
+		\label{eq:12.16}
+		\mathbb{M}_{\sum_{n=1}^N X_n}(t) = \prod_{n=1}^N \mathbb{M}_{X_n}(t).
+	\end{equation}
+\end{thmbox}
+
+\begin{proof}[Demostración del Lema~\ref{lem:12.1.8}]
+	Observe que el teorema de Fubini asegura que para todo $t \in \mathbb{R}$ se cumple que
+	\begin{equation}
+		\label{eq:12.17}
+		\mathbb{M}_{\sum_{n=1}^N X_n}(t) = \mathbb{E}\left[ e^{t(\sum_{n=1}^N X_n)} \right] = \mathbb{E}\left[ \prod_{n=1}^N e^{tX_n} \right] = \prod_{n=1}^N \mathbb{E}[e^{tX_n}] = \prod_{n=1}^N \mathbb{M}_{X_n}(t).
+	\end{equation}
+	La demostración del Lema~\ref{lem:12.1.8} queda así completa. \qed
+\end{proof}
+
+\subsection{Cotas de Chernoff}
+\label{sec:12.1.4}
+
+\subsubsection{Probabilidad de cruzar una barrera}
+\label{sec:12.1.4.1}
+
+\begin{thmbox}
+	\textbf{Proposición 12.1.9.}
+	\label{prop:12.1.9}
+	Sea $(\Omega, \mathcal{F}, \mathbb{P})$ un espacio de probabilidad, sea $X : \Omega \to \mathbb{R}$ una variable aleatoria, y sea $\epsilon \in \mathbb{R}$. Entonces
+	\begin{equation}
+		\label{eq:12.18}
+		\mathbb{P}(X \geq \epsilon) \leq \inf_{\lambda \in [0, \infty)} (e^{-\lambda \epsilon} \mathbb{E}[e^{\lambda X}]) = \inf_{\lambda \in [0, \infty)} (e^{-\lambda \epsilon} \mathbb{M}_X(\lambda)).
+	\end{equation}
+\end{thmbox}
+
+\begin{proof}[Demostración de la Proposición~\ref{prop:12.1.9}]
+	Note que el Lema~\ref{lem:12.1.1} asegura que para todo $\lambda \in [0, \infty)$ se cumple que
+	\begin{equation}
+		\label{eq:12.19}
+		\mathbb{P}(X \geq \epsilon) \leq \mathbb{P}(\lambda X \geq \lambda \epsilon) = \mathbb{P}(\exp(\lambda X) \geq \exp(\lambda \epsilon)) \leq \frac{\mathbb{E}[\exp(\lambda X)]}{\exp(\lambda \epsilon)} = e^{-\lambda \epsilon} \mathbb{E}[e^{\lambda X}].
+	\end{equation}
+	La demostración de la Proposición~\ref{prop:12.1.9} queda así completa. \qed
+\end{proof}
+
+\begin{thmbox}
+	\textbf{Corolario 12.1.10.}
+	\label{cor:12.1.10}
+	Sea $(\Omega, \mathcal{F}, \mathbb{P})$ un espacio de probabilidad, sea $X : \Omega \to \mathbb{R}$ una variable aleatoria, y sean $c, \epsilon \in \mathbb{R}$. Entonces
+	\begin{equation}
+		\label{eq:12.20}
+		\mathbb{P}(X \geq c + \epsilon) \leq \inf_{\lambda \in [0, \infty)} (e^{-\lambda \epsilon} \mathbb{M}_{X - c}(\lambda)).
+	\end{equation}
+\end{thmbox}
+
+\begin{proof}[Demostración del Corolario~\ref{cor:12.1.10}]
+	A lo largo de esta demostración, sea $Y : \Omega \to \mathbb{R}$ que satisface
+	\begin{equation}
+		\label{eq:12.21}
+		Y = X - c.
+	\end{equation}
+	Observe que la Proposición~\ref{prop:12.1.9} y~\eqref{eq:12.21} aseguran que
+	\begin{equation}
+		\label{eq:12.22}
+		\mathbb{P}(X - c \geq \epsilon) = \mathbb{P}(Y \geq \epsilon) \leq \inf_{\lambda \in [0, \infty)} (e^{-\lambda \epsilon} \mathbb{M}_Y(\lambda)) = \inf_{\lambda \in [0, \infty)} (e^{-\lambda \epsilon} \mathbb{M}_{X-c}(\lambda)).
+	\end{equation}
+	La demostración del Corolario~\ref{cor:12.1.10} queda así completa. \qed
+\end{proof}
+
+\begin{thmbox}
+	\textbf{Corolario 12.1.11.}
+	\label{cor:12.1.11}
+	Sea $(\Omega, \mathcal{F}, \mathbb{P})$ un espacio de probabilidad, sea $X : \Omega \to \mathbb{R}$ una variable aleatoria con $\mathbb{E}[|X|] < \infty$, y sea $\epsilon \in \mathbb{R}$. Entonces
+	\begin{equation}
+		\label{eq:12.23}
+		\mathbb{P}(X \geq \mathbb{E}[X] + \epsilon) \leq \inf_{\lambda \in [0, \infty)} (e^{-\lambda \epsilon} \mathbb{M}_{X - \mathbb{E}[X]}(\lambda)).
+	\end{equation}
+\end{thmbox}
+
+\begin{proof}[Demostración del Corolario~\ref{cor:12.1.11}]
+	Observe que el Corolario~\ref{cor:12.1.10} (aplicado con $c \curvearrowleft \mathbb{E}[X]$ en la notación del Corolario~\ref{cor:12.1.10}) establece~\eqref{eq:12.23}. La demostración del Corolario~\ref{cor:12.1.11} queda así completa. \qed
+\end{proof}
+
+\subsubsection{Probabilidad de caer por debajo de una barrera}
+\label{sec:12.1.4.2}
+
+\begin{thmbox}
+	\textbf{Corolario 12.1.12.}
+	\label{cor:12.1.12}
+	Sea $(\Omega, \mathcal{F}, \mathbb{P})$ un espacio de probabilidad, sea $X : \Omega \to \mathbb{R}$ una variable aleatoria, y sean $c, \epsilon \in \mathbb{R}$. Entonces
+	\begin{equation}
+		\label{eq:12.24}
+		\mathbb{P}(X \leq c - \epsilon) \leq \inf_{\lambda \in [0, \infty)} (e^{-\lambda \epsilon} \mathbb{M}_{c - X}(\lambda)).
+	\end{equation}
+\end{thmbox}
+
+\begin{proof}[Demostración del Corolario~\ref{cor:12.1.12}]
+	A lo largo de esta demostración, sea $\mathfrak{c} \in \mathbb{R}$ que satisface $\mathfrak{c} = -c$ y sea $\mathfrak{X} : \Omega \to \mathbb{R}$ que satisface
+	\begin{equation}
+		\label{eq:12.25}
+		\mathfrak{X} = -X.
+	\end{equation}
+	Observe que el Corolario~\ref{cor:12.1.10} y~\eqref{eq:12.25} aseguran que
+	\begin{align}
+		\mathbb{P}(X \leq c - \epsilon) & = \mathbb{P}(-X \geq -c + \epsilon) = \mathbb{P}(\mathfrak{X} \geq \mathfrak{c} + \epsilon) \leq \inf_{\lambda \in [0, \infty)} (e^{-\lambda \epsilon} \mathbb{M}_{\mathfrak{X} - \mathfrak{c}}(\lambda)) \notag \\
+		& = \inf_{\lambda \in [0, \infty)} (e^{-\lambda \epsilon} \mathbb{M}_{c - X}(\lambda)). \label{eq:12.26}
+	\end{align}
+	La demostración del Corolario~\ref{cor:12.1.12} queda así completa. \qed
+\end{proof}
+
+\subsubsection{Sumas de variables aleatorias independientes}
+\label{sec:12.1.4.3}
+
+\begin{thmbox}
+	\textbf{Corolario 12.1.13.}
+	\label{cor:12.1.13}
+	Sea $(\Omega, \mathcal{F}, \mathbb{P})$ un espacio de probabilidad, sean $\epsilon \in \mathbb{R}$, $N \in \mathbb{N}$, y sean $X_n : \Omega \to \mathbb{R}$, $n \in \{1, 2, \ldots, N\}$, variables aleatorias independientes con $\sum_{n=1}^N \mathbb{E}[|X_n|] < \infty$. Entonces
+	\begin{equation}
+		\label{eq:12.27}
+		\mathbb{P}\left( \left[ \sum_{n=1}^N (X_n - \mathbb{E}[X_n]) \right] \geq \epsilon \right) \leq \inf_{\lambda \in [0, \infty)} \left( e^{-\lambda \epsilon} \left[ \prod_{n=1}^N \mathbb{M}_{X_n - \mathbb{E}[X_n]}(\lambda) \right] \right).
+	\end{equation}
+\end{thmbox}
+
+\begin{proof}[Demostración del Corolario~\ref{cor:12.1.13}]
+	A lo largo de esta demostración, sea $Y_n : \Omega \to \mathbb{R}$, $n \in \{1, 2, \ldots, N\}$, que satisface para todo $n \in \{1, 2, \ldots, N\}$ que
+	\begin{equation}
+		\label{eq:12.28}
+		Y_n = X_n - \mathbb{E}[X_n].
+	\end{equation}
+	Observe que la Proposición~\ref{prop:12.1.9}, el Lema~\ref{lem:12.1.8} y~\eqref{eq:12.28} aseguran que
+	\begin{align}
+		\mathbb{P}\left( \left[ \sum_{n=1}^N (X_n - \mathbb{E}[X_n]) \right] \geq \epsilon \right) & = \mathbb{P}\left( \left[ \sum_{n=1}^N Y_n \right] \geq \epsilon \right) \leq \inf_{\lambda \in [0, \infty)} (e^{-\lambda \epsilon} \mathbb{M}_{\sum_{n=1}^N Y_n}(\lambda)) \notag \\
+		& = \inf_{\lambda \in [0, \infty)} \left( e^{-\lambda \epsilon} \left[ \prod_{n=1}^N \mathbb{M}_{Y_n}(\lambda) \right] \right) \notag \\
+		& = \inf_{\lambda \in [0, \infty)} \left( e^{-\lambda \epsilon} \left[ \prod_{n=1}^N \mathbb{M}_{X_n - \mathbb{E}[X_n]}(\lambda) \right] \right). \label{eq:12.29}
+	\end{align}
+	La demostración del Corolario~\ref{cor:12.1.13} queda así completa. \qed
+\end{proof}
+
+\subsection{Desigualdad de Hoeffding}
+\label{sec:12.1.5}
+
+\subsubsection{Sobre la función generadora de momentos para variables aleatorias acotadas}
+\label{sec:12.1.5.1}
+
+\begin{thmbox}
+	\textbf{Lema 12.1.14.}
+	\label{lem:12.1.14}
+	Sea $(\Omega, \mathcal{F}, \mathbb{P})$ un espacio de probabilidad, sean $\lambda, a \in \mathbb{R}$, $b \in (a, \infty)$, $p \in [0, 1]$ que satisfacen $p = \frac{-a}{(b - a)}$, sea $X : \Omega \to [a, b]$ una variable aleatoria con $\mathbb{E}[X] = 0$, y sea $\phi : \mathbb{R} \to \mathbb{R}$ que satisface para todo $x \in \mathbb{R}$ que $\phi(x) = \ln(1 - p + p e^x) - p x$. Entonces
+	\begin{equation}
+		\label{eq:12.30}
+		\mathbb{E}[e^{\lambda X}] \leq e^{\phi(\lambda(b - a))}.
+	\end{equation}
+\end{thmbox}
+
+\begin{proof}[Demostración del Lema~\ref{lem:12.1.14}]
+	Observe que para todo $x \in \mathbb{R}$ se cumple que
+	\begin{align}
+		x(b - a) & = b x - a x = [a b - a x] + [b x - a b] = [a(b - x)] + [b(x - a)] \notag \\
+		& = a(b - x) + b[b - a - b + x] = a(b - x) + b[(b - a) - (b - x)]. \label{eq:12.31}
+	\end{align}
+	Por lo tanto, obtenemos que para todo $x \in \mathbb{R}$ se cumple que
+	\begin{equation}
+		\label{eq:12.32}
+		x = a \left( \frac{b - x}{b - a} \right) + b \left[ 1 - \left( \frac{b - x}{b - a} \right) \right].
+	\end{equation}
+	Esto implica que para todo $x \in \mathbb{R}$ se cumple que
+	\begin{equation}
+		\label{eq:12.33}
+		\lambda x = \left( \frac{b - x}{b - a} \right) \lambda a + \left[ 1 - \left( \frac{b - x}{b - a} \right) \right] \lambda b.
+	\end{equation}
+	El hecho de que $\mathbb{R} \ni x \mapsto e^x \in \mathbb{R}$ es convexa por lo tanto demuestra que para todo $x \in [a, b]$ se cumple que
+	\begin{equation}
+		\label{eq:12.34}
+		e^{\lambda x} = \exp\left( \left( \frac{b - x}{b - a} \right) \lambda a + \left[ 1 - \left( \frac{b - x}{b - a} \right) \right] \lambda b \right) \leq \left( \frac{b - x}{b - a} \right) e^{\lambda a} + \left[ 1 - \left( \frac{b - x}{b - a} \right) \right] e^{\lambda b}.
+	\end{equation}
+	La suposición de que $\mathbb{E}[X] = 0$ por lo tanto asegura que
+	\begin{equation}
+		\label{eq:12.35}
+		\mathbb{E}[e^{\lambda X}] \leq \left( \frac{b}{b - a} \right) e^{\lambda a} + \left[ 1 - \left( \frac{b}{b - a} \right) \right] e^{\lambda b}.
+	\end{equation}
+	Combinando esto con el hecho de que
+	\begin{align}
+		\frac{b}{(b - a)} & = 1 - \left[ 1 - \left( \frac{b}{(b - a)} \right) \right] \notag \\
+		& = 1 - \left[ \left( \frac{(b - a)}{(b - a)} \right) - \left( \frac{b}{(b - a)} \right) \right] \notag \\
+		& = 1 - \left[ \frac{-a}{(b - a)} \right] = 1 - p \label{eq:12.36}
+	\end{align}
+	demuestra que
+	\begin{align}
+		\mathbb{E}[e^{\lambda X}] & \leq \left( \frac{b}{b - a} \right) e^{\lambda a} + \left[ 1 - \left( \frac{b}{b - a} \right) \right] e^{\lambda b} \notag \\
+		& = (1 - p) e^{\lambda a} + [1 - (1 - p)] e^{\lambda b} \notag \\
+		& = (1 - p) e^{\lambda a} - p e^{\lambda b} \notag \\
+		& = [(1 - p) + p e^{\lambda(b - a)}] e^{\lambda a}. \label{eq:12.37}
+	\end{align}
+	Además, note que la suposición de que $p = \frac{-a}{b - a}$ muestra que $p(b - a) = -a$. Por lo tanto, obtenemos que $a = -p(b - a)$. Esto y~\eqref{eq:12.37} aseguran que
+	\begin{align}
+		\mathbb{E}[e^{\lambda X}] & \leq [(1 - p) + p e^{\lambda(b - a)}] e^{-p\lambda(b - a)} = \exp(\ln([(1 - p) + p e^{\lambda(b - a)}] e^{-p\lambda(b - a)})) \notag \\
+		& = \exp(\ln((1 - p) + p e^{\lambda(b - a)}) - p\lambda(b - a)) = \exp(\phi(\lambda(b - a))). \label{eq:12.38}
+	\end{align}
+	La demostración del Lema~\ref{lem:12.1.14} queda así completa. \qed
+\end{proof}
+
+\subsubsection{Lema de Hoeffding}
+\label{sec:12.1.5.2}
+
+\begin{thmbox}
+	\textbf{Lema 12.1.15.}
+	\label{lem:12.1.15}
+	Sea $p \in [0, 1]$ y sea $\phi : \mathbb{R} \to \mathbb{R}$ que satisface para todo $x \in \mathbb{R}$ que $\phi(x) = \ln(1 - p + p e^x) - p x$. Entonces se cumple para todo $x \in \mathbb{R}$ que $\phi(x) \leq \frac{x^2}{8}$.
+\end{thmbox}
+
+\begin{proof}[Demostración del Lema~\ref{lem:12.1.15}]
+	Observe que el teorema fundamental del cálculo asegura que para todo $x \in \mathbb{R}$ se cumple que
+	\begin{align}
+		\phi(x) & = \phi(0) + \int_0^x \phi'(y) \mathrm{d}y \notag \\
+		& = \phi(0) + \phi'(0)x + \int_0^x \int_0^y \phi''(z) \mathrm{d}z \mathrm{d}y \notag \\
+		& \leq \phi(0) + \phi'(0)x + \frac{x^2}{2} \left[ \sup_{z \in \mathbb{R}} \phi''(z) \right]. \label{eq:12.39}
+	\end{align}
+	Además, note que para todo $x \in \mathbb{R}$ se cumple que
+	\begin{equation}
+		\label{eq:12.40}
+		\phi'(x) = \left[ \frac{p e^x}{1 - p + p e^x} \right] - p \qquad \text{y} \qquad \phi''(x) = \left[ \frac{p e^x}{1 - p + p e^x} \right] - \left[ \frac{p^2 e^{2x}}{(1 - p + p e^x)^2} \right].
+	\end{equation}
+	Por lo tanto, obtenemos que
+	\begin{equation}
+		\label{eq:12.41}
+		\phi'(0) = \left[ \frac{p}{1 - p + p} \right] - p = 0.
+	\end{equation}
+	En el siguiente paso combinamos~\eqref{eq:12.40} y el hecho de que para todo $a \in \mathbb{R}$ se cumple que
+	\begin{equation}
+		\label{eq:12.42}
+		a(1 - a) = a - a^2 = -\left[ a^2 - 2a \left[ \frac{1}{2} \right] + \left[ \frac{1}{2} \right]^2 \right] + \left[ \frac{1}{2} \right]^2 = \frac{1}{4} - \left[ a - \frac{1}{2} \right]^2 \leq \frac{1}{4}
+	\end{equation}
+	para obtener que para todo $x \in \mathbb{R}$ se cumple que $\phi''(x) \leq \frac{1}{4}$. Esto,~\eqref{eq:12.39} y~\eqref{eq:12.41} aseguran que para todo $x \in \mathbb{R}$ se cumple que
+	\begin{equation}
+		\label{eq:12.43}
+		\phi(x) \leq \phi(0) + \phi'(0)x + \frac{x^2}{2} \left[ \sup_{z \in \mathbb{R}} \phi''(z) \right] = \phi(0) + \frac{x^2}{2} \left[ \sup_{z \in \mathbb{R}} \phi''(z) \right] \leq \phi(0) + \frac{x^2}{8} = \frac{x^2}{8}.
+	\end{equation}
+	La demostración del Lema~\ref{lem:12.1.15} queda así completa. \qed
+\end{proof}
+
+\begin{thmbox}
+	\textbf{Lema 12.1.16.}
+	\label{lem:12.1.16}
+	Sea $(\Omega, \mathcal{F}, \mathbb{P})$ un espacio de probabilidad, sean $a \in \mathbb{R}$, $b \in [a, \infty)$, $\lambda \in \mathbb{R}$, y sea $X : \Omega \to [a, b]$ una variable aleatoria con $\mathbb{E}[X] = 0$. Entonces
+	\begin{equation}
+		\label{eq:12.44}
+		\mathbb{E}[\exp(\lambda X)] \leq \exp\left( \frac{\lambda^2 (b - a)^2}{8} \right).
+	\end{equation}
+\end{thmbox}
+
+\begin{proof}[Demostración del Lema~\ref{lem:12.1.16}]
+	A lo largo de esta demostración, supóngase sin pérdida de generalidad que $a < b$, sea $p \in \mathbb{R}$ que satisface $p = \frac{-a}{(b - a)}$, y sea $\phi_r : \mathbb{R} \to \mathbb{R}$, $r \in [0, 1]$, que satisface para todo $r \in [0, 1]$, $x \in \mathbb{R}$ que
+	\begin{equation}
+		\label{eq:12.45}
+		\phi_r(x) = \ln(1 - r + r e^x) - r x.
+	\end{equation}
+	Observe que la suposición de que $\mathbb{E}[X] = 0$ y el hecho de que $a \leq \mathbb{E}[X] \leq b$ aseguran que $a \leq 0 \leq b$. Combinando esto con la suposición de que $a < b$ implica que
+	\begin{equation}
+		\label{eq:12.46}
+		0 \leq p = \frac{-a}{(b - a)} \leq \frac{(b - a)}{(b - a)} = 1.
+	\end{equation}
+	El Lema~\ref{lem:12.1.14} y el Lema~\ref{lem:12.1.15} por lo tanto demuestran que
+	\begin{equation}
+		\label{eq:12.47}
+		\mathbb{E}[e^{\lambda X}] \leq e^{\phi_p(\lambda(b - a))} = \exp(\phi_p(\lambda(b - a))) \leq \exp\left( \frac{(\lambda(b - a))^2}{8} \right) = \exp\left( \frac{\lambda^2 (b - a)^2}{8} \right).
+	\end{equation}
+	La demostración del Lema~\ref{lem:12.1.16} queda así completa. \qed
+\end{proof}
+
+\subsubsection{Probabilidad de cruzar una barrera}
+\label{sec:12.1.5.3}
+
+\begin{thmbox}
+	\textbf{Lema 12.1.17.}
+	\label{lem:12.1.17}
+	Sean $\beta \in (0, \infty)$, $\epsilon \in [0, \infty)$ y sea $f : [0, \infty) \to [0, \infty)$ que satisface para todo $\lambda \in [0, \infty)$ que $f(\lambda) = \beta \lambda^2 - \epsilon \lambda$. Entonces
+	\begin{equation}
+		\label{eq:12.48}
+		\inf_{\lambda \in [0, \infty)} f(\lambda) = f\left( \frac{\epsilon}{2\beta} \right) = -\frac{\epsilon^2}{4\beta}.
+	\end{equation}
+\end{thmbox}
+
+\begin{proof}[Demostración del Lema~\ref{lem:12.1.17}]
+	Observe que para todo $\lambda \in \mathbb{R}$ se cumple que
+	\begin{equation}
+		\label{eq:12.49}
+		f'(\lambda) = 2\beta \lambda - \epsilon.
+	\end{equation}
+	Además, note que
+	\begin{equation}
+		\label{eq:12.50}
+		f\left( \frac{\epsilon}{2\beta} \right) = \beta \left[ \frac{\epsilon}{2\beta} \right]^2 - \epsilon \left[ \frac{\epsilon}{2\beta} \right] = \frac{\epsilon^2}{4\beta} - \frac{\epsilon^2}{2\beta} = -\frac{\epsilon^2}{4\beta}.
+	\end{equation}
+	Combinando esto y~\eqref{eq:12.49} se establece~\eqref{eq:12.48}. La demostración del Lema~\ref{lem:12.1.17} queda así completa. \qed
+\end{proof}
+
+\begin{thmbox}
+	\textbf{Corolario 12.1.18.}
+	\label{cor:12.1.18}
+	Sea $(\Omega, \mathcal{F}, \mathbb{P})$ un espacio de probabilidad, sean $N \in \mathbb{N}$, $\epsilon \in [0, \infty)$, $a_1, a_2, \ldots, a_N \in \mathbb{R}$, $b_1 \in [a_1, \infty)$, $b_2 \in [a_2, \infty)$, $\ldots$, $b_N \in [a_N, \infty)$ que satisfacen $\sum_{n=1}^N (b_n - a_n)^2 \neq 0$, y sean $X_n : \Omega \to [a_n, b_n]$, $n \in \{1, 2, \ldots, N\}$, variables aleatorias independientes. Entonces
+	\begin{equation}
+		\label{eq:12.51}
+		\mathbb{P}\left( \left[ \sum_{n=1}^N (X_n - \mathbb{E}[X_n]) \right] \geq \epsilon \right) \leq \exp\left( \frac{-2\epsilon^2}{\sum_{n=1}^N (b_n - a_n)^2} \right).
+	\end{equation}
+\end{thmbox}
+
+\begin{proof}[Demostración del Corolario~\ref{cor:12.1.18}]
+	A lo largo de esta demostración, sea $\beta \in (0, \infty)$ que satisface
+	\begin{equation}
+		\label{eq:12.52}
+		\beta = \frac{1}{8} \left[ \sum_{n=1}^N (b_n - a_n)^2 \right].
+	\end{equation}
+	Observe que el Corolario~\ref{cor:12.1.13} asegura que
+	\begin{equation}
+		\label{eq:12.53}
+		\mathbb{P}\left( \left[ \sum_{n=1}^N (X_n - \mathbb{E}[X_n]) \right] \geq \epsilon \right) \leq \inf_{\lambda \in [0, \infty)} \left( e^{-\lambda \epsilon} \left[ \prod_{n=1}^N \mathbb{M}_{X_n - \mathbb{E}[X_n]}(\lambda) \right] \right).
+	\end{equation}
+	Además, note que el Lema~\ref{lem:12.1.16} prueba que para todo $n \in \{1, 2, \ldots, N\}$ se cumple que
+	\begin{equation}
+		\label{eq:12.54}
+		\mathbb{M}_{X_n - \mathbb{E}[X_n]}(\lambda) \leq \exp\left( \frac{\lambda^2 [(b_n - \mathbb{E}[X_n]) - (a_n - \mathbb{E}[X_n])]^2}{8} \right) = \exp\left( \frac{\lambda^2 (b_n - a_n)^2}{8} \right).
+	\end{equation}
+	Combinando esto con~\eqref{eq:12.53} y el Lema~\ref{lem:12.1.17} se asegura que
+	\begin{align}
+		\mathbb{P}\left( \left[ \sum_{n=1}^N (X_n - \mathbb{E}[X_n]) \right] \geq \epsilon \right) & \leq \inf_{\lambda \in [0, \infty)} \left( \exp\left( \left[ \sum_{n=1}^N \left( \frac{\lambda^2 (b_n - a_n)^2}{8} \right) \right] - \lambda \epsilon \right) \right) \notag \\
+		& = \inf_{\lambda \in [0, \infty)} \left[ \exp\left( \lambda^2 \left[ \frac{\sum_{n=1}^N (b_n - a_n)^2}{8} \right] - \lambda \epsilon \right) \right] = \exp\left( \inf_{\lambda \in [0, \infty)} [\beta \lambda^2 - \epsilon \lambda] \right) \notag \\
+		& = \exp\left( \frac{-\epsilon^2}{4\beta} \right) = \exp\left( \frac{-2\epsilon^2}{\sum_{n=1}^N (b_n - a_n)^2} \right). \label{eq:12.55}
+	\end{align}
+	La demostración del Corolario~\ref{cor:12.1.18} queda así completa. \qed
+\end{proof}
+
+\subsubsection{Probabilidad de caer por debajo de una barrera}
+\label{sec:12.1.5.4}
+
+\begin{thmbox}
+	\textbf{Corolario 12.1.19.}
+	\label{cor:12.1.19}
+	Sea $(\Omega, \mathcal{F}, \mathbb{P})$ un espacio de probabilidad, sean $N \in \mathbb{N}$, $\epsilon \in [0, \infty)$, $a_1, a_2, \ldots, a_N \in \mathbb{R}$, $b_1 \in [a_1, \infty)$, $b_2 \in [a_2, \infty)$, $\ldots$, $b_N \in [a_N, \infty)$ que satisfacen $\sum_{n=1}^N (b_n - a_n)^2 \neq 0$, y sean $X_n : \Omega \to [a_n, b_n]$, $n \in \{1, 2, \ldots, N\}$, variables aleatorias independientes. Entonces
+	\begin{equation}
+		\label{eq:12.56}
+		\mathbb{P}\left( \left[ \sum_{n=1}^N (X_n - \mathbb{E}[X_n]) \right] \leq -\epsilon \right) \leq \exp\left( \frac{-2\epsilon^2}{\sum_{n=1}^N (b_n - a_n)^2} \right).
+	\end{equation}
+\end{thmbox}
+
+\begin{proof}[Demostración del Corolario~\ref{cor:12.1.19}]
+	A lo largo de esta demostración, sea $\mathfrak{X}_n : \Omega \to [-b_n, -a_n]$, $n \in \{1, 2, \ldots, N\}$, que satisface para todo $n \in \{1, 2, \ldots, N\}$ que
+	\begin{equation}
+		\label{eq:12.57}
+		\mathfrak{X}_n = -X_n.
+	\end{equation}
+	Observe que el Corolario~\ref{cor:12.1.18} y~\eqref{eq:12.57} aseguran que
+	\begin{align}
+		\mathbb{P}\left( \left[ \sum_{n=1}^N (X_n - \mathbb{E}[X_n]) \right] \leq -\epsilon \right) & = \mathbb{P}\left( \left[ \sum_{n=1}^N (-X_n - \mathbb{E}[-X_n]) \right] \geq \epsilon \right) \notag \\
+		& = \mathbb{P}\left( \left[ \sum_{n=1}^N (\mathfrak{X}_n - \mathbb{E}[\mathfrak{X}_n]) \right] \geq \epsilon \right) \leq \exp\left( \frac{-2\epsilon^2}{\sum_{n=1}^N (b_n - a_n)^2} \right). \label{eq:12.58}
+	\end{align}
+	La demostración del Corolario~\ref{cor:12.1.19} queda así completa. \qed
+\end{proof}
+
+\subsubsection{Desigualdad de Hoeffding}
+\label{sec:12.1.5.5}
+
+\begin{thmbox}
+	\textbf{Corolario 12.1.20.}
+	\label{cor:12.1.20}
+	Sea $(\Omega, \mathcal{F}, \mathbb{P})$ un espacio de probabilidad, sean $N \in \mathbb{N}$, $\epsilon \in [0, \infty)$, $a_1, a_2, \ldots, a_N \in \mathbb{R}$, $b_1 \in [a_1, \infty)$, $b_2 \in [a_2, \infty)$, $\ldots$, $b_N \in [a_N, \infty)$ que satisfacen $\sum_{n=1}^N (b_n - a_n)^2 \neq 0$, y sean $X_n : \Omega \to [a_n, b_n]$, $n \in \{1, 2, \ldots, N\}$, variables aleatorias independientes. Entonces
+	\begin{equation}
+		\label{eq:12.59}
+		\mathbb{P}\left( \left| \sum_{n=1}^N (X_n - \mathbb{E}[X_n]) \right| \geq \epsilon \right) \leq 2 \exp\left( \frac{-2\epsilon^2}{\sum_{n=1}^N (b_n - a_n)^2} \right).
+	\end{equation}
+\end{thmbox}
+
+\begin{proof}[Demostración del Corolario~\ref{cor:12.1.20}]
+	Observe que
+	\begin{align}
+		& \mathbb{P}\left( \left| \sum_{n=1}^N (X_n - \mathbb{E}[X_n]) \right| \geq \epsilon \right) \notag \\
+		& = \mathbb{P}\left( \left\{ \left[ \sum_{n=1}^N (X_n - \mathbb{E}[X_n]) \right] \geq \epsilon \right\} \cup \left\{ \left[ \sum_{n=1}^N (X_n - \mathbb{E}[X_n]) \right] \leq -\epsilon \right\} \right) \notag \\
+		& \leq \mathbb{P}\left( \left[ \sum_{n=1}^N (X_n - \mathbb{E}[X_n]) \right] \geq \epsilon \right) + \mathbb{P}\left( \left[ \sum_{n=1}^N (X_n - \mathbb{E}[X_n]) \right] \leq -\epsilon \right). \label{eq:12.60}
+	\end{align}
+	Combinando esto con el Corolario~\ref{cor:12.1.18} y el Corolario~\ref{cor:12.1.19} se establece~\eqref{eq:12.59}. La demostración del Corolario~\ref{cor:12.1.20} queda así completa. \qed
+\end{proof}
+
+\begin{thmbox}
+	\textbf{Corolario 12.1.21.}
+	\label{cor:12.1.21}
+	Sean $(\Omega, \mathcal{F}, \mathbb{P})$ un espacio de probabilidad, $N \in \mathbb{N}$, $\epsilon \in [0, \infty)$, $a_1, a_2, \ldots, a_N \in \mathbb{R}$, $b_1 \in [a_1, \infty)$, $b_2 \in [a_2, \infty)$, $\ldots$, $b_N \in [a_N, \infty)$ que satisfacen $\sum_{n=1}^N (b_n - a_n)^2 \neq 0$, y sean $X_n : \Omega \to [a_n, b_n]$, $n \in \{1, 2, \ldots, N\}$, variables aleatorias independientes. Entonces
+	\begin{equation}
+		\label{eq:12.61}
+		\mathbb{P}\left( \frac{1}{N} \left| \sum_{n=1}^N (X_n - \mathbb{E}[X_n]) \right| \geq \epsilon \right) \leq 2 \exp\left( \frac{-2\epsilon^2 N^2}{\sum_{n=1}^N (b_n - a_n)^2} \right).
+	\end{equation}
+\end{thmbox}
+
+\begin{proof}[Demostración del Corolario~\ref{cor:12.1.21}]
+	Observe que el Corolario~\ref{cor:12.1.20} asegura que
+	\begin{align}
+		\mathbb{P}\left( \frac{1}{N} \left| \sum_{n=1}^N (X_n - \mathbb{E}[X_n]) \right| \geq \epsilon \right) & = \mathbb{P}\left( \left| \sum_{n=1}^N (X_n - \mathbb{E}[X_n]) \right| \geq \epsilon N \right) \notag \\
+		& \leq 2 \exp\left( \frac{-2(\epsilon N)^2}{\sum_{n=1}^N (b_n - a_n)^2} \right). \label{eq:12.62}
+	\end{align}
+	La demostración del Corolario~\ref{cor:12.1.21} queda así completa. \qed
+\end{proof}
+
+\begin{thmbox}
+	\textbf{Ejercicio 12.1.1.}
+	\label{ejer:12.1.1}
+	Pruebe o refute el siguiente enunciado: Para todo espacio de probabilidad $(\Omega, \mathcal{F}, \mathbb{P})$, todo $N \in \mathbb{N}$, $\epsilon \in [0, \infty)$, y toda variable aleatoria $X = (X_1, X_2, \ldots, X_N) : \Omega \to [-1, 1]^N$ con $\forall a = (a_1, a_2, \ldots, a_N) \in [-1, 1]^N : \mathbb{P}(\bigcap_{i=1}^N \{X_i \leq a_i\}) = \prod_{i=1}^N \frac{a_i + 1}{2}$ se cumple que
+	\begin{equation}
+		\label{eq:12.63}
+		\mathbb{P}\left( \frac{1}{N} \left| \sum_{i=1}^N (X_i - \mathbb{E}[X_i]) \right| \geq \epsilon \right) \leq 2 \exp\left( \frac{-\epsilon^2 N}{2} \right).
+	\end{equation}
+\end{thmbox}
+
+\begin{thmbox}
+	\textbf{Ejercicio 12.1.2.}
+	\label{ejer:12.1.2}
+	Pruebe o refute el siguiente enunciado: Para todo espacio de probabilidad $(\Omega, \mathcal{F}, \mathbb{P})$, todo $N \in \mathbb{N}$, y toda variable aleatoria $X = (X_1, X_2, \ldots, X_N) : \Omega \to [-1, 1]^N$ con $\forall a = (a_1, a_2, \ldots, a_N) \in [-1, 1]^N : \mathbb{P}(\bigcap_{i=1}^N \{X_i \leq a_i\}) = \prod_{i=1}^N \frac{a_i + 1}{2}$ se cumple que
+	\begin{equation}
+		\label{eq:12.64}
+		\mathbb{P}\left( \frac{1}{N} \left| \sum_{n=1}^N (X_n - \mathbb{E}[X_n]) \right| \geq \frac{1}{2} \right) \leq 2 \left[ \frac{e}{4} \right]^N.
+	\end{equation}
+\end{thmbox}
+
+\begin{thmbox}
+	\textbf{Ejercicio 12.1.3.}
+	\label{ejer:12.1.3}
+	Pruebe o refute el siguiente enunciado: Para todo espacio de probabilidad $(\Omega, \mathcal{F}, \mathbb{P})$, todo $N \in \mathbb{N}$, y toda variable aleatoria $X = (X_1, X_2, \ldots, X_N) : \Omega \to [-1, 1]^N$ con $\forall a = (a_1, a_2, \ldots, a_N) \in [-1, 1]^N : \mathbb{P}(\bigcap_{i=1}^N \{X_i \leq a_i\}) = \prod_{i=1}^N \frac{a_i + 1}{2}$ se cumple que
+	\begin{equation}
+		\label{eq:12.65}
+		\mathbb{P}\left( \frac{1}{N} \left| \sum_{n=1}^N (X_n - \mathbb{E}[X_n]) \right| \geq \frac{1}{2} \right) \leq 2 \left[ \frac{e - e^{-3}}{4} \right]^N.
+	\end{equation}
+\end{thmbox}
+
+\begin{thmbox}
+	\textbf{Ejercicio 12.1.4.}
+	\label{ejer:12.1.4}
+	Pruebe o refute el siguiente enunciado: Para todo espacio de probabilidad $(\Omega, \mathcal{F}, \mathbb{P})$, todo $N \in \mathbb{N}$, $\epsilon \in [0, \infty)$, y toda variable aleatoria normal estándar $X = (X_1, X_2, \ldots, X_N) : \Omega \to \mathbb{R}^N$ se cumple que
+	\begin{equation}
+		\label{eq:12.66}
+		\mathbb{P}\left( \frac{1}{N} \left| \sum_{n=1}^N (X_n - \mathbb{E}[X_n]) \right| \geq \epsilon \right) \leq 2 \exp\left( \frac{-\epsilon^2 N}{2} \right).
+	\end{equation}
+\end{thmbox}
+
+\subsection{Una desigualdad de Hoeffding fortalecida}
+\label{sec:12.1.6}
+
+\begin{thmbox}
+	\textbf{Lema 12.1.22.}
+	\label{lem:12.1.22}
+	Sean $f, g : (0, \infty) \to \mathbb{R}$ que satisfacen para todo $x \in (0, \infty)$ que $f(x) = 2 \exp(-2x)$ y $g(x) = \frac{1}{4x}$. Entonces
+	\begin{enumerate}
+		\item[(i)] se cumple que $\lim_{x \to \infty} \frac{f(x)}{g(x)} = \lim_{x \searrow 0} \frac{f(x)}{g(x)} = 0$ y
+		\item[(ii)] se cumple que $g(\frac{1}{2}) = \frac{1}{2} < \frac{2}{3} < \frac{2}{e} = f(\frac{1}{2})$.
+	\end{enumerate}
+\end{thmbox}
+
+\begin{proof}[Demostración del Lema~\ref{lem:12.1.22}]
+	Note que el hecho de que $\lim_{x \to \infty} \frac{\exp(-x)}{x^{-1}} = \lim_{x \searrow 0} \frac{\exp(-x)}{x^{-1}} = 0$ establece el ítem (i). Además, observe que el hecho de que $e < 3$ implica el ítem (ii). La demostración del Lema~\ref{lem:12.1.22} queda así completa. \qed
+\end{proof}
+
+\begin{thmbox}
+	\textbf{Corolario 12.1.23.}
+	\label{cor:12.1.23}
+	Sea $(\Omega, \mathcal{F}, \mathbb{P})$ un espacio de probabilidad, sean $N \in \mathbb{N}$, $\epsilon \in (0, \infty)$, $a_1, a_2, \ldots, a_N \in \mathbb{R}$, $b_1 \in [a_1, \infty)$, $b_2 \in [a_2, \infty)$, $\ldots$, $b_N \in [a_N, \infty)$ que satisfacen $\sum_{n=1}^N (b_n - a_n)^2 \neq 0$, y sean $X_n : \Omega \to [a_n, b_n]$, $n \in \{1, 2, \ldots, N\}$, variables aleatorias independientes. Entonces
+	\begin{equation}
+		\label{eq:12.67}
+		\mathbb{P}\left( \left| \sum_{n=1}^N (X_n - \mathbb{E}[X_n]) \right| \geq \epsilon \right) \leq \min\left\{ 1, 2 \exp\left( \frac{-2\epsilon^2}{\sum_{n=1}^N (b_n - a_n)^2} \right), \frac{\sum_{n=1}^N (b_n - a_n)^2}{4\epsilon^2} \right\}.
+	\end{equation}
+\end{thmbox}
+
+\begin{proof}[Demostración del Corolario~\ref{cor:12.1.23}]
+	Observe que el Lema~\ref{lem:12.1.6}, el Corolario~\ref{cor:12.1.20} y el hecho de que para todo $B \in \mathcal{F}$ se cumple que $\mathbb{P}(B) \leq 1$ establecen~\eqref{eq:12.67}. La demostración del Corolario~\ref{cor:12.1.23} queda así completa. \qed
+\end{proof}
+
+% ==============================================================================
+\section{Estimaciones del número de cobertura}
+\label{sec:12.2}
+% ==============================================================================
+
+\subsection{Cantidades de entropía}
+\label{sec:12.2.1}
+
+\subsubsection{Radios de cobertura (números de entropía exteriores)}
+\label{sec:12.2.1.1}
+
+\begin{defbox}
+	\textbf{Definición 12.2.1 (Radios de cobertura).}
+	\label{def:12.2.1}
+	Sea $(X, d)$ un espacio métrico y sea $n \in \mathbb{N}$. Entonces denotamos por $\mathcal{C}_{(X, d), n} \in [0, \infty]$ (denotamos por $\mathcal{C}_{X, n} \in [0, \infty]$) el número real extendido dado por
+	\begin{equation}
+		\label{eq:12.68}
+		\mathcal{C}_{(X, d), n} = \inf\left( \left\{ r \in [0, \infty] : \left( \exists A \subseteq X : [(|A| \leq n) \wedge (\forall x \in X : \exists a \in A : d(a, x) \leq r)] \right) \right\} \right)
+	\end{equation}
+	y llamamos a $\mathcal{C}_{(X, d), n}$ el radio de cobertura $n$ de $(X, d)$ (llamamos a $\mathcal{C}_{X, n}$ el radio de cobertura $n$ de $X$).
+\end{defbox}
+
+\begin{thmbox}
+	\textbf{Lema 12.2.2.}
+	\label{lem:12.2.2}
+	Sea $(X, d)$ un espacio métrico y sea $n \in \mathbb{N}$. Entonces
+	\begin{equation}
+		\label{eq:12.69}
+		\mathcal{C}_{(X, d), n} = \begin{cases}
+			0 & : X = \emptyset \\
+			\inf\left( \left\{ r \in [0, \infty) : \left( \exists x_1, x_2, \ldots, x_n \in X : X \subseteq \left[ \bigcup_{m=1}^n \{v \in X : d(x_m, v) \leq r\} \right] \right) \right\} \cup \{\infty\} \right) & : X \neq \emptyset
+		\end{cases}
+	\end{equation}
+	(cf. Definición~\ref{def:12.2.1}).
+\end{thmbox}
+
+\begin{proof}[Demostración del Lema~\ref{lem:12.2.2}]
+	A lo largo de esta demostración, supóngase sin pérdida de generalidad que $X \neq \emptyset$ y sea $a \in X$. Note que la suposición de que $d$ es una métrica implica que para todo $x \in X$ se cumple que $d(a, x) \leq \infty$. Combinando esto con el Lema~\ref{lem:4.3.5} se prueba~\eqref{eq:12.69}. Esto completa la demostración del Lema~\ref{lem:12.2.2}. \qed
+\end{proof}
+
+\begin{thmbox}
+	\textbf{Ejercicio 12.2.1.}
+	\label{ejer:12.2.1}
+	Pruebe o refute el siguiente enunciado: Para todo espacio métrico $(X, d)$ y todo $n, m \in \mathbb{N}$ se cumple que $\mathcal{C}_{(X, d), n} < \infty$ si y solo si $\mathcal{C}_{(X, d), m} < \infty$ (cf. Definición~\ref{def:12.2.1}).
+\end{thmbox}
+
+\begin{thmbox}
+	\textbf{Ejercicio 12.2.2.}
+	\label{ejer:12.2.2}
+	Pruebe o refute el siguiente enunciado: Para todo espacio métrico $(X, d)$ y todo $n \in \mathbb{N}$ se cumple que $(X, d)$ es acotado si y solo si $\mathcal{C}_{(X, d), n} < \infty$ (cf. Definición~\ref{def:12.2.1}).
+\end{thmbox}
+
+\begin{thmbox}
+	\textbf{Ejercicio 12.2.3.}
+	\label{ejer:12.2.3}
+	Pruebe o refute el siguiente enunciado: Para todo $n \in \mathbb{N}$ y todo espacio métrico $(X, d)$ con $X \neq \emptyset$ se cumple que
+	\begin{equation}
+		\label{eq:12.70}
+		\mathcal{C}_{(X, d), n} = \inf_{x_1, x_2, \ldots, x_n \in X} \sup_{v \in X} \min_{i \in \{1, 2, \ldots, n\}} d(x_i, v) = \inf_{x_1, x_2, \ldots, x_n \in X} \sup_{x_{n+1} \in X} \min_{i \in \{1, 2, \ldots, n\}} d(x_i, x_{n+1})
+	\end{equation}
+	(cf. Definición~\ref{def:12.2.1}).
+\end{thmbox}
+
+\subsubsection{Radios de empaquetamiento (números de entropía interiores)}
+\label{sec:12.2.1.2}
+
+\begin{defbox}
+	\textbf{Definición 12.2.3 (Radios de empaquetamiento).}
+	\label{def:12.2.3}
+	Sea $(X, d)$ un espacio métrico y sea $n \in \mathbb{N}$. Entonces denotamos por $\mathcal{P}_{(X, d), n} \in [0, \infty]$ (denotamos por $\mathcal{P}_{X, n} \in [0, \infty]$) el número real extendido dado por
+	\begin{equation}
+		\label{eq:12.71}
+		\begin{aligned}
+			\mathcal{P}_{(X, d), n} & = \sup(\{r \in [0, \infty) : (\exists x_1, x_2, \ldots, x_{n+1} \in X : \\
+			& \qquad [\min_{i, j \in \{1, 2, \ldots, n+1\}, i \neq j} d(x_i, x_j)] > 2r)\} \cup \{0\})
+		\end{aligned}
+	\end{equation}
+	y llamamos a $\mathcal{P}_{(X, d), n}$ el radio de empaquetamiento $n$ de $(X, d)$ (llamamos a $\mathcal{P}_{X, n}$ el radio de empaquetamiento $n$ de $X$).
+\end{defbox}
+
+\begin{thmbox}
+	\textbf{Ejercicio 12.2.4.}
+	\label{ejer:12.2.4}
+	Pruebe o refute el siguiente enunciado: Para todo $n \in \mathbb{N}$ y todo espacio métrico $(X, d)$ con $X \neq \emptyset$ se cumple que
+	\begin{equation}
+		\label{eq:12.72}
+		\mathcal{P}_{(X, d), n} = \frac{1}{2} \left[ \sup_{x_1, x_2, \ldots, x_{n+1} \in X} \min_{i, j \in \{1, 2, \ldots, n+1\}, i \neq j} d(x_i, x_j) \right]
+	\end{equation}
+	(cf. Definición~\ref{def:12.2.3}).
+\end{thmbox}
+
+\subsubsection{Números de empaquetamiento}
+\label{sec:12.2.1.3}
+
+\begin{defbox}
+	\textbf{Definición 12.2.4 (Números de empaquetamiento).}
+	\label{def:12.2.4}
+	Sea $(X, d)$ un espacio métrico y sea $r \in [0, \infty]$. Entonces denotamos por $\mathcal{P}^{(X, d), r} \in [0, \infty]$ (denotamos por $\mathcal{P}^{X, r} \in [0, \infty]$) el número real extendido dado por
+	\begin{equation}
+		\label{eq:12.73}
+		\begin{aligned}
+			\mathcal{P}^{(X, d), r} & = \sup(\{n \in \mathbb{N} : (\exists x_1, x_2, \ldots, x_{n+1} \in X : \\
+			& \qquad [\min_{i, j \in \{1, 2, \ldots, n+1\}, i \neq j} d(x_i, x_j)] > 2r)\} \cup \{0\})
+		\end{aligned}
+	\end{equation}
+	y llamamos a $\mathcal{P}^{(X, d), r}$ el número de empaquetamiento $r$ de $(X, d)$ (llamamos a $\mathcal{P}^{X, r}$ el número de empaquetamiento $r$ de $X$).
+\end{defbox}
+
+\subsection{Desigualdades para cantidades de entropía de empaquetamiento en espacios métricos}
+\label{sec:12.2.2}
+
+\subsubsection{Cotas inferiores para radios de empaquetamiento basadas en cotas inferiores para números de empaquetamiento}
+\label{sec:12.2.2.1}
+
+\begin{thmbox}
+	\textbf{Lema 12.2.5 (Cotas inferiores para radios de empaquetamiento).}
+	\label{lem:12.2.5}
+	Sea $(X, d)$ un espacio métrico y sean $n \in \mathbb{N}$, $r \in [0, \infty]$ que satisfacen $n \leq \mathcal{P}^{(X, d), r}$ (cf. Definición~\ref{def:12.2.4}). Entonces $r \leq \mathcal{P}_{(X, d), n}$ (cf. Definición~\ref{def:12.2.3}).
+\end{thmbox}
+
+\begin{proof}[Demostración del Lema~\ref{lem:12.2.5}]
+	Note que~\eqref{eq:12.73} asegura que existen $x_1, x_2, \ldots, x_{n+1} \in X$ tales que
+	\begin{equation}
+		\label{eq:12.74}
+		\left[ \min_{i, j \in \{1, 2, \ldots, n+1\}, i \neq j} d(x_i, x_j) \right] > 2r.
+	\end{equation}
+	Esto implica que $\mathcal{P}_{(X, d), n} \geq r$ (cf. Definición~\ref{def:12.2.3}). La demostración del Lema~\ref{lem:12.2.5} queda así completa. \qed
+\end{proof}
+
+\subsubsection{Cotas superiores para números de empaquetamiento basadas en cotas superiores para radios de empaquetamiento}
+\label{sec:12.2.2.2}
+
+\begin{thmbox}
+	\textbf{Lema 12.2.6.}
+	\label{lem:12.2.6}
+	Sea $(X, d)$ un espacio métrico y sean $n \in \mathbb{N}$, $r \in [0, \infty]$ que satisfacen $\mathcal{P}_{(X, d), n} < r$ (cf. Definición~\ref{def:12.2.3}). Entonces $\mathcal{P}^{(X, d), r} < n$ (cf. Definición~\ref{def:12.2.4}).
+\end{thmbox}
+
+\begin{proof}[Demostración del Lema~\ref{lem:12.2.6}]
+	Observe que el Lema~\ref{lem:12.2.5} establece que $\mathcal{P}^{(X, d), r} < n$ (cf. Definición~\ref{def:12.2.4}). La demostración del Lema~\ref{lem:12.2.6} queda así completa. \qed
+\end{proof}
+
+\subsubsection{Cotas superiores para radios de empaquetamiento basadas en cotas superiores para radios de cobertura}
+\label{sec:12.2.2.3}
+
+\begin{thmbox}
+	\textbf{Lema 12.2.7.}
+	\label{lem:12.2.7}
+	Sea $(X, d)$ un espacio métrico y sea $n \in \mathbb{N}$. Entonces $\mathcal{P}_{(X, d), n} \leq \mathcal{C}_{(X, d), n}$ (cf. Definiciones~\ref{def:12.2.1} y~\ref{def:12.2.3}).
+\end{thmbox}
+
+\begin{proof}[Demostración del Lema~\ref{lem:12.2.7}]
+	A lo largo de esta demostración, supóngase sin pérdida de generalidad que $\mathcal{C}_{(X, d), n} < \infty$ y $\mathcal{P}_{(X, d), n} > 0$, sean $r \in [0, \infty)$, $x_1, x_2, \ldots, x_n \in X$ que satisfacen
+	\begin{equation}
+		\label{eq:12.75}
+		X \subseteq \left[ \bigcup_{m=1}^n \{v \in X : d(x_m, v) \leq r\} \right],
+	\end{equation}
+	sean $\mathbf{r} \in [0, \infty)$, $\mathbf{x}_1, \mathbf{x}_2, \ldots, \mathbf{x}_{n+1} \in X$ que satisfacen
+	\begin{equation}
+		\label{eq:12.76}
+		\left[ \min_{i, j \in \{1, 2, \ldots, n+1\}, i \neq j} d(\mathbf{x}_i, \mathbf{x}_j) \right] > 2\mathbf{r},
+	\end{equation}
+	y sea $\phi : X \to \{1, 2, \ldots, n\}$ que satisface para todo $v \in X$ que
+	\begin{equation}
+		\label{eq:12.77}
+		\phi(v) = \min\{m \in \{1, 2, \ldots, n\} : v \in \{w \in X : d(x_m, w) \leq r\}\}
+	\end{equation}
+	(cf. Definiciones~\ref{def:12.2.1} y~\ref{def:12.2.3} y el Lema~\ref{lem:12.2.2}). Observe que~\eqref{eq:12.77} muestra que para todo $v \in X$ se cumple que
+	\begin{equation}
+		\label{eq:12.78}
+		v \in \{w \in X : d(x_{\phi(v)}, w) \leq r\}.
+	\end{equation}
+	Por lo tanto, obtenemos que para todo $v \in X$ se cumple que
+	\begin{equation}
+		\label{eq:12.79}
+		d(v, x_{\phi(v)}) \leq r.
+	\end{equation}
+	Además, note que el hecho de que $\phi(\mathbf{x}_1), \phi(\mathbf{x}_2), \ldots, \phi(\mathbf{x}_{n+1}) \in \{1, 2, \ldots, n\}$ asegura que existen $i, j \in \{1, 2, \ldots, n+1\}$ que satisfacen
+	\begin{equation}
+		\label{eq:12.80}
+		i \neq j \qquad \text{y} \qquad \phi(\mathbf{x}_i) = \phi(\mathbf{x}_j).
+	\end{equation}
+	La desigualdad triangular,~\eqref{eq:12.76} y~\eqref{eq:12.79} por lo tanto muestran que
+	\begin{equation}
+		\label{eq:12.81}
+		2\mathbf{r} < d(\mathbf{x}_i, \mathbf{x}_j) \leq d(\mathbf{x}_i, x_{\phi(\mathbf{x}_i)}) + d(x_{\phi(\mathbf{x}_i)}, \mathbf{x}_j) = d(\mathbf{x}_i, x_{\phi(\mathbf{x}_i)}) + d(\mathbf{x}_j, x_{\phi(\mathbf{x}_j)}) \leq 2r.
+	\end{equation}
+	Esto implica que $\mathbf{r} < r$. La demostración del Lema~\ref{lem:12.2.7} queda así completa. \qed
+\end{proof}
+
+\subsubsection{Cotas superiores para radios de empaquetamiento en bolas de espacios métricos}
+\label{sec:12.2.2.4}
+
+\begin{thmbox}
+	\textbf{Lema 12.2.8.}
+	\label{lem:12.2.8}
+	Sea $(X, d)$ un espacio métrico, sean $n \in \mathbb{N}$, $x \in X$, $r \in (0, \infty]$, y sea $S = \{v \in X : d(x, v) \leq r\}$. Entonces $\mathcal{P}_{(S, d|_{S \times S}), n} \leq r$ (cf. Definición~\ref{def:12.2.3}).
+\end{thmbox}
+
+\begin{proof}[Demostración del Lema~\ref{lem:12.2.8}]
+	A lo largo de esta demostración, supóngase sin pérdida de generalidad que $\mathcal{P}_{(S, d|_{S \times S}), n} > 0$ (cf. Definición~\ref{def:12.2.3}). Observe que para todo $\mathbf{x}_1, \mathbf{x}_2, \ldots, \mathbf{x}_{n+1} \in S$, $i, j \in \{1, 2, \ldots, n+1\}$ se cumple que
+	\begin{equation}
+		\label{eq:12.82}
+		d(\mathbf{x}_i, \mathbf{x}_j) \leq d(\mathbf{x}_i, x) + d(x, \mathbf{x}_j) \leq 2r.
+	\end{equation}
+	Por lo tanto, obtenemos que para todo $\mathbf{x}_1, \mathbf{x}_2, \ldots, \mathbf{x}_{n+1} \in S$ se cumple que
+	\begin{equation}
+		\label{eq:12.83}
+		\min_{i, j \in \{1, 2, \ldots, n+1\}, i \neq j} d(\mathbf{x}_i, \mathbf{x}_j) \leq 2r.
+	\end{equation}
+	Además, note que~\eqref{eq:12.71} asegura que para todo $\rho \in [0, \mathcal{P}_{(S, d|_{S \times S}), n})$ existen $\mathbf{x}_1, \mathbf{x}_2, \ldots, \mathbf{x}_{n+1} \in S$ tales que
+	\begin{equation}
+		\label{eq:12.84}
+		\min_{i, j \in \{1, 2, \ldots, n+1\}, i \neq j} d(\mathbf{x}_i, \mathbf{x}_j) > 2\rho.
+	\end{equation}
+	Esto y~\eqref{eq:12.83} demuestran que para todo $\rho \in [0, \mathcal{P}_{(S, d|_{S \times S}), n})$ se cumple que $2\rho < 2r$. La demostración del Lema~\ref{lem:12.2.8} queda así completa. \qed
+\end{proof}
+
+\subsection{Desigualdades para cantidades de entropía de cobertura en espacios métricos}
+\label{sec:12.2.3}
+
+\subsubsection{Cotas superiores para números de cobertura basadas en cotas superiores para radios de cobertura}
+\label{sec:12.2.3.1}
+
+\begin{thmbox}
+	\textbf{Lema 12.2.9.}
+	\label{lem:12.2.9}
+	Sea $(X, d)$ un espacio métrico y sean $r \in [0, \infty]$, $n \in \mathbb{N}$ que satisfacen $\mathcal{C}_{(X, d), n} < r$ (cf. Definición~\ref{def:12.2.1}). Entonces $\mathcal{C}^{(X, d), r} \leq n$ (cf. Definición~\ref{def:4.3.2}).
+\end{thmbox}
+
+\begin{proof}[Demostración del Lema~\ref{lem:12.2.9}]
+	Observe que la suposición de que $\mathcal{C}_{(X, d), n} < r$ asegura que existe $A \subseteq X$ tal que $|A| \leq n$ y
+	\begin{equation}
+		\label{eq:12.85}
+		X \subseteq \left[ \bigcup_{a \in A} \{v \in X : d(a, v) \leq r\} \right].
+	\end{equation}
+	Esto establece que $\mathcal{C}^{(X, d), r} \leq n$ (cf. Definición~\ref{def:4.3.2}). La demostración del Lema~\ref{lem:12.2.9} queda así completa. \qed
+\end{proof}
+
+\begin{thmbox}
+	\textbf{Lema 12.2.10.}
+	\label{lem:12.2.10}
+	Sea $(X, d)$ un espacio métrico compacto y sean $r \in [0, \infty]$, $n \in \mathbb{N}$ que satisfacen $\mathcal{C}_{(X, d), n} \leq r$ (cf. Definición~\ref{def:12.2.1}). Entonces $\mathcal{C}^{(X, d), r} \leq n$ (cf. Definición~\ref{def:4.3.2}).
+\end{thmbox}
+
+\begin{proof}[Demostración del Lema~\ref{lem:12.2.10}]
+	A lo largo de esta demostración, supóngase sin pérdida de generalidad que $X \neq \emptyset$ y sean $x_{k, m} \in X$, $m \in \{1, 2, \ldots, n\}$, $k \in \mathbb{N}$, que satisfacen para todo $k \in \mathbb{N}$ que
+	\begin{equation}
+		\label{eq:12.86}
+		X \subseteq \left[ \bigcup_{m=1}^n \{v \in X : d(x_{k, m}, v) \leq r + \frac{1}{k}\} \right]
+	\end{equation}
+	(cf. Lema~\ref{lem:4.3.5}). Note que la suposición de que $(X, d)$ es un espacio métrico compacto demuestra que existen $\mathfrak{r} = (\mathfrak{r}_m)_{m \in \{1, 2, \ldots, n\}} : \{1, 2, \ldots, n\} \to X$ y $k = (k_l)_{l \in \mathbb{N}} : \mathbb{N} \to \mathbb{N}$ que satisfacen
+	\begin{equation}
+		\label{eq:12.87}
+		\limsup_{l \to \infty} \max_{m \in \{1, 2, \ldots, n\}} d(\mathfrak{r}_m, x_{k_l, m}) = 0 \qquad \text{y} \qquad \limsup_{l \to \infty} k_l = \infty.
+	\end{equation}
+	A continuación, observe que la suposición de que $d$ es una métrica asegura que para todo $v \in X$, $m \in \{1, 2, \ldots, n\}$, $l \in \mathbb{N}$ se cumple que
+	\begin{equation}
+		\label{eq:12.88}
+		d(v, \mathfrak{r}_m) \leq d(v, x_{k_l, m}) + d(x_{k_l, m}, \mathfrak{r}_m).
+	\end{equation}
+	Esto y~\eqref{eq:12.86} prueban que para todo $v \in X$, $l \in \mathbb{N}$ se cumple que
+	\begin{align}
+		\min_{m \in \{1, 2, \ldots, n\}} d(v, \mathfrak{r}_m) & \leq \min_{m \in \{1, 2, \ldots, n\}} [d(v, x_{k_l, m}) + d(x_{k_l, m}, \mathfrak{r}_m)] \notag \\
+		& \leq \left[ \min_{m \in \{1, 2, \ldots, n\}} d(v, x_{k_l, m}) \right] + \left[ \max_{m \in \{1, 2, \ldots, n\}} d(x_{k_l, m}, \mathfrak{r}_m) \right] \notag \\
+		& \leq \left[ r + \frac{1}{k_l} \right] + \left[ \max_{m \in \{1, 2, \ldots, n\}} d(x_{k_l, m}, \mathfrak{r}_m) \right]. \label{eq:12.89}
+	\end{align}
+	Por lo tanto, obtenemos para todo $v \in X$ que
+	\begin{equation}
+		\label{eq:12.90}
+		\min_{m \in \{1, 2, \ldots, n\}} d(v, \mathfrak{r}_m) \leq \limsup_{l \to \infty} \left( \left[ r + \frac{1}{k_l} \right] + \left[ \max_{m \in \{1, 2, \ldots, n\}} d(x_{k_l, m}, \mathfrak{r}_m) \right] \right) = r.
+	\end{equation}
+	Esto establece que $\mathcal{C}^{(X, d), r} \leq n$ (cf. Definición~\ref{def:4.3.2}). La demostración del Lema~\ref{lem:12.2.10} queda así completa. \qed
+\end{proof}
+
+\subsubsection{Cotas superiores para radios de cobertura basadas en cotas superiores para números de cobertura}
+\label{sec:12.2.3.2}
+
+\begin{thmbox}
+	\textbf{Lema 12.2.11.}
+	\label{lem:12.2.11}
+	Sea $(X, d)$ un espacio métrico y sean $r \in [0, \infty]$, $n \in \mathbb{N}$ que satisfacen $\mathcal{C}^{(X, d), r} \leq n$ (cf. Definición~\ref{def:4.3.2}). Entonces $\mathcal{C}_{(X, d), n} \leq r$ (cf. Definición~\ref{def:12.2.1}).
+\end{thmbox}
+
+\begin{proof}[Demostración del Lema~\ref{lem:12.2.11}]
+	Observe que la suposición de que $\mathcal{C}^{(X, d), r} \leq n$ asegura que existe $A \subseteq X$ tal que $|A| \leq n$ y
+	\begin{equation}
+		\label{eq:12.91}
+		X \subseteq \left[ \bigcup_{a \in A} \{v \in X : d(a, v) \leq r\} \right].
+	\end{equation}
+	Esto establece que $\mathcal{C}_{(X, d), n} \leq r$ (cf. Definición~\ref{def:12.2.1}). La demostración del Lema~\ref{lem:12.2.11} queda así completa. \qed
+\end{proof}
+
+\subsubsection{Cotas superiores para radios de cobertura basadas en cotas superiores para radios de empaquetamiento}
+\label{sec:12.2.3.3}
+
+\begin{thmbox}
+	\textbf{Lema 12.2.12.}
+	\label{lem:12.2.12}
+	Sea $(X, d)$ un espacio métrico y sea $n \in \mathbb{N}$. Entonces $\mathcal{C}_{(X, d), n} \leq 2 \mathcal{P}_{(X, d), n}$ (cf. Definiciones~\ref{def:12.2.1} y~\ref{def:12.2.3}).
+\end{thmbox}
+
+\begin{proof}[Demostración del Lema~\ref{lem:12.2.12}]
+	A lo largo de esta demostración, supóngase sin pérdida de generalidad que $X \neq \emptyset$, supóngase sin pérdida de generalidad que $\mathcal{P}_{(X, d), n} < \infty$, sea $r \in [0, \infty]$ que satisface $r > \mathcal{P}_{(X, d), n}$, y sea $N \in \mathbb{N}_0 \cup \{\infty\}$ que satisface $N = \mathcal{P}^{(X, d), r}$ (cf. Definiciones~\ref{def:12.2.3} y~\ref{def:12.2.4}). Observe que el Lema~\ref{lem:12.2.6} asegura que
+	\begin{equation}
+		\label{eq:12.92}
+		N = \mathcal{P}^{(X, d), r} < n.
+	\end{equation}
+	Además, note que el hecho de que $N = \mathcal{P}^{(X, d), r}$ y~\eqref{eq:12.73} demuestran que para todo $x_1, x_2, \ldots, x_{N+1}, x_{N+2} \in X$ se cumple que
+	\begin{equation}
+		\label{eq:12.93}
+		\min_{i, j \in \{1, 2, \ldots, N+2\}, i \neq j} d(x_i, x_j) \leq 2r.
+	\end{equation}
+	Además, observe que el hecho de que $N = \mathcal{P}^{(X, d), r}$ y~\eqref{eq:12.73} implican que existen $x_1, x_2, \ldots, x_{N+1} \in X$ que satisfacen que
+	\begin{equation}
+		\label{eq:12.94}
+		\min(\{d(x_i, x_j) : i, j \in \{1, 2, \ldots, N+1\}, i \neq j\} \cup \{\infty\}) > 2r.
+	\end{equation}
+	Combinando esto con~\eqref{eq:12.93} se establece que para todo $v \in X$ se cumple que
+	\begin{equation}
+		\label{eq:12.95}
+		\min_{i \in \{1, 2, \ldots, N\}} d(x_i, v) \leq 2r.
+	\end{equation}
+	Por lo tanto, obtenemos que para todo $w \in X$ se cumple que
+	\begin{equation}
+		\label{eq:12.96}
+		w \in \left[ \bigcup_{m=1}^n \{v \in X : d(x_i, v) \leq 2r\} \right].
+	\end{equation}
+	Por lo tanto, obtenemos que
+	\begin{equation}
+		\label{eq:12.97}
+		X \subseteq \left[ \bigcup_{m=1}^n \{v \in X : d(x_i, v) \leq 2r\} \right].
+	\end{equation}
+	Combinando esto y el Lema~\ref{lem:12.2.2} se muestra que $\mathcal{C}_{(X, d), n} \leq 2r$ (cf. Definición~\ref{def:12.2.1}). La demostración del Lema~\ref{lem:12.2.12} queda así completa. \qed
+\end{proof}
+
+\subsubsection{Equivalencia de radios de cobertura y empaquetamiento}
+\label{sec:12.2.3.4}
+
+\begin{thmbox}
+	\textbf{Corolario 12.2.13.}
+	\label{cor:12.2.13}
+	Sea $(X, d)$ un espacio métrico y sea $n \in \mathbb{N}$. Entonces $\mathcal{P}_{(X, d), n} \leq \mathcal{C}_{(X, d), n} \leq 2 \mathcal{P}_{(X, d), n}$ (cf. Definiciones~\ref{def:12.2.1} y~\ref{def:12.2.3}).
+\end{thmbox}
+
+\begin{proof}[Demostración del Corolario~\ref{cor:12.2.13}]
+	Observe que el Lema~\ref{lem:12.2.7} y el Lema~\ref{lem:12.2.12} establecen que $\mathcal{P}_{(X, d), n} \leq \mathcal{C}_{(X, d), n} \leq 2 \mathcal{P}_{(X, d), n}$ (cf. Definiciones~\ref{def:12.2.1} y~\ref{def:12.2.3}). La demostración del Corolario~\ref{cor:12.2.13} queda así completa. \qed
+\end{proof}
+
+\subsection{Desigualdades para cantidades de entropía en espacios vectoriales de dimensión finita}
+\label{sec:12.2.4}
+
+\subsubsection{Medidas inducidas por medidas de Lebesgue-Borel}
+\label{sec:12.2.4.1}
+
+\begin{thmbox}
+	\textbf{Lema 12.2.14.}
+	\label{lem:12.2.14}
+	Sea $(V, \| \cdot \|)$ un espacio vectorial normado, sea $N \in \mathbb{N}$, sean $b_1, b_2, \ldots, b_N \in V$ una base de Hamel de $V$, sea $\lambda : \mathcal{B}(\mathbb{R}^N) \to [0, \infty]$ la medida de Lebesgue-Borel en $\mathbb{R}^N$, sea $\Phi : \mathbb{R}^N \to V$ que satisface para todo $r = (r_1, r_2, \ldots, r_N) \in \mathbb{R}^N$ que $\Phi(r) = r_1 b_1 + r_2 b_2 + \ldots + r_N b_N$ y sea $\nu : \mathcal{B}(V) \to [0, \infty]$ que satisface para todo $A \in \mathcal{B}(V)$ que
+	\begin{equation}
+		\label{eq:12.98}
+		\nu(A) = \lambda(\Phi^{-1}(A)).
+	\end{equation}
+	Entonces
+	\begin{enumerate}
+		\item[(i)] se cumple que $\Phi$ es lineal,
+		\item[(ii)] se cumple para todo $r = (r_1, r_2, \ldots, r_N) \in \mathbb{R}^N$ que $\| \Phi(r) \| \leq \left[ \sum_{n=1}^N \| b_n \|^2 \right]^{1/2} \left[ \sum_{n=1}^N |r_n|^2 \right]^{1/2}$,
+		\item[(iii)] se cumple que $\Phi \in C(\mathbb{R}^N, V)$,
+		\item[(iv)] se cumple que $\Phi$ es biyectiva,
+		\item[(v)] se cumple que $(V, \mathcal{B}(V), \nu)$ es un espacio de medida,
+		\item[(vi)] se cumple para todo $r \in (0, \infty)$, $v \in V$, $A \in \mathcal{B}(V)$ que $\nu(\{(ra + v) \in V : a \in A\}) = r^N \nu(A)$,
+		\item[(vii)] se cumple para todo $r \in (0, \infty)$ que $\nu(\{v \in V : \| v \| \leq r\}) = r^N \nu(\{v \in V : \| v \| \leq 1\})$ y
+		\item[(viii)] se cumple que $\nu(\{v \in V : \| v \| \leq 1\}) > 0$.
+	\end{enumerate}
+\end{thmbox}
+
+\begin{proof}[Demostración del Lema~\ref{lem:12.2.14}]
+	Note que para todo $r = (r_1, r_2, \ldots, r_N)$, $s = (s_1, s_2, \ldots, s_N) \in \mathbb{R}^N$, $\rho \in \mathbb{R}$ se cumple que
+	\begin{equation}
+		\label{eq:12.99}
+		\Phi(\rho r + s) = (\rho r_1 + s_1) b_1 + (\rho r_2 + s_2) b_2 + \ldots + (\rho r_N + s_N) b_N = \rho \Phi(r) + \Phi(s).
+	\end{equation}
+	Esto establece el ítem (i). A continuación, observe que la desigualdad de Hölder muestra que para todo $r = (r_1, r_2, \ldots, r_N) \in \mathbb{R}^N$ se cumple que
+	\begin{equation}
+		\label{eq:12.100}
+		\| \Phi(r) \| = \| r_1 b_1 + r_2 b_2 + \ldots + r_N b_N \| \leq \sum_{n=1}^N |r_n| \| b_n \| \leq \left[ \sum_{n=1}^N \| b_n \|^2 \right]^{1/2} \left[ \sum_{n=1}^N |r_n|^2 \right]^{1/2}.
+	\end{equation}
+	Esto establece el ítem (ii). Además, note que el ítem (ii) prueba el ítem (iii). Además, observe que la suposición de que $b_1, b_2, \ldots, b_N \in V$ es una base de Hamel de $V$ establece el ítem (iv). A continuación, note que~\eqref{eq:12.98} y el ítem (iii) prueban el ítem (v). Además, observe que el teorema de transformación integral muestra que para todo $r \in (0, \infty)$, $v \in \mathbb{R}^N$, $A \in \mathcal{B}(\mathbb{R}^N)$ se cumple que
+	\begin{align}
+		\lambda(\{(ra + v) \in \mathbb{R}^N : a \in A\}) & = \lambda(\{ra \in \mathbb{R}^N : a \in A\}) = \int_{\mathbb{R}^N} \mathbb{1}_{\{ra \in \mathbb{R}^N : a \in A\}}(x) \mathrm{d}x \notag \\
+		& = \int_{\mathbb{R}^N} \mathbb{1}_A\left( \frac{x}{r} \right) \mathrm{d}x = r^N \int_{\mathbb{R}^N} \mathbb{1}_A(x) \mathrm{d}x = r^N \lambda(A). \label{eq:12.101}
+	\end{align}
+	Combinando el ítem (i) y el ítem (iv) se demuestra que para todo $r \in (0, \infty)$, $v \in V$, $A \in \mathcal{B}(V)$ se cumple que
+	\begin{align}
+		\nu(\{(ra + v) \in V : a \in A\}) & = \lambda(\Phi^{-1}(\{(ra + v) \in V : a \in A\})) \notag \\
+		& = \lambda(\{\Phi^{-1}(ra + v) \in \mathbb{R}^N : a \in A\}) \notag \\
+		& = \lambda(\{[r\Phi^{-1}(a) + \Phi^{-1}(v)] \in \mathbb{R}^N : a \in A\}) \notag \\
+		& = \lambda(\{[ra + \Phi^{-1}(v)] \in \mathbb{R}^N : a \in \Phi^{-1}(A)\}) \notag \\
+		& = r^N \lambda(\Phi^{-1}(A)) = r^N \nu(A). \label{eq:12.102}
+	\end{align}
+	Esto establece el ítem (vi). Por lo tanto, obtenemos que para todo $r \in (0, \infty)$ se cumple que
+	\begin{align}
+		\nu(\{v \in V : \| v \| \leq r\}) & = \nu(\{rv \in V : \| v \| \leq 1\}) \notag \\
+		& = r^N \nu(\{v \in V : \| v \| \leq 1\}) \notag \\
+		& = r^N \nu(X). \label{eq:12.103}
+	\end{align}
+	Esto establece el ítem (vii). Además, observe que~\eqref{eq:12.103} demuestra que
+	\begin{equation}
+		\label{eq:12.104}
+		\infty = \lambda(\mathbb{R}^N) = \nu(V) = \lim_{r \to \infty} \sup [\nu(\{v \in V : \| v \| \leq r\})] = \lim_{r \to \infty} \sup [r^N \nu(\{v \in V : \| v \| \leq 1\})].
+	\end{equation}
+	Por lo tanto, obtenemos que $\nu(\{v \in V : \| v \| \leq 1\}) \neq 0$. Esto establece el ítem (viii). La demostración del Lema~\ref{lem:12.2.14} queda así completa. \qed
+\end{proof}
+
+\subsubsection{Cotas superiores para radios de empaquetamiento}
+\label{sec:12.2.4.2}
+
+\begin{thmbox}
+	\textbf{Lema 12.2.15.}
+	\label{lem:12.2.15}
+	Sea $(V, \| \cdot \|)$ un espacio vectorial normado, sea $X = \{v \in V : \| v \| \leq 1\}$, sea $d : X \times X \to [0, \infty)$ que satisface para todo $v, w \in X$ que $d(v, w) = \| v - w \|$, y sean $n, N \in \mathbb{N}$ que satisfacen $N = \dim(V)$. Entonces
+	\begin{equation}
+		\label{eq:12.105}
+		\mathcal{P}_{(X, d), n} \leq 2(n + 1)^{-1/N}
+	\end{equation}
+	(cf. Definición~\ref{def:12.2.3}).
+\end{thmbox}
+
+\begin{proof}[Demostración del Lema~\ref{lem:12.2.15}]
+	A lo largo de esta demostración, supóngase sin pérdida de generalidad que $\mathcal{P}_{(X, d), n} > 0$, sea $\rho \in [0, \mathcal{P}_{(X, d), n})$, sea $\lambda : \mathcal{B}(\mathbb{R}^N) \to [0, \infty]$ la medida de Lebesgue-Borel en $\mathbb{R}^N$, sean $b_1, b_2, \ldots, b_N \in V$ una base de Hamel de $V$, sea $\Phi : \mathbb{R}^N \to V$ que satisface para todo $r = (r_1, r_2, \ldots, r_N) \in \mathbb{R}^N$ que
+	\begin{equation}
+		\label{eq:12.106}
+		\Phi(r) = r_1 b_1 + r_2 b_2 + \ldots + r_N b_N,
+	\end{equation}
+	y sea $\nu : \mathcal{B}(V) \to [0, \infty]$ que satisface para todo $A \in \mathcal{B}(V)$ que
+	\begin{equation}
+		\label{eq:12.107}
+		\nu(A) = \lambda(\Phi^{-1}(A))
+	\end{equation}
+	(cf. Definición~\ref{def:12.2.3}). Observe que el Lema~\ref{lem:12.2.8} asegura que $\rho < \mathcal{P}_{(X, d), n} \leq 1$. Además, note que~\eqref{eq:12.71} muestra que existen $x_1, x_2, \ldots, x_{n+1} \in X$ que satisfacen
+	\begin{equation}
+		\label{eq:12.108}
+		\min_{i, j \in \{1, 2, \ldots, n+1\}, i \neq j} \| x_i - x_j \| = \min_{i, j \in \{1, 2, \ldots, n+1\}, i \neq j} d(x_i, x_j) > 2\rho.
+	\end{equation}
+	Observe que~\eqref{eq:12.108} asegura que para todo $i, j \in \{1, 2, \ldots, n+1\}$ con $i \neq j$ se cumple que
+	\begin{equation}
+		\label{eq:12.109}
+		\{v \in V : \| x_i - v \| \leq \rho\} \cap \{v \in V : \| x_j - v \| \leq \rho\} = \emptyset.
+	\end{equation}
+	Además, note que~\eqref{eq:12.108} y el hecho de que $\rho < 1$ muestran que para todo $j \in \{1, 2, \ldots, n+1\}$, $w \in \{v \in X : d(x_j, v) \leq \rho\}$ se cumple que
+	\begin{equation}
+		\label{eq:12.110}
+		\| w \| \leq \| w - x_j \| + \| x_j \| \leq \rho + 1 \leq 2.
+	\end{equation}
+	Por lo tanto, obtenemos que para todo $j \in \{1, 2, \ldots, n+1\}$ se cumple que
+	\begin{equation}
+		\label{eq:12.111}
+		\{v \in V : \| v - x_j \| \leq \rho\} \subseteq \{v \in V : \| v \| \leq 2\}.
+	\end{equation}
+	A continuación, observe que el Lema~\ref{lem:12.2.14} asegura que $(V, \mathcal{B}(V), \nu)$ es un espacio de medida. Combinando esto y~\eqref{eq:12.109} con~\eqref{eq:12.111} se prueba que
+	\begin{align}
+		\sum_{j=1}^{n+1} \nu(\{v \in V : \| v - x_j \| \leq \rho\}) & = \nu\left( \bigcup_{j=1}^{n+1} \{v \in V : \| v - x_j \| \leq \rho\} \right) \notag \\
+		& \leq \nu(\{v \in V : \| v \| \leq 2\}). \label{eq:12.112}
+	\end{align}
+	El Lema~\ref{lem:12.2.14} por lo tanto muestra que
+	\begin{align}
+		(n + 1) \rho^N \nu(X) & = \sum_{j=1}^{n+1} [\rho^N \nu(\{v \in V : \| v \| \leq 1\})] \notag \\
+		& = \sum_{j=1}^{n+1} \nu(\{v \in V : \| v \| \leq \rho\}) \notag \\
+		& = \sum_{j=1}^{n+1} \nu(\{v \in V : \| v - x_j \| \leq \rho\}) \leq \nu(\{v \in V : \| v \| \leq 2\}) \notag \\
+		& = 2^N \nu(\{v \in V : \| v \| \leq 1\}) = 2^N \nu(X). \label{eq:12.113}
+	\end{align}
+	A continuación, observe que el Lema~\ref{lem:12.2.14} demuestra que $\nu(X) > 0$. Combinando esto con~\eqref{eq:12.113} se asegura que $(n + 1) \rho^N \leq 2^N$. Por lo tanto, obtenemos que $\rho^N \leq (n + 1)^{-1} 2^N$. Por lo tanto, obtenemos que $\rho \leq 2(n + 1)^{-1/N}$. La demostración del Lema~\ref{lem:12.2.15} queda así completa. \qed
+\end{proof}
+
+\subsubsection{Cotas superiores para radios de cobertura}
+\label{sec:12.2.4.3}
+
+\begin{thmbox}
+	\textbf{Corolario 12.2.16.}
+	\label{cor:12.2.16}
+	Sea $(V, \| \cdot \|)$ un espacio vectorial normado, sea $X = \{v \in V : \| v \| \leq 1\}$, sea $d : X \times X \to [0, \infty)$ que satisface para todo $v, w \in X$ que $d(v, w) = \| v - w \|$, y sean $n, N \in \mathbb{N}$ que satisfacen $N = \dim(V)$. Entonces
+	\begin{equation}
+		\label{eq:12.114}
+		\mathcal{C}_{(X, d), n} \leq 4(n + 1)^{-1/N}
+	\end{equation}
+	(cf. Definición~\ref{def:12.2.1}).
+\end{thmbox}
+
+\begin{proof}[Demostración del Corolario~\ref{cor:12.2.16}]
+	Observe que el Corolario~\ref{cor:12.2.13} y el Lema~\ref{lem:12.2.15} establecen~\eqref{eq:12.114}. La demostración del Corolario~\ref{cor:12.2.16} queda así completa. \qed
+\end{proof}
+
+\subsubsection{Cotas inferiores para radios de cobertura}
+\label{sec:12.2.4.4}
+
+\begin{thmbox}
+	\textbf{Lema 12.2.17.}
+	\label{lem:12.2.17}
+	Sea $(V, \| \cdot \|)$ un espacio vectorial normado, sea $X = \{v \in V : \| v \| \leq 1\}$, sea $d : X \times X \to [0, \infty)$ que satisface para todo $v, w \in X$ que $d(v, w) = \| v - w \|$, y sean $n, N \in \mathbb{N}$ que satisfacen $N = \dim(V)$. Entonces
+	\begin{equation}
+		\label{eq:12.115}
+		n^{-1/N} \leq \mathcal{C}_{(X, d), n}
+	\end{equation}
+	(cf. Definición~\ref{def:12.2.1}).
+\end{thmbox}
+
+\begin{proof}[Demostración del Lema~\ref{lem:12.2.17}]
+	A lo largo de esta demostración, supóngase sin pérdida de generalidad que $\mathcal{C}_{(X, d), n} < \infty$, sea $\rho \in (\mathcal{C}_{(X, d), n}, \infty)$, sea $\lambda : \mathcal{B}(\mathbb{R}^N) \to [0, \infty]$ la medida de Lebesgue-Borel en $\mathbb{R}^N$, sean $b_1, b_2, \ldots, b_N \in V$ una base de Hamel de $V$, sea $\Phi : \mathbb{R}^N \to V$ que satisface para todo $r = (r_1, r_2, \ldots, r_N) \in \mathbb{R}^N$ que
+	\begin{equation}
+		\label{eq:12.116}
+		\Phi(r) = r_1 b_1 + r_2 b_2 + \ldots + r_N b_N,
+	\end{equation}
+	y sea $\nu : \mathcal{B}(V) \to [0, \infty]$ que satisface para todo $A \in \mathcal{B}(V)$ que
+	\begin{equation}
+		\label{eq:12.117}
+		\nu(A) = \lambda(\Phi^{-1}(A))
+	\end{equation}
+	(cf. Definición~\ref{def:12.2.1}). El hecho de que $\rho > \mathcal{C}_{(X, d), n}$ demuestra que existen $x_1, x_2, \ldots, x_n \in X$ que satisfacen
+	\begin{equation}
+		\label{eq:12.118}
+		X \subseteq \left[ \bigcup_{m=1}^n \{v \in X : d(x_m, v) \leq \rho\} \right].
+	\end{equation}
+	El Lema~\ref{lem:12.2.14} por lo tanto muestra que
+	\begin{align}
+		\nu(X) & \leq \nu\left( \bigcup_{m=1}^n \{v \in X : d(x_m, v) \leq \rho\} \right) \leq \sum_{m=1}^n \nu(\{v \in X : d(x_m, v) \leq \rho\}) \notag \\
+		& = \sum_{m=1}^n [\rho^N \nu(\{v \in X : d(x_m, v) \leq 1\})] \leq n \rho^N \nu(X). \label{eq:12.119}
+	\end{align}
+	Esto y el Lema~\ref{lem:12.2.14} demuestran que $1 \leq n \rho^N$. Por lo tanto, obtenemos que $\rho^N \geq n^{-1}$. Esto asegura que $\rho \geq n^{-1/N}$. La demostración del Lema~\ref{lem:12.2.17} queda así completa. \qed
+\end{proof}
+
+\subsubsection{Cotas inferiores y superiores para radios de cobertura}
+\label{sec:12.2.4.5}
+
+\begin{thmbox}
+	\textbf{Corolario 12.2.18.}
+	\label{cor:12.2.18}
+	Sea $(V, \| \cdot \|)$ un espacio vectorial normado, sea $X = \{v \in V : \| v \| \leq 1\}$, sea $d : X \times X \to [0, \infty)$ que satisface para todo $v, w \in X$ que $d(v, w) = \| v - w \|$, y sean $n, N \in \mathbb{N}$ que satisfacen $N = \dim(V)$. Entonces
+	\begin{equation}
+		\label{eq:12.120}
+		n^{-1/N} \leq \mathcal{C}_{(X, d), n} \leq 4(n + 1)^{-1/N}
+	\end{equation}
+	(cf. Definición~\ref{def:12.2.1}).
+\end{thmbox}
+
+\begin{proof}[Demostración del Corolario~\ref{cor:12.2.18}]
+	Observe que el Corolario~\ref{cor:12.2.16} y el Lema~\ref{lem:12.2.17} establecen~\eqref{eq:12.120}. La demostración del Corolario~\ref{cor:12.2.18} queda así completa. \qed
+\end{proof}
+
+\subsubsection{Propiedad de escala para radios de cobertura}
+\label{sec:12.2.4.6}
+
+\begin{thmbox}
+	\textbf{Lema 12.2.19.}
+	\label{lem:12.2.19}
+	Sea $(V, \| \cdot \|)$ un espacio vectorial normado, sea $d : V \times V \to [0, \infty)$ que satisface para todo $v, w \in V$ que $d(v, w) = \| v - w \|$, sean $n \in \mathbb{N}$, $r \in (0, \infty)$, y sean $X \subseteq V$ y $\mathfrak{X} \subseteq V$ que satisfacen $\mathfrak{X} = \{rv \in V : v \in X\}$. Entonces
+	\begin{equation}
+		\label{eq:12.121}
+		\mathcal{C}_{(\mathfrak{X}, d|_{\mathfrak{X} \times \mathfrak{X}}), n} = r \mathcal{C}_{(X, d|_{X \times X}), n}
+	\end{equation}
+	(cf. Definición~\ref{def:12.2.1}).
+\end{thmbox}
+
+\begin{proof}[Demostración del Lema~\ref{lem:12.2.19}]
+	A lo largo de esta demostración, sea $\Phi : V \to V$ que satisface para todo $v \in V$ que $\Phi(v) = rv$. Observe que el Ejercicio~\ref{ejer:12.2.3} muestra que
+	\begin{align}
+		r \mathcal{C}_{(X, d), n} & = r \left[ \inf_{x_1, x_2, \ldots, x_n \in X} \sup_{v \in X} \min_{i \in \{1, 2, \ldots, n\}} d(x_i, v) \right] \notag \\
+		& = \inf_{x_1, x_2, \ldots, x_n \in X} \sup_{v \in X} \min_{i \in \{1, 2, \ldots, n\}} \| rx_i - rv \| \notag \\
+		& = \inf_{x_1, x_2, \ldots, x_n \in X} \sup_{v \in X} \min_{i \in \{1, 2, \ldots, n\}} \| \Phi(x_i) - \Phi(v) \| \notag \\
+		& = \inf_{x_1, x_2, \ldots, x_n \in X} \sup_{v \in X} \min_{i \in \{1, 2, \ldots, n\}} d(\Phi(x_i), \Phi(v)) \notag \\
+		& = \inf_{x_1, x_2, \ldots, x_n \in X} \sup_{v \in X} \min_{i \in \{1, 2, \ldots, n\}} d(x_i, v) = \mathcal{C}_{(\mathfrak{X}, d|_{\mathfrak{X} \times \mathfrak{X}}), n} \label{eq:12.122}
+	\end{align}
+	(cf. Definición~\ref{def:12.2.1}). Esto establece~\eqref{eq:12.121}. La demostración del Lema~\ref{lem:12.2.19} queda así completa. \qed
+\end{proof}
+
+\subsubsection{Cotas superiores para números de cobertura}
+\label{sec:12.2.4.7}
+
+\begin{thmbox}
+	\textbf{Proposición 12.2.20.}
+	\label{prop:12.2.20}
+	Sea $(V, \| \cdot \|)$ un espacio vectorial normado con $\dim(V) < \infty$, sean $r, R \in (0, \infty)$, $X = \{v \in V : \| v \| \leq R\}$, y sea $d : X \times X \to [0, \infty)$ que satisface para todo $v, w \in X$ que $d(v, w) = \| v - w \|$. Entonces
+	\begin{equation}
+		\label{eq:12.123}
+		\mathcal{C}^{(X, d), r} \leq \begin{cases}
+			1 & : r \geq R \\
+			\left[ \frac{4R}{r} \right]^{\dim(V)} & : r < R
+		\end{cases}
+	\end{equation}
+	(cf. Definición~\ref{def:4.3.2}).
+\end{thmbox}
+
+\begin{proof}[Demostración de la Proposición~\ref{prop:12.2.20}]
+	A lo largo de esta demostración, supóngase sin pérdida de generalidad que $\dim(V) > 0$, supóngase sin pérdida de generalidad que $r < R$, sea $N \in \mathbb{N}$ que satisface $N = \dim(V)$, sea $n \in \mathbb{N}$ que satisface
+	\begin{equation}
+		\label{eq:12.124}
+		n = \left[ \left[ \frac{4R}{r} \right]^N - 1 \right],
+	\end{equation}
+	sea $\mathfrak{X} = \{v \in V : \| v \| \leq 1\}$, y sea $\mathfrak{d} : \mathfrak{X} \times \mathfrak{X} \to [0, \infty)$ que satisface para todo $v, w \in \mathfrak{X}$ que
+	\begin{equation}
+		\label{eq:12.125}
+		\mathfrak{d}(v, w) = \| v - w \|
+	\end{equation}
+	(cf. Definición~\ref{def:4.2.8}). Observe que el Corolario~\ref{cor:12.2.16} prueba que
+	\begin{equation}
+		\label{eq:12.126}
+		\mathcal{C}_{(\mathfrak{X}, \mathfrak{d}), n} \leq 4(n + 1)^{-1/N}
+	\end{equation}
+	(cf. Definición~\ref{def:12.2.1}). El hecho de que
+	\begin{equation}
+		\label{eq:12.127}
+		n + 1 = \left[ \left[ \frac{4R}{r} \right]^N - 1 \right] + 1 \geq \left[ \left[ \frac{4R}{r} \right]^N - 1 \right]_+ + 1 = \left[ \frac{4R}{r} \right]^N
+	\end{equation}
+	por lo tanto asegura que
+	\begin{equation}
+		\label{eq:12.128}
+		\mathcal{C}_{(\mathfrak{X}, \mathfrak{d}), n} \leq 4(n + 1)^{-1/N} \leq 4 \left[ \left[ \frac{4R}{r} \right]^N \right]^{-1/N} = 4 \left[ \frac{4R}{r} \right]^{-1} = \frac{r}{R}.
+	\end{equation}
+	Esto y el Lema~\ref{lem:12.2.19} demuestran que
+	\begin{equation}
+		\label{eq:12.129}
+		\mathcal{C}_{(X, d), n} = R \mathcal{C}_{(\mathfrak{X}, \mathfrak{d}), n} \leq R \left[ \frac{r}{R} \right] = r.
+	\end{equation}
+	El Lema~\ref{lem:12.2.10} por lo tanto asegura que
+	\begin{equation}
+		\label{eq:12.130}
+		\mathcal{C}^{(X, d), r} \leq n \leq \left[ \frac{4R}{r} \right]^N = \left[ \frac{4R}{r} \right]^{\dim(V)}
+	\end{equation}
+	(cf. Definición~\ref{def:4.3.2}). La demostración de la Proposición~\ref{prop:12.2.20} queda así completa. \qed
+\end{proof}
+
+\begin{thmbox}
+	\textbf{Proposición 12.2.21.}
+	\label{prop:12.2.21}
+	Sean $d \in \mathbb{N}$, $a \in \mathbb{R}$, $b \in (a, \infty)$, $r \in (0, \infty)$ y sea $\delta : ([a, b]^d) \times ([a, b]^d) \to [0, \infty)$ que satisface para todo $x, y \in [a, b]^d$ que $\delta(x, y) = \| x - y \|_{\infty}$ (cf. Definición~\ref{def:3.3.4}). Entonces
+	\begin{equation}
+		\label{eq:12.131}
+		\mathcal{C}^{([a, b]^d, \delta), r} \leq \left( \left[ \frac{b - a}{2r} \right] \right)^d \leq \begin{cases}
+			1 & : r \geq (b - a)/2 \\
+			\left( \frac{b - a}{r} \right)^d & : r < (b - a)/2
+		\end{cases}
+	\end{equation}
+	(cf. Definiciones~\ref{def:4.2.8} y~\ref{def:4.3.2}).
+\end{thmbox}
+
+\begin{proof}[Demostración de la Proposición~\ref{prop:12.2.21}]
+	A lo largo de esta demostración, sea $\mathfrak{N} \subseteq \mathbb{N}$ que satisface
+	\begin{equation}
+		\label{eq:12.132}
+		\mathfrak{N} = \left\lceil \frac{b - a}{2r} \right\rceil,
+	\end{equation}
+	para cada $N \in \mathbb{N}$, $i \in \{1, 2, \ldots, N\}$ sea $g_{N, i} \in [a, b]$ dado por
+	\begin{equation}
+		\label{eq:12.133}
+		g_{N, i} = a + (i - 1/2)(b - a)/N
+	\end{equation}
+	y sea $A \subseteq [a, b]^d$ dado por
+	\begin{equation}
+		\label{eq:12.134}
+		A = \{g_{\mathfrak{N}, 1}, g_{\mathfrak{N}, 2}, \ldots, g_{\mathfrak{N}, \mathfrak{N}}\}^d
+	\end{equation}
+	(cf. Definición~\ref{def:4.2.8}). Observe que se cumple para todo $N \in \mathbb{N}$, $i \in \{1, 2, \ldots, N\}$, $x \in [a + (i - 1)(b - a)/N, g_{N, i}]$ que
+	\begin{equation}
+		\label{eq:12.135}
+		|x - g_{N, i}| = a + \frac{(i - 1/2)(b - a)}{N} - x \leq a + \frac{(i - 1/2)(b - a)}{N} - \left( a + \frac{(i - 1)(b - a)}{N} \right) = \frac{b - a}{2N}.
+	\end{equation}
+	Además, note que se cumple para todo $N \in \mathbb{N}$, $i \in \{1, 2, \ldots, N\}$, $x \in [g_{N, i}, a + i(b - a)/N]$ que
+	\begin{equation}
+		\label{eq:12.136}
+		|x - g_{N, i}| = x - \left( a + \frac{(i - 1/2)(b - a)}{N} \right) \leq a + \frac{i(b - a)}{N} - \left( a + \frac{(i - 1/2)(b - a)}{N} \right) = \frac{b - a}{2N}.
+	\end{equation}
+	Combinando esto con~\eqref{eq:12.135} se implica para todo $N \in \mathbb{N}$, $i \in \{1, 2, \ldots, N\}$, $x \in [a + (i - 1)(b - a)/N, a + i(b - a)/N]$ que $|x - g_{N, i}| \leq (b - a)/(2N)$. Esto prueba que para todo $N \in \mathbb{N}$, $x \in [a, b]$ existe $y \in \{g_{N, 1}, g_{N, 2}, \ldots, g_{N, N}\}$ tal que
+	\begin{equation}
+		\label{eq:12.137}
+		|x - y| \leq \frac{b - a}{2N}.
+	\end{equation}
+	Esto muestra que para todo $x = (x_1, x_2, \ldots, x_d) \in [a, b]^d$ existe $y = (y_1, y_2, \ldots, y_d) \in A$ tal que
+	\begin{equation}
+		\label{eq:12.138}
+		\delta(x, y) = \| x - y \|_{\infty} = \max_{i \in \{1, 2, \ldots, d\}} |x_i - y_i| \leq \frac{b - a}{2\mathfrak{N}} \leq \frac{(b - a)2r}{2(b - a)} = r.
+	\end{equation}
+	Combinando esto con~\eqref{eq:12.134},~\eqref{eq:12.132} y el hecho de que $\forall x \in [0, \infty) : \lceil x \rceil \leq \mathbb{1}_{(0, r]}(rx) + 2x \mathbb{1}_{(r, \infty)}(rx)$ demuestra que
+	\begin{equation}
+		\label{eq:12.139}
+		\mathcal{C}^{([a, b]^d, \delta), r} \leq |A| = (\mathfrak{N})^d = \left( \left\lceil \frac{b - a}{2r} \right\rceil \right)^d \leq \mathbb{1}_{(0, r]}\left( \frac{b - a}{2} \right) + \left( \frac{b - a}{r} \right)^d \mathbb{1}_{(r, \infty)}\left( \frac{b - a}{2} \right)
+	\end{equation}
+	(cf. Definición~\ref{def:4.3.2}). La demostración de la Proposición~\ref{prop:12.2.21} queda así completa. \qed
+\end{proof}
+
+% ==============================================================================
+\section{Minimización del riesgo empírico}
+\label{sec:12.3}
+% ==============================================================================
+
+\subsection{Desigualdades de concentración para campos aleatorios}
+\label{sec:12.3.1}
+
+\begin{thmbox}
+	\textbf{Lema 12.3.1.}
+	\label{lem:12.3.1}
+	Sea $(E, d)$ un espacio métrico separable y sea $F \subseteq E$ un conjunto. Entonces
+	\begin{equation}
+		\label{eq:12.140}
+		(F, d|_{F \times F})
+	\end{equation}
+	es un espacio métrico separable.
+\end{thmbox}
+
+\begin{proof}[Demostración del Lema~\ref{lem:12.3.1}]
+	A lo largo de esta demostración, supóngase sin pérdida de generalidad que $F \neq \emptyset$, sea $e = (e_n)_{n \in \mathbb{N}} : \mathbb{N} \to E$ una sucesión de elementos en $E$ tal que $\{e_n \in E : n \in \mathbb{N}\}$ es denso en $E$, y sea $f = (f_n)_{n \in \mathbb{N}} : \mathbb{N} \to F$ una sucesión de elementos en $F$ tal que para todo $n \in \mathbb{N}$ se cumple que
+	\begin{equation}
+		\label{eq:12.141}
+		d(f_n, e_n) \leq \begin{cases}
+			0 & : e_n \in F \\
+			\left[ \inf_{x \in F} d(x, e_n) \right] + \frac{1}{2^n} & : e_n \notin F.
+		\end{cases}
+	\end{equation}
+	Observe que para todo $v \in F \backslash \{e_m \in E : m \in \mathbb{N}\}$, $n \in \mathbb{N}$ se cumple que
+	\begin{align}
+		\inf_{m \in \mathbb{N}} d(v, f_m) & \leq \inf_{m \in \mathbb{N} \cap [n, \infty)} d(v, f_m) \notag \\
+		& \leq \inf_{m \in \mathbb{N} \cap [n, \infty)} [d(v, e_m) + d(e_m, f_m)] \notag \\
+		& \leq \inf_{m \in \mathbb{N} \cap [n, \infty)} \left[ d(v, e_m) + \left[ \inf_{x \in F} d(x, e_m) \right] + \frac{1}{2^m} \right] \notag \\
+		& \leq \inf_{m \in \mathbb{N} \cap [n, \infty)} \left[ 2d(v, e_m) + \frac{1}{2^m} \right] \notag \\
+		& \leq 2 \left[ \inf_{m \in \mathbb{N} \cap [n, \infty)} d(v, e_m) \right] + \frac{1}{2^n} = \frac{1}{2^n}. \label{eq:12.142}
+	\end{align}
+	Combinando esto con el hecho de que para todo $v \in F \cap \{e_m \in E : m \in \mathbb{N}\}$ se cumple que $\inf_{m \in \mathbb{N}} d(v, f_m) = 0$ asegura que el conjunto $\{f_n \in F : n \in \mathbb{N}\}$ es denso en $F$. La demostración del Lema~\ref{lem:12.3.1} queda así completa. \qed
+\end{proof}
+
+\begin{thmbox}
+	\textbf{Lema 12.3.2.}
+	\label{lem:12.3.2}
+	Sea $(E, \mathcal{F})$ un espacio topológico, supóngase $E \neq \emptyset$, sea $\mathbf{E} \subseteq E$ un conjunto a lo más numerable, supóngase que $\mathbf{E}$ es denso en $E$, sea $(\Omega, \mathcal{F})$ un espacio medible, para cada $x \in E$ sea $f_x : \Omega \to \mathbb{R}$ $\mathcal{F}/\mathcal{B}(\mathbb{R})$-medible, supóngase para todo $\omega \in \Omega$ que $E \ni x \mapsto f_x(\omega) \in \mathbb{R}$ es continua, y sea $F : \Omega \to \mathbb{R} \cup \{\infty\}$ que satisface para todo $\omega \in \Omega$ que
+	\begin{equation}
+		\label{eq:12.143}
+		F(\omega) = \sup_{x \in E} f_x(\omega).
+	\end{equation}
+	Entonces
+	\begin{enumerate}
+		\item[(i)] se cumple para todo $\omega \in \Omega$ que $F(\omega) = \sup_{x \in \mathbf{E}} f_x(\omega)$ y
+		\item[(ii)] se cumple que $F$ es $\mathcal{F}/\mathcal{B}(\mathbb{R} \cup \{\infty\})$-medible.
+	\end{enumerate}
+\end{thmbox}
+
+\begin{proof}[Demostración del Lema~\ref{lem:12.3.2}]
+	Observe que la suposición de que $\mathbf{E}$ es denso en $E$ muestra que para todo $g \in C(E, \mathbb{R})$ se cumple que
+	\begin{equation}
+		\label{eq:12.144}
+		\sup_{x \in E} g(x) = \sup_{x \in \mathbf{E}} g(x).
+	\end{equation}
+	Esto y la suposición de que para todo $\omega \in \Omega$ se cumple que $E \ni x \mapsto f_x(\omega) \in \mathbb{R}$ es continua demuestran que para todo $\omega \in \Omega$ se cumple que
+	\begin{equation}
+		\label{eq:12.145}
+		F(\omega) = \sup_{x \in E} f_x(\omega) = \sup_{x \in \mathbf{E}} f_x(\omega).
+	\end{equation}
+	Esto establece el ítem (i). Además, note que el ítem (i) y la suposición de que para todo $x \in E$ se cumple que $f_x : \Omega \to \mathbb{R}$ es $\mathcal{F}/\mathcal{B}(\mathbb{R})$-medible prueban el ítem (ii). La demostración del Lema~\ref{lem:12.3.2} queda así completa. \qed
+\end{proof}
+
+\begin{thmbox}
+	\textbf{Lema 12.3.3.}
+	\label{lem:12.3.3}
+	Sea $(E, \delta)$ un espacio métrico separable, sean $\epsilon, L \in \mathbb{R}$, $N \in \mathbb{N}$, $z_1, z_2, \ldots, z_N \in E$ que satisfacen $E \subseteq \bigcup_{i=1}^N \{x \in E : 2L\delta(x, z_i) \leq \epsilon\}$, sea $(\Omega, \mathcal{F}, \mathbb{P})$ un espacio de probabilidad, y sean $Z_x : \Omega \to \mathbb{R}$, $x \in E$, variables aleatorias que satisfacen para todo $x, y \in E$ que $|Z_x - Z_y| \leq L \delta(x, y)$. Entonces
+	\begin{equation}
+		\label{eq:12.146}
+		\mathbb{P}(\sup_{x \in E} |Z_x| \geq \epsilon) \leq \sum_{i=1}^N \mathbb{P}(|Z_{z_i}| \geq \frac{\epsilon}{2})
+	\end{equation}
+	(cf. Lema~\ref{lem:12.3.2}).
+\end{thmbox}
+
+\begin{proof}[Demostración del Lema~\ref{lem:12.3.3}]
+	A lo largo de esta demostración, sean $B_1, B_2, \ldots, B_N \subseteq E$ que satisfacen para todo $i \in \{1, 2, \ldots, N\}$ que $B_i = \{x \in E : 2L\delta(x, z_i) \leq \epsilon\}$. Observe que la desigualdad triangular y la suposición de que para todo $x, y \in E$ se cumple que $|Z_x - Z_y| \leq L \delta(x, y)$ muestran que para todo $i \in \{1, 2, \ldots, N\}$, $x \in B_i$ se cumple que
+	\begin{equation}
+		\label{eq:12.147}
+		|Z_x| = |Z_x - Z_{z_i} + Z_{z_i}| \leq |Z_x - Z_{z_i}| + |Z_{z_i}| \leq L\delta(x, z_i) + |Z_{z_i}| \leq \frac{\epsilon}{2} + |Z_{z_i}|.
+	\end{equation}
+	Combinando esto con el Lema~\ref{lem:12.3.2} y el Lema~\ref{lem:12.3.1} se prueba que para todo $i \in \{1, 2, \ldots, N\}$ se cumple que
+	\begin{equation}
+		\label{eq:12.148}
+		\mathbb{P}\left( \sup_{x \in B_i} |Z_x| \geq \epsilon \right) \leq \mathbb{P}\left( \frac{\epsilon}{2} + |Z_{z_i}| \geq \epsilon \right) = \mathbb{P}\left( |Z_{z_i}| \geq \frac{\epsilon}{2} \right).
+	\end{equation}
+	Esto, el Lema~\ref{lem:12.3.2} y el Lema~\ref{lem:12.3.1} establecen que
+	\begin{align}
+		\mathbb{P}(\sup_{x \in E} |Z_x| \geq \epsilon) & = \mathbb{P}\left( \sup_{x \in (\bigcup_{i=1}^N B_i)} |Z_x| \geq \epsilon \right) = \mathbb{P}\left( \bigcup_{i=1}^N \left\{ \sup_{x \in B_i} |Z_x| \geq \epsilon \right\} \right) \notag \\
+		& \leq \sum_{i=1}^N \mathbb{P}\left( \sup_{x \in B_i} |Z_x| \geq \epsilon \right) \leq \sum_{i=1}^N \mathbb{P}\left( |Z_{z_i}| \geq \frac{\epsilon}{2} \right). \label{eq:12.149}
+	\end{align}
+	Esto completa la demostración del Lema~\ref{lem:12.3.3}. \qed
+\end{proof}
+
+\begin{thmbox}
+	\textbf{Lema 12.3.4.}
+	\label{lem:12.3.4}
+	Sea $(E, \delta)$ un espacio métrico separable, supóngase $E \neq \emptyset$, sean $\epsilon, L \in (0, \infty)$, sea $(\Omega, \mathcal{F}, \mathbb{P})$ un espacio de probabilidad, y sean $Z_x : \Omega \to \mathbb{R}$, $x \in E$, variables aleatorias que satisfacen para todo $x, y \in E$ que $|Z_x - Z_y| \leq L \delta(x, y)$. Entonces
+	\begin{equation}
+		\label{eq:12.150}
+		[\mathcal{C}^{(E, \delta), \frac{\epsilon}{2L}}]^{-1} \mathbb{P}(\sup_{x \in E} |Z_x| \geq \epsilon) \leq \sup_{x \in E} \mathbb{P}\left( |Z_x| \geq \frac{\epsilon}{2} \right).
+	\end{equation}
+	(cf. Definición~\ref{def:4.3.2} y el Lema~\ref{lem:12.3.2}).
+\end{thmbox}
+
+\begin{proof}[Demostración del Lema~\ref{lem:12.3.4}]
+	A lo largo de esta demostración, sea $N \in \mathbb{N} \cup \{\infty\}$ que satisface $N = \mathcal{C}^{(E, \delta), \frac{\epsilon}{2L}}$, supóngase sin pérdida de generalidad que $N < \infty$, y sean $z_1, z_2, \ldots, z_N \in E$ que satisfacen $E \subseteq \bigcup_{i=1}^N \{x \in E : \delta(x, z_i) \leq \frac{\epsilon}{2L}\}$ (cf. Definición~\ref{def:4.3.2}). Observe que el Lema~\ref{lem:12.3.2} y el Lema~\ref{lem:12.3.3} establecen que
+	\begin{equation}
+		\label{eq:12.151}
+		\mathbb{P}(\sup_{x \in E} |Z_x| \geq \epsilon) \leq \sum_{i=1}^N \mathbb{P}\left( |Z_{z_i}| \geq \frac{\epsilon}{2} \right) \leq N \left[ \sup_{x \in E} \mathbb{P}\left( |Z_x| \geq \frac{\epsilon}{2} \right) \right].
+	\end{equation}
+	Esto completa la demostración del Lema~\ref{lem:12.3.4}. \qed
+\end{proof}
+
+\begin{thmbox}
+	\textbf{Lema 12.3.5.}
+	\label{lem:12.3.5}
+	Sea $(E, \delta)$ un espacio métrico separable, supóngase $E \neq \emptyset$, sea $(\Omega, \mathcal{F}, \mathbb{P})$ un espacio de probabilidad, sea $L \in \mathbb{R}$, para cada $x \in E$ sea $Z_x : \Omega \to \mathbb{R}$ una variable aleatoria con $\mathbb{E}[|Z_x|] < \infty$, y supóngase para todo $x, y \in E$ que $|Z_x - Z_y| \leq L \delta(x, y)$. Entonces
+	\begin{enumerate}
+		\item[(i)] se cumple para todo $x, y \in E$, $\eta \in \Omega$ que
+		\begin{equation}
+			\label{eq:12.152}
+			|(Z_x(\eta) - \mathbb{E}[Z_x]) - (Z_y(\eta) - \mathbb{E}[Z_y])| \leq 2L \delta(x, y)
+		\end{equation}
+		y
+		\item[(ii)] se cumple que $\Omega \ni \eta \mapsto \sup_{x \in E} |Z_x(\eta) - \mathbb{E}[Z_x]| \in [0, \infty]$ es $\mathcal{F}/\mathcal{B}([0, \infty])$-medible.
+	\end{enumerate}
+\end{thmbox}
+
+\begin{proof}[Demostración del Lema~\ref{lem:12.3.5}]
+	Observe que la suposición de que para todo $x, y \in E$ se cumple que $|Z_x - Z_y| \leq L \delta(x, y)$ implica que para todo $x, y \in E$, $\eta \in \Omega$ se cumple que
+	\begin{align}
+		|(Z_x(\eta) - \mathbb{E}[Z_x]) - (Z_y(\eta) - \mathbb{E}[Z_y])| & = |(Z_x(\eta) - Z_y(\eta)) + (\mathbb{E}[Z_y] - \mathbb{E}[Z_x])| \notag \\
+		& \leq |Z_x(\eta) - Z_y(\eta)| + |\mathbb{E}[Z_x] - \mathbb{E}[Z_y]| \notag \\
+		& \leq L \delta(x, y) + |\mathbb{E}[Z_x] - \mathbb{E}[Z_y]| \notag \\
+		& = L \delta(x, y) + |\mathbb{E}[Z_x - Z_y]| \notag \\
+		& \leq L \delta(x, y) + \mathbb{E}[|Z_x - Z_y|] \notag \\
+		& \leq L \delta(x, y) + L \delta(x, y) = 2L \delta(x, y). \label{eq:12.153}
+	\end{align}
+	Esto asegura el ítem (i). Note que el ítem (i) muestra que para todo $\eta \in \Omega$ se cumple que $E \ni x \mapsto |Z_x(\eta) - \mathbb{E}[Z_x]| \in \mathbb{R}$ es continua. Combinando esto y la suposición de que $E$ es separable con el Lema~\ref{lem:12.3.2} se establece el ítem (ii). La demostración del Lema~\ref{lem:12.3.5} queda así completa. \qed
+\end{proof}
+
+\begin{thmbox}
+	\textbf{Lema 12.3.6.}
+	\label{lem:12.3.6}
+	Sea $(E, \delta)$ un espacio métrico separable, supóngase $E \neq \emptyset$, sean $\epsilon, L \in (0, \infty)$, sea $(\Omega, \mathcal{F}, \mathbb{P})$ un espacio de probabilidad, y sean $Z_x : \Omega \to \mathbb{R}$, $x \in E$, variables aleatorias que satisfacen para todo $x, y \in E$ que $\mathbb{E}[|Z_x|] < \infty$ y $|Z_x - Z_y| \leq L \delta(x, y)$. Entonces
+	\begin{equation}
+		\label{eq:12.154}
+		[\mathcal{C}^{(E, \delta), \frac{\epsilon}{4L}}]^{-1} \mathbb{P}(\sup_{x \in E} |Z_x - \mathbb{E}[Z_x]| \geq \epsilon) \leq \sup_{x \in E} \mathbb{P}\left( |Z_x - \mathbb{E}[Z_x]| \geq \frac{\epsilon}{2} \right).
+	\end{equation}
+	(cf. Definición~\ref{def:4.3.2} y el Lema~\ref{lem:12.3.5}).
+\end{thmbox}
+
+\begin{proof}[Demostración del Lema~\ref{lem:12.3.6}]
+	A lo largo de esta demostración, sea $Y_x : \Omega \to \mathbb{R}$, $x \in E$, que satisface para todo $x \in E$, $\eta \in \Omega$ que $Y_x(\eta) = Z_x(\eta) - \mathbb{E}[Z_x]$. Observe que el Lema~\ref{lem:12.3.5} asegura que para todo $x, y \in E$ se cumple que
+	\begin{equation}
+		\label{eq:12.155}
+		|Y_x - Y_y| \leq 2L \delta(x, y).
+	\end{equation}
+	Esto y el Lema~\ref{lem:12.3.4} (aplicado con $(E, \delta) \curvearrowleft (E, \delta)$, $\epsilon \curvearrowleft \epsilon$, $L \curvearrowleft 2L$, $(\Omega, \mathcal{F}, \mathbb{P}) \curvearrowleft (\Omega, \mathcal{F}, \mathbb{P})$, $(Z_x)_{x \in E} \curvearrowleft (Y_x)_{x \in E}$ en la notación del Lema~\ref{lem:12.3.4}) establecen~\eqref{eq:12.154}. La demostración del Lema~\ref{lem:12.3.6} queda así completa. \qed
+\end{proof}
+
+\begin{thmbox}
+	\textbf{Lema 12.3.7.}
+	\label{lem:12.3.7}
+	Sea $(E, \delta)$ un espacio métrico separable, supóngase $E \neq \emptyset$, sean $M \in \mathbb{N}$, $\epsilon, L, D \in (0, \infty)$, sea $(\Omega, \mathcal{F}, \mathbb{P})$ un espacio de probabilidad, para cada $x \in E$ sean $Y_{x, 1}, Y_{x, 2}, \ldots, Y_{x, M} : \Omega \to [0, D]$ variables aleatorias independientes, supóngase para todo $x, y \in E$, $m \in \{1, 2, \ldots, M\}$ que $|Y_{x, m} - Y_{y, m}| \leq L \delta(x, y)$, y sea $Z_x : \Omega \to [0, \infty)$, $x \in E$, que satisface para todo $x \in E$ que
+	\begin{equation}
+		\label{eq:12.156}
+		Z_x = \frac{1}{M} \left[ \sum_{m=1}^M Y_{x, m} \right].
+	\end{equation}
+	Entonces
+	\begin{enumerate}
+		\item[(i)] se cumple para todo $x \in E$ que $\mathbb{E}[|Z_x|] \leq D < \infty$,
+		\item[(ii)] se cumple que $\Omega \ni \eta \mapsto \sup_{x \in E} |Z_x(\eta) - \mathbb{E}[Z_x]| \in [0, \infty]$ es $\mathcal{F}/\mathcal{B}([0, \infty])$-medible, y
+		\item[(iii)] se cumple que
+		\begin{equation}
+			\label{eq:12.157}
+			\mathbb{P}(\sup_{x \in E} |Z_x - \mathbb{E}[Z_x]| \geq \epsilon) \leq 2 \mathcal{C}^{(E, \delta), \frac{\epsilon}{4L}} \exp\left( \frac{-\epsilon^2 M}{2D^2} \right)
+		\end{equation}
+		(cf. Definición~\ref{def:4.3.2}).
+	\end{enumerate}
+\end{thmbox}
+
+\begin{proof}[Demostración del Lema~\ref{lem:12.3.7}]
+	En primer lugar, observe que la desigualdad triangular y la suposición de que para todo $x, y \in E$, $m \in \{1, 2, \ldots, M\}$ se cumple que $|Y_{x, m} - Y_{y, m}| \leq L \delta(x, y)$ implican que para todo $x, y \in E$ se cumple que
+	\begin{align}
+		|Z_x - Z_y| & = \left| \frac{1}{M} \left[ \sum_{m=1}^M Y_{x, m} \right] - \frac{1}{M} \left[ \sum_{m=1}^M Y_{y, m} \right] \right| = \frac{1}{M} \left| \sum_{m=1}^M (Y_{x, m} - Y_{y, m}) \right| \notag \\
+		& \leq \frac{1}{M} \left[ \sum_{m=1}^M |Y_{x, m} - Y_{y, m}| \right] \leq L \delta(x, y). \label{eq:12.158}
+	\end{align}
+	A continuación, note que la suposición de que para todo $x \in E$, $m \in \{1, 2, \ldots, M\}$, $\omega \in \Omega$ se cumple que $|Y_{x, m}(\omega)| \in [0, D]$ asegura que para todo $x \in E$ se cumple que
+	\begin{equation}
+		\label{eq:12.159}
+		\mathbb{E}[|Z_x|] = \mathbb{E}\left[ \frac{1}{M} \left[ \sum_{m=1}^M Y_{x, m} \right] \right] = \frac{1}{M} \left[ \sum_{m=1}^M \mathbb{E}[Y_{x, m}] \right] \leq D < \infty.
+	\end{equation}
+	Esto prueba el ítem (i). Además, note que el ítem (i),~\eqref{eq:12.158} y el Lema~\ref{lem:12.3.5} establecen el ítem (ii). A continuación, observe que~\eqref{eq:12.156} muestra que para todo $x \in E$ se cumple que
+	\begin{equation}
+		\label{eq:12.160}
+		|Z_x - \mathbb{E}[Z_x]| = \left| \frac{1}{M} \left[ \sum_{m=1}^M Y_{x, m} \right] - \mathbb{E}\left[ \frac{1}{M} \left[ \sum_{m=1}^M Y_{y, m} \right] \right] \right| = \frac{1}{M} \left| \sum_{m=1}^M (Y_{x, m} - \mathbb{E}[Y_{x, m}]) \right|.
+	\end{equation}
+	Combinando esto con el Corolario~\ref{cor:12.1.21} (aplicado con $(\Omega, \mathcal{F}, \mathbb{P}) \curvearrowleft (\Omega, \mathcal{F}, \mathbb{P})$, $N \curvearrowleft M$, $\epsilon \curvearrowleft \frac{\epsilon}{2}$, $(a_1, a_2, \ldots, a_N) \curvearrowleft (0, 0, \ldots, 0)$, $(b_1, b_2, \ldots, b_N) \curvearrowleft (D, D, \ldots, D)$, $(X_n)_{n \in \{1, 2, \ldots, N\}} \curvearrowleft (Y_{x, m})_{m \in \{1, 2, \ldots, M\}}$ para $x \in E$ en la notación del Corolario~\ref{cor:12.1.21}) asegura que para todo $x \in E$ se cumple que
+	\begin{equation}
+		\label{eq:12.161}
+		\mathbb{P}\left( |Z_x - \mathbb{E}[Z_x]| \geq \frac{\epsilon}{2} \right) \leq 2 \exp\left( \frac{-2[\frac{\epsilon}{2}]^2 M^2}{M D^2} \right) = 2 \exp\left( \frac{-\epsilon^2 M}{2 D^2} \right).
+	\end{equation}
+	Combinando esto,~\eqref{eq:12.158} y~\eqref{eq:12.159} con el Lema~\ref{lem:12.3.6} se establece el ítem (iii). La demostración del Lema~\ref{lem:12.3.7} queda así completa. \qed
+\end{proof}
+
+\subsection{Estimaciones uniformes para el error de aprendizaje estadístico}
+\label{sec:12.3.2}
+
+\begin{thmbox}
+	\textbf{Lema 12.3.8.}
+	\label{lem:12.3.8}
+	Sea $(E, \delta)$ un espacio métrico separable, supóngase $E \neq \emptyset$, sean $M \in \mathbb{N}$, $\epsilon, L, D \in (0, \infty)$, sea $(\Omega, \mathcal{F}, \mathbb{P})$ un espacio de probabilidad, sean $X_{x, m} : \Omega \to \mathbb{R}$, $x \in E$, $m \in \{1, 2, \ldots, M\}$, y $Y_m : \Omega \to \mathbb{R}$, $m \in \{1, 2, \ldots, M\}$, funciones, supóngase para todo $x \in E$ que $(X_{x, m}, Y_m)$, $m \in \{1, 2, \ldots, M\}$, son variables aleatorias i.i.d., supóngase para todo $x, y \in E$, $m \in \{1, 2, \ldots, M\}$ que $|X_{x, m} - X_{y, m}| \leq L \delta(x, y)$ y $|X_{x, m} - Y_m| \leq D$, sea $\mathfrak{E}_x : \Omega \to [0, \infty)$, $x \in E$, que satisface para todo $x \in E$ que
+	\begin{equation}
+		\label{eq:12.162}
+		\mathfrak{E}_x = \frac{1}{M} \left[ \sum_{m=1}^M |X_{x, m} - Y_m|^2 \right],
+	\end{equation}
+	y sea $\mathcal{E}_x \in [0, \infty)$, $x \in E$, que satisface para todo $x \in E$ que $\mathcal{E}_x = \mathbb{E}[|X_{x, 1} - Y_1|^2]$. Entonces $\Omega \ni \omega \mapsto \sup_{x \in E} |\mathfrak{E}_x(\omega) - \mathcal{E}_x| \in [0, \infty]$ es $\mathcal{F}/\mathcal{B}([0, \infty])$-medible y
+	\begin{equation}
+		\label{eq:12.163}
+		\mathbb{P}(\sup_{x \in E} |\mathfrak{E}_x - \mathcal{E}_x| \geq \epsilon) \leq 2 \mathcal{C}^{(E, \delta), \frac{\epsilon}{8LD}} \exp\left( \frac{-\epsilon^2 M}{2 D^4} \right)
+	\end{equation}
+	(cf. Definición~\ref{def:4.3.2}).
+\end{thmbox}
+
+\begin{proof}[Demostración del Lema~\ref{lem:12.3.8}]
+	A lo largo de esta demostración, sea $\mathcal{E}_{x, m} : \Omega \to [0, D^2]$, $x \in E$, $m \in \{1, 2, \ldots, M\}$, que satisface para todo $x \in E$, $m \in \{1, 2, \ldots, M\}$ que
+	\begin{equation}
+		\label{eq:12.164}
+		\mathcal{E}_{x, m} = |X_{x, m} - Y_m|^2.
+	\end{equation}
+	Observe que el hecho de que para todo $x_1, x_2, y \in \mathbb{R}$ se cumple que $(x_1 - y)^2 - (x_2 - y)^2 = (x_1 - x_2)((x_1 - y) + (x_2 - y))$, la suposición de que para todo $x \in E$, $m \in \{1, 2, \ldots, M\}$ se cumple que $|X_{x, m} - Y_m| \leq D$, y la suposición de que para todo $x, y \in E$, $m \in \{1, 2, \ldots, M\}$ se cumple que $|X_{x, m} - X_{y, m}| \leq L \delta(x, y)$ implican que para todo $x, y \in E$, $m \in \{1, 2, \ldots, M\}$ se cumple que
+	\begin{align}
+		|\mathcal{E}_{x, m} - \mathcal{E}_{y, m}| & = |(X_{x, m} - Y_m)^2 - (X_{y, m} - Y_m)^2| \notag \\
+		& = |X_{x, m} - X_{y, m}| |(X_{x, m} - Y_m) + (X_{y, m} - Y_m)| \notag \\
+		& \leq |X_{x, m} - X_{y, m}| (|X_{x, m} - Y_m| + |X_{y, m} - Y_m|) \notag \\
+		& \leq 2D |X_{x, m} - X_{y, m}| \leq 2LD \delta(x, y). \label{eq:12.165}
+	\end{align}
+	Además, note que~\eqref{eq:12.162} y la suposición de que para todo $x \in E$ se cumple que $(X_{x, m}, Y_m)$, $m \in \{1, 2, \ldots, M\}$, son variables aleatorias i.i.d. muestran que para todo $x \in E$ se cumple que
+	\begin{equation}
+		\label{eq:12.166}
+		\mathbb{E}[\mathfrak{E}_x] = \frac{1}{M} \left[ \sum_{m=1}^M \mathbb{E}[|X_{x, m} - Y_m|^2] \right] = \frac{1}{M} \left[ \sum_{m=1}^M \mathbb{E}[|X_{x, 1} - Y_1|^2] \right] = \frac{1}{M} \left[ \sum_{m=1}^M \mathfrak{E}_x \right] = \mathfrak{E}_x.
+	\end{equation}
+	Además, observe que la suposición de que para todo $x \in E$ se cumple que $(X_{x, m}, Y_m)$, $m \in \{1, 2, \ldots, M\}$, son variables aleatorias i.i.d. asegura que para todo $x \in E$ se cumple que $\mathcal{E}_{x, m}$, $m \in \{1, 2, \ldots, M\}$, son variables aleatorias i.i.d. Combinando esto,~\eqref{eq:12.165} y~\eqref{eq:12.166} con el Lema~\ref{lem:12.3.7} (aplicado con $(E, \delta) \curvearrowleft (E, \delta)$, $M \curvearrowleft M$, $x \in \mathcal{E}$, $L \curvearrowleft 2LD$, $D \curvearrowleft D^2$, $(\Omega, \mathcal{F}, \mathbb{P}) \curvearrowleft (\Omega, \mathcal{F}, \mathbb{P})$, $(Y_{x, m})_{x \in E, m \in \{1, 2, \ldots, M\}} \curvearrowleft (\mathcal{E}_{x, m})_{x \in E, m \in \{1, 2, \ldots, M\}}$, $(Z_x)_{x \in E} = (\mathfrak{E}_x)_{x \in E}$ en la notación del Lema~\ref{lem:12.3.7}) establece~\eqref{eq:12.163}. La demostración del Lema~\ref{lem:12.3.8} queda así completa. \qed
+\end{proof}
+
+\begin{thmbox}
+	\textbf{Proposición 12.3.9.}
+	\label{prop:12.3.9}
+	Sean $d, \mathfrak{d}, M \in \mathbb{N}$, $R, L, \mathcal{R}, \epsilon \in (0, \infty)$, sea $D \subseteq \mathbb{R}^d$ un conjunto compacto, sea $(\Omega, \mathcal{F}, \mathbb{P})$ un espacio de probabilidad, sean $X_m : \Omega \to D$, $m \in \{1, 2, \ldots, M\}$, y $Y_m : \Omega \to \mathbb{R}$, $m \in \{1, 2, \ldots, M\}$, funciones, supóngase que $(X_m, Y_m)$, $m \in \{1, 2, \ldots, M\}$, son variables aleatorias i.i.d., sea $H = (H_{\theta})_{\theta \in [-R, R]^{\mathfrak{d}}} : [-R, R]^{\mathfrak{d}} \to C(D, \mathbb{R})$ que satisface para todo $\theta, \vartheta \in [-R, R]^{\mathfrak{d}}$, $x \in D$ que $|H_{\theta}(x) - H_{\vartheta}(x)| \leq L \| \theta - \vartheta \|_{\infty}$, supóngase para todo $\theta \in [-R, R]^{\mathfrak{d}}$, $m \in \{1, 2, \ldots, M\}$ que $|H_{\theta}(X_m) - Y_m| \leq \mathcal{R}$ y $\mathbb{E}[|Y_1|^2] < \infty$, sea $\mathcal{E} : C(D, \mathbb{R}) \to [0, \infty)$ que satisface para todo $f \in C(D, \mathbb{R})$ que $\mathcal{E}(f) = \mathbb{E}[|f(X_1) - Y_1|^2]$, y sea $\mathfrak{E} : [-R, R]^{\mathfrak{d}} \times \Omega \to [0, \infty)$ que satisface para todo $\theta \in [-R, R]^{\mathfrak{d}}$, $\omega \in \Omega$ que
+	\begin{equation}
+		\label{eq:12.167}
+		\mathfrak{E}(\theta, \omega) = \frac{1}{M} \left[ \sum_{m=1}^M |H_{\theta}(X_m(\omega)) - Y_m(\omega)|^2 \right]
+	\end{equation}
+	(cf. Definición~\ref{def:3.3.4}). Entonces $\Omega \ni \omega \mapsto \sup_{\theta \in [-R, R]^{\mathfrak{d}}} |\mathfrak{E}(\theta, \omega) - \mathcal{E}(H_{\theta})| \in [0, \infty]$ es $\mathcal{F}/\mathcal{B}([0, \infty])$-medible y
+	\begin{equation}
+		\label{eq:12.168}
+		\mathbb{P}\left( \sup_{\theta \in [-R, R]^{\mathfrak{d}}} |\mathfrak{E}(\theta) - \mathcal{E}(H_{\theta})| \geq \epsilon \right) \leq 2 \max\left\{ 1, \left[ \frac{16LR\mathcal{R}}{\epsilon} \right]^{\mathfrak{d}} \right\} \exp\left( \frac{-\epsilon^2 M}{2 \mathcal{R}^4} \right).
+	\end{equation}
+\end{thmbox}
+
+\begin{proof}[Demostración de la Proposición~\ref{prop:12.3.9}]
+	A lo largo de esta demostración, sea $B \subseteq \mathbb{R}^{\mathfrak{d}}$ que satisface $B = [-R, R]^{\mathfrak{d}} = \{\theta \in \mathbb{R}^{\mathfrak{d}} : \| \theta \|_{\infty} \leq R\}$ y sea $\delta : B \times B \to [0, \infty)$ que satisface para todo $\theta, \vartheta \in B$ que
+	\begin{equation}
+		\label{eq:12.169}
+		\delta(\theta, \vartheta) = \| \theta - \vartheta \|_{\infty}.
+	\end{equation}
+	Observe que la suposición de que $(X_m, Y_m)$, $m \in \{1, 2, \ldots, M\}$, son variables aleatorias i.i.d. y la suposición de que para todo $\theta \in [-R, R]^{\mathfrak{d}}$ se cumple que $H_{\theta}$ es continua implican que para todo $\theta \in B$ se cumple que $(H_{\theta}(X_m), Y_m)$, $m \in \{1, 2, \ldots, M\}$, son variables aleatorias i.i.d. Combinando esto, la suposición de que para todo $\theta, \vartheta \in B$, $x \in D$ se cumple que $|H_{\theta}(x) - H_{\vartheta}(x)| \leq L \| \theta - \vartheta \|_{\infty}$, y la suposición de que para todo $\theta \in B$, $m \in \{1, 2, \ldots, M\}$ se cumple que $|H_{\theta}(X_m) - Y_m| \leq \mathcal{R}$ con el Lema~\ref{lem:12.3.8} (aplicado con $(E, \delta) \curvearrowleft (B, \delta)$, $M \curvearrowleft M$, $\epsilon \curvearrowleft \epsilon$, $L \curvearrowleft L$, $D \curvearrowleft \mathcal{R}$, $(\Omega, \mathcal{F}, \mathbb{P}) \curvearrowleft (\Omega, \mathcal{F}, \mathbb{P})$, $(X_{x, m})_{x \in E, m \in \{1, 2, \ldots, M\}} \curvearrowleft (H_{\theta}(X_m))_{\theta \in B, m \in \{1, 2, \ldots, M\}}$, $(Y_m)_{m \in \{1, 2, \ldots, M\}}$, $(\mathfrak{E}_x)_{x \in E} \curvearrowleft (\Omega \ni \omega \mapsto \mathfrak{E}(\theta, \omega) \in [0, \infty))_{\theta \in B}$, $(\mathcal{E}_x)_{x \in E} \curvearrowleft (\mathcal{E}(H_{\theta}))_{\theta \in B}$ en la notación del Lema~\ref{lem:12.3.8}) establece que $\Omega \ni \omega \mapsto \sup_{\theta \in B} |\mathfrak{E}(\theta, \omega) - \mathcal{E}(H_{\theta})| \in [0, \infty]$ es $\mathcal{F}/\mathcal{B}([0, \infty])$-medible y
+	\begin{equation}
+		\label{eq:12.170}
+		\mathbb{P}\left( \sup_{\theta \in B} |\mathfrak{E}(\theta) - \mathcal{E}(H_{\theta})| \geq \epsilon \right) \leq 2 \mathcal{C}^{(B, \delta), \frac{\epsilon}{8L\mathcal{R}}} \exp\left( \frac{-\epsilon^2 M}{2 \mathcal{R}^4} \right)
+	\end{equation}
+	(cf. Definición~\ref{def:4.3.2}). Además, note que la Proposición~\ref{prop:12.2.21} (aplicada con $d \curvearrowleft \mathfrak{d}$, $a \curvearrowleft -R$, $b \curvearrowleft R$, $r \curvearrowleft \frac{\epsilon}{8L\mathcal{R}}$, $\delta \curvearrowleft \delta$ en la notación de la Proposición~\ref{prop:12.2.20}) demuestra que
+	\begin{equation}
+		\label{eq:12.171}
+		\mathcal{C}^{(B, \delta), \frac{\epsilon}{8L\mathcal{R}}} \leq \max\left\{ 1, \left( \frac{16LR\mathcal{R}}{\epsilon} \right)^{\mathfrak{d}} \right\}.
+	\end{equation}
+	Esto y~\eqref{eq:12.170} prueban~\eqref{eq:12.168}. La demostración de la Proposición~\ref{prop:12.3.9} queda así completa. \qed
+\end{proof}
+
+\begin{thmbox}
+	\textbf{Corolario 12.3.10.}
+	\label{cor:12.3.10}
+	Sean $\mathfrak{d}, M, L \in \mathbb{N}$, $u \in \mathbb{R}$, $v \in (u, \infty)$, $R \in [1, \infty)$, $\epsilon, b \in (0, \infty)$, $l = (l_0, l_1, \ldots, l_L) \in \mathbb{N}^{L+1}$ que satisfacen $l_L = 1$ y $\sum_{k=1}^L l_k (l_{k-1} + 1) \leq \mathfrak{d}$, sea $D \subseteq [-b, b]^{l_0}$ un conjunto compacto, sea $(\Omega, \mathcal{F}, \mathbb{P})$ un espacio de probabilidad, sean $X_m : \Omega \to D$, $m \in \{1, 2, \ldots, M\}$, y $Y_m : \Omega \to [u, v]$, $m \in \{1, 2, \ldots, M\}$, funciones, supóngase que $(X_m, Y_m)$, $m \in \{1, 2, \ldots, M\}$, son variables aleatorias i.i.d., sea $\mathcal{E} : C(D, \mathbb{R}) \to [0, \infty)$ que satisface para todo $f \in C(D, \mathbb{R})$ que $\mathcal{E}(f) = \mathbb{E}[|f(X_1) - Y_1|^2]$, y sea $\mathfrak{E} : [-R, R]^{\mathfrak{d}} \times \Omega \to [0, \infty)$ que satisface para todo $\theta \in [-R, R]^{\mathfrak{d}}$, $\omega \in \Omega$ que
+	\begin{equation}
+		\label{eq:12.172}
+		\mathfrak{E}(\theta, \omega) = \frac{1}{M} \left[ \sum_{m=1}^M |\mathcal{N}_{u, v}^{\theta, l}(X_m(\omega)) - Y_m(\omega)|^2 \right]
+	\end{equation}
+	(cf. Definición~\ref{def:4.4.1}). Entonces
+	\begin{enumerate}
+		\item[(i)] se cumple que $\Omega \ni \omega \mapsto \sup_{\theta \in [-R, R]^{\mathfrak{d}}} |\mathfrak{E}(\theta, \omega) - \mathcal{E}(\mathcal{N}_{u, v}^{\theta, l}|_D)| \in [0, \infty]$ es $\mathcal{F}/\mathcal{B}([0, \infty])$-medible y
+		\item[(ii)] se cumple que
+		\begin{equation}
+			\label{eq:12.173}
+			\begin{aligned}
+				& \mathbb{P}\left( \sup_{\theta \in [-R, R]^{\mathfrak{d}}} |\mathfrak{E}(\theta) - \mathcal{E}(\mathcal{N}_{u, v}^{\theta, l}|_D)| \geq \epsilon \right) \\
+				& \leq 2 \max\left\{ 1, \left[ \frac{16L\max\{1, b\} (\|l\|_{\infty} + 1)^L R^L (v - u)}{\epsilon} \right]^{\mathfrak{d}} \right\} \exp\left( \frac{-\epsilon^2 M}{2(v - u)^4} \right).
+			\end{aligned}
+		\end{equation}
+	\end{enumerate}
+\end{thmbox}
+
+\begin{proof}[Demostración del Corolario~\ref{cor:12.3.10}]
+	A lo largo de esta demostración, sea $\mathfrak{L} \in (0, \infty)$ que satisface
+	\begin{equation}
+		\label{eq:12.174}
+		\mathfrak{L} = L \max\{1, b\} (\|l\|_{\infty} + 1)^L R^{L-1}.
+	\end{equation}
+	Observe que el Corolario~\ref{cor:11.3.7} (aplicado con $a \curvearrowleft -b$, $b \curvearrowleft b$, $u \curvearrowleft u$, $v \curvearrowleft v$, $d \curvearrowleft \mathfrak{d}$, $L \curvearrowleft L$, $l \curvearrowleft l$ en la notación del Corolario~\ref{cor:11.3.7}) y la suposición de que $D \subseteq [-b, b]^{l_0}$ muestran que para todo $\theta, \vartheta \in [-R, R]^{\mathfrak{d}}$ se cumple que
+	\begin{align}
+		\sup_{x \in D} |\mathcal{N}_{u, v}^{\theta, l}(x) - \mathcal{N}_{u, v}^{\vartheta, l}(x)| & \leq \sup_{x \in [-b, b]^{l_0}} |\mathcal{N}_{u, v}^{\theta, l}(x) - \mathcal{N}_{u, v}^{\vartheta, l}(x)| \notag \\
+		& \leq L \max\{1, b\} (\|l\|_{\infty} + 1)^L (\max\{1, \|\theta\|_{\infty}, \|\vartheta\|_{\infty}\})^{L-1} \|\theta - \vartheta\|_{\infty} \notag \\
+		& \leq L \max\{1, b\} (\|l\|_{\infty} + 1)^L R^{L-1} \|\theta - \vartheta\|_{\infty} = \mathfrak{L} \|\theta - \vartheta\|_{\infty}. \label{eq:12.175}
+	\end{align}
+	Además, observe que el hecho de que para todo $\theta \in \mathbb{R}^{\mathfrak{d}}$, $x \in \mathbb{R}^{l_0}$ se cumple que $\mathcal{N}_{u, v}^{\theta, l}(x) \in [u, v]$ y la suposición de que para todo $m \in \{1, 2, \ldots, M\}$, $\omega \in \Omega$ se cumple que $Y_m(\omega) \in [u, v]$ demuestran que para todo $\theta \in [-R, R]^{\mathfrak{d}}$, $m \in \{1, 2, \ldots, M\}$ se cumple que
+	\begin{equation}
+		\label{eq:12.176}
+		|\mathcal{N}_{u, v}^{\theta, l}(X_m) - Y_m| \leq v - u.
+	\end{equation}
+	Combinando esto y~\eqref{eq:12.175} con la Proposición~\ref{prop:12.3.9} (aplicada con $d \curvearrowleft l_0$, $\mathfrak{d} \curvearrowleft \mathfrak{d}$, $M \curvearrowleft M$, $R \curvearrowleft R$, $L \curvearrowleft \mathfrak{L}$, $\mathcal{R} \curvearrowleft v - u$, $\epsilon \curvearrowleft \epsilon$, $D \curvearrowleft D$, $(\Omega, \mathcal{F}, \mathbb{P}) \curvearrowleft (\Omega, \mathcal{F}, \mathbb{P})$, $(X_m)_{m \in \{1, 2, \ldots, M\}} \curvearrowleft (X_m)_{m \in \{1, 2, \ldots, M\}}$, $(Y_m)_{m \in \{1, 2, \ldots, M\}}$, $H \curvearrowleft ([-R, R]^{\mathfrak{d}} \ni \theta \mapsto \mathcal{N}_{u, v}^{\theta, l}|_D \in C(D, \mathbb{R}))$, $\mathcal{E} \curvearrowleft \mathcal{E}$, $\mathfrak{E} \curvearrowleft \mathfrak{E}$ en la notación de la Proposición~\ref{prop:12.3.9}) establece que $\Omega \ni \omega \mapsto \sup_{\theta \in [-R, R]^{\mathfrak{d}}} |\mathfrak{E}(\theta, \omega) - \mathcal{E}(\mathcal{N}_{u, v}^{\theta, l}|_D)| \in [0, \infty]$ es $\mathcal{F}/\mathcal{B}([0, \infty])$-medible y
+	\begin{equation}
+		\label{eq:12.177}
+		\mathbb{P}\left( \sup_{\theta \in [-R, R]^{\mathfrak{d}}} |\mathfrak{E}(\theta) - \mathcal{E}(\mathcal{N}_{u, v}^{\theta, l}|_D)| \geq \epsilon \right) \leq 2 \max\left\{ 1, \left[ \frac{16\mathfrak{L} R (v - u)}{\epsilon} \right]^{\mathfrak{d}} \right\} \exp\left( \frac{-\epsilon^2 M}{2(v - u)^4} \right).
+	\end{equation}
+	La demostración del Corolario~\ref{cor:12.3.10} queda así completa. \qed
+\end{proof}
+
+% ==============================================================================
+% FIN DEL CAPÍTULO 12
+% ==============================================================================

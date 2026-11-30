@@ -1,0 +1,2612 @@
+% ==============================================================================
+% CAPÍTULO 9: DESIGUALDADES DE KURDYKA-LOJASIEWICZ (KL)
+% ==============================================================================
+\chapter{Desigualdades de Kurdyka-Lojasiewicz (KL)}
+\label{cap:9}
+
+En el Capítulo~\ref{cap:5} (Trayectorias GF), el Capítulo~\ref{cap:6} (procesos GD deterministas) y el Capítulo~\ref{cap:7} (procesos de tipo SGD) revisamos y estudiamos procesos basados en gradientes para la solución aproximada de ciertos problemas de optimización. En particular, esbozamos el enfoque de funciones de tipo Lyapunov generales, así como el caso especial en el que la función de tipo Lyapunov es la norma estándar al cuadrado alrededor de un minimizador, lo que resulta en las condiciones de tipo coercitividad utilizadas en varios resultados de convergencia en los Capítulos~\ref{cap:5},~\ref{cap:6} y~\ref{cap:7}. Sin embargo, las condiciones de tipo coercitividad en los Capítulos~\ref{cap:5},~\ref{cap:6} y~\ref{cap:7} suelen ser demasiado restrictivas para cubrir la situación del entrenamiento de RNA (cf., por ejemplo, el ítem (ii) en el Lema~\ref{lem:5.7.29}, [235, ítem (vi) en el Corolario 29] y [224, Corolario 2.19]).
+
+En este capítulo introducimos otra clase general de funciones de tipo Lyapunov que sí cubre el análisis matemático de muchas de las situaciones de entrenamiento de RNA. Específicamente, en este capítulo estudiamos funciones de tipo Lyapunov que vienen dadas por potencias fraccionarias adecuadas de diferencias de la función de riesgo (cf., por ejemplo,~\eqref{eq:9.7} en la demostración de la Proposición~\ref{prop:9.2.1} a continuación). En ese caso, las condiciones resultantes de tipo Lyapunov (cf., por ejemplo,~\eqref{eq:9.1},~\eqref{eq:9.3} y~\eqref{eq:9.10} a continuación) se denominan desigualdades KL en la literatura.
+
+Se pueden encontrar más investigaciones relacionadas con las desigualdades KL en la literatura científica, por ejemplo, en [39, 46, 87, 106, 132, 236]. La presentación específica de este capítulo se basa en parte en [234, Secciones 3, 7 y 8].
+
+% ==============================================================================
+\section{Funciones KL estándar}
+\label{sec:9.1}
+% ==============================================================================
+
+\begin{defbox}
+	\textbf{Definición 9.1.1 (Desigualdades KL estándar).}
+	\label{def:9.1.1}
+	Sean $\mathfrak{d} \in \mathbb{N}$, $c \in \mathbb{R}$, $\alpha \in (0, \infty)$, sea $U \subseteq \mathbb{R}^{\mathfrak{d}}$ abierto, sea $\theta \in U$ y sea $\mathcal{L} : U \to \mathbb{R}$ una función. Entonces decimos que $\mathcal{L}$ satisface la desigualdad KL estándar en $\theta$ con exponente $\alpha$ y constante $c$ (decimos que $\mathcal{L}$ satisface la desigualdad KL estándar en $\theta$) si y solo si
+	\begin{enumerate}
+		\item[(i)] se cumple que $\mathcal{L}$ es diferenciable y
+		\item[(ii)] se cumple para todo $\theta \in U$ que
+		\begin{equation}
+			\label{eq:9.1}
+			|\mathcal{L}(\theta) - \mathcal{L}(\vartheta)|^{\alpha} \leq c \| (\nabla \mathcal{L})(\theta) \|_2
+		\end{equation}
+	\end{enumerate}
+	(cf. Definición~\ref{def:3.3.4}).
+\end{defbox}
+
+\begin{defbox}
+	\textbf{Definición 9.1.2 (Funciones KL estándar).}
+	\label{def:9.1.2}
+	Sean $\mathfrak{d} \in \mathbb{N}$ y sea $\mathcal{L} : \mathbb{R}^{\mathfrak{d}} \to \mathbb{R}$ una función. Entonces decimos que $\mathcal{L}$ es una función KL estándar si y solo si para todo $\theta \in \mathbb{R}^{\mathfrak{d}}$ existen $\epsilon, c \in (0, \infty)$, $\alpha \in (0, 1)$ tales que $\mathcal{L}|_{\{\theta \in \mathbb{R}^{\mathfrak{d}} : \| \theta - \vartheta \|_2 < \epsilon\}}$ satisface la desigualdad KL estándar en $\vartheta$ con exponente $\alpha$ y constante $c$ (cf. Definiciones~\ref{def:3.3.4} y~\ref{def:9.1.1}).
+\end{defbox}
+
+% ==============================================================================
+\section{Análisis de convergencia usando funciones KL estándar (régimen regular)}
+\label{sec:9.2}
+% ==============================================================================
+
+\begin{thmbox}
+	\textbf{Proposición 9.2.1.}
+	\label{prop:9.2.1}
+	Sean $\mathfrak{d} \in \mathbb{N}$, $\vartheta \in \mathbb{R}^{\mathfrak{d}}$, $\mathfrak{c}, \mathfrak{C}, \mathfrak{c} \in (0, \infty)$, $\alpha \in (0, 1)$, $\mathcal{L} \in C^1(\mathbb{R}^{\mathfrak{d}}, \mathbb{R})$, sea $O \subseteq \mathbb{R}^{\mathfrak{d}}$ que satisface
+	\begin{equation}
+		\label{eq:9.2}
+		O = \{\theta \in \mathbb{R}^{\mathfrak{d}} : \| \theta - \vartheta \|_2 < \epsilon\} \backslash \{\vartheta\} \qquad \text{y} \qquad \mathfrak{c} = \mathfrak{C}^2 \left[ \sup_{\theta \in O} |\mathcal{L}(\theta) - \mathcal{L}(\vartheta)| \right]^{2 - 2\alpha},
+	\end{equation}
+	supóngase para todo $\theta \in O$ que $\mathcal{L}(\theta) > \mathcal{L}(\vartheta)$ y
+	\begin{equation}
+		\label{eq:9.3}
+		|\mathcal{L}(\theta) - \mathcal{L}(\vartheta)|^{\alpha} \leq \mathfrak{c} \| (\nabla \mathcal{L})(\theta) \|_2,
+	\end{equation}
+	y sea $\Theta \in C([0, \infty), O)$ que satisface para todo $t \in [0, \infty)$ que
+	\begin{equation}
+		\label{eq:9.4}
+		\Theta_t = \Theta_0 - \int_0^t (\nabla \mathcal{L})(\Theta_s) \mathrm{d}s
+	\end{equation}
+	(cf. Definición~\ref{def:3.3.4}). Entonces existe $\psi \in \mathbb{R}^{\mathfrak{d}}$ tal que
+	\begin{enumerate}
+		\item[(i)] se cumple que $\mathcal{L}(\psi) = \mathcal{L}(\vartheta)$,
+		\item[(ii)] se cumple para todo $t \in [0, \infty)$ que
+		\begin{equation}
+			\label{eq:9.5}
+			0 \leq \mathcal{L}(\Theta_t) - \mathcal{L}(\psi) \leq [(\mathcal{L}(\Theta_0) - \mathcal{L}(\psi))^{-1} + \mathfrak{c}^{-1} t]^{-1},
+		\end{equation}
+		y
+		\item[(iii)] se cumple para todo $t \in [0, \infty)$ que
+		\begin{align}
+			\| \Theta_t - \psi \|_2 & \leq \int_t^{\infty} \| (\nabla \mathcal{L})(\Theta_s) \|_2 \mathrm{d}s \notag \\
+			& \leq \mathfrak{C} (1 - \alpha)^{-1} [\mathcal{L}(\Theta_t) - \mathcal{L}(\psi)]^{1 - \alpha} \notag \\
+			& \leq \mathfrak{C} (1 - \alpha)^{-1} [(\mathcal{L}(\Theta_0) - \mathcal{L}(\psi))^{-1} + \mathfrak{c}^{-1} t]^{\alpha - 1}. \label{eq:9.6}
+		\end{align}
+	\end{enumerate}
+\end{thmbox}
+
+\begin{proof}[Demostración de la Proposición~\ref{prop:9.2.1}]
+	A lo largo de esta demostración, sean $V : O \to \mathbb{R}$ y $U : O \to \mathbb{R}$ que satisfacen para todo $\theta \in O$ que
+	\begin{equation}
+		\label{eq:9.7}
+		V(\theta) = -|\mathcal{L}(\theta) - \mathcal{L}(\vartheta)|^{-1} \qquad \text{y} \qquad U(\theta) = |\mathcal{L}(\theta) - \mathcal{L}(\vartheta)|^{1 - \alpha}.
+	\end{equation}
+	Observe que la suposición de que para todo $\theta \in O$ se cumple que $|\mathcal{L}(\theta) - \mathcal{L}(\vartheta)|^{\alpha} \leq \mathfrak{c} \| (\nabla \mathcal{L})(\theta) \|_2$ demuestra que para todo $\theta \in O$ se cumple que
+	\begin{equation}
+		\label{eq:9.8}
+		\| (\nabla \mathcal{L})(\theta) \|_2^2 \geq \mathfrak{c}^{-2} |\mathcal{L}(\theta) - \mathcal{L}(\vartheta)|^{2\alpha}.
+	\end{equation}
+	Además, note que~\eqref{eq:9.7} asegura que para todo $\theta \in O$ se cumple que $V \in C^1(O, \mathbb{R})$ y
+	\begin{equation}
+		\label{eq:9.9}
+		(\nabla V)(\theta) = |\mathcal{L}(\theta) - \mathcal{L}(\vartheta)|^{-2} (\nabla \mathcal{L})(\theta).
+	\end{equation}
+	Combinando esto con~\eqref{eq:9.8} se implica que para todo $\theta \in O$ se cumple que
+	\begin{align}
+		\langle (\nabla V)(\theta), -(\nabla \mathcal{L})(\theta) \rangle & = -|\mathcal{L}(\theta) - \mathcal{L}(\vartheta)|^{-2} \| (\nabla \mathcal{L})(\theta) \|_2^2 \notag \\
+		& \leq -\mathfrak{c}^{-2} |\mathcal{L}(\theta) - \mathcal{L}(\vartheta)|^{2\alpha - 2} \leq -\mathfrak{c}^{-1}. \label{eq:9.10}
+	\end{align}
+	La suposición de que para todo $t \in [0, \infty)$ se cumple que $\Theta_t \in O$, la suposición de que para todo $t \in [0, \infty)$ se cumple que $\Theta_t = \Theta_0 - \int_0^t (\nabla \mathcal{L})(\Theta_s) \mathrm{d}s$ y la Proposición~\ref{prop:5.8.2} por lo tanto establecen que para todo $t \in [0, \infty)$ se cumple que
+	\begin{align}
+		-|\mathcal{L}(\Theta_t) - \mathcal{L}(\vartheta)|^{-1} & = V(\Theta_t) \leq V(\Theta_0) + \int_0^t -\mathfrak{c}^{-1} \mathrm{d}s = V(\Theta_0) - \mathfrak{c}^{-1} t \notag \\
+		& = -|\mathcal{L}(\Theta_0) - \mathcal{L}(\vartheta)|^{-1} - \mathfrak{c}^{-1} t. \label{eq:9.11}
+	\end{align}
+	Por lo tanto, obtenemos para todo $t \in [0, \infty)$ que
+	\begin{equation}
+		\label{eq:9.12}
+		0 < \mathcal{L}(\Theta_t) - \mathcal{L}(\vartheta) \leq [|\mathcal{L}(\Theta_0) - \mathcal{L}(\vartheta)|^{-1} + \mathfrak{c}^{-1} t]^{-1}.
+	\end{equation}
+	Además, observe que~\eqref{eq:9.7} asegura que para todo $\theta \in O$ se cumple que $U \in C^1(O, \mathbb{R})$ y
+	\begin{equation}
+		\label{eq:9.13}
+		(\nabla U)(\theta) = (1 - \alpha) |\mathcal{L}(\theta) - \mathcal{L}(\vartheta)|^{-\alpha} (\nabla \mathcal{L})(\theta).
+	\end{equation}
+	La suposición de que para todo $\theta \in O$ se cumple que $|\mathcal{L}(\theta) - \mathcal{L}(\vartheta)|^{\alpha} \leq \mathfrak{c} \| (\nabla \mathcal{L})(\theta) \|_2$ por lo tanto muestra que para todo $\theta \in O$ se cumple que
+	\begin{align}
+		\langle (\nabla U)(\theta), -(\nabla \mathcal{L})(\theta) \rangle & = -(1 - \alpha) |\mathcal{L}(\theta) - \mathcal{L}(\vartheta)|^{-\alpha} \| (\nabla \mathcal{L})(\theta) \|_2^2 \notag \\
+		& \leq -\mathfrak{c}^{-1} (1 - \alpha) \| (\nabla \mathcal{L})(\theta) \|_2. \label{eq:9.14}
+	\end{align}
+	Combinando esto, la suposición de que para todo $t \in [0, \infty)$ se cumple que $\Theta_t \in O$, el hecho de que para todo $s, t \in [0, \infty)$ se cumple que
+	\begin{equation}
+		\label{eq:9.15}
+		\Theta_{s+t} = \Theta_s - \int_0^t (\nabla \mathcal{L})(\Theta_{s+u}) \mathrm{d}u,
+	\end{equation}
+	y la Proposición~\ref{prop:5.8.2} (aplicada para cada $s \in [0, \infty)$, $t \in (s, \infty)$ con $\mathfrak{d} \curvearrowleft \mathfrak{d}$, $T \curvearrowleft t - s$, $\alpha \curvearrowleft 0$, $O \curvearrowleft O$, $\beta \curvearrowleft (O \ni \theta \mapsto -\mathfrak{C}^{-1}(1 - \alpha) \| (\nabla \mathcal{L})(\theta) \|_2 \in \mathbb{R})$, $\mathcal{F} \curvearrowleft (\nabla \mathcal{L})|_O$, $\Theta \curvearrowleft ([0, t - s] \ni u \mapsto \Theta_{s+u} \in O)$ en la notación de la Proposición~\ref{prop:5.8.2}) asegura que para todo $s, t \in [0, \infty)$ con $s < t$ se cumple que
+	\begin{align}
+		0 < |\mathcal{L}(\Theta_t) - \mathcal{L}(\vartheta)|^{1 - \alpha} & = U(\Theta_t) \notag \\
+		& \leq U(\Theta_s) + \int_s^t -\mathfrak{C}^{-1}(1 - \alpha) \| (\nabla \mathcal{L})(\Theta_u) \|_2 \mathrm{d}u \notag \\
+		& = |\mathcal{L}(\Theta_s) - \mathcal{L}(\vartheta)|^{1 - \alpha} - \mathfrak{C}^{-1}(1 - \alpha) \left[ \int_s^t \| (\nabla \mathcal{L})(\Theta_u) \|_2 \mathrm{d}u \right]. \label{eq:9.16}
+	\end{align}
+	Esto prueba que para todo $s, t \in [0, \infty)$ con $s < t$ se cumple que
+	\begin{equation}
+		\label{eq:9.17}
+		\int_s^t \| (\nabla \mathcal{L})(\Theta_u) \|_2 \mathrm{d}u \leq \mathfrak{C} (1 - \alpha)^{-1} |\mathcal{L}(\Theta_s) - \mathcal{L}(\vartheta)|^{1 - \alpha}.
+	\end{equation}
+	Por lo tanto, obtenemos que
+	\begin{equation}
+		\label{eq:9.18}
+		\int_0^{\infty} \| (\nabla \mathcal{L})(\Theta_s) \|_2 \mathrm{d}s \leq \mathfrak{C} (1 - \alpha)^{-1} |\mathcal{L}(\Theta_0) - \mathcal{L}(\vartheta)|^{1 - \alpha} < \infty.
+	\end{equation}
+	Esto demuestra que
+	\begin{equation}
+		\label{eq:9.19}
+		\lim_{r \to \infty} \sup \int_r^{\infty} \| (\nabla \mathcal{L})(\Theta_s) \|_2 \mathrm{d}s = 0.
+	\end{equation}
+	Además, note que el teorema fundamental del cálculo y la suposición de que para todo $t \in [0, \infty)$ se cumple que $\Theta_t = \Theta_0 - \int_0^t (\nabla \mathcal{L})(\Theta_s) \mathrm{d}s$ establecen que para todo $r, s, t \in [0, \infty)$ con $r \leq s \leq t$ se cumple que
+	\begin{equation}
+		\label{eq:9.20}
+		\| \Theta_t - \Theta_s \|_2 = \left\| \int_s^t (\nabla \mathcal{L})(\Theta_u) \mathrm{d}u \right\|_2 \leq \int_s^t \| (\nabla \mathcal{L})(\Theta_u) \|_2 \mathrm{d}u \leq \int_r^{\infty} \| (\nabla \mathcal{L})(\Theta_u) \|_2 \mathrm{d}u.
+	\end{equation}
+	Esto y~\eqref{eq:9.19} demuestran que existe $\psi \in \mathbb{R}^{\mathfrak{d}}$ que satisface
+	\begin{equation}
+		\label{eq:9.21}
+		\lim_{t \to \infty} \sup \| \Theta_t - \psi \|_2 = 0.
+	\end{equation}
+	Combinando esto y la suposición de que $\mathcal{L}$ es continua con~\eqref{eq:9.12} se demuestra que
+	\begin{equation}
+		\label{eq:9.22}
+		\mathcal{L}(\psi) = \mathcal{L}(\lim_{t \to \infty} \Theta_t) = \lim_{t \to \infty} \mathcal{L}(\Theta_t) = \mathcal{L}(\vartheta).
+	\end{equation}
+	A continuación, observe que~\eqref{eq:9.21},~\eqref{eq:9.17} y~\eqref{eq:9.20} implican que para todo $t \in [0, \infty)$ se cumple que
+	\begin{align}
+		\| \Theta_t - \psi \|_2 & = \| \Theta_t - [\lim_{s \to \infty} \Theta_s] \|_2 \notag \\
+		& = \lim_{s \to \infty} \| \Theta_t - \Theta_s \|_2 \notag \\
+		& \leq \int_t^{\infty} \| (\nabla \mathcal{L})(\Theta_u) \|_2 \mathrm{d}u \notag \\
+		& \leq \mathfrak{C} (1 - \alpha)^{-1} |\mathcal{L}(\Theta_t) - \mathcal{L}(\vartheta)|^{1 - \alpha}. \label{eq:9.23}
+	\end{align}
+	Combinando esto con~\eqref{eq:9.12} y~\eqref{eq:9.22} se establecen los ítems (i), (ii) y (iii). La demostración de la Proposición~\ref{prop:9.2.1} queda así completa. \qed
+\end{proof}
+
+% ==============================================================================
+\section{Desigualdades KL estándar para monomios}
+\label{sec:9.3}
+% ==============================================================================
+
+\begin{thmbox}
+	\textbf{Lema 9.3.1 (Desigualdades KL estándar para monomios).}
+	\label{lem:9.3.1}
+	Sean $\mathfrak{d} \in \mathbb{N}$, $p \in (1, \infty)$, $\epsilon, c, \alpha \in (0, \infty)$ que satisfacen $c \geq p^{-1} \epsilon^{p(\alpha - 1) + 1}$ y $\alpha \geq 1 - p^{-1}$ y sea $\mathcal{L} : \mathbb{R}^{\mathfrak{d}} \to \mathbb{R}$ que satisface para todo $\theta \in \mathbb{R}^{\mathfrak{d}}$ que
+	\begin{equation}
+		\label{eq:9.24}
+		\mathcal{L}(\theta) = \| \theta \|_2^p.
+	\end{equation}
+	Entonces
+	\begin{enumerate}
+		\item[(i)] se cumple que $\mathcal{L} \in C^1(\mathbb{R}^{\mathfrak{d}}, \mathbb{R})$ y
+		\item[(ii)] se cumple para todo $\theta \in \{v \in \mathbb{R}^{\mathfrak{d}} : \| v \|_2 \leq \epsilon\}$ que
+		\begin{equation}
+			\label{eq:9.25}
+			|\mathcal{L}(0) - \mathcal{L}(\theta)|^{\alpha} \leq c \| (\nabla \mathcal{L})(\theta) \|_2.
+		\end{equation}
+	\end{enumerate}
+\end{thmbox}
+
+\begin{proof}[Demostración del Lema~\ref{lem:9.3.1}]
+	En primer lugar, note que el hecho de que para todo $\theta \in \mathbb{R}^{\mathfrak{d}}$ se cumple que
+	\begin{equation}
+		\label{eq:9.26}
+		\mathcal{L}(\theta) = (\| \theta \|_2^2)^{p/2}
+	\end{equation}
+	muestra que para todo $\theta \in \mathbb{R}^{\mathfrak{d}}$ se cumple que $\mathcal{L} \in C^1(\mathbb{R}^{\mathfrak{d}}, \mathbb{R})$ y
+	\begin{equation}
+		\label{eq:9.27}
+		\| (\nabla \mathcal{L})(\theta) \|_2 = p \| \theta \|_2^{p-1}.
+	\end{equation}
+	Además, observe que la suposición de que $\alpha \geq 1 - p^{-1}$ asegura que $p(\alpha - 1) + 1 \geq 0$. La suposición de que $c \geq p^{-1} \epsilon^{p(\alpha - 1) + 1}$ por lo tanto asegura que para todo $\theta \in \{v \in \mathbb{R}^{\mathfrak{d}} : \| v \|_2 \leq \epsilon\}$ se cumple que
+	\begin{equation}
+		\label{eq:9.28}
+		\| \theta \|_2^{p\alpha} \| \theta \|_2^{-(p-1)} = \| \theta \|_2^{p(\alpha - 1) + 1} \leq \epsilon^{p(\alpha - 1) + 1} \leq c p.
+	\end{equation}
+	Combinando~\eqref{eq:9.27} y~\eqref{eq:9.28} se prueba que para todo $\theta \in \{v \in \mathbb{R}^{\mathfrak{d}} : \| v \|_2 \leq \epsilon\}$ se cumple que
+	\begin{equation}
+		\label{eq:9.29}
+		|\mathcal{L}(0) - \mathcal{L}(\theta)|^{\alpha} = \| \theta \|_2^{p\alpha} \leq c p \| \theta \|_2^{p-1} = c \| (\nabla \mathcal{L})(\theta) \|_2.
+	\end{equation}
+	Esto completa la demostración del Lema~\ref{lem:9.3.1}. \qed
+\end{proof}
+
+% ==============================================================================
+\section{Desigualdades KL estándar alrededor de puntos no críticos}
+\label{sec:9.4}
+% ==============================================================================
+
+\begin{thmbox}
+	\textbf{Lema 9.4.1 (Desigualdad KL estándar alrededor de puntos no críticos).}
+	\label{lem:9.4.1}
+	Sean $\mathfrak{d} \in \mathbb{N}$, sea $U \subseteq \mathbb{R}^{\mathfrak{d}}$ abierto y sean $\mathcal{L} \in C^1(U, \mathbb{R})$, $\vartheta \in U$, $c \in [0, \infty)$, $\alpha \in (0, \infty)$ que satisfacen para todo $\theta \in U$ que
+	\begin{equation}
+		\label{eq:9.30}
+		\max\{|\mathcal{L}(\theta) - \mathcal{L}(\vartheta)|^{\alpha}, c \| (\nabla \mathcal{L})(\theta) - (\nabla \mathcal{L})(\vartheta) \|_2\} \leq \frac{c \| (\nabla \mathcal{L})(\theta) \|_2}{2}
+	\end{equation}
+	(cf. Definición~\ref{def:3.3.4}). Entonces se cumple para todo $\theta \in U$ que
+	\begin{equation}
+		\label{eq:9.31}
+		|\mathcal{L}(\theta) - \mathcal{L}(\vartheta)|^{\alpha} \leq c \| (\nabla \mathcal{L})(\theta) \|_2.
+	\end{equation}
+\end{thmbox}
+
+\begin{proof}[Demostración del Lema~\ref{lem:9.4.1}]
+	Note que~\eqref{eq:9.30} y la desigualdad triangular aseguran que para todo $\theta \in U$ se cumple que
+	\begin{align}
+		c \| (\nabla \mathcal{L})(\theta) \|_2 & = c \| (\nabla \mathcal{L})(\theta) + [(\nabla \mathcal{L})(\vartheta) - (\nabla \mathcal{L})(\theta)] \|_2 \notag \\
+		& \leq c \| (\nabla \mathcal{L})(\theta) \|_2 + c \| (\nabla \mathcal{L})(\vartheta) - (\nabla \mathcal{L})(\theta) \|_2 \leq c \| (\nabla \mathcal{L})(\theta) \|_2 + \frac{c \| (\nabla \mathcal{L})(\theta) \|_2}{2}. \label{eq:9.32}
+	\end{align}
+	Por lo tanto, obtenemos para todo $\theta \in U$ que
+	\begin{equation}
+		\label{eq:9.33}
+		\frac{c \| (\nabla \mathcal{L})(\theta) \|_2}{2} \leq c \| (\nabla \mathcal{L})(\theta) \|_2.
+	\end{equation}
+	Combinando esto con~\eqref{eq:9.30} se establece que para todo $\theta \in U$ se cumple que
+	\begin{equation}
+		\label{eq:9.34}
+		|\mathcal{L}(\theta) - \mathcal{L}(\vartheta)|^{\alpha} \leq \frac{c \| (\nabla \mathcal{L})(\theta) \|_2}{2} \leq c \| (\nabla \mathcal{L})(\theta) \|_2.
+	\end{equation}
+	La demostración del Lema~\ref{lem:9.4.1} queda así completa. \qed
+\end{proof}
+
+\begin{thmbox}
+	\textbf{Corolario 9.4.2 (Desigualdad KL estándar alrededor de puntos no críticos).}
+	\label{cor:9.4.2}
+	Sean $\mathfrak{d} \in \mathbb{N}$, sea $U \subseteq \mathbb{R}^{\mathfrak{d}}$ abierto, sean $\mathcal{L} \in C^1(U, \mathbb{R})$, $\vartheta \in U$, $\alpha \in (0, \infty)$ que satisfacen $(\nabla \mathcal{L})(\vartheta) \neq 0$. Entonces existe $\epsilon \in (0, 1)$ tal que para todo $\theta \in \{v \in U : \| v - \vartheta \|_2 < \epsilon\}$ se cumple que
+	\begin{equation}
+		\label{eq:9.35}
+		|\mathcal{L}(\theta) - \mathcal{L}(\vartheta)|^{\alpha} \leq c \| (\nabla \mathcal{L})(\theta) \|_2
+	\end{equation}
+	(cf. Definición~\ref{def:3.3.4}).
+\end{thmbox}
+
+\begin{proof}[Demostración del Corolario~\ref{cor:9.4.2}]
+	Observe que la suposición de que $\mathcal{L} \in C^1(U, \mathbb{R})$ asegura que
+	\begin{equation}
+		\label{eq:9.36}
+		\limsup_{\epsilon \searrow 0} \left( \sup_{\theta \in \{v \in U : \| v - \vartheta \|_2 < \epsilon\}} \| (\nabla \mathcal{L})(\theta) - (\nabla \mathcal{L})(\vartheta) \|_2 \right) = 0
+	\end{equation}
+	(cf. Definición~\ref{def:3.3.4}). Combinando esto y el hecho de que $\alpha > 0$ con el hecho de que $\mathcal{L}$ es continua se demuestra que
+	\begin{equation}
+		\label{eq:9.37}
+		\limsup_{\epsilon \searrow 0} \left( \sup_{\theta \in \{v \in U : \| v - \vartheta \|_2 < \epsilon\}} \max \left\{ |\mathcal{L}(\theta) - \mathcal{L}(\vartheta)|^{\alpha}, c \| (\nabla \mathcal{L})(\theta) - (\nabla \mathcal{L})(\vartheta) \|_2 \right\} \right) = 0.
+	\end{equation}
+	El hecho de que $c > 0$ y el hecho de que $\| (\nabla \mathcal{L})(\vartheta) \|_2 > 0$ por lo tanto demuestran que existe $\epsilon \in (0, 1)$ que satisface
+	\begin{equation}
+		\label{eq:9.38}
+		\sup_{\theta \in \{v \in U : \| v - \vartheta \|_2 < \epsilon\}} \max \left\{ |\mathcal{L}(\theta) - \mathcal{L}(\vartheta)|^{\alpha}, c \| (\nabla \mathcal{L})(\theta) - (\nabla \mathcal{L})(\vartheta) \|_2 \right\} < \frac{c \| (\nabla \mathcal{L})(\vartheta) \|_2}{2}.
+	\end{equation}
+	Note que~\eqref{eq:9.38} asegura que para todo $\theta \in \{v \in U : \| v - \vartheta \|_2 < \epsilon\}$ se cumple que
+	\begin{equation}
+		\label{eq:9.39}
+		\max \left\{ |\mathcal{L}(\theta) - \mathcal{L}(\vartheta)|^{\alpha}, c \| (\nabla \mathcal{L})(\theta) - (\nabla \mathcal{L})(\vartheta) \|_2 \right\} \leq \frac{c \| (\nabla \mathcal{L})(\vartheta) \|_2}{2}.
+	\end{equation}
+	Esto y el Lema~\ref{lem:9.4.1} establecen~\eqref{eq:9.35}. La demostración del Corolario~\ref{cor:9.4.2} queda así completa. \qed
+\end{proof}
+
+% ==============================================================================
+\section{Desigualdades KL estándar con exponentes aumentados}
+\label{sec:9.5}
+% ==============================================================================
+
+\begin{thmbox}
+	\textbf{Lema 9.5.1 (Desigualdades KL estándar con exponentes aumentados).}
+	\label{lem:9.5.1}
+	Sean $\mathfrak{d} \in \mathbb{N}$, sea $U \subseteq \mathbb{R}^{\mathfrak{d}}$ un conjunto, sean $\vartheta \in U$, $\mathfrak{c}, \alpha \in (0, \infty)$, sean $\mathcal{L} : U \to \mathbb{R}$ y $\mathcal{G} : U \to \mathbb{R}$ que satisfacen para todo $\theta \in U$ que
+	\begin{equation}
+		\label{eq:9.40}
+		|\mathcal{L}(\theta) - \mathcal{L}(\vartheta)|^{\alpha} \leq \mathfrak{c} |\mathcal{G}(\theta)|,
+	\end{equation}
+	y sean $\beta \in (\alpha, \infty)$, $\mathfrak{C} \in \mathbb{R}$ que satisfacen $\mathfrak{C} = \mathfrak{c} (\sup_{\theta \in U} |\mathcal{L}(\theta) - \mathcal{L}(\vartheta)|^{\beta - \alpha})$. Entonces se cumple para todo $\theta \in U$ que
+	\begin{equation}
+		\label{eq:9.41}
+		|\mathcal{L}(\theta) - \mathcal{L}(\vartheta)|^{\beta} \leq \mathfrak{C} |\mathcal{G}(\theta)|.
+	\end{equation}
+\end{thmbox}
+
+\begin{proof}[Demostración del Lema~\ref{lem:9.5.1}]
+	Observe que~\eqref{eq:9.40} implica que para todo $\theta \in U$ se cumple que
+	\begin{align}
+		|\mathcal{L}(\theta) - \mathcal{L}(\vartheta)|^{\beta} & = |\mathcal{L}(\theta) - \mathcal{L}(\vartheta)|^{\alpha} |\mathcal{L}(\theta) - \mathcal{L}(\vartheta)|^{\beta - \alpha} \leq (\mathfrak{c} |\mathcal{G}(\theta)|) |\mathcal{L}(\theta) - \mathcal{L}(\vartheta)|^{\beta - \alpha} \notag \\
+		& = (\mathfrak{c} |\mathcal{L}(\theta) - \mathcal{L}(\vartheta)|^{\beta - \alpha}) |\mathcal{G}(\theta)| \leq \mathfrak{C} |\mathcal{G}(\theta)|. \label{eq:9.42}
+	\end{align}
+	Esto establece~\eqref{eq:9.41}. La demostración del Lema~\ref{lem:9.5.1} queda así completa. \qed
+\end{proof}
+
+\begin{thmbox}
+	\textbf{Corolario 9.5.2 (Desigualdades KL estándar con exponentes aumentados).}
+	\label{cor:9.5.2}
+	Sean $\mathfrak{d} \in \mathbb{N}$, $\mathcal{L} \in C^1(\mathbb{R}^{\mathfrak{d}}, \mathbb{R})$, $\vartheta \in \mathbb{R}^{\mathfrak{d}}$, $\epsilon, \mathfrak{c}, \alpha \in (0, \infty)$, $\beta \in [\alpha, \infty)$ que satisfacen para todo $\theta \in \{v \in \mathbb{R}^{\mathfrak{d}} : \| v - \vartheta \|_2 < \epsilon\}$ que
+	\begin{equation}
+		\label{eq:9.43}
+		|\mathcal{L}(\theta) - \mathcal{L}(\vartheta)|^{\alpha} \leq \mathfrak{c} \| (\nabla \mathcal{L})(\theta) \|_2
+	\end{equation}
+	(cf. Definición~\ref{def:3.3.4}). Entonces existe $\mathfrak{C} \in (0, \infty)$ tal que para todo $\theta \in \{v \in \mathbb{R}^{\mathfrak{d}} : \| v - \vartheta \|_2 < \epsilon\}$ se cumple que
+	\begin{equation}
+		\label{eq:9.44}
+		|\mathcal{L}(\theta) - \mathcal{L}(\vartheta)|^{\beta} \leq \mathfrak{C} \| (\nabla \mathcal{L})(\theta) \|_2.
+	\end{equation}
+\end{thmbox}
+
+\begin{proof}[Demostración del Corolario~\ref{cor:9.5.2}]
+	Note que el Lema~\ref{lem:9.5.1} establece~\eqref{eq:9.44}. La demostración del Corolario~\ref{cor:9.5.2} queda así completa. \qed
+\end{proof}
+
+% ==============================================================================
+\section{Desigualdades KL estándar para funciones de tipo coercitivo}
+\label{sec:9.6}
+% ==============================================================================
+
+\begin{thmbox}
+	\textbf{Lema 9.6.1 (Sobre una cota de crecimiento del gradiente).}
+	\label{lem:9.6.1}
+	Sean $\mathfrak{d} \in \mathbb{N}$, $\vartheta \in \mathbb{R}^{\mathfrak{d}}$, $L, \rho \in (0, \infty)$, $r \in (0, \infty)$, $\mathbb{B} = \{v \in \mathbb{R}^{\mathfrak{d}} : \| v - \vartheta \|_2 < r\}$, $\mathcal{L} \in C^1(\mathbb{R}^{\mathfrak{d}}, \mathbb{R})$ que satisface para todo $\theta \in \mathbb{B}$ que
+	\begin{equation}
+		\label{eq:9.45}
+		\| (\nabla \mathcal{L})(\theta) \|_2 \leq L \| \theta - \vartheta \|_2^{\rho}
+	\end{equation}
+	(cf. Definición~\ref{def:3.3.4}). Entonces se cumple para todo $\theta \in \mathbb{B}$ que
+	\begin{equation}
+		\label{eq:9.46}
+		|\mathcal{L}(\theta) - \mathcal{L}(\vartheta)| \leq L \| \theta - \vartheta \|_2^{\rho + 1}.
+	\end{equation}
+\end{thmbox}
+
+\begin{proof}[Demostración del Lema~\ref{lem:9.6.1}]
+	Observe que~\eqref{eq:9.45}, el teorema fundamental del cálculo y la desigualdad de Cauchy-Schwarz aseguran que para todo $\theta \in \mathbb{B}$ se cumple que
+	\begin{align}
+		|\mathcal{L}(\theta) - \mathcal{L}(\vartheta)| & = \left| [\mathcal{L}(\vartheta + h(\theta - \vartheta))]_{h=0}^{h=1} \right| \notag \\
+		& = \left| \int_0^1 \mathcal{L}'(\vartheta + h(\theta - \vartheta))(\theta - \vartheta) \mathrm{d}h \right| \notag \\
+		& = \left| \int_0^1 \langle (\nabla \mathcal{L})(\vartheta + h(\theta - \vartheta)), \theta - \vartheta \rangle \mathrm{d}h \right| \notag \\
+		& \leq \int_0^1 \| (\nabla \mathcal{L})(\vartheta + h(\theta - \vartheta)) \|_2 \| \theta - \vartheta \|_2 \mathrm{d}h \notag \\
+		& \leq \int_0^1 L \| \vartheta + h(\theta - \vartheta) - \vartheta \|_2^{\rho} \| \theta - \vartheta \|_2 \mathrm{d}h \notag \\
+		& = L \| \theta - \vartheta \|_2^{\rho + 1} \int_0^1 h^{\rho} \mathrm{d}h = \frac{L \| \theta - \vartheta \|_2^{\rho + 1}}{\rho + 1} \leq L \| \theta - \vartheta \|_2^{\rho + 1}. \label{eq:9.47}
+	\end{align}
+	La demostración del Lema~\ref{lem:9.6.1} queda así completa. \qed
+\end{proof}
+
+\begin{thmbox}
+	\textbf{Lema 9.6.2 (Desigualdades KL explícitas para funciones de tipo coercitivo).}
+	\label{lem:9.6.2}
+	Sean $\mathfrak{d} \in \mathbb{N}$, $\vartheta \in \mathbb{R}^{\mathfrak{d}}$, $c, \rho \in (0, \infty)$, $\mathcal{L} \in C^1(\mathbb{R}^{\mathfrak{d}}, \mathbb{R})$ que satisfacen para todo $\theta \in \mathbb{R}^{\mathfrak{d}}$ que
+	\begin{equation}
+		\label{eq:9.48}
+		\langle \theta - \vartheta, (\nabla \mathcal{L})(\theta) \rangle \geq c \| \theta - \vartheta \|_2^2
+	\end{equation}
+	y supóngase que $\nabla \mathcal{L}$ es localmente $\rho$-Hölder continua (cf. Definiciones~\ref{def:1.4.7} y~\ref{def:3.3.4}). Entonces
+	\begin{enumerate}
+		\item[(i)] para cada $\vartheta \in \mathbb{R}^{\mathfrak{d}} \backslash \{\vartheta\}$, $\alpha, \mathfrak{C} \in (0, \infty)$ existe $\epsilon \in (0, 1)$ tal que para todo $w \in \{v \in \mathbb{R}^{\mathfrak{d}} : \| v - \vartheta \|_2 < \epsilon\}$ se cumple que
+		\begin{equation}
+			\label{eq:9.49}
+			|\mathcal{L}(\vartheta) - \mathcal{L}(w)|^{\alpha} \leq \mathfrak{C} \| (\nabla \mathcal{L})(w) \|_2
+		\end{equation}
+		y
+		\item[(ii)] para cada $\vartheta \in \mathbb{R}^{\mathfrak{d}}$, $\alpha \in [1/(1 + \rho), \infty)$ existen $\mathfrak{C} \in (0, \infty)$, $\epsilon \in (0, 1)$ tales que para todo $w \in \{v \in \mathbb{R}^{\mathfrak{d}} : \| v - \vartheta \|_2 < \epsilon\}$ se cumple que
+		\begin{equation}
+			\label{eq:9.50}
+			|\mathcal{L}(\vartheta) - \mathcal{L}(w)|^{\alpha} \leq \mathfrak{C} \| (\nabla \mathcal{L})(w) \|_2.
+		\end{equation}
+	\end{enumerate}
+\end{thmbox}
+
+\begin{proof}[Demostración del Lema~\ref{lem:9.6.2}]
+	A lo largo de esta demostración, sean $L \in (0, \infty)$, $\epsilon \in (0, 1)$ que satisfacen para todo $\theta, w \in \{v \in \mathbb{R}^{\mathfrak{d}} : \| v - \vartheta \|_2 < \epsilon\}$ que
+	\begin{equation}
+		\label{eq:9.51}
+		\| (\nabla \mathcal{L})(\theta) - (\nabla \mathcal{L})(w) \|_2 \leq L \| \theta - w \|_2^{\rho}.
+	\end{equation}
+	Observe que la desigualdad de Cauchy-Schwarz y~\eqref{eq:9.48} muestran que para todo $\theta \in \mathbb{R}^{\mathfrak{d}} \backslash \{\vartheta\}$ se cumple que
+	\begin{equation}
+		\label{eq:9.52}
+		\| \theta - \vartheta \|_2 \| (\nabla \mathcal{L})(\theta) \|_2 \geq \langle \theta - \vartheta, (\nabla \mathcal{L})(\theta) \rangle \geq c \| \theta - \vartheta \|_2^2.
+	\end{equation}
+	Esto asegura que para todo $\theta \in \mathbb{R}^{\mathfrak{d}} \backslash \{\vartheta\}$ se cumple que
+	\begin{equation}
+		\label{eq:9.53}
+		\| (\nabla \mathcal{L})(\theta) \|_2 \geq c \| \theta - \vartheta \|_2 > 0.
+	\end{equation}
+	Por lo tanto, obtenemos que para todo $\theta \in \mathbb{R}^{\mathfrak{d}} \backslash \{\vartheta\}$ se cumple que $(\nabla \mathcal{L})(\theta) \neq 0$. El Corolario~\ref{cor:9.4.2} por lo tanto prueba que para todo $\vartheta \in \mathbb{R}^{\mathfrak{d}} \backslash \{\vartheta\}$, $\alpha, \mathfrak{C} \in (0, \infty)$ existe $\epsilon \in (0, 1)$ tal que para todo $\theta \in \{v \in \mathbb{R}^{\mathfrak{d}} : \| v - \vartheta \|_2 < \epsilon\}$ se cumple que
+	\begin{equation}
+		\label{eq:9.54}
+		|\mathcal{L}(\vartheta) - \mathcal{L}(\theta)|^{\alpha} \leq \mathfrak{C} \| (\nabla \mathcal{L})(\theta) \|_2.
+	\end{equation}
+	Esto establece el ítem (i). Además, note que~\eqref{eq:9.48} y el ítem (iii) en el Lema~\ref{lem:5.7.29} establecen que $(\nabla \mathcal{L})(\vartheta) = 0$. Esto y~\eqref{eq:9.51} demuestran que para todo $\theta \in \{v \in \mathbb{R}^{\mathfrak{d}} : \| v - \vartheta \|_2 < \epsilon\}$ se cumple que
+	\begin{equation}
+		\label{eq:9.55}
+		\| (\nabla \mathcal{L})(\theta) \|_2 = \| (\nabla \mathcal{L})(\theta) - (\nabla \mathcal{L})(\vartheta) \|_2 \leq L \| \theta - \vartheta \|_2^{\rho}.
+	\end{equation}
+	Combinando esto con~\eqref{eq:9.53} y el Lema~\ref{lem:9.6.1} se implica que para todo $\theta \in \{v \in \mathbb{R}^{\mathfrak{d}} : \| v - \vartheta \|_2 < \epsilon\}$ se cumple que
+	\begin{equation}
+		\label{eq:9.56}
+		|\mathcal{L}(\theta) - \mathcal{L}(\vartheta)| \leq L \| \theta - \vartheta \|_2^{\rho + 1} \leq L \left( \frac{1}{c} \| (\nabla \mathcal{L})(\theta) \|_2 \right)^{\rho + 1}.
+	\end{equation}
+	Por lo tanto, obtenemos que para todo $\theta \in \{v \in \mathbb{R}^{\mathfrak{d}} : \| v - \vartheta \|_2 < \epsilon\}$ se cumple que
+	\begin{equation}
+		\label{eq:9.57}
+		|\mathcal{L}(\theta) - \mathcal{L}(\vartheta)|^{1/(1 + \rho)} \leq L^{1/(1 + \rho)} c \| (\nabla \mathcal{L})(\theta) \|_2.
+	\end{equation}
+	Esto y el Corolario~\ref{cor:9.5.2} muestran que para todo $\alpha \in [1/(1 + \rho), \infty)$ existe $\mathfrak{C} \in (0, \infty)$ tal que para todo $\theta \in \{v \in \mathbb{R}^{\mathfrak{d}} : \| v - \vartheta \|_2 < \epsilon\}$ se cumple que
+	\begin{equation}
+		\label{eq:9.58}
+		|\mathcal{L}(\theta) - \mathcal{L}(\vartheta)|^{\alpha} \leq \mathfrak{C} \| (\nabla \mathcal{L})(\theta) \|_2.
+	\end{equation}
+	Esto y~\eqref{eq:9.54} establecen el ítem (ii). La demostración del Lema~\ref{lem:9.6.2} queda así completa. \qed
+\end{proof}
+
+\begin{thmbox}
+	\textbf{Proposición 9.6.3 (Las funciones de tipo coercitivo son funciones KL estándar).}
+	\label{prop:9.6.3}
+	Sean $\mathfrak{d} \in \mathbb{N}$ y sea $\mathcal{L} \in C^2(\mathbb{R}^{\mathfrak{d}}, \mathbb{R})$ una función de tipo coercitivo (cf. Definición~\ref{def:5.7.26}). Entonces $\mathcal{L}$ es una función KL estándar (cf. Definición~\ref{def:9.1.2}).
+\end{thmbox}
+
+\begin{proof}[Demostración de la Proposición~\ref{prop:9.6.3}]
+	Observe que el hecho de que $\nabla \mathcal{L}$ es continuamente diferenciable asegura que $\nabla \mathcal{L}$ es localmente $1$-Hölder continua. Combinando esto, la suposición de que $\mathcal{L}$ es una función de tipo coercitivo y el ítem (ii) en el Lema~\ref{lem:9.6.2} se prueba que para cada $\vartheta \in \mathbb{R}^{\mathfrak{d}}$, $\alpha \in [1/2, \infty)$ existen $c \in (0, \infty)$, $\epsilon \in (0, 1)$ tales que para todo $w \in \{v \in \mathbb{R}^{\mathfrak{d}} : \| v - \vartheta \|_2 < \epsilon\}$ se cumple que
+	\begin{equation}
+		\label{eq:9.59}
+		|\mathcal{L}(\vartheta) - \mathcal{L}(w)|^{\alpha} \leq c \| (\nabla \mathcal{L})(w) \|_2.
+	\end{equation}
+	Esto y~\eqref{eq:9.1} establecen que $\mathcal{L}$ es una función KL estándar. La demostración de la Proposición~\ref{prop:9.6.3} queda así completa. \qed
+\end{proof}
+
+% ==============================================================================
+\section{Desigualdades KL estándar para polinomios unidimensionales}
+\label{sec:9.7}
+% ==============================================================================
+
+\begin{defbox}
+	\textbf{Definición 9.7.1 (Polinomio).}
+	\label{def:9.7.1}
+	Sean $d, \delta \in \mathbb{N}$ y sea $p : \mathbb{R}^d \to \mathbb{R}^{\delta}$ una función. Entonces decimos que $p$ es un polinomio si y solo si existen $N \in \mathbb{N}$ y $c = (c_{\alpha})_{\alpha \in \{0, 1, \ldots, N\}^d} : \{0, 1, \ldots, N\}^d \to \mathbb{R}^{\delta}$ tales que para todo $\theta = (\theta_1, \ldots, \theta_d) \in \mathbb{R}^d$ se cumple que
+	\begin{equation}
+		\label{eq:9.60}
+		p(\theta) = \sum_{\alpha = (\alpha_1, \ldots, \alpha_d) \in \{0, 1, \ldots, N\}^d} c_{\alpha} (\theta_1)^{\alpha_1} (\theta_2)^{\alpha_2} \cdots (\theta_d)^{\alpha_d}.
+	\end{equation}
+\end{defbox}
+
+\begin{thmbox}
+	\textbf{Corolario 9.7.2 (Reparametrización).}
+	\label{cor:9.7.2}
+	Sean $\vartheta \in \mathbb{R}$, $N \in \mathbb{N}$, $p \in C^{\infty}(\mathbb{R}, \mathbb{R})$ que satisface para todo $\theta \in \mathbb{R}$ que $p^{(N+1)}(\theta) = 0$ y sean $\beta_0, \beta_1, \ldots, \beta_N \in \mathbb{R}$ que satisfacen para todo $n \in \{0, 1, \ldots, N\}$ que $\beta_n = \frac{p^{(n)}(\vartheta)}{n!}$. Entonces se cumple para todo $\theta \in \mathbb{R}$ que
+	\begin{equation}
+		\label{eq:9.61}
+		p(\theta) = \sum_{n=0}^N \beta_n (\theta - \vartheta)^n.
+	\end{equation}
+\end{thmbox}
+
+\begin{proof}[Demostración del Corolario~\ref{cor:9.7.2}]
+	Note que el Teorema~\ref{teo:6.1.4} establece~\eqref{eq:9.61}. La demostración del Corolario~\ref{cor:9.7.2} queda así completa. \qed
+\end{proof}
+
+\begin{thmbox}
+	\textbf{Corolario 9.7.3 (Condiciones equivalentes para polinomios unidimensionales).}
+	\label{cor:9.7.3}
+	Sea $p : \mathbb{R} \to \mathbb{R}$ una función. Entonces los siguientes cuatro enunciados son equivalentes.
+	\begin{enumerate}
+		\item[(i)] Se cumple que $p$ es un polinomio (cf. Definición~\ref{def:9.7.1}).
+		\item[(ii)] Existe $N \in \mathbb{N}$ tal que para todo $\theta \in \mathbb{R}$ se cumple que $p \in C^N(\mathbb{R}, \mathbb{R})$ y $p^{(N)}(\theta) = 0$.
+		\item[(iii)] Para cada $\vartheta \in \mathbb{R}$ existen $N \in \mathbb{N}$, $\beta_0, \beta_1, \ldots, \beta_N \in \mathbb{R}$ tales que para todo $\theta \in \mathbb{R}$ se cumple que
+		\begin{equation}
+			\label{eq:9.62}
+			p(\theta) = \sum_{n=0}^N \beta_n (\theta - \vartheta)^n.
+		\end{equation}
+		\item[(iv)] Existe $N \in \mathbb{N}$, $\beta_0, \beta_1, \ldots, \beta_N \in \mathbb{R}$ tales que para todo $\theta \in \mathbb{R}$ se cumple que
+		\begin{equation}
+			\label{eq:9.63}
+			p(\theta) = \sum_{n=0}^N \beta_n \theta^n.
+		\end{equation}
+	\end{enumerate}
+\end{thmbox}
+
+\begin{proof}[Demostración del Corolario~\ref{cor:9.7.3}]
+	Observe que~\eqref{eq:9.60} y~\eqref{eq:9.63} establecen que ((i) $\leftrightarrow$ (iv)). Note que el hecho de que para todo $N \in \mathbb{N}$, $g \in C^N(\mathbb{R}, \mathbb{R})$ con $\forall \theta \in \mathbb{R}: g^{(N)}(\theta) = 0$ se cumple que $g \in C^{\infty}(\mathbb{R}, \mathbb{R})$ y el Corolario~\ref{cor:9.7.2} establecen que ((ii) $\rightarrow$ (iii)). Observe que~\eqref{eq:9.62} y~\eqref{eq:9.63} establecen que ((iii) $\rightarrow$ (iv)). Note que~\eqref{eq:9.63} establece que ((iv) $\rightarrow$ (ii)). La demostración del Corolario~\ref{cor:9.7.3} queda así completa. \qed
+\end{proof}
+
+\begin{thmbox}
+	\textbf{Corolario 9.7.4 (Desigualdades KL estándar cuantitativas para polinomios unidimensionales no constantes).}
+	\label{cor:9.7.4}
+	Sean $\vartheta \in \mathbb{R}$, $N \in \mathbb{N}$, $p \in C^{\infty}(\mathbb{R}, \mathbb{R})$ que satisface para todo $\theta \in \mathbb{R}$ que $p^{(N+1)}(\theta) = 0$, sean $\beta_0, \beta_1, \ldots, \beta_N \in \mathbb{R}$ que satisfacen para todo $n \in \{0, 1, \ldots, N\}$ que $\beta_n = \frac{p^{(n)}(\vartheta)}{n!}$ y sean $m \in \{1, 2, \ldots, N\}$, $\alpha \in [0, 1]$, $c, \epsilon \in \mathbb{R}$ que satisfacen
+	\begin{equation}
+		\label{eq:9.64}
+		\beta_m \neq 0 = \sum_{n=1}^{m-1} |\beta_n|, \qquad \alpha \geq 1 - m^{-1}, \qquad c = 2 \left[ \sum_{n=1}^N \frac{|\beta_n|^{\alpha}}{|\beta_m m|} \right],
+	\end{equation}
+	\begin{equation}
+		\label{eq:9.64b}
+		\epsilon = \frac{1}{2} \left[ \sum_{n=1}^N \frac{|\beta_n n|}{|\beta_m m|} \right]^{-1}.
+	\end{equation}
+	Entonces se cumple para todo $\theta \in [\vartheta - \epsilon, \vartheta + \epsilon]$ que
+	\begin{equation}
+		\label{eq:9.65}
+		|p(\theta) - p(\vartheta)|^{\alpha} \leq c |p'(\theta)|.
+	\end{equation}
+\end{thmbox}
+
+\begin{proof}[Demostración del Corolario~\ref{cor:9.7.4}]
+	Observe que el Corolario~\ref{cor:9.7.2} asegura que para todo $\theta \in \mathbb{R}$ se cumple que
+	\begin{equation}
+		\label{eq:9.66}
+		p(\theta) - p(\vartheta) = \sum_{n=1}^N \beta_n (\theta - \vartheta)^n.
+	\end{equation}
+	Por lo tanto, obtenemos para todo $\theta \in \mathbb{R}$ que
+	\begin{equation}
+		\label{eq:9.67}
+		p'(\theta) = \sum_{n=1}^N \beta_n n (\theta - \vartheta)^{n-1}.
+	\end{equation}
+	Por lo tanto, obtenemos para todo $\theta \in \mathbb{R}$ que
+	\begin{equation}
+		\label{eq:9.68}
+		p(\theta) - p(\vartheta) = \sum_{n=m}^N \beta_n (\theta - \vartheta)^n \qquad \text{y} \qquad p'(\theta) = \sum_{n=m}^N \beta_n n (\theta - \vartheta)^{n-1}.
+	\end{equation}
+	Por lo tanto, obtenemos para todo $\theta \in \mathbb{R}$ que
+	\begin{equation}
+		\label{eq:9.69}
+		|p(\theta) - p(\vartheta)|^{\alpha} \leq \sum_{n=m}^N (|\beta_n|^{\alpha} |\theta - \vartheta|^{n\alpha}).
+	\end{equation}
+	El hecho de que para todo $n \in \{m, m+1, \ldots, N\}$, $\theta \in \mathbb{R}$ con $|\theta - \vartheta| \leq 1$ se cumple que $|\theta - \vartheta|^{n\alpha} \leq |\theta - \vartheta|^{n(1 - m^{-1})} \leq |\theta - \vartheta|^{m(1 - m^{-1})} = |\theta - \vartheta|^{m-1}$ por lo tanto demuestra que para todo $\theta \in \mathbb{R}$ con $|\theta - \vartheta| \leq 1$ se cumple que
+	\begin{align}
+		|p(\theta) - p(\vartheta)|^{\alpha} & \leq \sum_{n=m}^N |\beta_n|^{\alpha} |\theta - \vartheta|^{n\alpha} \leq \sum_{n=m}^N |\beta_n|^{\alpha} |\theta - \vartheta|^{m-1} \notag \\
+		& = |\theta - \vartheta|^{m-1} \left[ \sum_{n=m}^N |\beta_n|^{\alpha} \right] = |\theta - \vartheta|^{m-1} \left[ \sum_{n=1}^N |\beta_n|^{\alpha} \right]. \label{eq:9.70}
+	\end{align}
+	Por lo tanto, obtenemos para todo $\theta \in \mathbb{R}$ con $|\theta - \vartheta| \leq 1$ que
+	\begin{equation}
+		\label{eq:9.71}
+		|p(\theta) - p(\vartheta)|^{\alpha} \leq |\theta - \vartheta|^{m-1} \left[ \sum_{n=1}^N |\beta_n|^{\alpha} \right] = \frac{\epsilon}{2} |\theta - \vartheta|^{m-1} |\beta_m m|.
+	\end{equation}
+	Además, note que~\eqref{eq:9.68} asegura que para todo $\theta \in \mathbb{R}$ con $|\theta - \vartheta| \leq 1$ se cumple que
+	\begin{align}
+		|p'(\theta)| & = \left| \sum_{n=m}^N \beta_n n (\theta - \vartheta)^{n-1} \right| \geq |\beta_m m| |\theta - \vartheta|^{m-1} - \left| \sum_{n=m+1}^N \beta_n n (\theta - \vartheta)^{n-1} \right| \notag \\
+		& \geq |\theta - \vartheta|^{m-1} |\beta_m m| - \left[ \sum_{n=m+1}^N |\theta - \vartheta|^{n-1} |\beta_n n| \right] \notag \\
+		& \geq |\theta - \vartheta|^{m-1} |\beta_m m| - \left[ \sum_{n=m+1}^N |\theta - \vartheta|^{m} |\beta_n n| \right] \notag \\
+		& = |\theta - \vartheta|^{m-1} |\beta_m m| - |\theta - \vartheta|^{m} \left[ \sum_{n=m+1}^N |\beta_n n| \right]. \label{eq:9.72}
+	\end{align}
+	Por lo tanto, obtenemos para todo $\theta \in \mathbb{R}$ con $|\theta - \vartheta| \leq \frac{1}{2} [\sum_{n=m}^N \frac{|\beta_n n|}{|\beta_m m|}]^{-1}$ que
+	\begin{align}
+		|p'(\theta)| & \geq |\theta - \vartheta|^{m-1} \left( |\beta_m m| - |\theta - \vartheta| \left[ \sum_{n=m+1}^N |\beta_n n| \right] \right) \notag \\
+		& \geq |\theta - \vartheta|^{m-1} \left( |\beta_m m| - \frac{|\beta_m m|}{2} \left( |\theta - \vartheta| \left[ \sum_{n=m}^N \frac{2|\beta_n n|}{|\beta_m m|} \right] \right) \right) \notag \\
+		& \geq |\theta - \vartheta|^{m-1} \left( |\beta_m m| - \frac{|\beta_m m|}{2} \right) = \frac{1}{2} |\theta - \vartheta|^{m-1} |\beta_m m|. \label{eq:9.73}
+	\end{align}
+	Combinando esto con~\eqref{eq:9.71} se implica que para todo $\theta \in \mathbb{R}$ con $|\theta - \vartheta| \leq \frac{1}{2} [\sum_{n=m}^N \frac{|\beta_n n|}{|\beta_m m|}]^{-1}$ se cumple que
+	\begin{equation}
+		\label{eq:9.74}
+		|p(\theta) - p(\vartheta)|^{\alpha} \leq \frac{\epsilon}{2} |\theta - \vartheta|^{m-1} |\beta_m m| \leq c |p'(\theta)|.
+	\end{equation}
+	Esto establece~\eqref{eq:9.65}. La demostración del Corolario~\ref{cor:9.7.4} queda así completa. \qed
+\end{proof}
+
+\begin{thmbox}
+	\textbf{Corolario 9.7.5 (Desigualdades KL estándar cuantitativas para polinomios unidimensionales generales).}
+	\label{cor:9.7.5}
+	Sean $\vartheta \in \mathbb{R}$, $N \in \mathbb{N}$, $p \in C^{\infty}(\mathbb{R}, \mathbb{R})$ que satisface para todo $\theta \in \mathbb{R}$ que $p^{(N+1)}(\theta) = 0$, sean $\beta_0, \beta_1, \ldots, \beta_N \in \mathbb{R}$ que satisfacen para todo $n \in \{0, 1, \ldots, N\}$ que $\beta_n = \frac{p^{(n)}(\vartheta)}{n!}$, sea $\rho \in \mathbb{R}$ que satisface $\rho = \mathbb{1}_{\{0\}}(\sum_{n=1}^N |\beta_n|) + \min(((\bigcup_{n=1}^N \{|\beta_n n|\}) \backslash \{0\}) \cup \{\sum_{n=1}^N |\beta_n n|\})$, y sean $\alpha \in (0, 1]$, $c, \epsilon \in [0, \infty)$ que satisfacen
+	\begin{equation}
+		\label{eq:9.75}
+		\alpha \geq 1 - N^{-1}, \quad c \geq 2\rho^{-1} \left[ \sum_{n=1}^N |\beta_n|^{\alpha} \right], \quad \text{y} \quad \epsilon \leq \rho \left[ \mathbb{1}_{\{0\}} \left( \sum_{n=1}^N |\beta_n| \right) + 2 \left( \sum_{n=1}^N |\beta_n n| \right) \right]^{-1}.
+	\end{equation}
+	Entonces se cumple para todo $\theta \in [\vartheta - \epsilon, \vartheta + \epsilon]$ que
+	\begin{equation}
+		\label{eq:9.76}
+		|p(\theta) - p(\vartheta)|^{\alpha} \leq c |p'(\theta)|.
+	\end{equation}
+\end{thmbox}
+
+\begin{proof}[Demostración del Corolario~\ref{cor:9.7.5}]
+	A lo largo de esta demostración, supóngase sin pérdida de generalidad que
+	\begin{equation}
+		\label{eq:9.77}
+		\sup_{\theta \in \mathbb{R}} |p(\theta) - p(\vartheta)| > 0.
+	\end{equation}
+	Observe que el Corolario~\ref{cor:9.7.2} y~\eqref{eq:9.77} aseguran que $\sum_{n=1}^N |\beta_n| > 0$. Por lo tanto, obtenemos que existe $m \in \{1, 2, \ldots, N\}$ que satisface
+	\begin{equation}
+		\label{eq:9.78}
+		|\beta_m| > 0 = \sum_{n=1}^{m-1} |\beta_n|.
+	\end{equation}
+	Note que~\eqref{eq:9.78}, el hecho de que $\alpha \geq 1 - N^{-1}$ y el Corolario~\ref{cor:9.7.4} muestran que para todo $\theta \in \mathbb{R}$ con $|\theta - \vartheta| \leq \frac{1}{2} [\sum_{n=1}^N \frac{|\beta_n n|}{|\beta_m m|}]^{-1}$ se cumple que
+	\begin{equation}
+		\label{eq:9.79}
+		|p(\theta) - p(\vartheta)|^{\alpha} \leq \left[ \sum_{n=1}^N \frac{2|\beta_n|^{\alpha}}{|\beta_m m|} \right] |p'(\theta)| \leq \left[ \frac{2}{\rho} \left[ \sum_{n=1}^N |\beta_n|^{\alpha} \right] \right] |p'(\theta)| \leq c |p'(\theta)|.
+	\end{equation}
+	Esto establece~\eqref{eq:9.76}. La demostración del Corolario~\ref{cor:9.7.5} queda así completa. \qed
+\end{proof}
+
+\begin{thmbox}
+	\textbf{Corolario 9.7.6.}
+	\label{cor:9.7.6}
+	Sean $\vartheta \in \mathbb{R}$, $N \in \mathbb{N}$, $\alpha \in [1 - \frac{1}{N}, \infty) \cap (0, \infty)$, $p \in C^{\infty}(\mathbb{R}, \mathbb{R})$ que satisface para todo $\theta \in \mathbb{R}$ que $p^{(N+1)}(\theta) = 0$. Entonces existen $\epsilon, c \in (0, \infty)$ tales que para todo $\theta \in [\vartheta - \epsilon, \vartheta + \epsilon]$ se cumple que
+	\begin{equation}
+		\label{eq:9.80}
+		|p(\theta) - p(\vartheta)|^{\alpha} \leq c |p'(\theta)|.
+	\end{equation}
+\end{thmbox}
+
+\begin{proof}[Demostración del Corolario~\ref{cor:9.7.6}]
+	Observe que el Corolario~\ref{cor:9.5.2} y el Corolario~\ref{cor:9.7.5} aseguran~\eqref{eq:9.80}. La demostración del Corolario~\ref{cor:9.7.6} queda así completa. \qed
+\end{proof}
+
+\begin{thmbox}
+	\textbf{Corolario 9.7.7 (Desigualdades KL estándar cualitativas para polinomios unidimensionales generales).}
+	\label{cor:9.7.7}
+	Sean $\vartheta \in \mathbb{R}$, $N \in \mathbb{N}$, $p \in C^{\infty}(\mathbb{R}, \mathbb{R})$ que satisface para todo $\theta \in \mathbb{R}$ que $p^{(N)}(\theta) = 0$. Entonces existen $\epsilon, c \in (0, \infty)$, $\alpha \in (0, 1)$ tales que para todo $\theta \in [\vartheta - \epsilon, \vartheta + \epsilon]$ se cumple que
+	\begin{equation}
+		\label{eq:9.81}
+		|p(\theta) - p(\vartheta)|^{\alpha} \leq c |p'(\theta)|.
+	\end{equation}
+\end{thmbox}
+
+\begin{proof}[Demostración del Corolario~\ref{cor:9.7.7}]
+	Note que el Corolario~\ref{cor:9.7.5} prueba~\eqref{eq:9.81}. La demostración del Corolario~\ref{cor:9.7.7} queda así completa. \qed
+\end{proof}
+
+\begin{thmbox}
+	\textbf{Corolario 9.7.8.}
+	\label{cor:9.7.8}
+	Sea $\mathcal{L} : \mathbb{R} \to \mathbb{R}$ un polinomio. Entonces $\mathcal{L}$ es una función KL estándar (cf. Definición~\ref{def:9.1.2}).
+\end{thmbox}
+
+\begin{proof}[Demostración del Corolario~\ref{cor:9.7.8}]
+	Observe que~\eqref{eq:9.1} y el Corolario~\ref{cor:9.7.7} establecen que $\mathcal{L}$ es una función KL estándar (cf. Definición~\ref{def:9.1.2}). La demostración del Corolario~\ref{cor:9.7.8} queda así completa. \qed
+\end{proof}
+
+% ==============================================================================
+\section{Series de potencias y funciones analíticas}
+\label{sec:9.8}
+% ==============================================================================
+
+\begin{defbox}
+	\textbf{Definición 9.8.1 (Funciones analíticas).}
+	\label{def:9.8.1}
+	Sean $m, n \in \mathbb{N}$, sea $U \subseteq \mathbb{R}^m$ abierto y sea $f : U \to \mathbb{R}^n$ una función. Entonces decimos que $f$ es analítica si y solo si
+	\begin{enumerate}
+		\item[(i)] se cumple que $f \in C^{\infty}(U, \mathbb{R}^n)$ y
+		\item[(ii)] para todo $\vartheta \in U$ existe $\epsilon \in (0, \infty)$ tal que para todo $\theta \in \{v \in U : \| \vartheta - v \|_2 < \epsilon\}$ se cumple que
+		\begin{equation}
+			\label{eq:9.82}
+			\lim_{K \to \infty} \left\| f(\theta) - \sum_{k=0}^K \frac{1}{k!} f^{(k)}(\vartheta) (\theta - \vartheta, \theta - \vartheta, \ldots, \theta - \vartheta) \right\|_2 = 0
+		\end{equation}
+		(cf. Definición~\ref{def:3.3.4}).
+	\end{enumerate}
+\end{defbox}
+
+\begin{thmbox}
+	\textbf{Lema 9.8.2 (Derivadas de orden superior de funciones multidimensionales).}
+	\label{lem:9.8.2}
+	Sean $k, n, m \in \mathbb{N}$, sea $U \subseteq \mathbb{R}^m$ abierto y sean $f \in C^k(U, \mathbb{R}^n)$, $\vartheta = (\vartheta_1, \ldots, \vartheta_m) \in U$, $v^1 = (v_1^1, \ldots, v_m^1)$, $v^2 = (v_1^2, \ldots, v_m^2)$, $\ldots$, $v^k = (v_1^k, \ldots, v_m^k) \in \mathbb{R}^m$. Entonces
+	\begin{equation}
+		\label{eq:9.83}
+		f^{(k)}(\vartheta)(v^1, v^2, \ldots, v^k) = \sum_{i_1, i_2, \ldots, i_k \in \{1, \ldots, m\}} v_{i_1}^1 v_{i_2}^2 \cdots v_{i_k}^k \left( \frac{\partial^k f}{\partial \theta_{i_1} \partial \theta_{i_2} \cdots \partial \theta_{i_k}} \right)(\vartheta).
+	\end{equation}
+\end{thmbox}
+
+\begin{proof}[Demostración del Lema~\ref{lem:9.8.2}]
+	A lo largo de esta demostración, sean $e_1, e_2, \ldots, e_m \in \mathbb{R}^m$ que satisfacen
+	\begin{equation}
+		\label{eq:9.84}
+		e_1 = (1, 0, \ldots, 0), \quad e_2 = (0, 1, 0, \ldots, 0), \quad \ldots, \quad e_m = (0, \ldots, 0, 1).
+	\end{equation}
+	Note que el hecho de que $f^{(k)}(\vartheta)$ es $k$-lineal y el hecho de que para todo $i_1, i_2, \ldots, i_k \in \{1, \ldots, m\}$ se cumple que $f^{(k)}(\vartheta)(e_{i_1}, e_{i_2}, \ldots, e_{i_k}) = \left( \frac{\partial^k f}{\partial \theta_{i_1} \partial \theta_{i_2} \cdots \partial \theta_{i_k}} \right)(\vartheta)$ establecen
+	\begin{align}
+		f^{(k)}(\vartheta)(v^1, v^2, \ldots, v^k) & = f^{(k)}(\vartheta) \left( \sum_{i_1=1}^m v_{i_1}^1 e_{i_1}, \sum_{i_2=1}^m v_{i_2}^2 e_{i_2}, \ldots, \sum_{i_k=1}^m v_{i_k}^k e_{i_k} \right) \notag \\
+		& = \sum_{i_1, i_2, \ldots, i_k \in \{1, \ldots, m\}} f^{(k)}(\vartheta)(v_{i_1}^1 e_{i_1}, v_{i_2}^2 e_{i_2}, \ldots, v_{i_k}^k e_{i_k}) \notag \\
+		& = \sum_{i_1, i_2, \ldots, i_k \in \{1, \ldots, m\}} v_{i_1}^1 v_{i_2}^2 \cdots v_{i_k}^k f^{(k)}(\vartheta)(e_{i_1}, e_{i_2}, \ldots, e_{i_k}) \notag \\
+		& = \sum_{i_1, i_2, \ldots, i_k \in \{1, \ldots, m\}} v_{i_1}^1 v_{i_2}^2 \cdots v_{i_k}^k \left( \frac{\partial^k f}{\partial \theta_{i_1} \partial \theta_{i_2} \cdots \partial \theta_{i_k}} \right)(\vartheta). \label{eq:9.85}
+	\end{align}
+	La demostración del Lema~\ref{lem:9.8.2} queda así completa. \qed
+\end{proof}
+
+\begin{thmbox}
+	\textbf{Lema 9.8.3 (Funciones analíticas unidimensionales).}
+	\label{lem:9.8.3}
+	Sea $U \subseteq \mathbb{R}$ abierto y sea $f : U \to \mathbb{R}$ una función. Entonces los siguientes dos enunciados son equivalentes:
+	\begin{enumerate}
+		\item[(i)] Se cumple que $f$ es analítica (cf. Definición~\ref{def:9.8.1}).
+		\item[(ii)] Para cada $\vartheta \in U$ existe $\epsilon \in (0, \infty)$ tal que para todo $\theta \in U \cap (\vartheta - \epsilon, \vartheta + \epsilon)$ se cumple que $f \in C^{\infty}(U, \mathbb{R})$ y
+		\begin{equation}
+			\label{eq:9.86}
+			\lim_{K \to \infty} \sup \left| f(\theta) - \sum_{k=0}^K \frac{f^{(k)}(\vartheta)(\theta - \vartheta)^k}{k!} \right| = 0.
+		\end{equation}
+	\end{enumerate}
+\end{thmbox}
+
+\begin{proof}[Demostración del Lema~\ref{lem:9.8.3}]
+	Observe que~\eqref{eq:9.82} y el Lema~\ref{lem:9.8.2} establecen que ((i) $\leftrightarrow$ (ii)). La demostración del Lema~\ref{lem:9.8.3} queda así completa. \qed
+\end{proof}
+
+\begin{thmbox}
+	\textbf{Proposición 9.8.4 (Series de potencias).}
+	\label{prop:9.8.4}
+	Sean $m, n \in \mathbb{N}$, $\epsilon \in (0, \infty)$, sea $U \subseteq \mathbb{R}^m$ que satisface $U = \{w \in \mathbb{R}^m : \| w \|_2 \leq \epsilon\}$, para cada $k \in \mathbb{N}$ sea $A_k : (\mathbb{R}^m)^k \to \mathbb{R}^n$ $k$-lineal y simétrica, y sea $f : U \to \mathbb{R}^n$ que satisface para todo $\theta \in U$ que
+	\begin{equation}
+		\label{eq:9.87}
+		\lim_{K \to \infty} \sup \left\| f(\theta) - f(0) - \sum_{k=1}^K A_k(\theta, \theta, \ldots, \theta) \right\|_2 = 0
+	\end{equation}
+	(cf. Definición~\ref{def:3.3.4}). Entonces
+	\begin{enumerate}
+		\item[(i)] se cumple para todo $\theta \in \{w \in U : \| w \|_2 < \epsilon\}$ que $\sum_{k=1}^{\infty} \| A_k(\theta, \theta, \ldots, \theta) \|_2 < \infty$ y
+		\begin{equation}
+			\label{eq:9.88}
+			f(\theta) = f(0) + \sum_{k=1}^{\infty} A_k(\theta, \theta, \ldots, \theta),
+		\end{equation}
+		\item[(ii)] se cumple que $f|_{\{w \in U : \| w \|_2 < \epsilon\}}$ es infinitamente diferenciable,
+		\item[(iii)] se cumple para todo $\theta \in \{w \in U : \| w \|_2 < \epsilon\}$, $l \in \mathbb{N}$, $v_1, v_2, \ldots, v_l \in \mathbb{R}^m$ que
+		\begin{equation}
+			\label{eq:9.89}
+			\sum_{k=1}^{\infty} \left( \left[ \frac{k!}{(k-l)!} \right] \| A_k(v_1, v_2, \ldots, v_l, \theta, \theta, \ldots, \theta) \|_2 \right) < \infty
+		\end{equation}
+		y
+		\begin{equation}
+			\label{eq:9.90}
+			f^{(l)}(\theta)(v_1, \ldots, v_l) = \sum_{k=l}^{\infty} \left( \left[ \frac{k!}{(k-l)!} \right] A_k(v_1, v_2, \ldots, v_l, \theta, \theta, \ldots, \theta) \right),
+		\end{equation}
+		y
+		\item[(iv)] se cumple para todo $k \in \mathbb{N}$ que $f^{(k)}(0) = k! A_k$.
+	\end{enumerate}
+\end{thmbox}
+
+\begin{proof}[Demostración de la Proposición~\ref{prop:9.8.4}]
+	A lo largo de esta demostración, para cada $K \in \mathbb{N}_0$ sea $F_K : \mathbb{R}^m \to \mathbb{R}^n$ que satisface para todo $\theta \in \mathbb{R}^m$ que
+	\begin{equation}
+		\label{eq:9.91}
+		F_K(\theta) = f(0) + \sum_{k=1}^K A_k(\theta, \theta, \ldots, \theta).
+	\end{equation}
+	Note que~\eqref{eq:9.87} y~\eqref{eq:9.91} aseguran que para todo $\theta \in U$ se cumple que
+	\begin{equation}
+		\label{eq:9.92}
+		\limsup_{K \to \infty} \| f(\theta) - F_K(\theta) \|_2 = 0.
+	\end{equation}
+	Por lo tanto, obtenemos para todo $\theta \in U$ que
+	\begin{equation}
+		\label{eq:9.93}
+		\limsup_{K \to \infty} \| F_{K+1}(\theta) - F_K(\theta) \|_2 = 0.
+	\end{equation}
+	Esto demuestra para todo $\theta \in U$ que
+	\begin{equation}
+		\label{eq:9.94}
+		\sup_{k \in \mathbb{N}} \| A_k(\theta, \theta, \ldots, \theta) \|_2 = \sup_{K \in \mathbb{N}_0} \| F_{K+1}(\theta) - F_K(\theta) \|_2 < \infty.
+	\end{equation}
+	Por lo tanto, obtenemos para todo $\theta \in \{w \in U : \| w \|_2 < \epsilon\} \backslash \{0\}$ que
+	\begin{align}
+		\sum_{k=1}^{\infty} \| A_k(\theta, \theta, \ldots, \theta) \|_2 & = \sum_{k=1}^{\infty} \left( \left[ \frac{\| \theta \|_2}{\epsilon} \right]^k \left\| A_k \left( \frac{\epsilon \theta}{\| \theta \|_2}, \frac{\epsilon \theta}{\| \theta \|_2}, \ldots, \frac{\epsilon \theta}{\| \theta \|_2} \right) \right\|_2 \right) \notag \\
+		& \leq \left[ \sum_{k=1}^{\infty} \left[ \frac{\| \theta \|_2}{\epsilon} \right]^k \right] \left[ \sup_{k \in \mathbb{N}} \left\| A_k \left( \frac{\epsilon \theta}{\| \theta \|_2}, \frac{\epsilon \theta}{\| \theta \|_2}, \ldots, \frac{\epsilon \theta}{\| \theta \|_2} \right) \right\|_2 \right] < \infty. \label{eq:9.95}
+	\end{align}
+	Esto implica que para todo $\theta \in \{w \in U : \| w \|_2 < \epsilon\}$ se cumple que
+	\begin{equation}
+		\label{eq:9.96}
+		\sum_{k=1}^{\infty} \| A_k(\theta, \theta, \ldots, \theta) \|_2 < \infty.
+	\end{equation}
+	Combinando esto con~\eqref{eq:9.87} se establece el ítem (i). Observe que, por ejemplo, Krantz \& Parks [268, Proposición 2.2.3] muestra los ítems (ii) y (iii). Note que~\eqref{eq:9.90} implica el ítem (iv). La demostración de la Proposición~\ref{prop:9.8.4} queda así completa. \qed
+\end{proof}
+
+\begin{thmbox}
+	\textbf{Proposición 9.8.5 (Caracterización de funciones analíticas).}
+	\label{prop:9.8.5}
+	Sean $m, n \in \mathbb{N}$, sea $U \subseteq \mathbb{R}^m$ abierto y sea $f \in C^{\infty}(U, \mathbb{R}^n)$. Entonces los siguientes tres enunciados son equivalentes:
+	\begin{enumerate}
+		\item[(i)] Se cumple que $f$ es analítica (cf. Definición~\ref{def:9.8.1}).
+		\item[(ii)] Se cumple para todo $\vartheta \in U$ que existe $\epsilon \in (0, \infty)$ tal que para todo $\theta \in \{w \in U : \| \vartheta - w \|_2 < \epsilon\}$ se cumple que $\sum_{k=0}^{\infty} \frac{1}{k!} \| f^{(k)}(\vartheta)(\theta - \vartheta, \theta - \vartheta, \ldots, \theta - \vartheta) \|_2 < \infty$ y
+		\begin{equation}
+			\label{eq:9.97}
+			f(\theta) = \sum_{k=0}^{\infty} \frac{1}{k!} f^{(k)}(\vartheta)(\theta - \vartheta, \theta - \vartheta, \ldots, \theta - \vartheta).
+		\end{equation}
+		\item[(iii)] Se cumple para todo compacto $\mathfrak{C} \subseteq U$ que existe $c \in \mathbb{R}$ tal que para todo $\theta \in \mathfrak{C}$, $k \in \mathbb{N}$, $v \in \mathbb{R}^m$ se cumple que
+		\begin{equation}
+			\label{eq:9.98}
+			\| f^{(k)}(\theta)(v, v, \ldots, v) \|_2 \leq k! c^k \| v \|_2^k.
+		\end{equation}
+	\end{enumerate}
+\end{thmbox}
+
+\begin{proof}[Demostración de la Proposición~\ref{prop:9.8.5}]
+	La equivalencia es una consecuencia directa de la Proposición~\ref{prop:9.8.4}. La demostración de la Proposición~\ref{prop:9.8.5} queda así completa. \qed
+\end{proof}
+
+% ==============================================================================
+\section{Desigualdades KL estándar para funciones analíticas unidimensionales}
+\label{sec:9.9}
+% ==============================================================================
+
+En la Sección~\ref{sec:9.7} anterior hemos visto que los polinomios unidimensionales son funciones KL estándar (véase el Corolario~\ref{cor:9.7.8}). En esta sección verificamos que las funciones analíticas unidimensionales también son funciones KL estándar (véase el Corolario~\ref{cor:9.9.6} a continuación). Los argumentos principales para este enunciado se presentan en la demostración del Lema~\ref{lem:9.9.2} y están inspirados en [135].
+
+\begin{thmbox}
+	\textbf{Lema 9.9.1.}
+	\label{lem:9.9.1}
+	Sean $\epsilon \in (0, \infty)$, $(a_k)_{k \in \mathbb{N}} \subseteq \mathbb{R}$ y sea $f : [-\epsilon, \epsilon] \to \mathbb{R}$ que satisface para todo $\theta \in [-\epsilon, \epsilon]$ que
+	\begin{equation}
+		\label{eq:9.99}
+		\lim_{K \to \infty} \sup \left| f(\theta) - f(0) - \sum_{k=1}^K a_k \theta^k \right| = 0.
+	\end{equation}
+	Entonces
+	\begin{enumerate}
+		\item[(i)] se cumple para todo $\theta \in (-\epsilon, \epsilon)$ que $\sum_{k=1}^{\infty} |a_k| |\theta|^k < \infty$ y
+		\begin{equation}
+			\label{eq:9.100}
+			f(\theta) = f(0) + \sum_{k=1}^{\infty} a_k \theta^k,
+		\end{equation}
+		\item[(ii)] se cumple que $f|_{(-\epsilon, \epsilon)}$ es infinitamente diferenciable,
+		\item[(iii)] se cumple para todo $\theta \in (-\epsilon, \epsilon)$, $l \in \mathbb{N}$ que $\sum_{k=l}^{\infty} \left[ \frac{k!}{(k-l)!} \right] |a_k| |\theta|^{k-l} < \infty$ y
+		\begin{equation}
+			\label{eq:9.101}
+			f^{(l)}(\theta) = \sum_{k=l}^{\infty} \left[ \frac{k!}{(k-l)!} \right] a_k \theta^{k-l},
+		\end{equation}
+		y
+		\item[(iv)] se cumple para todo $k \in \mathbb{N}$ que $f^{(k)}(0) = k! a_k$.
+	\end{enumerate}
+\end{thmbox}
+
+\begin{proof}[Demostración del Lema~\ref{lem:9.9.1}]
+	Observe que la Proposición~\ref{prop:9.8.4} (aplicada con $m \curvearrowleft 1$, $n \curvearrowleft 1$, $\epsilon \curvearrowleft \epsilon$, $U \curvearrowleft [-\epsilon, \epsilon]$, $(A_k)_{k \in \mathbb{N}} \curvearrowleft (\mathbb{R}^k \ni (v_1, v_2, \ldots, v_k) \mapsto a_k v_1 v_2 \cdots v_k \in \mathbb{R}))_{k \in \mathbb{N}}$, $f \curvearrowleft f$ en la notación de la Proposición~\ref{prop:9.8.4}) establece los ítems (i), (ii), (iii) y (iv). La demostración del Lema~\ref{lem:9.9.1} queda así completa. \qed
+\end{proof}
+
+\begin{thmbox}
+	\textbf{Lema 9.9.2.}
+	\label{lem:9.9.2}
+	Sean $\epsilon, \delta \in (0, 1)$, $N \in \mathbb{N} \backslash \{1\}$, sea $(a_k)_{k \in \mathbb{N}} \subseteq \mathbb{R}$ que satisface $N = \min(\{k \in \mathbb{N} : a_k \neq 0\} \cup \{\infty\})$, sea $\mathcal{L} : [-\epsilon, \epsilon] \to \mathbb{R}$ que satisface para todo $\theta \in [-\epsilon, \epsilon]$ que
+	\begin{equation}
+		\label{eq:9.102}
+		\lim_{K \to \infty} \sup \left| \mathcal{L}(\theta) - \mathcal{L}(0) - \left[ \sum_{k=1}^K a_k \theta^k \right] \right| = 0,
+	\end{equation}
+	y sea $M \in \mathbb{N} \cap (N, \infty)$ que satisface para todo $k \in \mathbb{N} \cap [M, \infty)$ que $k |a_k| \leq (2\epsilon^{-1})^k$ y
+	\begin{equation}
+		\label{eq:9.103}
+		\delta = \min \left\{ \frac{\epsilon}{4}, |a_N| \left[ (2\epsilon^{-1})^{N+1} + \left( \max_{k \in \{1, 2, \ldots, M\}} |2k a_k| \right) \right]^{-1} \right\}.
+	\end{equation}
+	Entonces se cumple para todo $\theta \in (-\delta, \delta)$ que
+	\begin{equation}
+		\label{eq:9.104}
+		|\mathcal{L}(\theta) - \mathcal{L}(0)|^{\frac{N-1}{N}} \leq 2|a_N|^{-\frac{1}{N}} |\mathcal{L}'(\theta)|.
+	\end{equation}
+\end{thmbox}
+
+\begin{proof}[Demostración del Lema~\ref{lem:9.9.2}]
+	Note que el hecho de que para todo $k \in \mathbb{N} \cap [M, \infty)$ se cumple que $|a_k| \leq k |a_k| \leq (2\epsilon^{-1})^k$ asegura que para todo $\theta \in \mathbb{R}$ se cumple que
+	\begin{align}
+		\sum_{k=N+1}^{\infty} |a_k| |\theta|^k & = |\theta|^{N+1} \left[ \sum_{k=N+1}^{\infty} |a_k| |\theta|^{k-N-1} \right] \notag \\
+		& = |\theta|^{N+1} \left[ \left( \sum_{k=N+1}^M |a_k| |\theta|^{k-N-1} \right) + \left( \sum_{k=M+1}^{\infty} |a_k| |\theta|^{k-N-1} \right) \right] \notag \\
+		& \leq |\theta|^{N+1} \left[ \left( \max_{k \in \{1, 2, \ldots, M\}} |a_k| \right) \left( \sum_{k=N+1}^M |\theta|^{k-N-1} \right) + \left( \sum_{k=M+1}^{\infty} (2\epsilon^{-1})^k |\theta|^{k-N-1} \right) \right] \notag \\
+		& = |\theta|^{N+1} \left[ \left( \max_{k \in \{1, 2, \ldots, M\}} |a_k| \right) \left( \sum_{k=0}^{M-N-1} |\theta|^k \right) + (2\epsilon^{-1})^{N+1} \left( \sum_{k=M-N}^{\infty} (2\epsilon^{-1} |\theta|)^k \right) \right] \notag \\
+		& \leq |\theta|^{N+1} \left[ \left( \max_{k \in \{1, 2, \ldots, M\}} |a_k| \right) \left( \sum_{k=0}^{\infty} |\theta|^k \right) + (2\epsilon^{-1})^{N+1} \left( \sum_{k=M-N}^{\infty} (2\epsilon^{-1} |\theta|)^k \right) \right]. \label{eq:9.105}
+	\end{align}
+	Por lo tanto, obtenemos para todo $\theta \in (-\frac{\epsilon}{4}, \frac{\epsilon}{4})$ que
+	\begin{align}
+		\sum_{k=N+1}^{\infty} |a_k| |\theta|^k & \leq |\theta|^{N+1} \left[ \left( \max_{k \in \{1, 2, \ldots, M\}} |a_k| \right) \left( \sum_{k=0}^{\infty} \left| \frac{1}{4} \right|^k \right) + (2\epsilon^{-1})^{N+1} \left( \sum_{k=1}^{\infty} \left| \frac{1}{2} \right|^k \right) \right] \notag \\
+		& \leq |\theta|^{N+1} \left[ 2 \left( \max_{k \in \{1, 2, \ldots, M\}} |a_k| \right) + (2\epsilon^{-1})^{N+1} \right]. \label{eq:9.106}
+	\end{align}
+	Esto y~\eqref{eq:9.103} aseguran para todo $\theta \in (-\delta, \delta)$ que
+	\begin{equation}
+		\label{eq:9.107}
+		\sum_{k=N+1}^{\infty} |a_k| |\theta|^k \leq |a_N| |\theta|^N.
+	\end{equation}
+	Combinando esto y~\eqref{eq:9.102} se prueba para todo $\theta \in (-\delta, \delta)$ que
+	\begin{equation}
+		\label{eq:9.108}
+		|\mathcal{L}(\theta) - \mathcal{L}(0)| = \left| \sum_{k=N}^{\infty} a_k \theta^k \right| \leq |a_N| |\theta|^N + \left[ \sum_{k=N+1}^{\infty} |a_k| |\theta|^k \right] \leq 2|a_N| |\theta|^N.
+	\end{equation}
+	A continuación, observe que la suposición de que para todo $k \in \mathbb{N} \cap [M, \infty)$ se cumple que $k |a_k| \leq (2\epsilon^{-1})^k$ asegura que para todo $\theta \in (-\delta, \delta)$ se cumple que
+	\begin{align}
+		|\mathcal{L}'(\theta)| & = \left| \sum_{k=N}^{\infty} k a_k \theta^{k-1} \right| \geq N |a_N| |\theta|^{N-1} - \left| \sum_{k=N+1}^{\infty} k a_k \theta^{k-1} \right| \notag \\
+		& \geq N |a_N| |\theta|^{N-1} - \sum_{k=N+1}^{\infty} k |a_k| |\theta|^{k-1} \notag \\
+		& \geq N |a_N| |\theta|^{N-1} - \sum_{k=N+1}^M k |a_k| |\theta|^{k-1} - \sum_{k=M+1}^{\infty} (2\epsilon^{-1})^k |\theta|^{k-1} \notag \\
+		& \geq N |a_N| |\theta|^{N-1} - \left( \max_{k \in \{1, 2, \ldots, M\}} |k a_k| \right) \sum_{k=N+1}^M |\theta|^{k-1} - (2\epsilon^{-1})^{N+1} \sum_{k=M+1}^{\infty} (2\epsilon^{-1})^{k-N-1} |\theta|^{k-1} \notag \\
+		& \geq N |a_N| |\theta|^{N-1} - \left( \max_{k \in \{1, 2, \ldots, M\}} |k a_k| \right) \sum_{k=0}^{M-N-1} |\theta|^k - (2\epsilon^{-1})^{N+1} |\theta|^N \sum_{k=0}^{\infty} (2\epsilon^{-1} |\theta|)^k \notag \\
+		& \geq N |a_N| |\theta|^{N-1} - \left( \max_{k \in \{1, 2, \ldots, M\}} |k a_k| \right) \sum_{k=0}^{\infty} |\theta|^k - (2\epsilon^{-1})^{N+1} |\theta|^N \sum_{k=0}^{\infty} \left| \frac{1}{2} \right|^k. \label{eq:9.109}
+	\end{align}
+	Por lo tanto, obtenemos para todo $\theta \in (-\delta, \delta)$ que
+	\begin{align}
+		|\mathcal{L}'(\theta)| & \geq N |a_N| |\theta|^{N-1} - \left( \max_{k \in \{1, 2, \ldots, M\}} |k a_k| \right) \left( \frac{1}{1 - \frac{1}{4}} \right) - (2\epsilon^{-1})^{N+1} |\theta|^N \left( \frac{1}{1 - \frac{1}{2}} \right) \notag \\
+		& = N |a_N| |\theta|^{N-1} - \frac{4}{3} \left( \max_{k \in \{1, 2, \ldots, M\}} |k a_k| \right) - 2 (2\epsilon^{-1})^{N+1} |\theta|^N. \label{eq:9.110}
+	\end{align}
+	Además, note que~\eqref{eq:9.103} asegura que para todo $\theta \in (-\delta, \delta)$ se cumple que
+	\begin{equation}
+		\label{eq:9.111}
+		|\theta| \leq \delta \leq \frac{\epsilon}{4} \quad \text{y} \quad |\theta| \leq \delta \leq |a_N| \left[ (2\epsilon^{-1})^{N+1} + \left( \max_{k \in \{1, 2, \ldots, M\}} |2k a_k| \right) \right]^{-1}.
+	\end{equation}
+	Combinando~\eqref{eq:9.110} y~\eqref{eq:9.111} se demuestra que para todo $\theta \in (-\delta, \delta)$ se cumple que
+	\begin{align}
+		|\mathcal{L}'(\theta)| & \geq N |a_N| |\theta|^{N-1} - \frac{4}{3} \left( \max_{k \in \{1, 2, \ldots, M\}} |k a_k| \right) - 2 (2\epsilon^{-1})^{N+1} |\theta|^N \notag \\
+		& \geq N |a_N| |\theta|^{N-1} - \frac{4}{3} \left( \max_{k \in \{1, 2, \ldots, M\}} |k a_k| \right) - 2 |a_N| \left( \frac{(2\epsilon^{-1})^{N+1}}{(2\epsilon^{-1})^{N+1} + \max_{k \in \{1, 2, \ldots, M\}} |2k a_k|} \right) |\theta|^{N-1} |\theta| \notag \\
+		& \geq N |a_N| |\theta|^{N-1} - \frac{4}{3} \left( \max_{k \in \{1, 2, \ldots, M\}} |k a_k| \right) - 2 |a_N| \left( \frac{(2\epsilon^{-1})^{N+1}}{(2\epsilon^{-1})^{N+1} + \max_{k \in \{1, 2, \ldots, M\}} |2k a_k|} \right) |\theta|^{N-1} \delta. \label{eq:9.112}
+	\end{align}
+	Además, observe que la suposición de que $N \geq 2$ asegura que para todo $\theta \in (-\delta, \delta)$ con $\theta \neq 0$ se cumple que $|\theta|^{N-1} \leq |\theta|$. Combinando esto con~\eqref{eq:9.112} se implica que para todo $\theta \in (-\delta, \delta)$ con $\theta \neq 0$ se cumple que
+	\begin{align}
+		|\mathcal{L}'(\theta)| & \geq N |a_N| |\theta|^{N-1} - \frac{4}{3} \left( \max_{k \in \{1, 2, \ldots, M\}} |k a_k| \right) - 2 |a_N| \left( \frac{(2\epsilon^{-1})^{N+1}}{(2\epsilon^{-1})^{N+1} + \max_{k \in \{1, 2, \ldots, M\}} |2k a_k|} \right) |\theta|^{N-1} \delta \notag \\
+		& \geq N |a_N| |\theta|^{N-1} - \frac{4}{3} \left( \max_{k \in \{1, 2, \ldots, M\}} |k a_k| \right) |\theta|^{N-1} - 2 |a_N| \left( \frac{(2\epsilon^{-1})^{N+1}}{(2\epsilon^{-1})^{N+1} + \max_{k \in \{1, 2, \ldots, M\}} |2k a_k|} \right) |\theta|^{N-1} \delta \notag \\
+		& = |\theta|^{N-1} \left[ N |a_N| - \frac{4}{3} \left( \max_{k \in \{1, 2, \ldots, M\}} |k a_k| \right) - 2 |a_N| \left( \frac{(2\epsilon^{-1})^{N+1} \delta}{(2\epsilon^{-1})^{N+1} + \max_{k \in \{1, 2, \ldots, M\}} |2k a_k|} \right) \right]. \label{eq:9.113}
+	\end{align}
+	Además, note que~\eqref{eq:9.103} asegura que
+	\begin{equation}
+		\label{eq:9.114}
+		2 |a_N| \left( \frac{(2\epsilon^{-1})^{N+1} \delta}{(2\epsilon^{-1})^{N+1} + \max_{k \in \{1, 2, \ldots, M\}} |2k a_k|} \right) \leq 2 |a_N| \left( \frac{(2\epsilon^{-1})^{N+1} |a_N| [(2\epsilon^{-1})^{N+1} + \max_{k \in \{1, 2, \ldots, M\}} |2k a_k|]^{-1}}{(2\epsilon^{-1})^{N+1} + \max_{k \in \{1, 2, \ldots, M\}} |2k a_k|} \right) \leq \frac{|a_N|}{2}.
+	\end{equation}
+	Combinando~\eqref{eq:9.113} y~\eqref{eq:9.114} se demuestra que para todo $\theta \in (-\delta, \delta)$ con $\theta \neq 0$ se cumple que
+	\begin{equation}
+		\label{eq:9.115}
+		|\mathcal{L}'(\theta)| \geq |\theta|^{N-1} \left[ N |a_N| - \frac{4}{3} \left( \max_{k \in \{1, 2, \ldots, M\}} |k a_k| \right) - \frac{|a_N|}{2} \right].
+	\end{equation}
+	Además, observe que~\eqref{eq:9.103} asegura que
+	\begin{equation}
+		\label{eq:9.116}
+		\delta \leq |a_N| \left[ (2\epsilon^{-1})^{N+1} + \left( \max_{k \in \{1, 2, \ldots, M\}} |2k a_k| \right) \right]^{-1} \leq \frac{|a_N|}{\max_{k \in \{1, 2, \ldots, M\}} |2k a_k|}.
+	\end{equation}
+	Por lo tanto, obtenemos que
+	\begin{equation}
+		\label{eq:9.117}
+		\frac{4}{3} \left( \max_{k \in \{1, 2, \ldots, M\}} |k a_k| \right) \delta \leq \frac{4}{3} \left( \max_{k \in \{1, 2, \ldots, M\}} |k a_k| \right) \frac{|a_N|}{\max_{k \in \{1, 2, \ldots, M\}} |2k a_k|} \leq \frac{2}{3} |a_N|.
+	\end{equation}
+	Combinando~\eqref{eq:9.115} y~\eqref{eq:9.117} se implica que para todo $\theta \in (-\delta, \delta)$ con $\theta \neq 0$ se cumple que
+	\begin{equation}
+		\label{eq:9.118}
+		|\mathcal{L}'(\theta)| \geq |\theta|^{N-1} \left[ N |a_N| - \frac{2}{3} |a_N| - \frac{1}{2} |a_N| \right] \geq |\theta|^{N-1} \left[ 2 |a_N| - \frac{2}{3} |a_N| - \frac{1}{2} |a_N| \right] = \frac{5}{6} |a_N| |\theta|^{N-1}.
+	\end{equation}
+	Combinando esto y~\eqref{eq:9.108} se demuestra que para todo $\theta \in (-\delta, \delta)$ se cumple que
+	\begin{equation}
+		\label{eq:9.119}
+		|\mathcal{L}(\theta) - \mathcal{L}(0)|^{\frac{N-1}{N}} \leq [2|a_N| |\theta|^N]^{\frac{N-1}{N}} \leq |2a_N|^{\frac{N-1}{N}} |\theta|^{N-1} \leq \frac{|2a_N|^{\frac{N-1}{N}}}{\frac{5}{6} |a_N|} |\mathcal{L}'(\theta)| \leq 2|a_N|^{-\frac{1}{N}} |\mathcal{L}'(\theta)|.
+	\end{equation}
+	La demostración del Lema~\ref{lem:9.9.2} queda así completa. \qed
+\end{proof}
+
+\begin{thmbox}
+	\textbf{Corolario 9.9.3.}
+	\label{cor:9.9.3}
+	Sean $\epsilon \in (0, \infty)$, $(a_k)_{k \in \mathbb{N}} \subseteq \mathbb{R}$ y sea $\mathcal{L} : [-\epsilon, \epsilon] \to \mathbb{R}$ que satisface para todo $\theta \in [-\epsilon, \epsilon]$ que
+	\begin{equation}
+		\label{eq:9.115b}
+		\lim_{K \to \infty} \sup \left| \mathcal{L}(\theta) - \mathcal{L}(0) - \sum_{k=1}^K a_k \theta^k \right| = 0.
+	\end{equation}
+	Entonces existen $\delta \in (0, \epsilon)$, $c \in (0, \infty)$, $\alpha \in (0, 1)$ tales que para todo $\theta \in (-\delta, \delta)$ se cumple que
+	\begin{equation}
+		\label{eq:9.116b}
+		|\mathcal{L}(\theta) - \mathcal{L}(0)|^{\alpha} \leq c |\mathcal{L}'(\theta)|.
+	\end{equation}
+\end{thmbox}
+
+\begin{proof}[Demostración del Corolario~\ref{cor:9.9.3}]
+	A lo largo de esta demostración, supóngase sin pérdida de generalidad que $\epsilon < 1$, sea $N \in \mathbb{N} \cup \{\infty\}$ que satisface $N = \min(\{k \in \mathbb{N} : a_k \neq 0\} \cup \{\infty\})$, y supóngase sin pérdida de generalidad que $1 < N < \infty$ (cf. los ítems (iii) y (iv) en el Lema~\ref{lem:9.9.1} y el Corolario~\ref{cor:9.4.2}). Note que el ítem (iii) en el Lema~\ref{lem:9.9.1} asegura que para todo $\theta \in (-\epsilon, \epsilon)$ se cumple que
+	\begin{equation}
+		\label{eq:9.117b}
+		\sum_{k=1}^{\infty} k |a_k| |\theta|^{k-1} < \infty.
+	\end{equation}
+	Por lo tanto, obtenemos que
+	\begin{equation}
+		\label{eq:9.118b}
+		\sum_{k=1}^{\infty} k |a_k| \left| \frac{\epsilon}{2} \right|^k < \infty.
+	\end{equation}
+	Por lo tanto, obtenemos que
+	\begin{equation}
+		\label{eq:9.119b}
+		\lim_{k \to \infty} \sup \left( k |a_k| \left| \frac{\epsilon}{2} \right|^k \right) = 0.
+	\end{equation}
+	Esto asegura que existe $M \in \mathbb{N} \cap (N, \infty)$ que satisface para todo $k \in \mathbb{N} \cap [M, \infty)$ que
+	\begin{equation}
+		\label{eq:9.120}
+		k |a_k| \leq (2\epsilon^{-1})^k.
+	\end{equation}
+	El Lema~\ref{lem:9.9.2} por lo tanto muestra que para todo $\theta \in \{w \in \mathbb{R} : |w| < \min\{\frac{\epsilon}{4}, |a_N| [(\max_{k \in \{1, 2, \ldots, M\}} |2k a_k|) + (2\epsilon^{-1})^{N+1}]^{-1}\}\}$ se cumple que
+	\begin{equation}
+		\label{eq:9.121}
+		|\mathcal{L}(\theta) - \mathcal{L}(0)|^{\frac{N-1}{N}} \leq 2|a_N|^{-\frac{1}{N}} |\mathcal{L}'(\theta)|.
+	\end{equation}
+	La demostración del Corolario~\ref{cor:9.9.3} queda así completa. \qed
+\end{proof}
+
+\begin{thmbox}
+	\textbf{Corolario 9.9.4.}
+	\label{cor:9.9.4}
+	Sean $\epsilon \in (0, \infty)$, $\vartheta \in \mathbb{R}$, $(a_k)_{k \in \mathbb{N}} \subseteq \mathbb{R}$ y sea $\mathcal{L} : [\vartheta - \epsilon, \vartheta + \epsilon] \to \mathbb{R}$ que satisface para todo $\theta \in [\vartheta - \epsilon, \vartheta + \epsilon]$ que
+	\begin{equation}
+		\label{eq:9.122}
+		\lim_{K \to \infty} \sup \left| \mathcal{L}(\theta) - \mathcal{L}(\vartheta) - \sum_{k=1}^K a_k (\theta - \vartheta)^k \right| = 0.
+	\end{equation}
+	Entonces existen $\delta \in (0, \epsilon)$, $c \in (0, \infty)$, $\alpha \in (0, 1)$ tales que para todo $\theta \in (\vartheta - \delta, \vartheta + \delta)$ se cumple que
+	\begin{equation}
+		\label{eq:9.123}
+		|\mathcal{L}(\theta) - \mathcal{L}(\vartheta)|^{\alpha} \leq c |\mathcal{L}'(\theta)|.
+	\end{equation}
+\end{thmbox}
+
+\begin{proof}[Demostración del Corolario~\ref{cor:9.9.4}]
+	A lo largo de esta demostración, sea $\mathcal{M} : [-\epsilon, \epsilon] \to \mathbb{R}$ que satisface para todo $\theta \in [-\epsilon, \epsilon]$ que $\mathcal{M}(\theta) = \mathcal{L}(\theta + \vartheta)$. Observe que~\eqref{eq:9.122} y el hecho de que para todo $\theta \in [-\epsilon, \epsilon]$ se cumple que $\theta + \vartheta \in [\vartheta - \epsilon, \vartheta + \epsilon]$ prueban que para todo $\theta \in [-\epsilon, \epsilon]$ se cumple que
+	\begin{align}
+		& \lim_{K \to \infty} \sup \left| \mathcal{M}(\theta) - \mathcal{M}(0) - \sum_{k=1}^K a_k \theta^k \right| \notag \\
+		& = \lim_{K \to \infty} \sup \left| \mathcal{L}(\theta + \vartheta) - \mathcal{L}(\vartheta) - \sum_{k=1}^K a_k ((\theta + \vartheta) - \vartheta)^k \right| = 0. \label{eq:9.124}
+	\end{align}
+	El Corolario~\ref{cor:9.9.3} por lo tanto establece que existen $\delta \in (0, \epsilon)$, $c \in (0, \infty)$, $\alpha \in (0, 1)$ que satisfacen para todo $\theta \in (-\delta, \delta)$ que
+	\begin{equation}
+		\label{eq:9.125}
+		|\mathcal{M}(\theta) - \mathcal{M}(0)|^{\alpha} \leq c |\mathcal{M}'(\theta)|.
+	\end{equation}
+	Por lo tanto, obtenemos para todo $\theta \in (-\delta, \delta)$ que
+	\begin{equation}
+		\label{eq:9.126}
+		|\mathcal{L}(\theta + \vartheta) - \mathcal{L}(\vartheta)|^{\alpha} \leq c |\mathcal{L}'(\theta + \vartheta)|.
+	\end{equation}
+	Esto implica~\eqref{eq:9.123}. La demostración del Corolario~\ref{cor:9.9.4} queda así completa. \qed
+\end{proof}
+
+\begin{thmbox}
+	\textbf{Corolario 9.9.5.}
+	\label{cor:9.9.5}
+	Sea $U \subseteq \mathbb{R}$ abierto, sea $\mathcal{L} : U \to \mathbb{R}$ analítica y sea $\vartheta \in U$ (cf. Definición~\ref{def:9.8.1}). Entonces existen $\epsilon, c \in (0, \infty)$, $\alpha \in (0, 1)$ tales que para todo $\theta \in (\vartheta - \epsilon, \vartheta + \epsilon)$ se cumple que
+	\begin{equation}
+		\label{eq:9.127}
+		|\mathcal{L}(\theta) - \mathcal{L}(\vartheta)|^{\alpha} \leq c |(\nabla \mathcal{L})(\theta)|.
+	\end{equation}
+\end{thmbox}
+
+\begin{proof}[Demostración del Corolario~\ref{cor:9.9.5}]
+	Note que el Lema~\ref{lem:9.8.3} y el Corolario~\ref{cor:9.9.4} establecen~\eqref{eq:9.127}. La demostración del Corolario~\ref{cor:9.9.5} queda así completa. \qed
+\end{proof}
+
+\begin{thmbox}
+	\textbf{Corolario 9.9.6.}
+	\label{cor:9.9.6}
+	Sea $\mathcal{L} : \mathbb{R} \to \mathbb{R}$ analítica (cf. Definición~\ref{def:9.8.1}). Entonces $\mathcal{L}$ es una función KL estándar (cf. Definición~\ref{def:9.1.2}).
+\end{thmbox}
+
+\begin{proof}[Demostración del Corolario~\ref{cor:9.9.6}]
+	Observe que~\eqref{eq:9.1} y el Corolario~\ref{cor:9.9.5} establecen que $\mathcal{L}$ es una función KL estándar (cf. Definición~\ref{def:9.1.2}). La demostración del Corolario~\ref{cor:9.9.6} queda así completa. \qed
+\end{proof}
+
+% ==============================================================================
+\section{Desigualdades KL estándar para funciones analíticas}
+\label{sec:9.10}
+% ==============================================================================
+
+\begin{thmbox}
+	\textbf{Teorema 9.10.1 (Desigualdades KL estándar para funciones analíticas).}
+	\label{teo:9.10.1}
+	Sean $\mathfrak{d} \in \mathbb{N}$, sea $U \subseteq \mathbb{R}^{\mathfrak{d}}$ abierto, sea $\mathcal{L} : U \to \mathbb{R}$ analítica y sea $\vartheta \in U$ (cf. Definición~\ref{def:9.8.1}). Entonces existen $\epsilon, c \in (0, \infty)$, $\alpha \in (0, 1)$ tales que para todo $\theta \in \{v \in U : \| \vartheta - v \|_2 < \epsilon\}$ se cumple que
+	\begin{equation}
+		\label{eq:9.128}
+		|\mathcal{L}(\theta) - \mathcal{L}(\vartheta)|^{\alpha} \leq c \| (\nabla \mathcal{L})(\theta) \|_2
+	\end{equation}
+	(cf. Definición~\ref{def:3.3.4}).
+\end{thmbox}
+
+\begin{proof}[Demostración del Teorema~\ref{teo:9.10.1}]
+	Note que Lojasiewicz [298, Proposición 1] demuestra~\eqref{eq:9.128} (cf., por ejemplo, también Bierstone \& Milman [39, Proposición 6.8]). La demostración del Teorema~\ref{teo:9.10.1} queda así completa. \qed
+\end{proof}
+
+\begin{thmbox}
+	\textbf{Corolario 9.10.2.}
+	\label{cor:9.10.2}
+	Sean $\mathfrak{d} \in \mathbb{N}$ y sea $\mathcal{L} : \mathbb{R}^{\mathfrak{d}} \to \mathbb{R}$ analítica (cf. Definición~\ref{def:9.8.1}). Entonces $\mathcal{L}$ es una función KL estándar (cf. Definición~\ref{def:9.1.2}).
+\end{thmbox}
+
+\begin{proof}[Demostración del Corolario~\ref{cor:9.10.2}]
+	Observe que~\eqref{eq:9.1} y el Teorema~\ref{teo:9.10.1} establecen que $\mathcal{L}$ es una función KL estándar (cf. Definición~\ref{def:9.1.2}). La demostración del Corolario~\ref{cor:9.10.2} queda así completa. \qed
+\end{proof}
+
+% ==============================================================================
+\section{Contraejemplos}
+\label{sec:9.11}
+% ==============================================================================
+
+\begin{thmbox}
+	\textbf{Ejemplo 9.11.1 (Ejemplo de una función suave que no es una función KL estándar).}
+	\label{ej:9.11.1}
+	Sea $\mathcal{L} : \mathbb{R} \to \mathbb{R}$ que satisface para todo $\theta \in \mathbb{R}$ que
+	\begin{equation}
+		\label{eq:9.129}
+		\mathcal{L}(\theta) = \begin{cases}
+			\exp(-\theta^{-1}) & : \theta > 0 \\
+			0 & : \theta \leq 0.
+		\end{cases}
+	\end{equation}
+	Entonces
+	\begin{enumerate}
+		\item[(i)] se cumple que $\mathcal{L} \in C^{\infty}(\mathbb{R}, \mathbb{R})$,
+		\item[(ii)] se cumple para todo $\theta \in (0, \infty)$ que $\mathcal{L}'(\theta) = \theta^{-2} \exp(-\theta^{-1})$,
+		\item[(iii)] se cumple para todo $\alpha \in (0, 1)$, $\epsilon \in (0, \infty)$ que
+		\begin{equation}
+			\label{eq:9.130}
+			\sup_{\theta \in (0, \epsilon)} \left( \frac{|\mathcal{L}(\theta) - \mathcal{L}(0)|^{\alpha}}{|\mathcal{L}'(\theta)|} \right) = \infty,
+		\end{equation}
+		y
+		\item[(iv)] se cumple que $\mathcal{L}$ no es una función KL estándar
+	\end{enumerate}
+	(cf. Definición~\ref{def:9.1.2}).
+\end{thmbox}
+
+\begin{proof}[Demostración del Ejemplo~\ref{ej:9.11.1}]
+	A lo largo de esta demostración, sea
+	\begin{equation}
+		\label{eq:9.131}
+		P = \{f \in C((0, \infty), \mathbb{R}) : f \text{ es un polinomio}\}
+	\end{equation}
+	y para cada $f \in C((0, \infty), \mathbb{R})$ sea $G_f : (0, \infty) \to \mathbb{R}$ que satisface para todo $\theta \in (0, \infty)$ que
+	\begin{equation}
+		\label{eq:9.132}
+		G_f(\theta) = f(\theta^{-1}) \exp(-\theta^{-1}).
+	\end{equation}
+	Note que la regla de la cadena y la regla del producto aseguran que para todo $f \in C^1((0, \infty), \mathbb{R})$, $\theta \in (0, \infty)$ se cumple que $G_f \in C^1((0, \infty), \mathbb{R})$ y
+	\begin{align}
+		(G_f)'(\theta) & = -f'(\theta^{-1}) \theta^{-2} \exp(-\theta^{-1}) + f(\theta^{-1}) \theta^{-2} \exp(-\theta^{-1}) \notag \\
+		& = (f(\theta^{-1}) - f'(\theta^{-1})) \theta^{-2} \exp(-\theta^{-1}). \label{eq:9.133}
+	\end{align}
+	Por lo tanto, obtenemos para todo $p \in P$ que existe $q \in P$ tal que
+	\begin{equation}
+		\label{eq:9.134}
+		(G_p)' = G_q.
+	\end{equation}
+	Combinando esto y~\eqref{eq:9.133} con inducción se implica que para todo $p \in P$, $n \in \mathbb{N}$ se cumple que
+	\begin{equation}
+		\label{eq:9.135}
+		G_p \in C^{\infty}((0, \infty), \mathbb{R}) \qquad \text{y} \qquad (\exists q \in P : (G_p)^{(n)} = G_q).
+	\end{equation}
+	Esto y el hecho de que para todo $p \in P$ se cumple que $\lim_{\theta \searrow 0} G_p(\theta) = 0$ muestran que para todo $p \in P$, $n \in \mathbb{N}$ se cumple que
+	\begin{equation}
+		\label{eq:9.136}
+		\lim_{\theta \searrow 0} (G_p)^{(n)}(\theta) = 0.
+	\end{equation}
+	El hecho de que $\mathcal{L}|_{(0, \infty)} = G_{(0, \infty) \ni \theta \mapsto 1 \in \mathbb{R}}$ y~\eqref{eq:9.133} por lo tanto establecen los ítems (i) y (ii). Observe que~\eqref{eq:9.129} y el hecho de que para todo $\theta \in (0, \infty)$ se cumple que
+	\begin{equation}
+		\label{eq:9.137}
+		\exp(\theta) = \sum_{k=0}^{\infty} \frac{\theta^k}{k!} \geq \frac{\theta^3}{3!} = \frac{\theta^3}{6}
+	\end{equation}
+	aseguran que para todo $\alpha \in (0, 1)$, $\epsilon \in (0, \infty)$, $\theta \in (0, \epsilon)$ se cumple que
+	\begin{align}
+		\frac{|\mathcal{L}(\theta) - \mathcal{L}(0)|^{\alpha}}{|\mathcal{L}'(\theta)|} & = \frac{|\mathcal{L}(\theta)|^{\alpha}}{|\mathcal{L}'(\theta)|} = \frac{\theta^2 |\mathcal{L}(\theta)|^{\alpha}}{\mathcal{L}(\theta)} = \theta^2 |\mathcal{L}(\theta)|^{\alpha - 1} \notag \\
+		& = \theta^2 \exp\left( \frac{(1 - \alpha)}{\theta} \right) \geq \frac{\theta^2 (1 - \alpha)^3}{6 \theta^3} = \frac{(1 - \alpha)^3}{6 \theta}. \label{eq:9.138}
+	\end{align}
+	Por lo tanto, obtenemos para todo $\alpha \in (0, 1)$, $\epsilon \in (0, \infty)$ que
+	\begin{equation}
+		\label{eq:9.139}
+		\sup_{\theta \in (0, \epsilon)} \left( \frac{|\mathcal{L}(\theta) - \mathcal{L}(0)|^{\alpha}}{|\mathcal{L}'(\theta)|} \right) \geq \sup_{\theta \in (0, \epsilon)} \left( \frac{(1 - \alpha)^3}{6 \theta} \right) = \infty.
+	\end{equation}
+	Esto establece los ítems (iii) y (iv). La demostración del Ejemplo~\ref{ej:9.11.1} queda así completa. \qed
+\end{proof}
+
+\begin{thmbox}
+	\textbf{Ejemplo 9.11.2 (Ejemplo de una función diferenciable que no satisface la desigualdad KL estándar).}
+	\label{ej:9.11.2}
+	Sea $\mathcal{L} : \mathbb{R} \to \mathbb{R}$ que satisface para todo $\theta \in \mathbb{R}$ que
+	\begin{equation}
+		\label{eq:9.140}
+		\mathcal{L}(\theta) = \int_0^{\max\{\theta, 0\}} x |\sin(x^{-1})| \mathrm{d}x.
+	\end{equation}
+	Entonces
+	\begin{enumerate}
+		\item[(i)] se cumple que $\mathcal{L} \in C^1(\mathbb{R}, \mathbb{R})$,
+		\item[(ii)] se cumple para todo $c \in \mathbb{R}$, $\alpha, \epsilon \in (0, \infty)$ que existe $\theta \in (0, \epsilon)$ tal que
+		\begin{equation}
+			\label{eq:9.141}
+			|\mathcal{L}(\theta) - \mathcal{L}(0)|^{\alpha} > c |\mathcal{L}'(\theta)|,
+		\end{equation}
+		y
+		\item[(iii)] se cumple para todo $c \in \mathbb{R}$, $\alpha, \epsilon \in (0, \infty)$ que no se cumple que $\mathcal{L}$ satisface la desigualdad KL estándar en $0$ sobre $[0, \epsilon)$ con exponente $\alpha$ y constante $c$
+	\end{enumerate}
+	(cf. Definición~\ref{def:9.1.1}).
+\end{thmbox}
+
+\begin{proof}[Demostración del Ejemplo~\ref{ej:9.11.2}]
+	A lo largo de esta demostración, sea $\mathcal{G} : \mathbb{R} \to \mathbb{R}$ que satisface para todo $\theta \in \mathbb{R}$ que
+	\begin{equation}
+		\label{eq:9.142}
+		\mathcal{G}(\theta) = \begin{cases}
+			\theta |\sin(\theta^{-1})| & : \theta > 0 \\
+			0 & : \theta \leq 0.
+		\end{cases}
+	\end{equation}
+	Note que~\eqref{eq:9.142} asegura que para todo $k \in \mathbb{N}$ se cumple que
+	\begin{equation}
+		\label{eq:9.143}
+		\mathcal{G}((k\pi)^{-1}) = (k\pi)^{-1} |\sin(k\pi)| = 0.
+	\end{equation}
+	Además, observe que~\eqref{eq:9.142} prueba para todo $\theta \in (0, \infty)$ que
+	\begin{equation}
+		\label{eq:9.144}
+		|\mathcal{G}(\theta) - \mathcal{G}(0)| = |\theta \sin(\theta^{-1})| \leq |\theta|.
+	\end{equation}
+	Por lo tanto, obtenemos que $\mathcal{G}$ es continua. Esto,~\eqref{eq:9.140} y el teorema fundamental del cálculo aseguran que $\mathcal{L}$ es continuamente diferenciable con
+	\begin{equation}
+		\label{eq:9.145}
+		\mathcal{L}' = \mathcal{G}.
+	\end{equation}
+	Combinando esto con~\eqref{eq:9.143} se demuestra que para todo $c \in \mathbb{R}$, $\alpha \in (0, \infty)$, $k \in \mathbb{N}$ se cumple que
+	\begin{equation}
+		\label{eq:9.146}
+		|\mathcal{L}((k\pi)^{-1}) - \mathcal{L}(0)|^{\alpha} = [\mathcal{L}((k\pi)^{-1})]^{\alpha} > 0 = c |\mathcal{G}((k\pi)^{-1})| = c |\mathcal{L}'((k\pi)^{-1})|.
+	\end{equation}
+	La demostración del Ejemplo~\ref{ej:9.11.2} queda así completa. \qed
+\end{proof}
+
+\begin{thmbox}
+	\textbf{Ejercicio 9.11.1.}
+	\label{ejer:9.11.1}
+	Sea $\mathcal{L} : \mathbb{R} \to \mathbb{R}$ que satisface para todo $\theta \in \mathbb{R}$ que
+	\begin{equation}
+		\label{eq:9.147}
+		\mathcal{L}(\theta) = \begin{cases}
+			\theta^2 \sin(\theta^{-1}) & : \theta \neq 0 \\
+			0 & : \theta = 0.
+		\end{cases}
+	\end{equation}
+	Pruebe o refute el siguiente enunciado: Se cumple que $\mathcal{L}$ es una función KL estándar.
+\end{thmbox}
+
+% ==============================================================================
+\section{Análisis de convergencia para soluciones de EDOs GF}
+\label{sec:9.12}
+% ==============================================================================
+
+En esta sección empleamos desigualdades KL estándar para establecer la convergencia de soluciones de EDOs GF a puntos críticos (véase la Sección~\ref{sec:5.6.3}). La presentación específica de esta sección se basa estrechamente en [234, Sección 7].
+
+\subsection{Resultados de convergencia local abstractos para procesos GF}
+\label{sec:9.12.1}
+
+\begin{thmbox}
+	\textbf{Lema 9.12.1.}
+	\label{lem:9.12.1}
+	Sean $\mathfrak{d} \in \mathbb{N}$, $\Theta \in C([0, \infty), \mathbb{R}^{\mathfrak{d}})$, $\mathcal{L} \in C^1(\mathbb{R}^{\mathfrak{d}}, \mathbb{R})$, sea $\mathcal{G} : \mathbb{R}^{\mathfrak{d}} \to \mathbb{R}^{\mathfrak{d}}$ que satisface para todo $\theta \in \mathbb{R}^{\mathfrak{d}}$ que $\mathcal{G}(\theta) = (\nabla \mathcal{L})(\theta)$, y supóngase para todo $t \in [0, \infty)$ que $\Theta_t = \Theta_0 - \int_0^t \mathcal{G}(\Theta_s) \mathrm{d}s$. Entonces se cumple para todo $t \in [0, \infty)$ que
+	\begin{equation}
+		\label{eq:9.147b}
+		\mathcal{L}(\Theta_t) = \mathcal{L}(\Theta_0) - \int_0^t \| \mathcal{G}(\Theta_s) \|_2^2 \mathrm{d}s
+	\end{equation}
+	(cf. Definición~\ref{def:3.3.4}).
+\end{thmbox}
+
+\begin{proof}[Demostración del Lema~\ref{lem:9.12.1}]
+	Note que el Lema~\ref{lem:5.2.3} implica~\eqref{eq:9.147b}. Esto completa la demostración del Lema~\ref{lem:9.12.1}. \qed
+\end{proof}
+
+\begin{thmbox}
+	\textbf{Proposición 9.12.2.}
+	\label{prop:9.12.2}
+	Sean $\mathfrak{d} \in \mathbb{N}$, $\vartheta \in \mathbb{R}^{\mathfrak{d}}$, $\mathfrak{c} \in \mathbb{R}$, $\mathfrak{C}, \epsilon \in (0, \infty)$, $\alpha \in (0, 1)$, $\Theta \in C([0, \infty), \mathbb{R}^{\mathfrak{d}})$, $\mathcal{L} \in C(\mathbb{R}^{\mathfrak{d}}, \mathbb{R})$, sea $\mathcal{G} : \mathbb{R}^{\mathfrak{d}} \to \mathbb{R}^{\mathfrak{d}}$ $\mathcal{B}(\mathbb{R}^{\mathfrak{d}}) / \mathcal{B}(\mathbb{R}^{\mathfrak{d}})$-medible, supóngase para todo $t \in [0, \infty)$ que
+	\begin{equation}
+		\label{eq:9.148}
+		\mathcal{L}(\Theta_t) = \mathcal{L}(\Theta_0) - \int_0^t \| \mathcal{G}(\Theta_s) \|_2^2 \mathrm{d}s \qquad \text{y} \qquad \Theta_t = \Theta_0 - \int_0^t \mathcal{G}(\Theta_s) \mathrm{d}s,
+	\end{equation}
+	y supóngase para todo $\theta \in \mathbb{R}^{\mathfrak{d}}$ con $\| \theta - \vartheta \|_2 < \epsilon$ que
+	\begin{equation}
+		\label{eq:9.149}
+		|\mathcal{L}(\theta) - \mathcal{L}(\psi)|^{\alpha} \leq \mathfrak{C} \| \mathcal{G}(\theta) \|_2, \quad \mathfrak{c} = |\mathcal{L}(\Theta_0) - \mathcal{L}(\psi)|, \quad \mathfrak{C}(1 - \alpha)^{-1} \mathfrak{c}^{1 - \alpha} + \| \Theta_0 - \vartheta \|_2 < \epsilon,
+	\end{equation}
+	y $\inf_{t \in \{s \in [0, \infty) : \forall r \in [0, s] : \| \Theta_r - \vartheta \|_2 < \epsilon\}} \mathcal{L}(\Theta_t) \geq \mathcal{L}(\vartheta)$ (cf. Definición~\ref{def:3.3.4}). Entonces existe $\psi \in \mathbb{R}^{\mathfrak{d}}$ tal que
+	\begin{enumerate}
+		\item[(i)] se cumple que $\mathcal{L}(\psi) = \mathcal{L}(\vartheta)$,
+		\item[(ii)] se cumple para todo $t \in [0, \infty)$ que $\| \Theta_t - \vartheta \|_2 < \epsilon$,
+		\item[(iii)] se cumple para todo $t \in [0, \infty)$ que $0 \leq \mathcal{L}(\Theta_t) - \mathcal{L}(\psi) \leq \mathfrak{C}^2 \mathfrak{c}^2 (\mathbb{1}_{\{0\}}(\mathfrak{c}) + \mathfrak{C}^2 \mathfrak{c} + \mathfrak{c}^{2\alpha} t)^{-1}$ y
+		\item[(iv)] se cumple para todo $t \in [0, \infty)$ que
+		\begin{align}
+			\| \Theta_t - \psi \|_2 & \leq \int_t^{\infty} \| \mathcal{G}(\Theta_s) \|_2 \mathrm{d}s \leq \mathfrak{C}(1 - \alpha)^{-1} [\mathcal{L}(\Theta_t) - \mathcal{L}(\psi)]^{1 - \alpha} \notag \\
+			& \leq \mathfrak{C}^{3 - 2\alpha} \mathfrak{c}^{2 - 2\alpha} (1 - \alpha)^{-1} (\mathbb{1}_{\{0\}}(\mathfrak{c}) + \mathfrak{C}^2 \mathfrak{c} + \mathfrak{c}^{2\alpha} t)^{\alpha - 1}. \label{eq:9.150}
+		\end{align}
+	\end{enumerate}
+\end{thmbox}
+
+\begin{proof}[Demostración de la Proposición~\ref{prop:9.12.2}]
+	A lo largo de esta demostración, sea $\mathbf{L} : [0, \infty) \to \mathbb{R}$ que satisface para todo $t \in [0, \infty)$ que
+	\begin{equation}
+		\label{eq:9.151}
+		\mathbf{L}(t) = \mathcal{L}(\Theta_t) - \mathcal{L}(\vartheta),
+	\end{equation}
+	sea $\mathbb{B} \subseteq \mathbb{R}^{\mathfrak{d}}$ que satisface
+	\begin{equation}
+		\label{eq:9.152}
+		\mathbb{B} = \{\theta \in \mathbb{R}^{\mathfrak{d}} : \| \theta - \vartheta \|_2 < \epsilon\},
+	\end{equation}
+	sea $T \in [0, \infty]$ que satisface
+	\begin{equation}
+		\label{eq:9.153}
+		T = \inf(\{t \in [0, \infty) : \Theta_t \notin \mathbb{B}\} \cup \{\infty\}),
+	\end{equation}
+	sea $\tau \in [0, T]$ que satisface
+	\begin{equation}
+		\label{eq:9.154}
+		\tau = \inf(\{t \in [0, T) : \mathbf{L}(t) = 0\} \cup \{T\}),
+	\end{equation}
+	sea $g = (g_t)_{t \in [0, \infty)} : [0, \infty) \to [0, \infty)$ que satisface para todo $t \in [0, \infty)$ que $g_t = \int_t^{\infty} \| \mathcal{G}(\Theta_s) \|_2 \mathrm{d}s$, y sea $\mathfrak{D} \in \mathbb{R}$ que satisface $\mathfrak{D} = \mathfrak{C}^2 \mathfrak{c}^{(2 - 2\alpha)}$. En el primer paso de nuestra demostración de los ítems (i), (ii), (iii) y (iv) mostramos que para todo $t \in [0, \infty)$ se cumple que
+	\begin{equation}
+		\label{eq:9.155}
+		\Theta_t \in \mathbb{B}.
+	\end{equation}
+	Para esto, observe que~\eqref{eq:9.149}, la desigualdad triangular y la suposición de que para todo $t \in [0, \infty)$ se cumple que $\Theta_t = \Theta_0 - \int_0^t \mathcal{G}(\Theta_s) \mathrm{d}s$ establecen que para todo $t \in [0, \infty)$ se cumple que
+	\begin{align}
+		\| \Theta_t - \vartheta \|_2 & \leq \| \Theta_t - \Theta_0 \|_2 + \| \Theta_0 - \vartheta \|_2 \leq \left\| \int_0^t \mathcal{G}(\Theta_s) \mathrm{d}s \right\|_2 + \| \Theta_0 - \vartheta \|_2 \notag \\
+		& \leq \int_0^t \| \mathcal{G}(\Theta_s) \|_2 \mathrm{d}s + \| \Theta_0 - \vartheta \|_2 < \int_0^t \| \mathcal{G}(\Theta_s) \|_2 \mathrm{d}s - \mathfrak{C}(1 - \alpha)^{-1} |\mathcal{L}(\Theta_0) - \mathcal{L}(\vartheta)|^{1 - \alpha} + \epsilon. \label{eq:9.156}
+	\end{align}
+	Para establecer~\eqref{eq:9.155}, es suficiente probar que $\int_0^T \| \mathcal{G}(\Theta_s) \|_2 \mathrm{d}s \leq \mathfrak{C}(1 - \alpha)^{-1} |\mathcal{L}(\Theta_0) - \mathcal{L}(\vartheta)|^{1 - \alpha}$. Lograremos esto empleando una desigualdad diferencial adecuada para una potencia fraccionaria de la función $\mathbf{L}$ en~\eqref{eq:9.151} (véase~\eqref{eq:9.161} a continuación para más detalles). Para esto necesitamos varias preparaciones técnicas. Más formalmente, note que~\eqref{eq:9.151} y la suposición de que para todo $t \in [0, \infty)$ se cumple que
+	\begin{equation}
+		\label{eq:9.157}
+		\mathcal{L}(\Theta_t) = \mathcal{L}(\Theta_0) - \int_0^t \| \mathcal{G}(\Theta_s) \|_2^2 \mathrm{d}s
+	\end{equation}
+	demuestran que para casi todo $t \in [0, \infty)$ se cumple que $\mathbf{L}$ es diferenciable en $t$ y satisface
+	\begin{equation}
+		\label{eq:9.158}
+		\mathbf{L}'(t) = \frac{\partial}{\partial t} (\mathcal{L}(\Theta_t)) = -\| \mathcal{G}(\Theta_t) \|_2^2.
+	\end{equation}
+	Además, observe que la suposición de que $\inf_{t \in \{s \in [0, \infty) : \forall r \in [0, s] : \| \Theta_r - \vartheta \|_2 < \epsilon\}} \mathcal{L}(\Theta_t) \geq \mathcal{L}(\vartheta)$ implica que para todo $t \in [0, T)$ se cumple que
+	\begin{equation}
+		\label{eq:9.159}
+		\mathbf{L}(t) \geq 0.
+	\end{equation}
+	Combinando esto con~\eqref{eq:9.149},~\eqref{eq:9.151} y~\eqref{eq:9.154} se muestra que para todo $t \in [0, \tau)$ se cumple que
+	\begin{equation}
+		\label{eq:9.160}
+		0 < [\mathbf{L}(t)]^{\alpha} = |\mathcal{L}(\Theta_t) - \mathcal{L}(\vartheta)|^{\alpha} \leq \mathfrak{C} \| \mathcal{G}(\Theta_t) \|_2.
+	\end{equation}
+	La regla de la cadena y~\eqref{eq:9.158} por lo tanto aseguran que para casi todo $t \in [0, \tau)$ se cumple que
+	\begin{align}
+		\frac{\partial}{\partial t} ([\mathbf{L}(t)]^{1 - \alpha}) & = (1 - \alpha) [\mathbf{L}(t)]^{-\alpha} (-\| \mathcal{G}(\Theta_t) \|_2^2) \notag \\
+		& \leq -(1 - \alpha) \mathfrak{C}^{-1} \| \mathcal{G}(\Theta_t) \|_2^{-1} \| \mathcal{G}(\Theta_t) \|_2^2 = -\mathfrak{C}^{-1} (1 - \alpha) \| \mathcal{G}(\Theta_t) \|_2. \label{eq:9.161}
+	\end{align}
+	Además, note que~\eqref{eq:9.157} prueba que $[0, \infty) \ni t \mapsto \mathbf{L}(t) \in \mathbb{R}$ es absolutamente continua. Esto y el hecho de que para todo $r \in (0, \infty)$ se cumple que $[r, \infty) \ni y \mapsto y^{1 - \alpha} \in \mathbb{R}$ es Lipschitz continua establecen que para todo $t \in [0, \tau)$ se cumple que $[0, t] \ni s \mapsto [\mathbf{L}(s)]^{1 - \alpha} \in \mathbb{R}$ es absolutamente continua. Combinando esto con~\eqref{eq:9.161} se demuestra que para todo $s, t \in [0, \tau)$ con $s \leq t$ se cumple que
+	\begin{equation}
+		\label{eq:9.162}
+		\int_s^t \| \mathcal{G}(\Theta_u) \|_2 \mathrm{d}u \leq -\mathfrak{C}(1 - \alpha)^{-1} ([\mathbf{L}(t)]^{1 - \alpha} - [\mathbf{L}(s)]^{1 - \alpha}) \leq \mathfrak{C}(1 - \alpha)^{-1} [\mathbf{L}(s)]^{1 - \alpha}.
+	\end{equation}
+	En el siguiente paso, observe que~\eqref{eq:9.157} implica que $[0, \infty) \ni t \mapsto \mathcal{L}(\Theta_t) \in \mathbb{R}$ es no creciente. Esto y~\eqref{eq:9.151} muestran que $\mathbf{L}$ es no creciente. Combinando~\eqref{eq:9.154} y~\eqref{eq:9.159} por lo tanto se asegura que para todo $t \in [\tau, T)$ se cumple que $\mathbf{L}(t) = 0$. Por lo tanto, obtenemos que para todo $t \in (\tau, T)$ se cumple que
+	\begin{equation}
+		\label{eq:9.163}
+		\mathbf{L}'(t) = 0.
+	\end{equation}
+	Esto y~\eqref{eq:9.158} prueban que para casi todo $t \in (\tau, T)$ se cumple que
+	\begin{equation}
+		\label{eq:9.164}
+		\mathcal{G}(\Theta_t) = 0.
+	\end{equation}
+	Combinando esto con~\eqref{eq:9.162} se establece que para todo $s, t \in [0, T)$ con $s \leq t$ se cumple que
+	\begin{equation}
+		\label{eq:9.165}
+		\int_s^t \| \mathcal{G}(\Theta_u) \|_2 \mathrm{d}u \leq \mathfrak{C}(1 - \alpha)^{-1} [\mathbf{L}(s)]^{1 - \alpha}.
+	\end{equation}
+	Por lo tanto, obtenemos que para todo $t \in [0, T)$ se cumple que
+	\begin{equation}
+		\label{eq:9.166}
+		\int_0^t \| \mathcal{G}(\Theta_u) \|_2 \mathrm{d}u \leq \mathfrak{C}(1 - \alpha)^{-1} [\mathbf{L}(0)]^{1 - \alpha}.
+	\end{equation}
+	Además, note que~\eqref{eq:9.149} demuestra que $\Theta_0 \in \mathbb{B}$. Combinando esto con~\eqref{eq:9.153} se implica que $T > 0$. Esto,~\eqref{eq:9.166} y~\eqref{eq:9.149} muestran que
+	\begin{equation}
+		\label{eq:9.167}
+		\int_0^T \| \mathcal{G}(\Theta_u) \|_2 \mathrm{d}u \leq \mathfrak{C}(1 - \alpha)^{-1} [\mathbf{L}(0)]^{1 - \alpha} < \epsilon < \infty.
+	\end{equation}
+	Combinando~\eqref{eq:9.153} y~\eqref{eq:9.156} por lo tanto se asegura que
+	\begin{equation}
+		\label{eq:9.168}
+		T = \infty.
+	\end{equation}
+	Esto prueba~\eqref{eq:9.155}. En el siguiente paso de nuestra demostración de los ítems (i), (ii), (iii) y (iv) verificamos que $\Theta_t \in \mathbb{R}^{\mathfrak{d}}$, $t \in [0, \infty)$, es convergente (véase~\eqref{eq:9.170} a continuación). Para esto, observe que la suposición de que para todo $t \in [0, \infty)$ se cumple que $\Theta_t = \Theta_0 - \int_0^t \mathcal{G}(\Theta_s) \mathrm{d}s$ establece que para todo $r, s, t \in [0, \infty)$ con $r \leq s \leq t$ se cumple que
+	\begin{equation}
+		\label{eq:9.169}
+		\| \Theta_t - \Theta_s \|_2 = \left\| \int_s^t \mathcal{G}(\Theta_u) \mathrm{d}u \right\|_2 \leq \int_s^t \| \mathcal{G}(\Theta_u) \|_2 \mathrm{d}u \leq \int_r^{\infty} \| \mathcal{G}(\Theta_u) \|_2 \mathrm{d}u = \mathcal{G}_r.
+	\end{equation}
+	A continuación, note que~\eqref{eq:9.167} y~\eqref{eq:9.168} demuestran que $\infty > \mathcal{G}_0 \geq \limsup_{r \to \infty} \mathcal{G}_r = 0$. Combinando esto con~\eqref{eq:9.169} se implica que existe $\psi \in \mathbb{R}^{\mathfrak{d}}$ que satisface
+	\begin{equation}
+		\label{eq:9.170}
+		\limsup_{t \to \infty} \| \Theta_t - \psi \|_2 = 0.
+	\end{equation}
+	En el siguiente paso de nuestra demostración de los ítems (i), (ii), (iii) y (iv) mostramos que $\mathcal{L}(\Theta_t)$, $t \in [0, \infty)$, converge a $\mathcal{L}(\psi)$ con orden de convergencia 1. Logramos esto poniendo en juego una desigualdad diferencial adecuada para el recíproco de la función $\mathbf{L}$ en~\eqref{eq:9.151} (véase~\eqref{eq:9.173} a continuación para más detalles). Más específicamente, observe que~\eqref{eq:9.158},~\eqref{eq:9.168},~\eqref{eq:9.153} y~\eqref{eq:9.149} muestran que para casi todo $t \in [0, \infty)$ se cumple que
+	\begin{equation}
+		\label{eq:9.171}
+		\mathbf{L}'(t) = -\| \mathcal{G}(\Theta_t) \|_2^2 \leq -\mathfrak{C}^{-2} [\mathbf{L}(t)]^{2\alpha}.
+	\end{equation}
+	Por lo tanto, obtenemos que $\mathbf{L}$ es no creciente. Esto asegura que para todo $t \in [0, \infty)$ se cumple que $\mathbf{L}(t) \leq \mathbf{L}(0)$. Esto y el hecho de que para todo $t \in [0, \tau)$ se cumple que $\mathbf{L}(t) > 0$ prueban que para casi todo $t \in [0, \tau)$ se cumple que
+	\begin{equation}
+		\label{eq:9.172}
+		\mathbf{L}'(t) \leq -\mathfrak{C}^{-2} [\mathbf{L}(t)]^{(2\alpha - 2)} [\mathbf{L}(t)]^2 \leq -\mathfrak{C}^{-2} [\mathbf{L}(0)]^{(2\alpha - 2)} [\mathbf{L}(t)]^2 = -\mathfrak{D}^{-1} [\mathbf{L}(t)]^2.
+	\end{equation}
+	Por lo tanto, obtenemos que para casi todo $t \in [0, \tau)$ se cumple que
+	\begin{equation}
+		\label{eq:9.173}
+		\frac{\partial}{\partial t} \left( \frac{\mathfrak{D}}{\mathbf{L}(t)} \right) = -\left( \frac{\mathfrak{D} \mathbf{L}'(t)}{[\mathbf{L}(t)]^2} \right) \geq 1.
+	\end{equation}
+	Además, note que el hecho de que para todo $t \in [0, \tau)$ se cumple que $[0, t] \ni s \mapsto \mathbf{L}(s) \in (0, \infty)$ es absolutamente continua establece que para todo $t \in [0, \tau)$ se cumple que $[0, t] \ni s \mapsto \mathfrak{D} [\mathbf{L}(s)]^{-1} \in (0, \infty)$ es absolutamente continua. Esto y~\eqref{eq:9.173} demuestran que para todo $t \in [0, \tau)$ se cumple que
+	\begin{equation}
+		\label{eq:9.174}
+		\frac{\mathfrak{D}}{\mathbf{L}(t)} - \frac{\mathfrak{D}}{\mathbf{L}(0)} \geq t.
+	\end{equation}
+	Por lo tanto, obtenemos que para todo $t \in [0, \tau)$ se cumple que
+	\begin{equation}
+		\label{eq:9.175}
+		\frac{\mathfrak{D}}{\mathbf{L}(t)} \geq \frac{\mathfrak{D}}{\mathbf{L}(0)} + t.
+	\end{equation}
+	Por lo tanto, obtenemos que para todo $t \in [0, \tau)$ se cumple que
+	\begin{equation}
+		\label{eq:9.176}
+		\mathfrak{D} \left( \frac{\mathfrak{D}}{\mathbf{L}(0)} + t \right)^{-1} \geq \mathbf{L}(t).
+	\end{equation}
+	Esto implica que para todo $t \in [0, \tau)$ se cumple que
+	\begin{equation}
+		\label{eq:9.177}
+		\mathbf{L}(t) \leq \mathfrak{D} (\mathfrak{D} [\mathbf{L}(0)]^{-1} + t)^{-1} = \mathfrak{C}^2 \mathfrak{c}^{2 - 2\alpha} (\mathfrak{C}^2 \mathfrak{c}^{1 - 2\alpha} + t)^{-1} = \mathfrak{C}^2 \mathfrak{c}^2 (\mathfrak{C}^2 \mathfrak{c} + \mathfrak{c}^{2\alpha} t)^{-1}.
+	\end{equation}
+	El hecho de que para todo $t \in [\tau, \infty)$ se cumple que $\mathbf{L}(t) = 0$ y~\eqref{eq:9.154} por lo tanto muestran que para todo $t \in [0, \infty)$ se cumple que
+	\begin{equation}
+		\label{eq:9.178}
+		0 \leq \mathbf{L}(t) \leq \mathfrak{C}^2 \mathfrak{c}^2 (\mathbb{1}_{\{0\}}(\mathfrak{c}) + \mathfrak{C}^2 \mathfrak{c} + \mathfrak{c}^{2\alpha} t)^{-1}.
+	\end{equation}
+	Además, observe que~\eqref{eq:9.170} y la suposición de que $\mathcal{L} \in C(\mathbb{R}^{\mathfrak{d}}, \mathbb{R})$ aseguran que $\limsup_{t \to \infty} |\mathcal{L}(\Theta_t) - \mathcal{L}(\psi)| = 0$. Combinando esto con~\eqref{eq:9.178} se prueba que $\mathcal{L}(\psi) = \mathcal{L}(\vartheta)$. Esto y~\eqref{eq:9.178} establecen que para todo $t \in [0, \infty)$ se cumple que
+	\begin{equation}
+		\label{eq:9.179}
+		0 \leq \mathcal{L}(\Theta_t) - \mathcal{L}(\psi) \leq \mathfrak{C}^2 \mathfrak{c}^2 (\mathbb{1}_{\{0\}}(\mathfrak{c}) + \mathfrak{C}^2 \mathfrak{c} + \mathfrak{c}^{2\alpha} t)^{-1}.
+	\end{equation}
+	En el paso final de nuestra demostración de los ítems (i), (ii), (iii) y (iv) establecemos tasas de convergencia para los números reales $\| \Theta_t - \psi \|_2$, $t \in [0, \infty)$. Note que~\eqref{eq:9.170},~\eqref{eq:9.169} y~\eqref{eq:9.165} demuestran que para todo $t \in [0, \infty)$ se cumple que
+	\begin{equation}
+		\label{eq:9.180}
+		\| \Theta_t - \psi \|_2 = \| \Theta_t - [\lim_{s \to \infty} \Theta_s] \|_2 = \lim_{s \to \infty} \| \Theta_t - \Theta_s \|_2 \leq \mathcal{G}_t \leq \mathfrak{C}(1 - \alpha)^{-1} [\mathbf{L}(t)]^{1 - \alpha}.
+	\end{equation}
+	Esto y~\eqref{eq:9.179} implican que para todo $t \in [0, \infty)$ se cumple que
+	\begin{align}
+		\| \Theta_t - \psi \|_2 & \leq \mathcal{G}_t \leq \mathfrak{C}(1 - \alpha)^{-1} [\mathcal{L}(\Theta_t) - \mathcal{L}(\psi)]^{1 - \alpha} \notag \\
+		& \leq \mathfrak{C}(1 - \alpha)^{-1} [\mathfrak{C}^2 \mathfrak{c}^2 (\mathbb{1}_{\{0\}}(\mathfrak{c}) + \mathfrak{C}^2 \mathfrak{c} + \mathfrak{c}^{2\alpha} t)^{-1}]^{1 - \alpha} \notag \\
+		& = \mathfrak{C}^{3 - 2\alpha} \mathfrak{c}^{2 - 2\alpha} (1 - \alpha)^{-1} (\mathbb{1}_{\{0\}}(\mathfrak{c}) + \mathfrak{C}^2 \mathfrak{c} + \mathfrak{c}^{2\alpha} t)^{\alpha - 1}. \label{eq:9.181}
+	\end{align}
+	Combinando esto con~\eqref{eq:9.155} y~\eqref{eq:9.179} se prueban los ítems (i), (ii), (iii) y (iv). La demostración de la Proposición~\ref{prop:9.12.2} queda así completa. \qed
+\end{proof}
+
+\begin{thmbox}
+	\textbf{Corolario 9.12.3.}
+	\label{cor:9.12.3}
+	Sean $\mathfrak{d} \in \mathbb{N}$, $\psi \in \mathbb{R}^{\mathfrak{d}}$, $\mathfrak{c} \in [0, 1]$, $\mathfrak{C}, \epsilon \in (0, \infty)$, $\alpha \in (0, 1)$, $\Theta \in C([0, \infty), \mathbb{R}^{\mathfrak{d}})$, $\mathcal{L} \in C(\mathbb{R}^{\mathfrak{d}}, \mathbb{R})$, sea $\mathcal{G} : \mathbb{R}^{\mathfrak{d}} \to \mathbb{R}^{\mathfrak{d}}$ $\mathcal{B}(\mathbb{R}^{\mathfrak{d}}) / \mathcal{B}(\mathbb{R}^{\mathfrak{d}})$-medible, supóngase para todo $t \in [0, \infty)$ que
+	\begin{equation}
+		\label{eq:9.182}
+		\mathcal{L}(\Theta_t) = \mathcal{L}(\Theta_0) - \int_0^t \| \mathcal{G}(\Theta_s) \|_2^2 \mathrm{d}s \qquad \text{y} \qquad \Theta_t = \Theta_0 - \int_0^t \mathcal{G}(\Theta_s) \mathrm{d}s,
+	\end{equation}
+	y supóngase para todo $\theta \in \mathbb{R}^{\mathfrak{d}}$ con $\| \theta - \vartheta \|_2 < \epsilon$ que
+	\begin{equation}
+		\label{eq:9.183}
+		|\mathcal{L}(\theta) - \mathcal{L}(\psi)|^{\alpha} \leq \mathfrak{C} \| \mathcal{G}(\theta) \|_2, \quad \mathfrak{c} = |\mathcal{L}(\Theta_0) - \mathcal{L}(\psi)|, \quad \mathfrak{C}(1 - \alpha)^{-1} \mathfrak{c}^{1 - \alpha} + \| \Theta_0 - \psi \|_2 < \epsilon,
+	\end{equation}
+	y $\inf_{t \in \{s \in [0, \infty) : \forall r \in [0, s] : \| \Theta_r - \vartheta \|_2 < \epsilon\}} \mathcal{L}(\Theta_t) \geq \mathcal{L}(\vartheta)$ (cf. Definición~\ref{def:3.3.4}). Entonces existe $\psi \in \mathbb{R}^{\mathfrak{d}}$ tal que para todo $t \in [0, \infty)$ se cumple que $\mathcal{L}(\psi) = \mathcal{L}(\vartheta)$, $\| \Theta_t - \psi \|_2 < \epsilon$, $0 \leq \mathcal{L}(\Theta_t) - \mathcal{L}(\psi) \leq (1 + \mathfrak{C}^{-2} t)^{-1}$, y
+	\begin{equation}
+		\label{eq:9.184}
+		\| \Theta_t - \psi \|_2 \leq \int_t^{\infty} \| \mathcal{G}(\Theta_s) \|_2 \mathrm{d}s \leq \mathfrak{C}(1 - \alpha)^{-1} (1 + \mathfrak{C}^{-2} t)^{\alpha - 1}.
+	\end{equation}
+\end{thmbox}
+
+\begin{proof}[Demostración del Corolario~\ref{cor:9.12.3}]
+	Observe que la Proposición~\ref{prop:9.12.2} muestra que existe $\psi \in \mathbb{R}^{\mathfrak{d}}$ que satisface que
+	\begin{enumerate}
+		\item[(i)] se cumple que $\mathcal{L}(\psi) = \mathcal{L}(\vartheta)$,
+		\item[(ii)] se cumple para todo $t \in [0, \infty)$ que $\| \Theta_t - \vartheta \|_2 < \epsilon$,
+		\item[(iii)] se cumple para todo $t \in [0, \infty)$ que $0 \leq \mathcal{L}(\Theta_t) - \mathcal{L}(\psi) \leq \mathfrak{C}^2 \mathfrak{c}^2 (\mathbb{1}_{\{0\}}(\mathfrak{c}) + \mathfrak{C}^2 \mathfrak{c} + \mathfrak{c}^{2\alpha} t)^{-1}$, y
+		\item[(iv)] se cumple para todo $t \in [0, \infty)$ que
+		\begin{align}
+			\| \Theta_t - \psi \|_2 & \leq \int_t^{\infty} \| \mathcal{G}(\Theta_s) \|_2 \mathrm{d}s \leq \mathfrak{C}(1 - \alpha)^{-1} [\mathcal{L}(\Theta_t) - \mathcal{L}(\psi)]^{1 - \alpha} \notag \\
+			& \leq \mathfrak{C}^{3 - 2\alpha} \mathfrak{c}^{2 - 2\alpha} (1 - \alpha)^{-1} (\mathbb{1}_{\{0\}}(\mathfrak{c}) + \mathfrak{C}^2 \mathfrak{c} + \mathfrak{c}^{2\alpha} t)^{\alpha - 1}. \label{eq:9.185}
+		\end{align}
+	\end{enumerate}
+	Note que el ítem (iii) y la suposición de que $\mathfrak{c} \leq 1$ aseguran que para todo $t \in [0, \infty)$ se cumple que
+	\begin{equation}
+		\label{eq:9.186}
+		0 \leq \mathcal{L}(\Theta_t) - \mathcal{L}(\psi) \leq \mathfrak{c}^2 (\mathfrak{c}^{-2} \mathbb{1}_{\{0\}}(\mathfrak{c}) + \mathfrak{c} + \mathfrak{c}^{-2} \mathfrak{c}^{2\alpha} t)^{-1} \leq (1 + \mathfrak{c}^{-2} t)^{-1}.
+	\end{equation}
+	Esto y el ítem (iv) establecen que para todo $t \in [0, \infty)$ se cumple que
+	\begin{align}
+		\| \Theta_t - \psi \|_2 & \leq \int_t^{\infty} \| \mathcal{G}(\Theta_s) \|_2 \mathrm{d}s \leq \mathfrak{C}(1 - \alpha)^{-1} [\mathcal{L}(\Theta_t) - \mathcal{L}(\psi)]^{1 - \alpha} \notag \\
+		& \leq \mathfrak{C}(1 - \alpha)^{-1} (1 + \mathfrak{c}^{-2} t)^{\alpha - 1}. \label{eq:9.187}
+	\end{align}
+	Combinando esto con el ítem (i), el ítem (ii) y~\eqref{eq:9.186} se prueba~\eqref{eq:9.184}. La demostración del Corolario~\ref{cor:9.12.3} queda así completa. \qed
+\end{proof}
+
+\subsection{Resultados de convergencia global abstractos para procesos GF}
+\label{sec:9.12.2}
+
+\begin{thmbox}
+	\textbf{Proposición 9.12.4.}
+	\label{prop:9.12.4}
+	Sean $\mathfrak{d} \in \mathbb{N}$, $\Theta \in C([0, \infty), \mathbb{R}^{\mathfrak{d}})$, sea $\mathcal{L} \in C(\mathbb{R}^{\mathfrak{d}}, \mathbb{R})$ una función KL estándar, sea $\mathcal{G} : \mathbb{R}^{\mathfrak{d}} \to \mathbb{R}^{\mathfrak{d}}$ $\mathcal{B}(\mathbb{R}^{\mathfrak{d}}) / \mathcal{B}(\mathbb{R}^{\mathfrak{d}})$-medible, supóngase para todo $t \in [0, \infty)$ que
+	\begin{equation}
+		\label{eq:9.188}
+		\mathcal{L}(\Theta_t) = \mathcal{L}(\Theta_0) - \int_0^t \| \mathcal{G}(\Theta_s) \|_2^2 \mathrm{d}s \qquad \text{y} \qquad \Theta_t = \Theta_0 - \int_0^t \mathcal{G}(\Theta_s) \mathrm{d}s,
+	\end{equation}
+	y supóngase que $\liminf_{t \to \infty} \| \Theta_t \|_2 < \infty$ (cf. Definiciones~\ref{def:3.3.4} y~\ref{def:9.1.2}). Entonces existen $\theta \in \mathbb{R}^{\mathfrak{d}}$, $\mathfrak{C}, \tau, \beta \in (0, \infty)$ tales que para todo $t \in [\tau, \infty)$ se cumple que
+	\begin{equation}
+		\label{eq:9.189}
+		\| \Theta_t - \theta \|_2 \leq (1 + \mathfrak{C} (t - \tau))^{-\beta} \qquad \text{y} \qquad 0 \leq \mathcal{L}(\Theta_t) - \mathcal{L}(\theta) \leq (1 + \mathfrak{C} (t - \tau))^{-1}.
+	\end{equation}
+\end{thmbox}
+
+\begin{proof}[Demostración de la Proposición~\ref{prop:9.12.4}]
+	Observe que~\eqref{eq:9.188} demuestra que $[0, \infty) \ni t \mapsto \mathcal{L}(\Theta_t) \in \mathbb{R}$ es no creciente. Por lo tanto, obtenemos que existe $\mathbf{m} \in [-\infty, \infty)$ que satisface
+	\begin{equation}
+		\label{eq:9.190}
+		\mathbf{m} = \limsup_{t \to \infty} \mathcal{L}(\Theta_t) = \liminf_{t \to \infty} \mathcal{L}(\Theta_t) = \inf_{t \in [0, \infty)} \mathcal{L}(\Theta_t).
+	\end{equation}
+	Además, note que la suposición de que $\liminf_{t \to \infty} \| \Theta_t \|_2 < \infty$ implica que existen $\theta \in \mathbb{R}^{\mathfrak{d}}$ y $\delta = (\delta_n)_{n \in \mathbb{N}} : \mathbb{N} \to [0, \infty)$ que satisfacen
+	\begin{equation}
+		\label{eq:9.191}
+		\liminf_{n \to \infty} \delta_n = \infty \qquad \text{y} \qquad \limsup_{n \to \infty} \| \Theta_{\delta_n} - \theta \|_2 = 0.
+	\end{equation}
+	Observe que~\eqref{eq:9.190},~\eqref{eq:9.191} y el hecho de que $\mathcal{L}$ es continua muestran que
+	\begin{equation}
+		\label{eq:9.192}
+		\mathcal{L}(\theta) = \mathbf{m} \in \mathbb{R} \qquad \text{y} \qquad \forall t \in [0, \infty) : \mathcal{L}(\Theta_t) \geq \mathcal{L}(\theta).
+	\end{equation}
+	A continuación, sean $\epsilon, \mathfrak{C} \in (0, \infty)$, $\alpha \in (0, 1)$ que satisfacen para todo $\theta \in \mathbb{R}^{\mathfrak{d}}$ con $\| \theta - \vartheta \|_2 < \epsilon$ que
+	\begin{equation}
+		\label{eq:9.193}
+		|\mathcal{L}(\theta) - \mathcal{L}(\vartheta)|^{\alpha} \leq \mathfrak{C} \| \mathcal{G}(\theta) \|_2.
+	\end{equation}
+	Note que~\eqref{eq:9.191} y el hecho de que $\mathcal{L}$ es continua demuestran que existen $n \in \mathbb{N}$, $\mathfrak{c} \in [0, 1]$ que satisfacen
+	\begin{equation}
+		\label{eq:9.194}
+		\mathfrak{c} = |\mathcal{L}(\Theta_{\delta_n}) - \mathcal{L}(\theta)| \qquad \text{y} \qquad \mathfrak{C}(1 - \alpha)^{-1} \mathfrak{c}^{1 - \alpha} + \| \Theta_{\delta_n} - \theta \|_2 < \epsilon.
+	\end{equation}
+	A continuación, sea $\Phi : [0, \infty) \to \mathbb{R}^{\mathfrak{d}}$ que satisface para todo $t \in [0, \infty)$ que
+	\begin{equation}
+		\label{eq:9.195}
+		\Phi_t = \Theta_{\delta_n + t}.
+	\end{equation}
+	Observe que~\eqref{eq:9.188},~\eqref{eq:9.192} y~\eqref{eq:9.195} aseguran que para todo $t \in [0, \infty)$ se cumple que
+	\begin{equation}
+		\label{eq:9.196}
+		\mathcal{L}(\Phi_t) = \mathcal{L}(\Phi_0) - \int_0^t \| \mathcal{G}(\Phi_s) \|_2^2 \mathrm{d}s, \quad \Phi_t = \Phi_0 - \int_0^t \mathcal{G}(\Phi_s) \mathrm{d}s, \quad \text{y} \quad \mathcal{L}(\Phi_t) \geq \mathcal{L}(\theta).
+	\end{equation}
+	Combinando esto con~\eqref{eq:9.193},~\eqref{eq:9.194},~\eqref{eq:9.195} y el Corolario~\ref{cor:9.12.3} (aplicado con $\Theta \curvearrowleft \Phi$ en la notación del Corolario~\ref{cor:9.12.3}) se establece que existe $\psi \in \mathbb{R}^{\mathfrak{d}}$ que satisface para todo $t \in [0, \infty)$ que
+	\begin{equation}
+		\label{eq:9.197}
+		0 \leq \mathcal{L}(\Phi_t) - \mathcal{L}(\psi) \leq (1 + \mathfrak{C}^{-2} t)^{-1}, \quad \| \Phi_t - \psi \|_2 \leq \mathfrak{C}(1 - \alpha)^{-1} (1 + \mathfrak{C}^{-2} t)^{\alpha - 1},
+	\end{equation}
+	y $\mathcal{L}(\psi) = \mathcal{L}(\theta)$. Note que~\eqref{eq:9.195} y~\eqref{eq:9.197} establecen para todo $t \in [0, \infty)$ que $0 \leq \mathcal{L}(\Theta_{\delta_n + t}) - \mathcal{L}(\psi) \leq (1 + \mathfrak{C}^{-2} t)^{-1}$ y $\| \Theta_{\delta_n + t} - \psi \|_2 \leq \mathfrak{C}(1 - \alpha)^{-1} (1 + \mathfrak{C}^{-2} t)^{\alpha - 1}$. Por lo tanto, obtenemos para todo $\tau \in [\delta_n, \infty)$, $t \in [\tau, \infty)$ que
+	\begin{align}
+		0 & \leq \mathcal{L}(\Theta_t) - \mathcal{L}(\psi) \leq (1 + \mathfrak{C}^{-2} (t - \delta_n))^{-1} = (1 + \mathfrak{C}^{-2} (t - \tau) + \mathfrak{C}^{-2} (\tau - \delta_n))^{-1} \notag \\
+		& \leq (1 + \mathfrak{C}^{-2} (t - \tau))^{-1} \label{eq:9.198}
+	\end{align}
+	y
+	\begin{align}
+		\| \Theta_t - \psi \|_2 & \leq \mathfrak{C}(1 - \alpha)^{-1} (1 + \mathfrak{C}^{-2} (t - \delta_n))^{\alpha - 1} \notag \\
+		& = \left[ [\mathfrak{C}(1 - \alpha)^{-1}]^{\frac{1}{\alpha - 1}} (1 + \mathfrak{C}^{-2} (t - \delta_n)) \right]^{\alpha - 1} \notag \\
+		& = \left[ [\mathfrak{C}(1 - \alpha)^{-1}]^{\frac{1}{\alpha - 1}} [1 + \mathfrak{C}^{-2} (\tau - \delta_n)] + [[\mathfrak{C}(1 - \alpha)^{-1}]^{\frac{1}{1 - \alpha}} \mathfrak{C}^2]^{-1} (t - \tau) \right]^{\alpha - 1}. \label{eq:9.199}
+	\end{align}
+	A continuación, sean $\mathcal{G}, \tau \in (0, \infty)$ que satisfacen
+	\begin{equation}
+		\label{eq:9.200}
+		\mathcal{G} = \max\{\mathfrak{C}^2, [\mathfrak{C}(1 - \alpha)^{-1}]^{\frac{1}{1 - \alpha}} \mathfrak{C}^2\} \qquad \text{y} \qquad \tau = \delta_n + \mathfrak{C}^2 [\mathfrak{C}(1 - \alpha)^{-1}]^{\frac{1}{1 - \alpha}}.
+	\end{equation}
+	Por lo tanto, obtenemos que
+	\begin{equation}
+		\label{eq:9.201}
+		\mathcal{L}(\Theta_t) - \mathcal{L}(\psi) \leq (1 + \mathfrak{C}^{-2} (t - \tau))^{-1} \leq (1 + \mathfrak{G}^{-1} (t - \tau))^{-1}
+	\end{equation}
+	y
+	\begin{align}
+		\| \Theta_t - \psi \|_2 & \leq \left[ [\mathfrak{C}(1 - \alpha)^{-1}]^{\frac{1}{\alpha - 1}} [1 + \mathfrak{C}^{-2} (\tau - \delta_n)] + \mathfrak{G}^{-1} (t - \tau) \right]^{\alpha - 1} \notag \\
+		& = \left[ [\mathfrak{C}(1 - \alpha)^{-1}]^{\frac{1}{\alpha - 1}} [1 + [\mathfrak{C}(1 - \alpha)^{-1}]^{\frac{1}{1 - \alpha}}] + \mathfrak{G}^{-1} (t - \tau) \right]^{\alpha - 1} \notag \\
+		& \leq \left[ 1 + \mathfrak{G}^{-1} (t - \tau) \right]^{\alpha - 1}. \label{eq:9.202}
+	\end{align}
+	La demostración de la Proposición~\ref{prop:9.12.4} queda así completa. \qed
+\end{proof}
+
+\begin{thmbox}
+	\textbf{Corolario 9.12.5.}
+	\label{cor:9.12.5}
+	Sean $\mathfrak{d} \in \mathbb{N}$, $\Theta \in C([0, \infty), \mathbb{R}^{\mathfrak{d}})$, sea $\mathcal{L} \in C(\mathbb{R}^{\mathfrak{d}}, \mathbb{R})$ una función KL estándar, sea $\mathcal{G} : \mathbb{R}^{\mathfrak{d}} \to \mathbb{R}^{\mathfrak{d}}$ $\mathcal{B}(\mathbb{R}^{\mathfrak{d}}) / \mathcal{B}(\mathbb{R}^{\mathfrak{d}})$-medible, supóngase para todo $t \in [0, \infty)$ que
+	\begin{equation}
+		\label{eq:9.203}
+		\mathcal{L}(\Theta_t) = \mathcal{L}(\Theta_0) - \int_0^t \| \mathcal{G}(\Theta_s) \|_2^2 \mathrm{d}s \qquad \text{y} \qquad \Theta_t = \Theta_0 - \int_0^t \mathcal{G}(\Theta_s) \mathrm{d}s,
+	\end{equation}
+	y supóngase que $\liminf_{t \to \infty} \| \Theta_t \|_2 < \infty$ (cf. Definiciones~\ref{def:3.3.4} y~\ref{def:9.1.2}). Entonces existen $\theta \in \mathbb{R}^{\mathfrak{d}}$, $\mathcal{G}, \beta \in (0, \infty)$ que satisfacen para todo $t \in [0, \infty)$ que
+	\begin{equation}
+		\label{eq:9.204}
+		\| \Theta_t - \theta \|_2 \leq \mathcal{G} (1 + t)^{-\beta} \qquad \text{y} \qquad 0 \leq \mathcal{L}(\Theta_t) - \mathcal{L}(\theta) \leq \mathcal{G} (1 + t)^{-1}.
+	\end{equation}
+\end{thmbox}
+
+\begin{proof}[Demostración del Corolario~\ref{cor:9.12.5}]
+	Note que la Proposición~\ref{prop:9.12.4} demuestra que existen $\theta \in \mathbb{R}^{\mathfrak{d}}$, $\mathfrak{C}, \tau, \beta \in (0, \infty)$ que satisfacen para todo $t \in [\tau, \infty)$ que
+	\begin{equation}
+		\label{eq:9.205}
+		\| \Theta_t - \theta \|_2 \leq (1 + \mathfrak{C} (t - \tau))^{-\beta} \qquad \text{y} \qquad 0 \leq \mathcal{L}(\Theta_t) - \mathcal{L}(\theta) \leq (1 + \mathfrak{C} (t - \tau))^{-1}.
+	\end{equation}
+	A continuación, sea $\mathcal{C} \in (0, \infty)$ que satisface
+	\begin{equation}
+		\label{eq:9.206}
+		\mathcal{C} = \max\{1 + \tau, (1 + \tau)^{\beta}, \mathfrak{C}^{-1}, \mathfrak{C}^{-\beta}, (1 + \tau)^{\beta} (\sup_{s \in [0, \tau]} \| \Theta_s - \theta \|_2), (1 + \tau) (\mathcal{L}(\Theta_0) - \mathcal{L}(\theta))\}.
+	\end{equation}
+	Observe que~\eqref{eq:9.205},~\eqref{eq:9.206} y el hecho de que $[0, \infty) \ni t \mapsto \mathcal{L}(\Theta_t) \in \mathbb{R}$ es no creciente prueban para todo $t \in [0, \tau]$ que
+	\begin{equation}
+		\label{eq:9.207}
+		\| \Theta_t - \theta \|_2 \leq \sup_{s \in [0, \tau]} \| \Theta_s - \theta \|_2 \leq \mathcal{C} (1 + \tau)^{-\beta} \leq \mathcal{C} (1 + t)^{-\beta}
+	\end{equation}
+	y
+	\begin{equation}
+		\label{eq:9.208}
+		0 \leq \mathcal{L}(\Theta_t) - \mathcal{L}(\theta) \leq \mathcal{L}(\Theta_0) - \mathcal{L}(\theta) \leq \mathcal{C} (1 + \tau)^{-1} \leq \mathcal{C} (1 + t)^{-1}.
+	\end{equation}
+	Además, note que~\eqref{eq:9.205} y~\eqref{eq:9.206} demuestran para todo $t \in [\tau, \infty)$ que
+	\begin{align}
+		\| \Theta_t - \theta \|_2 & \leq (1 + \mathfrak{C} (t - \tau))^{-\beta} = \mathcal{C} (\mathcal{G}^{1/\beta} + \mathcal{G}^{1/\beta} \mathfrak{C} (t - \tau))^{-\beta} \notag \\
+		& \leq \mathcal{C} (\mathcal{G}^{1/\beta} + t - \tau)^{-\beta} \leq \mathcal{C} (1 + t)^{-\beta}. \label{eq:9.209}
+	\end{align}
+	Además, observe que~\eqref{eq:9.205} y~\eqref{eq:9.206} demuestran para todo $t \in [\tau, \infty)$ que
+	\begin{equation}
+		\label{eq:9.210}
+		0 \leq \mathcal{L}(\Theta_t) - \mathcal{L}(\theta) \leq \mathcal{C} (\mathcal{G} + \mathcal{C} \mathcal{C} (t - \tau))^{-1} \leq \mathcal{C} (\mathcal{G} - \tau + t)^{-1} \leq \mathcal{C} (1 + t)^{-1}.
+	\end{equation}
+	La demostración del Corolario~\ref{cor:9.12.5} queda así completa. \qed
+\end{proof}
+
+\begin{thmbox}
+	\textbf{Corolario 9.12.6.}
+	\label{cor:9.12.6}
+	Sean $\mathfrak{d} \in \mathbb{N}$, $\Theta \in C([0, \infty), \mathbb{R}^{\mathfrak{d}})$, sea $\mathcal{L} \in C^1(\mathbb{R}^{\mathfrak{d}}, \mathbb{R})$ una función KL estándar, supóngase para todo $t \in [0, \infty)$ que
+	\begin{equation}
+		\label{eq:9.211}
+		\Theta_t = \Theta_0 - \int_0^t (\nabla \mathcal{L})(\Theta_s) \mathrm{d}s,
+	\end{equation}
+	y supóngase que $\liminf_{t \to \infty} \| \Theta_t \|_2 < \infty$ (cf. Definiciones~\ref{def:3.3.4} y~\ref{def:9.1.2}). Entonces existen $\theta \in \mathbb{R}^{\mathfrak{d}}$, $\mathcal{C}, \beta \in (0, \infty)$ que satisfacen para todo $t \in [0, \infty)$ que
+	\begin{equation}
+		\label{eq:9.212}
+		\| \Theta_t - \theta \|_2 \leq \mathcal{C} (1 + t)^{-\beta}, \quad 0 \leq \mathcal{L}(\Theta_t) - \mathcal{L}(\theta) \leq \mathcal{C} (1 + t)^{-1}, \quad \text{y} \quad (\nabla \mathcal{L})(\theta) = 0.
+	\end{equation}
+\end{thmbox}
+
+\begin{proof}[Demostración del Corolario~\ref{cor:9.12.6}]
+	Note que el Lema~\ref{lem:9.12.1} implica que para todo $t \in [0, \infty)$ se cumple que
+	\begin{equation}
+		\label{eq:9.213}
+		\mathcal{L}(\Theta_t) = \mathcal{L}(\Theta_0) - \int_0^t \| (\nabla \mathcal{L})(\Theta_s) \|_2^2 \mathrm{d}s.
+	\end{equation}
+	El Corolario~\ref{cor:9.12.5} por lo tanto establece que existen $\theta \in \mathbb{R}^{\mathfrak{d}}$, $\mathcal{C}, \beta \in (0, \infty)$ que satisfacen para todo $t \in [0, \infty)$ que
+	\begin{equation}
+		\label{eq:9.214}
+		\| \Theta_t - \theta \|_2 \leq \mathcal{C} (1 + t)^{-\beta} \qquad \text{y} \qquad 0 \leq \mathcal{L}(\Theta_t) - \mathcal{L}(\theta) \leq \mathcal{C} (1 + t)^{-1}.
+	\end{equation}
+	Esto muestra que
+	\begin{equation}
+		\label{eq:9.215}
+		\limsup_{t \to \infty} \| \Theta_t - \theta \|_2 = 0.
+	\end{equation}
+	Combinando esto con la suposición de que $\mathcal{L} \in C^1(\mathbb{R}^{\mathfrak{d}}, \mathbb{R})$ se asegura que
+	\begin{equation}
+		\label{eq:9.216}
+		\limsup_{t \to \infty} \| (\nabla \mathcal{L})(\Theta_t) - (\nabla \mathcal{L})(\theta) \|_2 = 0.
+	\end{equation}
+	Por lo tanto, obtenemos que
+	\begin{equation}
+		\label{eq:9.217}
+		\limsup_{t \to \infty} \left| \| (\nabla \mathcal{L})(\Theta_t) \|_2 - \| (\nabla \mathcal{L})(\theta) \|_2 \right| = 0.
+	\end{equation}
+	Además, observe que~\eqref{eq:9.213} y~\eqref{eq:9.214} aseguran que
+	\begin{equation}
+		\label{eq:9.218}
+		\int_0^{\infty} \| (\nabla \mathcal{L})(\Theta_s) \|_2^2 \mathrm{d}s < \infty.
+	\end{equation}
+	Esto y~\eqref{eq:9.217} demuestran que
+	\begin{equation}
+		\label{eq:9.219}
+		(\nabla \mathcal{L})(\theta) = 0.
+	\end{equation}
+	Combinando esto con~\eqref{eq:9.214} se establece~\eqref{eq:9.212}. La demostración del Corolario~\ref{cor:9.12.6} queda así completa. \qed
+\end{proof}
+
+\begin{thmbox}
+	\textbf{Corolario 9.12.7.}
+	\label{cor:9.12.7}
+	Sean $\mathfrak{d} \in \mathbb{N}$, $\Theta \in C([0, \infty), \mathbb{R}^{\mathfrak{d}})$, sea $\mathcal{L} : \mathbb{R}^{\mathfrak{d}} \to \mathbb{R}$ analítica, supóngase para todo $t \in [0, \infty)$ que
+	\begin{equation}
+		\label{eq:9.220}
+		\Theta_t = \Theta_0 - \int_0^t (\nabla \mathcal{L})(\Theta_s) \mathrm{d}s,
+	\end{equation}
+	y supóngase que $\liminf_{t \to \infty} \| \Theta_t \|_2 < \infty$ (cf. Definiciones~\ref{def:3.3.4} y~\ref{def:9.8.1}). Entonces existen $\theta \in \mathbb{R}^{\mathfrak{d}}$, $\mathcal{C}, \beta \in (0, \infty)$ que satisfacen para todo $t \in [0, \infty)$ que
+	\begin{equation}
+		\label{eq:9.221}
+		\| \Theta_t - \theta \|_2 \leq \mathcal{C} (1 + t)^{-\beta}, \quad 0 \leq \mathcal{L}(\Theta_t) - \mathcal{L}(\theta) \leq \mathcal{C} (1 + t)^{-1}, \quad \text{y} \quad (\nabla \mathcal{L})(\theta) = 0.
+	\end{equation}
+\end{thmbox}
+
+\begin{proof}[Demostración del Corolario~\ref{cor:9.12.7}]
+	Note que el Teorema~\ref{teo:9.10.1} establece que para todo $\theta \in \mathbb{R}^{\mathfrak{d}}$ existen $\epsilon, \mathfrak{C} \in (0, \infty)$, $\alpha \in (0, 1)$ tales que para todo $\theta \in \mathbb{R}^{\mathfrak{d}}$ con $\| \theta - \vartheta \|_2 < \epsilon$ se cumple que
+	\begin{equation}
+		\label{eq:9.222}
+		|\mathcal{L}(\theta) - \mathcal{L}(\vartheta)|^{\alpha} \leq \mathfrak{C} \| (\nabla \mathcal{L})(\theta) \|_2.
+	\end{equation}
+	El Corolario~\ref{cor:9.12.6} por lo tanto establece~\eqref{eq:9.221}. La demostración del Corolario~\ref{cor:9.12.7} queda así completa. \qed
+\end{proof}
+
+\begin{thmbox}
+	\textbf{Ejercicio 9.12.1.}
+	\label{ejer:9.12.1}
+	Pruebe o refute el siguiente enunciado: Para todo $\mathfrak{d} \in \mathbb{N}$, $L \in (0, \infty)$, $\gamma \in [0, L^{-1}]$, todos los conjuntos abiertos y convexos $U \subseteq \mathbb{R}^{\mathfrak{d}}$ y todas las funciones $\mathcal{L} \in C^1(U, \mathbb{R})$, $\vartheta \in U$ con $\vartheta - \gamma (\nabla \mathcal{L})(\vartheta) \in U$ y $\forall v, w \in U : \| (\nabla \mathcal{L})(v) - (\nabla \mathcal{L})(w) \|_2 \leq L \| v - w \|_2$ se cumple que
+	\begin{equation}
+		\label{eq:9.223}
+		\mathcal{L}(\vartheta - \gamma (\nabla \mathcal{L})(\vartheta)) \leq \mathcal{L}(\vartheta) - \frac{\gamma}{2} \| (\nabla \mathcal{L})(\vartheta) \|_2^2
+	\end{equation}
+	(cf. Definición~\ref{def:3.3.4}).
+\end{thmbox}
+
+% ==============================================================================
+\section{Análisis de convergencia para procesos GD}
+\label{sec:9.13}
+% ==============================================================================
+
+En esta sección empleamos desigualdades KL estándar para establecer la convergencia del método GD a puntos críticos (véase la Sección~\ref{sec:5.6.3}). La presentación específica de esta sección se basa estrechamente en [234, Sección 8].
+
+\subsection{Propiedad de descenso en un paso para procesos GD}
+\label{sec:9.13.1}
+
+\begin{thmbox}
+	\textbf{Lema 9.13.1.}
+	\label{lem:9.13.1}
+	Sean $\mathfrak{d} \in \mathbb{N}$, $L \in \mathbb{R}$, sea $U \subseteq \mathbb{R}^{\mathfrak{d}}$ abierto y convexo, sea $\mathcal{L} \in C^1(U, \mathbb{R})$ y supóngase para todo $v, w \in U$ que
+	\begin{equation}
+		\label{eq:9.224}
+		\| (\nabla \mathcal{L})(v) - (\nabla \mathcal{L})(w) \|_2 \leq L \| v - w \|_2
+	\end{equation}
+	(cf. Definición~\ref{def:3.3.4}). Entonces se cumple para todo $v, w \in U$ que
+	\begin{equation}
+		\label{eq:9.225}
+		\mathcal{L}(w) \leq \mathcal{L}(v) + \langle (\nabla \mathcal{L})(v), w - v \rangle + \frac{L}{2} \| v - w \|_2^2
+	\end{equation}
+	(cf. Definición~\ref{def:1.4.7}).
+\end{thmbox}
+
+\begin{proof}[Demostración del Lema~\ref{lem:9.13.1}]
+	Observe que el teorema fundamental del cálculo, la desigualdad de Cauchy-Schwarz y~\eqref{eq:9.224} prueban que para todo $v, w \in U$ se cumple que
+	\begin{align}
+		\mathcal{L}(w) - \mathcal{L}(v) & = [\mathcal{L}(v + r(w - v))]_{r=0}^{r=1} = \int_0^1 \langle (\nabla \mathcal{L})(v + r(w - v)), w - v \rangle \mathrm{d}r \notag \\
+		& = \langle (\nabla \mathcal{L})(v), w - v \rangle + \int_0^1 \langle (\nabla \mathcal{L})(v + r(w - v)) - (\nabla \mathcal{L})(v), w - v \rangle \mathrm{d}r \notag \\
+		& \leq \langle (\nabla \mathcal{L})(v), w - v \rangle + \int_0^1 |\langle (\nabla \mathcal{L})(v + r(w - v)) - (\nabla \mathcal{L})(v), w - v \rangle| \mathrm{d}r \notag \\
+		& \leq \langle (\nabla \mathcal{L})(v), w - v \rangle + \int_0^1 \| (\nabla \mathcal{L})(v + r(w - v)) - (\nabla \mathcal{L})(v) \|_2 \| w - v \|_2 \mathrm{d}r \notag \\
+		& \leq \langle (\nabla \mathcal{L})(v), w - v \rangle + L \| w - v \|_2 \left[ \int_0^1 \| r(w - v) \|_2 \mathrm{d}r \right] \notag \\
+		& = \langle (\nabla \mathcal{L})(v), w - v \rangle + \frac{L}{2} \| v - w \|_2^2. \label{eq:9.226}
+	\end{align}
+	(cf. Definición~\ref{def:1.4.7}). La demostración del Lema~\ref{lem:9.13.1} queda así completa. \qed
+\end{proof}
+
+\begin{thmbox}
+	\textbf{Corolario 9.13.2.}
+	\label{cor:9.13.2}
+	Sean $\mathfrak{d} \in \mathbb{N}$, $L, \gamma \in \mathbb{R}$, sea $U \subseteq \mathbb{R}^{\mathfrak{d}}$ abierto y convexo, sea $\mathcal{L} \in C^1(U, \mathbb{R})$ y supóngase para todo $v, w \in U$ que
+	\begin{equation}
+		\label{eq:9.227}
+		\| (\nabla \mathcal{L})(v) - (\nabla \mathcal{L})(w) \|_2 \leq L \| v - w \|_2
+	\end{equation}
+	(cf. Definición~\ref{def:3.3.4}). Entonces se cumple para todo $\theta \in U$ con $\theta - \gamma (\nabla \mathcal{L})(\theta) \in U$ que
+	\begin{equation}
+		\label{eq:9.228}
+		\mathcal{L}(\theta - \gamma (\nabla \mathcal{L})(\theta)) \leq \mathcal{L}(\theta) + \gamma \left( \frac{L\gamma}{2} - 1 \right) \| (\nabla \mathcal{L})(\theta) \|_2^2.
+	\end{equation}
+\end{thmbox}
+
+\begin{proof}[Demostración del Corolario~\ref{cor:9.13.2}]
+	Observe que el Lema~\ref{lem:9.13.1} asegura que para todo $\theta \in U$ con $\theta - \gamma (\nabla \mathcal{L})(\theta) \in U$ se cumple que
+	\begin{align}
+		\mathcal{L}(\theta - \gamma (\nabla \mathcal{L})(\theta)) & \leq \mathcal{L}(\theta) + \langle (\nabla \mathcal{L})(\theta), -\gamma (\nabla \mathcal{L})(\theta) \rangle + \frac{L}{2} \| \gamma (\nabla \mathcal{L})(\theta) \|_2^2 \notag \\
+		& = \mathcal{L}(\theta) - \gamma \| (\nabla \mathcal{L})(\theta) \|_2^2 + \frac{L\gamma^2}{2} \| (\nabla \mathcal{L})(\theta) \|_2^2. \label{eq:9.229}
+	\end{align}
+	Esto establece~\eqref{eq:9.228}. La demostración del Corolario~\ref{cor:9.13.2} queda así completa. \qed
+\end{proof}
+
+\begin{thmbox}
+	\textbf{Corolario 9.13.3.}
+	\label{cor:9.13.3}
+	Sean $\mathfrak{d} \in \mathbb{N}$, $L \in (0, \infty)$, $\gamma \in [0, L^{-1}]$, sea $U \subseteq \mathbb{R}^{\mathfrak{d}}$ abierto y convexo, sea $\mathcal{L} \in C^1(U, \mathbb{R})$ y supóngase para todo $v, w \in U$ que
+	\begin{equation}
+		\label{eq:9.230}
+		\| (\nabla \mathcal{L})(v) - (\nabla \mathcal{L})(w) \|_2 \leq L \| v - w \|_2
+	\end{equation}
+	(cf. Definición~\ref{def:3.3.4}). Entonces se cumple para todo $\theta \in U$ con $\theta - \gamma (\nabla \mathcal{L})(\theta) \in U$ que
+	\begin{equation}
+		\label{eq:9.231}
+		\mathcal{L}(\theta - \gamma (\nabla \mathcal{L})(\theta)) \leq \mathcal{L}(\theta) - \frac{\gamma}{2} \| (\nabla \mathcal{L})(\theta) \|_2^2 \leq \mathcal{L}(\theta).
+	\end{equation}
+\end{thmbox}
+
+\begin{proof}[Demostración del Corolario~\ref{cor:9.13.3}]
+	Note que el Corolario~\ref{cor:9.13.2}, el hecho de que $\gamma \geq 0$ y el hecho de que $\frac{L\gamma}{2} - 1 \leq -\frac{1}{2}$ establecen~\eqref{eq:9.231}. La demostración del Corolario~\ref{cor:9.13.3} queda así completa. \qed
+\end{proof}
+
+\begin{thmbox}
+	\textbf{Ejercicio 9.13.1.}
+	\label{ejer:9.13.1}
+	Sea $(\gamma_n)_{n \in \mathbb{N}} \subseteq (0, \infty)$ que satisface para todo $n \in \mathbb{N}$ que $\gamma_n = \frac{1}{n+1}$ y sea $\mathcal{L} : \mathbb{R} \to \mathbb{R}$ que satisface para todo $\theta \in \mathbb{R}$ que
+	\begin{equation}
+		\label{eq:9.232}
+		\mathcal{L}(\theta) = 2\theta + \sin(\theta).
+	\end{equation}
+	Pruebe o refute el siguiente enunciado: Para todo $\Theta = (\Theta_k)_{k \in \mathbb{N}_0} : \mathbb{N}_0 \to \mathbb{R}$ con $\forall k \in \mathbb{N} : \Theta_k = \Theta_{k-1} - \gamma_k (\nabla \mathcal{L})(\Theta_{k-1})$ y todo $n \in \mathbb{N}$ se cumple que
+	\begin{equation}
+		\label{eq:9.233}
+		\mathcal{L}(\Theta_n) \leq \mathcal{L}(\Theta_{n-1}) - \frac{1}{n+1} \left( 1 - \frac{3}{2(n+1)} \right) |2 + \cos(\Theta_{n-1})|^2.
+	\end{equation}
+\end{thmbox}
+
+\begin{thmbox}
+	\textbf{Ejercicio 9.13.2.}
+	\label{ejer:9.13.2}
+	Sea $\mathcal{L} : \mathbb{R} \to \mathbb{R}$ que satisface para todo $\theta \in \mathbb{R}$ que
+	\begin{equation}
+		\label{eq:9.234}
+		\mathcal{L}(\theta) = 4\theta + 3\sin(\theta).
+	\end{equation}
+	Pruebe o refute el siguiente enunciado: Para todo $\Theta = (\Theta_n)_{n \in \mathbb{N}_0} : \mathbb{N}_0 \to \mathbb{R}$ con $\forall n \in \mathbb{N} : \Theta_n = \Theta_{n-1} - \frac{1}{n+1} (\nabla \mathcal{L})(\Theta_{n-1})$ y todo $k \in \mathbb{N}$ se cumple que
+	\begin{equation}
+		\label{eq:9.235}
+		\mathcal{L}(\Theta_k) < \mathcal{L}(\Theta_{k-1}).
+	\end{equation}
+\end{thmbox}
+
+\subsection{Resultados de convergencia local abstractos para procesos GD}
+\label{sec:9.13.2}
+
+\begin{thmbox}
+	\textbf{Proposición 9.13.4.}
+	\label{prop:9.13.4}
+	Sean $\mathfrak{d} \in \mathbb{N}$, $\mathfrak{c} \in \mathbb{R}$, $\epsilon, L, \mathfrak{C} \in (0, \infty)$, $\alpha \in (0, 1)$, $\gamma \in (0, L^{-1}]$, $\vartheta \in \mathbb{R}^{\mathfrak{d}}$, sea $\mathbb{B} \subseteq \mathbb{R}^{\mathfrak{d}}$ que satisface $\mathbb{B} = \{\theta \in \mathbb{R}^{\mathfrak{d}} : \| \theta - \vartheta \|_2 < \epsilon\}$, sea $\mathcal{L} \in C(\mathbb{R}^{\mathfrak{d}}, \mathbb{R})$ que satisface $\mathcal{L}|_{\mathbb{B}} \in C^1(\mathbb{B}, \mathbb{R})$, sea $\mathcal{G} : \mathbb{R}^{\mathfrak{d}} \to \mathbb{R}^{\mathfrak{d}}$ que satisface para todo $\theta \in \mathbb{B}$ que $\mathcal{G}(\theta) = (\nabla \mathcal{L})(\theta)$, supóngase $\mathcal{G}(\vartheta) = 0$, supóngase para todo $v, w \in \mathbb{B}$ que
+	\begin{equation}
+		\label{eq:9.236}
+		\| \mathcal{G}(v) - \mathcal{G}(w) \|_2 \leq L \| v - w \|_2,
+	\end{equation}
+	sea $\Theta : \mathbb{N}_0 \to \mathbb{R}^{\mathfrak{d}}$ que satisface para todo $n \in \mathbb{N}_0$ que $\Theta_{n+1} = \Theta_n - \gamma \mathcal{G}(\Theta_n)$, y supóngase para todo $\theta \in \mathbb{B}$ que
+	\begin{equation}
+		\label{eq:9.237}
+		|\mathcal{L}(\theta) - \mathcal{L}(\vartheta)|^{\alpha} \leq \mathfrak{C} \| \mathcal{G}(\theta) \|_2, \quad \mathfrak{c} = |\mathcal{L}(\Theta_0) - \mathcal{L}(\vartheta)|, \quad 2\mathfrak{C}(1 - \alpha)^{-1} \mathfrak{c}^{1 - \alpha} + \| \Theta_0 - \vartheta \|_2 < \frac{\epsilon}{L + 1},
+	\end{equation}
+	y $\inf_{n \in \{m \in \mathbb{N}_0 : \forall k \in \mathbb{N}_0 \cap [0, m] : \Theta_k \in \mathbb{B}\}} \mathcal{L}(\Theta_n) \geq \mathcal{L}(\vartheta)$ (cf. Definición~\ref{def:3.3.4}). Entonces existe $\psi \in \mathcal{L}^{-1}(\{\mathcal{L}(\vartheta)\}) \cap \mathcal{L}^{-1}(\{0\}) \cap \mathbb{B}$ tal que
+	\begin{enumerate}
+		\item[(i)] se cumple para todo $n \in \mathbb{N}_0$ que $\Theta_n \in \mathbb{B}$,
+		\item[(ii)] se cumple para todo $n \in \mathbb{N}_0$ que $0 \leq \mathcal{L}(\Theta_n) - \mathcal{L}(\psi) \leq 2\mathfrak{C}^2 \mathfrak{c}^2 (\mathbb{1}_{\{0\}}(\mathfrak{c}) + \mathfrak{c}^{2\alpha} n \gamma + 2\mathfrak{C}^2 \mathfrak{c})^{-1}$ y
+		\item[(iii)] se cumple para todo $n \in \mathbb{N}_0$ que
+		\begin{align}
+			\| \Theta_n - \psi \|_2 & \leq \sum_{k=n}^{\infty} \| \Theta_{k+1} - \Theta_k \|_2 \leq 2\mathfrak{C}(1 - \alpha)^{-1} |\mathcal{L}(\Theta_n) - \mathcal{L}(\psi)|^{1 - \alpha} \notag \\
+			& \leq 2^{2 - \alpha} \mathfrak{C}^{3 - 2\alpha} \mathfrak{c}^{2 - 2\alpha} (1 - \alpha)^{-1} (\mathbb{1}_{\{0\}}(\mathfrak{c}) + \mathfrak{c}^{2\alpha} n \gamma + 2\mathfrak{C}^2 \mathfrak{c})^{\alpha - 1}. \label{eq:9.238}
+		\end{align}
+	\end{enumerate}
+\end{thmbox}
+
+\begin{proof}[Demostración de la Proposición~\ref{prop:9.13.4}]
+	A lo largo de esta demostración, sea $T \in \mathbb{N}_0 \cup \{\infty\}$ que satisface
+	\begin{equation}
+		\label{eq:9.239}
+		T = \inf(\{n \in \mathbb{N}_0 : \Theta_n \notin \mathbb{B}\} \cup \{\infty\}),
+	\end{equation}
+	sea $\mathbb{L} : \mathbb{N}_0 \to \mathbb{R}$ que satisface para todo $n \in \mathbb{N}_0$ que $\mathbb{L}(n) = \mathcal{L}(\Theta_n) - \mathcal{L}(\vartheta)$, y sea $\tau \in \mathbb{N}_0 \cup \{\infty\}$ que satisface
+	\begin{equation}
+		\label{eq:9.240}
+		\tau = \inf(\{n \in \mathbb{N}_0 \cap [0, T) : \mathbb{L}(n) = 0\} \cup \{T\}).
+	\end{equation}
+	Observe que la suposición de que $\mathcal{G}(\vartheta) = 0$ demuestra para todo $\theta \in \mathbb{B}$ que
+	\begin{equation}
+		\label{eq:9.241}
+		\gamma \| \mathcal{G}(\theta) \|_2 = \gamma \| \mathcal{G}(\theta) - \mathcal{G}(\vartheta) \|_2 \leq \gamma L \| \theta - \vartheta \|_2.
+	\end{equation}
+	Esto, el hecho de que $\| \Theta_0 - \vartheta \|_2 < \epsilon$ y el hecho de que
+	\begin{equation}
+		\label{eq:9.242}
+		\| \Theta_1 - \vartheta \|_2 \leq \| \Theta_1 - \Theta_0 \|_2 + \| \Theta_0 - \vartheta \|_2 = \gamma \| \mathcal{G}(\Theta_0) \|_2 + \| \Theta_0 - \vartheta \|_2 \leq (\gamma L + 1) \| \Theta_0 - \vartheta \|_2 < \epsilon
+	\end{equation}
+	aseguran que $T \geq 2$. A continuación, note que la suposición de que
+	\begin{equation}
+		\label{eq:9.243}
+		\inf_{n \in \{m \in \mathbb{N}_0 : \forall k \in \mathbb{N}_0 \cap [0, m] : \Theta_k \in \mathbb{B}\}} \mathcal{L}(\Theta_n) \geq \mathcal{L}(\vartheta)
+	\end{equation}
+	implica que
+	\begin{equation}
+		\label{eq:9.244}
+		\mathbb{L}(n) \geq 0.
+	\end{equation}
+	Además, observe que el hecho de que $\mathbb{B} \subseteq \mathbb{R}^{\mathfrak{d}}$ es abierto y convexo, el Corolario~\ref{cor:9.13.3} y~\eqref{eq:9.237} demuestran para todo $n \in \mathbb{N}_0 \cap [0, T - 1)$ que
+	\begin{align}
+		\mathbb{L}(n + 1) - \mathbb{L}(n) & = \mathcal{L}(\Theta_{n+1}) - \mathcal{L}(\Theta_n) \leq -\frac{\gamma}{2} \| \mathcal{G}(\Theta_n) \|_2^2 = -\frac{1}{2} \| \mathcal{G}(\Theta_n) \|_2 \| \gamma \mathcal{G}(\Theta_n) \|_2 \notag \\
+		& = -\frac{1}{2} \| \mathcal{G}(\Theta_n) \|_2 \| \Theta_{n+1} - \Theta_n \|_2 \leq -(2\mathfrak{C})^{-1} \| \mathcal{L}(\Theta_n) - \mathcal{L}(\vartheta) \|^{\alpha} \| \Theta_{n+1} - \Theta_n \|_2 \notag \\
+		& = -(2\mathfrak{C})^{-1} [\mathbb{L}(n)]^{\alpha} \| \Theta_{n+1} - \Theta_n \|_2 \leq 0. \label{eq:9.245}
+	\end{align}
+	Por lo tanto, obtenemos que
+	\begin{equation}
+		\label{eq:9.246}
+		\mathbb{N}_0 \cap [0, T) \ni n \mapsto \mathbb{L}(n) \in [0, \infty)
+	\end{equation}
+	es no creciente. Combinando esto con~\eqref{eq:9.240} se muestra para todo $n \in \mathbb{N}_0 \cap [\tau, T)$ que
+	\begin{equation}
+		\label{eq:9.247}
+		\mathbb{L}(n) = 0.
+	\end{equation}
+	Esto y~\eqref{eq:9.245} demuestran para todo $n \in \mathbb{N}_0 \cap [\tau, T - 1)$ que
+	\begin{equation}
+		\label{eq:9.248}
+		0 = \mathbb{L}(n + 1) - \mathbb{L}(n) \leq -\frac{\gamma}{2} \| \mathcal{G}(\Theta_n) \|_2^2 \leq 0.
+	\end{equation}
+	El hecho de que $\gamma > 0$ por lo tanto asegura para todo $n \in \mathbb{N}_0 \cap [\tau, T - 1)$ que $\mathcal{G}(\Theta_n) = 0$. Por lo tanto, obtenemos para todo $n \in \mathbb{N}_0 \cap [\tau, T)$ que
+	\begin{equation}
+		\label{eq:9.249}
+		\Theta_n = \Theta_{\tau}.
+	\end{equation}
+	Además, note que~\eqref{eq:9.240} y~\eqref{eq:9.245} aseguran para todo $n \in \mathbb{N}_0 \cap [0, \tau) \cap [0, T - 1)$ que
+	\begin{align}
+		\| \Theta_{n+1} - \Theta_n \|_2 & \leq \frac{2\mathfrak{C}([\mathbb{L}(n) - \mathbb{L}(n + 1)])}{[\mathbb{L}(n)]^{\alpha}} = 2\mathfrak{C} \int_{\mathbb{L}(n+1)}^{\mathbb{L}(n)} [\mathbb{L}(n)]^{-\alpha} \mathrm{d}u \notag \\
+		& \leq 2\mathfrak{C} \int_{\mathbb{L}(n+1)}^{\mathbb{L}(n)} u^{-\alpha} \mathrm{d}u = \frac{2\mathfrak{C}([\mathbb{L}(n)]^{1 - \alpha} - [\mathbb{L}(n + 1)]^{1 - \alpha})}{1 - \alpha}. \label{eq:9.250}
+	\end{align}
+	Esto y~\eqref{eq:9.249} establecen para todo $n \in \mathbb{N}_0 \cap [0, T - 1)$ que
+	\begin{equation}
+		\label{eq:9.251}
+		\| \Theta_{n+1} - \Theta_n \|_2 \leq \frac{2\mathfrak{C}([\mathbb{L}(n)]^{1 - \alpha} - [\mathbb{L}(n + 1)]^{1 - \alpha})}{1 - \alpha}.
+	\end{equation}
+	Combinando esto con la desigualdad triangular se prueba para todo $m, n \in \mathbb{N}_0 \cap [0, T)$ con $m \leq n$ que
+	\begin{align}
+		\| \Theta_n - \Theta_m \|_2 & \leq \sum_{k=m}^{n-1} \| \Theta_{k+1} - \Theta_k \|_2 \leq \frac{2\mathfrak{C}}{1 - \alpha} \left[ \sum_{k=m}^{n-1} ([\mathbb{L}(k)]^{1 - \alpha} - [\mathbb{L}(k + 1)]^{1 - \alpha}) \right] \notag \\
+		& = \frac{2\mathfrak{C}([\mathbb{L}(m)]^{1 - \alpha} - [\mathbb{L}(n)]^{1 - \alpha})}{1 - \alpha} \leq \frac{2\mathfrak{C}[\mathbb{L}(m)]^{1 - \alpha}}{1 - \alpha}. \label{eq:9.252}
+	\end{align}
+	Esto y~\eqref{eq:9.237} demuestran para todo $n \in \mathbb{N}_0 \cap [0, T)$ que
+	\begin{equation}
+		\label{eq:9.253}
+		\| \Theta_n - \Theta_0 \|_2 \leq \frac{2\mathfrak{C}[\mathbb{L}(0)]^{1 - \alpha}}{1 - \alpha} = \frac{2\mathfrak{C}|\mathcal{L}(\Theta_0) - \mathcal{L}(\vartheta)|^{1 - \alpha}}{1 - \alpha} = 2\mathfrak{C}(1 - \alpha)^{-1} \mathfrak{c}^{1 - \alpha}.
+	\end{equation}
+	Combinando esto con~\eqref{eq:9.241},~\eqref{eq:9.237} y la desigualdad triangular se demuestra para todo $n \in \mathbb{N}_0 \cap [0, T)$ que
+	\begin{align}
+		\| \Theta_{n+1} - \vartheta \|_2 & \leq \| \Theta_{n+1} - \Theta_n \|_2 + \| \Theta_n - \vartheta \|_2 = \gamma \| \mathcal{G}(\Theta_n) \|_2 + \| \Theta_n - \vartheta \|_2 \notag \\
+		& \leq (\gamma L + 1) \| \Theta_n - \vartheta \|_2 \leq (\gamma L + 1) (\| \Theta_n - \Theta_0 \|_2 + \| \Theta_0 - \vartheta \|_2) \notag \\
+		& \leq (\gamma L + 1) (2\mathfrak{C}(1 - \alpha)^{-1} \mathfrak{c}^{1 - \alpha} + \| \Theta_0 - \vartheta \|_2) < \epsilon. \label{eq:9.254}
+	\end{align}
+	Por lo tanto, obtenemos que
+	\begin{equation}
+		\label{eq:9.255}
+		T = \infty.
+	\end{equation}
+	Combinando esto con~\eqref{eq:9.237},~\eqref{eq:9.252} y~\eqref{eq:9.246} se implica que
+	\begin{equation}
+		\label{eq:9.256}
+		\sum_{k=0}^{\infty} \| \Theta_{k+1} - \Theta_k \|_2 = \lim_{n \to \infty} \left[ \sum_{k=0}^n \| \Theta_{k+1} - \Theta_k \|_2 \right] \leq \frac{2\mathfrak{C}[\mathbb{L}(0)]^{1 - \alpha}}{1 - \alpha} = \frac{2\mathfrak{C} \mathfrak{c}^{1 - \alpha}}{1 - \alpha} < \epsilon < \infty.
+	\end{equation}
+	Por lo tanto, obtenemos que existe $\psi \in \mathbb{R}^{\mathfrak{d}}$ que satisface
+	\begin{equation}
+		\label{eq:9.257}
+		\limsup_{n \to \infty} \| \Theta_n - \psi \|_2 = 0.
+	\end{equation}
+	Observe que~\eqref{eq:9.254},~\eqref{eq:9.255} y~\eqref{eq:9.257} muestran que
+	\begin{equation}
+		\label{eq:9.258}
+		\| \psi - \vartheta \|_2 \leq (\gamma L + 1) (2\mathfrak{C}(1 - \alpha)^{-1} \mathfrak{c}^{1 - \alpha} + \| \Theta_0 - \vartheta \|_2) < \epsilon.
+	\end{equation}
+	Por lo tanto, obtenemos que
+	\begin{equation}
+		\label{eq:9.259}
+		\psi \in \mathbb{B}.
+	\end{equation}
+	A continuación, note que~\eqref{eq:9.245},~\eqref{eq:9.237} y el hecho de que para todo $n \in \mathbb{N}_0$ se cumple que $\mathbb{L}(n) \leq \mathbb{L}(0) = \mathfrak{c}$ aseguran que para todo $n \in \mathbb{N}_0 \cap [0, \tau)$ se cumple que
+	\begin{equation}
+		\label{eq:9.260}
+		-\mathbb{L}(n) \leq \mathbb{L}(n + 1) - \mathbb{L}(n) \leq -\frac{\gamma}{2} \| \mathcal{G}(\Theta_n) \|_2^2 \leq -\frac{\gamma}{2\mathfrak{C}^2} [\mathbb{L}(n)]^{2\alpha} \leq -\frac{\gamma}{2\mathfrak{C}^2 \mathfrak{c}^{2 - 2\alpha}} [\mathbb{L}(n)]^2.
+	\end{equation}
+	Esto asegura para todo $n \in \mathbb{N}_0 \cap [0, \tau)$ que
+	\begin{equation}
+		\label{eq:9.261}
+		0 < \mathbb{L}(n) \leq \frac{2\mathfrak{C}^2 \mathfrak{c}^{2 - 2\alpha}}{\gamma}.
+	\end{equation}
+	Combinando esto y~\eqref{eq:9.260} se demuestra para todo $n \in \mathbb{N}_0 \cap [0, \tau - 1)$ que
+	\begin{align}
+		\frac{1}{\mathbb{L}(n)} - \frac{1}{\mathbb{L}(n + 1)} & \leq \frac{1}{\mathbb{L}(n)} - \frac{1}{\mathbb{L}(n)(1 - \frac{\gamma}{2\mathfrak{C}^2 \mathfrak{c}^{2 - 2\alpha}} \mathbb{L}(n))} = \frac{\left( 1 - \frac{\gamma}{2\mathfrak{C}^2 \mathfrak{c}^{2 - 2\alpha}} \mathbb{L}(n) \right) - 1}{\mathbb{L}(n) \left( 1 - \frac{\gamma}{2\mathfrak{C}^2 \mathfrak{c}^{2 - 2\alpha}} \mathbb{L}(n) \right)} \notag \\
+		& = \frac{-\frac{\gamma}{2\mathfrak{C}^2 \mathfrak{c}^{2 - 2\alpha}}}{\left( 1 - \frac{\gamma}{2\mathfrak{C}^2 \mathfrak{c}^{2 - 2\alpha}} \mathbb{L}(n) \right)} = -\frac{1}{\left( \frac{2\mathfrak{C}^2 \mathfrak{c}^{2 - 2\alpha}}{\gamma} - \mathbb{L}(n) \right)} < -\frac{\gamma}{2\mathfrak{C}^2 \mathfrak{c}^{2 - 2\alpha}}. \label{eq:9.262}
+	\end{align}
+	Por lo tanto, obtenemos para todo $n \in \mathbb{N}_0 \cap [0, \tau)$ que
+	\begin{equation}
+		\label{eq:9.263}
+		\frac{1}{\mathbb{L}(n)} = \frac{1}{\mathbb{L}(0)} + \sum_{k=0}^{n-1} \left[ \frac{1}{\mathbb{L}(k + 1)} - \frac{1}{\mathbb{L}(k)} \right] > \frac{1}{\mathbb{L}(0)} + \frac{n \gamma}{2\mathfrak{C}^2 \mathfrak{c}^{2 - 2\alpha}} = \frac{1}{\mathfrak{c}} + \frac{n \gamma}{2\mathfrak{C}^2 \mathfrak{c}^{2 - 2\alpha}}.
+	\end{equation}
+	Por lo tanto, obtenemos para todo $n \in \mathbb{N}_0 \cap [0, \tau)$ que $\mathbb{L}(n) < \frac{2\mathfrak{C}^2 \mathfrak{c}^{2 - 2\alpha}}{n \gamma + 2\mathfrak{C}^2 \mathfrak{c}^{1 - 2\alpha}}$. Combinando esto con el hecho de que para todo $n \in \mathbb{N}_0 \cap [\tau, \infty)$ se cumple que $\mathbb{L}(n) = 0$ se establece que para todo $n \in \mathbb{N}_0$ se cumple que
+	\begin{equation}
+		\label{eq:9.264}
+		\mathbb{L}(n) \leq \frac{2\mathfrak{C}^2 \mathfrak{c}^2}{\mathbb{1}_{\{0\}}(\mathfrak{c}) + \mathfrak{c}^{2\alpha} n \gamma + 2\mathfrak{C}^2 \mathfrak{c}}.
+	\end{equation}
+	Esto,~\eqref{eq:9.257} y la suposición de que $\mathcal{L}$ es continua prueban que
+	\begin{equation}
+		\label{eq:9.265}
+		\mathcal{L}(\psi) = \lim_{n \to \infty} \mathcal{L}(\Theta_n) = \mathcal{L}(\vartheta).
+	\end{equation}
+	Combinando esto con~\eqref{eq:9.264} se demuestra para todo $n \in \mathbb{N}_0$ que
+	\begin{equation}
+		\label{eq:9.266}
+		0 \leq \mathcal{L}(\Theta_n) - \mathcal{L}(\psi) \leq \frac{2\mathfrak{C}^2 \mathfrak{c}^2}{\mathbb{1}_{\{0\}}(\mathfrak{c}) + \mathfrak{c}^{2\alpha} n \gamma + 2\mathfrak{C}^2 \mathfrak{c}}.
+	\end{equation}
+	Además, observe que el hecho de que $\mathbb{B} \ni \theta \mapsto \mathcal{G}(\theta) \in \mathbb{R}^{\mathfrak{d}}$ es continuo, el hecho de que $\psi \in \mathbb{B}$ y~\eqref{eq:9.257} implican que
+	\begin{equation}
+		\label{eq:9.267}
+		\mathcal{G}(\psi) = \lim_{n \to \infty} \mathcal{G}(\Theta_n) = \lim_{n \to \infty} (\gamma^{-1}(\Theta_n - \Theta_{n+1})) = 0.
+	\end{equation}
+	A continuación, note que~\eqref{eq:9.264} y~\eqref{eq:9.252} aseguran para todo $n \in \mathbb{N}_0$ que
+	\begin{align}
+		\| \Theta_n - \psi \|_2 & = \lim_{m \to \infty} \| \Theta_n - \Theta_m \|_2 \leq \sum_{k=n}^{\infty} \| \Theta_{k+1} - \Theta_k \|_2 \leq \frac{2\mathfrak{C}[\mathbb{L}(n)]^{1 - \alpha}}{1 - \alpha} \notag \\
+		& \leq \frac{2^{2 - \alpha} \mathfrak{C}^{3 - 2\alpha} \mathfrak{c}^{2 - 2\alpha}}{(1 - \alpha) (\mathbb{1}_{\{0\}}(\mathfrak{c}) + \mathfrak{c}^{2\alpha} n \gamma + 2\mathfrak{C}^2 \mathfrak{c})^{1 - \alpha}}. \label{eq:9.268}
+	\end{align}
+	Combinando esto con~\eqref{eq:9.265},~\eqref{eq:9.255},~\eqref{eq:9.267} y~\eqref{eq:9.266} se establecen los ítems (i), (ii) y (iii). La demostración de la Proposición~\ref{prop:9.13.4} queda así completa. \qed
+\end{proof}
+
+\begin{thmbox}
+	\textbf{Corolario 9.13.5.}
+	\label{cor:9.13.5}
+	Sean $\mathfrak{d} \in \mathbb{N}$, $\mathfrak{c} \in [0, 1]$, $\epsilon, L, \mathfrak{C} \in (0, \infty)$, $\alpha \in (0, 1)$, $\gamma \in (0, L^{-1}]$, $\vartheta \in \mathbb{R}^{\mathfrak{d}}$, sea $\mathbb{B} \subseteq \mathbb{R}^{\mathfrak{d}}$ que satisface $\mathbb{B} = \{\theta \in \mathbb{R}^{\mathfrak{d}} : \| \theta - \vartheta \|_2 < \epsilon\}$, sea $\mathcal{L} \in C(\mathbb{R}^{\mathfrak{d}}, \mathbb{R})$ que satisface $\mathcal{L}|_{\mathbb{B}} \in C^1(\mathbb{B}, \mathbb{R})$, sea $\mathcal{G} : \mathbb{R}^{\mathfrak{d}} \to \mathbb{R}^{\mathfrak{d}}$ que satisface para todo $\theta \in \mathbb{B}$ que $\mathcal{G}(\theta) = (\nabla \mathcal{L})(\theta)$, supóngase para todo $v, w \in \mathbb{B}$ que
+	\begin{equation}
+		\label{eq:9.269}
+		\| \mathcal{G}(v) - \mathcal{G}(w) \|_2 \leq L \| v - w \|_2,
+	\end{equation}
+	sea $\Theta = (\Theta_n)_{n \in \mathbb{N}_0} : \mathbb{N}_0 \to \mathbb{R}^{\mathfrak{d}}$ que satisface para todo $n \in \mathbb{N}_0$ que
+	\begin{equation}
+		\label{eq:9.270}
+		\Theta_{n+1} = \Theta_n - \gamma \mathcal{G}(\Theta_n),
+	\end{equation}
+	y supóngase para todo $\theta \in \mathbb{B}$ que
+	\begin{equation}
+		\label{eq:9.271}
+		|\mathcal{L}(\theta) - \mathcal{L}(\psi)|^{\alpha} \leq \mathfrak{C} \| \mathcal{G}(\theta) \|_2, \quad \mathfrak{c} = |\mathcal{L}(\Theta_0) - \mathcal{L}(\psi)|, \quad 2\mathfrak{C}(1 - \alpha)^{-1} \mathfrak{c}^{1 - \alpha} + \| \Theta_0 - \vartheta \|_2 < \frac{\epsilon}{L + 1},
+	\end{equation}
+	y $\mathcal{L}(\vartheta) \geq \mathcal{L}(\psi)$. Entonces existe $\psi \in \mathcal{L}^{-1}(\{\mathcal{L}(\vartheta)\}) \cap \mathcal{G}^{-1}(\{0\})$ tal que para todo $n \in \mathbb{N}_0$ se cumple que $\Theta_n \in \mathbb{B}$, $0 \leq \mathcal{L}(\Theta_n) - \mathcal{L}(\psi) \leq 2(2 + \mathfrak{C}^{-2} \gamma n)^{-1}$, y
+	\begin{equation}
+		\label{eq:9.272}
+		\| \Theta_n - \psi \|_2 \leq \sum_{k=n}^{\infty} \| \Theta_{k+1} - \Theta_k \|_2 \leq 2^{2 - \alpha} \mathfrak{C}(1 - \alpha)^{-1} (2 + \mathfrak{C}^{-2} \gamma n)^{\alpha - 1}.
+	\end{equation}
+\end{thmbox}
+
+\begin{proof}[Demostración del Corolario~\ref{cor:9.13.5}]
+	Observe que el hecho de que $\mathcal{L}(\vartheta) = \inf_{\theta \in \mathbb{B}} \mathcal{L}(\theta)$ asegura que $\mathcal{G}(\vartheta) = (\nabla \mathcal{L})(\vartheta) = 0$ y $\inf_{n \in \{m \in \mathbb{N}_0 : \forall k \in \mathbb{N}_0 \cap [0, m] : \Theta_k \in \mathbb{B}\}} \mathcal{L}(\Theta_n) \geq \mathcal{L}(\vartheta)$. Combinando esto con la Proposición~\ref{prop:9.13.4} se muestra que existe $\psi \in \mathcal{L}^{-1}(\{\mathcal{L}(\vartheta)\}) \cap \mathcal{G}^{-1}(\{0\})$ tal que
+	\begin{enumerate}
+		\item[(I)] se cumple para todo $n \in \mathbb{N}_0$ que $\Theta_n \in \mathbb{B}$,
+		\item[(II)] se cumple para todo $n \in \mathbb{N}_0$ que $0 \leq \mathcal{L}(\Theta_n) - \mathcal{L}(\psi) \leq \frac{2\mathfrak{C}^2 \mathfrak{c}^2}{\mathbb{1}_{\{0\}}(\mathfrak{c}) + \mathfrak{c}^{2\alpha} n \gamma + 2\mathfrak{C}^2 \mathfrak{c}}$, y
+		\item[(III)] se cumple para todo $n \in \mathbb{N}_0$ que
+		\begin{align}
+			\| \Theta_n - \psi \|_2 & \leq \sum_{k=n}^{\infty} \| \Theta_{k+1} - \Theta_k \|_2 \leq \frac{2\mathfrak{C}|\mathcal{L}(\Theta_n) - \mathcal{L}(\psi)|^{1 - \alpha}}{1 - \alpha} \notag \\
+			& \leq \frac{2^{2 - \alpha} \mathfrak{C}^{3 - 2\alpha} \mathfrak{c}^{2 - 2\alpha}}{(1 - \alpha) (\mathbb{1}_{\{0\}}(\mathfrak{c}) + \mathfrak{c}^{2\alpha} n \gamma + 2\mathfrak{C}^2 \mathfrak{c})^{1 - \alpha}}. \label{eq:9.273}
+		\end{align}
+	\end{enumerate}
+	Note que el ítem (II) y la suposición de que $\mathfrak{c} \leq 1$ aseguran para todo $n \in \mathbb{N}_0$ que
+	\begin{equation}
+		\label{eq:9.274}
+		0 \leq \mathcal{L}(\Theta_n) - \mathcal{L}(\psi) \leq 2\mathfrak{c}^2 (\mathfrak{c}^{-2} \mathbb{1}_{\{0\}}(\mathfrak{c}) + \mathfrak{c}^{-2} \mathfrak{c}^{2\alpha} n \gamma + 2\mathfrak{c})^{-1} \leq 2(2 + \mathfrak{c}^{-2} \gamma n)^{-1}.
+	\end{equation}
+	Esto y el ítem (III) demuestran para todo $n \in \mathbb{N}_0$ que
+	\begin{equation}
+		\label{eq:9.275}
+		\| \Theta_n - \psi \|_2 \leq \sum_{k=n}^{\infty} \| \Theta_{k+1} - \Theta_k \|_2 \leq \frac{2\mathfrak{C}|\mathcal{L}(\Theta_n) - \mathcal{L}(\psi)|^{1 - \alpha}}{1 - \alpha} \leq \left[ \frac{2^{2 - \alpha} \mathfrak{C}}{1 - \alpha} \right] (2 + \mathfrak{c}^{-2} \gamma n)^{\alpha - 1}.
+	\end{equation}
+	La demostración del Corolario~\ref{cor:9.13.5} queda así completa. \qed
+\end{proof}
+
+\begin{thmbox}
+	\textbf{Ejercicio 9.13.3.}
+	\label{ejer:9.13.3}
+	Sea $\mathcal{L} \in C^1(\mathbb{R}, \mathbb{R})$ que satisface para todo $\theta \in \mathbb{R}$ que
+	\begin{equation}
+		\label{eq:9.276}
+		\mathcal{L}(\theta) = \theta^4 + \int_0^1 (\sin(x) - \theta x)^2 \mathrm{d}x.
+	\end{equation}
+	Pruebe o refute el siguiente enunciado: Para toda función $\Theta \in C([0, \infty), \mathbb{R})$ que satisface para todo $t \in [0, \infty)$ que $\Theta_t = \Theta_0 - \int_0^t (\nabla \mathcal{L})(\Theta_s) \mathrm{d}s$ y $\liminf_{t \to \infty} |\Theta_t| < \infty$ se cumple que existe $\theta \in \mathbb{R}$ tal que $\lim_{t \to \infty} \Theta_t = \theta$ y $(\nabla \mathcal{L})(\theta) = 0$ (cf. Definición~\ref{def:3.3.4}).
+\end{thmbox}
+
+% ==============================================================================
+\section{Sobre la analiticidad de funciones de realización de RNA}
+\label{sec:9.14}
+% ==============================================================================
+
+\begin{thmbox}
+	\textbf{Proposición 9.14.1 (Composiciones de funciones analíticas).}
+	\label{prop:9.14.1}
+	Sean $l, m, n \in \mathbb{N}$, sean $U \subseteq \mathbb{R}^l$ y $V \subseteq \mathbb{R}^m$ abiertos, sean $f : U \to \mathbb{R}^m$ y $g : V \to \mathbb{R}^n$ analíticas, y supóngase que $f(U) \subseteq V$ (cf. Definición~\ref{def:9.8.1}). Entonces
+	\begin{equation}
+		\label{eq:9.280}
+		U \ni u \mapsto g(f(u)) \in \mathbb{R}^n
+	\end{equation}
+	es analítica.
+\end{thmbox}
+
+\begin{proof}[Demostración de la Proposición~\ref{prop:9.14.1}]
+	Observe que la fórmula de Faà di Bruno (cf., por ejemplo, Fraenkel [140]) establece que $f \circ g$ es analítica (cf. también, por ejemplo, Krantz \& Parks [268, Proposición 2.8]). La demostración de la Proposición~\ref{prop:9.14.1} queda así completa. \qed
+\end{proof}
+
+\begin{thmbox}
+	\textbf{Lema 9.14.2.}
+	\label{lem:9.14.2}
+	Sean $\mathfrak{d}_1, \mathfrak{d}_2, l_1, l_2 \in \mathbb{N}$, para cada $k \in \{1, 2\}$ sea $F_k : \mathbb{R}^{\mathfrak{d}_k} \to \mathbb{R}^{l_k}$ analítica, y sea $f : \mathbb{R}^{\mathfrak{d}_1} \times \mathbb{R}^{\mathfrak{d}_2} \to \mathbb{R}^{l_1} \times \mathbb{R}^{l_2}$ que satisface para todo $x_1 \in \mathbb{R}^{\mathfrak{d}_1}$, $x_2 \in \mathbb{R}^{\mathfrak{d}_2}$ que
+	\begin{equation}
+		\label{eq:9.281}
+		f(x_1, x_2) = (F_1(x_1), F_2(x_2))
+	\end{equation}
+	(cf. Definición~\ref{def:9.8.1}). Entonces $f$ es analítica.
+\end{thmbox}
+
+\begin{proof}[Demostración del Lema~\ref{lem:9.14.2}]
+	A lo largo de esta demostración, sean $A_1 : \mathbb{R}^{l_1} \to \mathbb{R}^{l_1} \times \mathbb{R}^{l_2}$ y $A_2 : \mathbb{R}^{l_2} \to \mathbb{R}^{l_1} \times \mathbb{R}^{l_2}$ que satisfacen para todo $x_1 \in \mathbb{R}^{l_1}$, $x_2 \in \mathbb{R}^{l_2}$ que
+	\begin{equation}
+		\label{eq:9.282}
+		A_1(x_1) = (x_1, 0) \qquad \text{y} \qquad A_2(x_2) = (0, x_2)
+	\end{equation}
+	y para cada $k \in \{1, 2\}$ sea $B_k : \mathbb{R}^{l_1} \times \mathbb{R}^{l_2} \to \mathbb{R}^{l_k}$ que satisface para todo $x_1 \in \mathbb{R}^{l_1}$, $x_2 \in \mathbb{R}^{l_2}$ que
+	\begin{equation}
+		\label{eq:9.283}
+		B_k(x_1, x_2) = x_k.
+	\end{equation}
+	Note que el ítem (i) en el Lema~\ref{lem:5.3.1} establece que
+	\begin{equation}
+		\label{eq:9.284}
+		f = A_1 \circ F_1 \circ B_1 + A_2 \circ F_2 \circ B_2.
+	\end{equation}
+	Esto, el hecho de que $A_1$, $A_2$, $F_1$, $F_2$, $B_1$ y $B_2$ son analíticas, y la Proposición~\ref{prop:9.14.1} establecen que $f$ es diferenciable. La demostración del Lema~\ref{lem:9.14.2} queda así completa. \qed
+\end{proof}
+
+\begin{thmbox}
+	\textbf{Lema 9.14.3.}
+	\label{lem:9.14.3}
+	Sean $\mathfrak{d}_1, \mathfrak{d}_2, l_0, l_1, l_2 \in \mathbb{N}$, para cada $k \in \{1, 2\}$ sea $F_k : \mathbb{R}^{l_k} \times \mathbb{R}^{l_{k-1}} \to \mathbb{R}^{l_k}$ analítica, y sea $f : \mathbb{R}^{l_1} \times \mathbb{R}^{l_2} \times \mathbb{R}^{l_0} \to \mathbb{R}^{l_2}$ que satisface para todo $\theta_1 \in \mathbb{R}^{l_1}$, $\theta_2 \in \mathbb{R}^{l_2}$, $x \in \mathbb{R}^{l_0}$ que
+	\begin{equation}
+		\label{eq:9.285}
+		f(\theta_1, \theta_2, x) = (F_2(\theta_2, \cdot) \circ F_1(\theta_1, \cdot))(x)
+	\end{equation}
+	(cf. Definición~\ref{def:9.8.1}). Entonces $f$ es analítica.
+\end{thmbox}
+
+\begin{proof}[Demostración del Lema~\ref{lem:9.14.3}]
+	A lo largo de esta demostración, sean $A : \mathbb{R}^{l_1} \times \mathbb{R}^{l_2} \times \mathbb{R}^{l_0} \to \mathbb{R}^{l_2} \times \mathbb{R}^{l_1 + l_0}$ y $B : \mathbb{R}^{l_2} \times \mathbb{R}^{l_1 + l_0} \to \mathbb{R}^{l_2} \times \mathbb{R}^{l_1}$ que satisfacen para todo $\theta_1 \in \mathbb{R}^{l_1}$, $\theta_2 \in \mathbb{R}^{l_2}$, $x \in \mathbb{R}^{l_0}$ que
+	\begin{equation}
+		\label{eq:9.286}
+		A(\theta_1, \theta_2, x) = (\theta_2, (\theta_1, x)) \qquad \text{y} \qquad B(\theta_2, (\theta_1, x)) = (\theta_2, F_1(\theta_1, x)),
+	\end{equation}
+	Observe que el ítem (i) en el Lema~\ref{lem:5.3.2} prueba que
+	\begin{equation}
+		\label{eq:9.287}
+		f = F_2 \circ B \circ A.
+	\end{equation}
+	Además, note que el Lema~\ref{lem:9.14.2} (con $\mathfrak{d}_1 \curvearrowleft \mathfrak{d}_2$, $\mathfrak{d}_2 \curvearrowleft \mathfrak{d}_1 + l_1$, $l_1 \curvearrowleft \mathfrak{d}_2$, $l_2 \curvearrowleft l_1$, $F_1 \curvearrowleft (\mathbb{R}^{l_2} \ni \theta_2 \mapsto \theta_2 \in \mathbb{R}^{l_2})$, $F_2 \curvearrowleft (\mathbb{R}^{l_1 + l_1} \ni (\theta_1, x) \mapsto F_1(\theta_1, x) \in \mathbb{R}^{l_1})$ en la notación del Lema~\ref{lem:9.14.2}) demuestra que $B$ es analítica. Combinando esto, el hecho de que $A$ es analítica, el hecho de que $F_2$ es analítica y~\eqref{eq:9.287} con la Proposición~\ref{prop:9.14.1} se demuestra que $f$ es analítica. La demostración del Lema~\ref{lem:9.14.3} queda así completa. \qed
+\end{proof}
+
+\begin{thmbox}
+	\textbf{Corolario 9.14.4 (Analiticidad de funciones de realización de RNA).}
+	\label{cor:9.14.4}
+	Sean $L \in \mathbb{N}$, $l_0, l_1, \ldots, l_L \in \mathbb{N}$ y para cada $k \in \{1, 2, \ldots, L\}$ sea $\Psi_k : \mathbb{R}^{l_k} \to \mathbb{R}^{l_k}$ analítica (cf. Definición~\ref{def:9.8.1}). Entonces
+	\begin{equation}
+		\label{eq:9.288}
+		\mathbb{R}^{\sum_{k=1}^L l_k (l_{k-1} + 1)} \times \mathbb{R}^{l_0} \ni (\theta, x) \mapsto \left( \mathcal{N}_{\Psi_1, \Psi_2, \ldots, \Psi_L}^{\theta, l_0} \right)(x) \in \mathbb{R}^{l_L}
+	\end{equation}
+	es analítica (cf. Definición~\ref{def:1.1.3}).
+\end{thmbox}
+
+\begin{proof}[Demostración del Corolario~\ref{cor:9.14.4}]
+	A lo largo de esta demostración, para cada $k \in \{1, 2, \ldots, L\}$ sea $\mathfrak{d}_k = l_k (l_{k-1} + 1)$ y para cada $k \in \{1, 2, \ldots, L\}$ sea $F_k : \mathbb{R}^{\mathfrak{d}_k} \times \mathbb{R}^{l_{k-1}} \to \mathbb{R}^{l_k}$ que satisface para todo $\theta \in \mathbb{R}^{\mathfrak{d}_k}$, $x \in \mathbb{R}^{l_{k-1}}$ que
+	\begin{equation}
+		\label{eq:9.289}
+		F_k(\theta, x) = \Psi_k \left( \mathcal{A}_{\mathfrak{d}, l_{k-1}}^{\theta, l_{k-1}}(x) \right)
+	\end{equation}
+	(cf. Definición~\ref{def:1.1.1}). Observe que el ítem (i) en el Lema~\ref{lem:5.3.3} implica que para todo $\theta_1 \in \mathbb{R}^{\mathfrak{d}_1}$, $\theta_2 \in \mathbb{R}^{\mathfrak{d}_2}$, $\ldots$, $\theta_L \in \mathbb{R}^{\mathfrak{d}_L}$, $x \in \mathbb{R}^{l_0}$ se cumple que
+	\begin{equation}
+		\label{eq:9.290}
+		\left( \mathcal{N}_{\Psi_1, \Psi_2, \ldots, \Psi_L}^{(\theta_1, \theta_2, \ldots, \theta_L)} \right)(x) = (F_L(\theta_L, \cdot) \circ F_{L-1}(\theta_{L-1}, \cdot) \circ \ldots \circ F_1(\theta_1, \cdot))(x)
+	\end{equation}
+	(cf. Definición~\ref{def:1.1.3}). Note que la suposición de que para todo $k \in \{1, 2, \ldots, L\}$ se cumple que $\Psi_k$ es analítica, el hecho de que para todo $m, n \in \mathbb{N}$, $\theta \in \mathbb{R}^{m(n+1)}$ se cumple que $\mathbb{R}^{m(n+1)} \times \mathbb{R}^n \ni (\theta, x) \mapsto \mathcal{A}_{m, n}^{\theta}(x) \in \mathbb{R}^m$ es analítica, y la Proposición~\ref{prop:9.14.1} aseguran que para todo $k \in \{1, 2, \ldots, L\}$ se cumple que $F_k$ es analítica. El Lema~\ref{lem:5.3.2} y la inducción por lo tanto muestran que
+	\begin{align}
+		& \mathbb{R}^{\mathfrak{d}_1} \times \mathbb{R}^{\mathfrak{d}_2} \times \ldots \times \mathbb{R}^{\mathfrak{d}_L} \times \mathbb{R}^{l_0} \ni (\theta_1, \theta_2, \ldots, \theta_L, x) \notag \\
+		& \mapsto (F_L(\theta_L, \cdot) \circ F_{L-1}(\theta_{L-1}, \cdot) \circ \ldots \circ F_1(\theta_1, \cdot))(x) \in \mathbb{R}^{l_L} \label{eq:9.291}
+	\end{align}
+	es analítica. Esto y~\eqref{eq:9.290} aseguran que
+	\begin{equation}
+		\label{eq:9.292}
+		\mathbb{R}^{\sum_{k=1}^L l_k (l_{k-1} + 1)} \times \mathbb{R}^{l_0} \ni (\theta, x) \mapsto \mathcal{N}_{\Psi_1, \Psi_2, \ldots, \Psi_L}^{\theta, l_0}(x) \in \mathbb{R}^{l_L}
+	\end{equation}
+	es analítica. La demostración del Corolario~\ref{cor:9.14.4} queda así completa. \qed
+\end{proof}
+
+\begin{thmbox}
+	\textbf{Corolario 9.14.5 (Analiticidad de la función de riesgo empírico).}
+	\label{cor:9.14.5}
+	Sean $L, \mathfrak{d} \in \mathbb{N} \backslash \{1\}$, $M, l_0, l_1, \ldots, l_L \in \mathbb{N}$, $x_1, x_2, \ldots, x_M \in \mathbb{R}^{l_0}$, $y_1, y_2, \ldots, y_M \in \mathbb{R}^{l_L}$ que satisfacen $\mathfrak{d} = \sum_{k=1}^L l_k (l_{k-1} + 1)$, sean $a : \mathbb{R} \to \mathbb{R}$ y $\mathbf{L} : \mathbb{R}^{l_L} \times \mathbb{R}^{l_L} \to \mathbb{R}$ analíticas, sea $\mathcal{L} : \mathbb{R}^{\mathfrak{d}} \to \mathbb{R}$ que satisface para todo $\theta \in \mathbb{R}^{\mathfrak{d}}$ que
+	\begin{equation}
+		\label{eq:9.293}
+		\mathcal{L}(\theta) = \frac{1}{M} \left[ \sum_{m=1}^M \mathbf{L} \left( (\mathcal{N}_{\mathfrak{M}_{a, l_1}, \mathfrak{M}_{a, l_2}, \ldots, \mathfrak{M}_{a, l_{L-1}}, \mathrm{id}_{\mathbb{R}^{l_L}}}^{\theta, l_0})(x_m), y_m \right) \right]
+	\end{equation}
+	(cf. Definiciones~\ref{def:1.1.3},~\ref{def:1.2.1} y~\ref{def:9.8.1}). Entonces $\mathcal{L}$ es analítica.
+\end{thmbox}
+
+\begin{proof}[Demostración del Corolario~\ref{cor:9.14.5}]
+	Observe que la suposición de que $a$ es analítica, el Lema~\ref{lem:9.14.2} y la inducción establecen que para todo $m \in \mathbb{N}$ se cumple que $\mathfrak{M}_{a, m}$ es analítica. Esto, el Corolario~\ref{cor:9.14.4} y el Lema~\ref{lem:9.14.2} (aplicado con $\mathfrak{d}_1 \curvearrowleft \mathfrak{d} + l_0$, $\mathfrak{d}_2 \curvearrowleft l_L$, $l_1 \curvearrowleft l_L$, $l_2 \curvearrowleft l_L$, $F_1 \curvearrowleft (\mathbb{R}^{\mathfrak{d}} \times \mathbb{R}^{l_0} \ni (\theta, x) \mapsto (\mathcal{N}_{\mathfrak{M}_{a, l_1}, \mathfrak{M}_{a, l_2}, \ldots, \mathfrak{M}_{a, l_{L-1}}, \mathrm{id}_{\mathbb{R}^{l_L}}}^{\theta, l_0}, \mathfrak{M}_{a, l_2}, \ldots, \mathfrak{M}_{a, l_{L-1}}, \mathrm{id}_{\mathbb{R}^{l_L}})(x) \in \mathbb{R}^{l_L})$, $F_2 \curvearrowleft \mathrm{id}_{\mathbb{R}^{l_L}}$ en la notación del Lema~\ref{lem:9.14.2}) aseguran que
+	\begin{equation}
+		\label{eq:9.294}
+		\mathbb{R}^{\mathfrak{d}} \times \mathbb{R}^{l_0} \times \mathbb{R}^{l_L} \ni (\theta, x, y) \mapsto \left( (\mathcal{N}_{\mathfrak{M}_{a, l_1}, \mathfrak{M}_{a, l_2}, \ldots, \mathfrak{M}_{a, l_{L-1}}, \mathrm{id}_{\mathbb{R}^{l_L}}}^{\theta, l_0})(x), y \right) \in \mathbb{R}^{l_L} \times \mathbb{R}^{l_L}
+	\end{equation}
+	es analítica. La suposición de que $\mathbf{L}$ es diferenciable y la regla de la cadena por lo tanto establecen que para todo $x \in \mathbb{R}^{l_0}$, $y \in \mathbb{R}^{l_L}$ se cumple que
+	\begin{equation}
+		\label{eq:9.295}
+		\mathbb{R}^{\mathfrak{d}} \ni \theta \mapsto \mathbf{L} \left( (\mathcal{N}_{\mathfrak{M}_{a, l_1}, \mathfrak{M}_{a, l_2}, \ldots, \mathfrak{M}_{a, l_{L-1}}, \mathrm{id}_{\mathbb{R}^{l_L}}}^{\theta, l_0})(x_m), y_m \right) \in \mathbb{R}
+	\end{equation}
+	es analítica. Esto prueba~\eqref{eq:9.293}. La demostración del Corolario~\ref{cor:9.14.5} queda así completa. \qed
+\end{proof}
+
+% ==============================================================================
+\section{Desigualdades KL estándar para riesgos empíricos en el entrenamiento de RNA con funciones de activación analíticas}
+\label{sec:9.15}
+% ==============================================================================
+
+\begin{thmbox}
+	\textbf{Teorema 9.15.1 (Minimización del riesgo empírico para RNA con funciones de activación analíticas).}
+	\label{teo:9.15.1}
+	Sean $L, \mathfrak{d} \in \mathbb{N} \backslash \{1\}$, $M, l_0, l_1, \ldots, l_L \in \mathbb{N}$, $x_1, x_2, \ldots, x_M \in \mathbb{R}^{l_0}$, $y_1, y_2, \ldots, y_M \in \mathbb{R}^{l_L}$ que satisfacen $\mathfrak{d} = \sum_{k=1}^L l_k (l_{k-1} + 1)$, sean $a : \mathbb{R} \to \mathbb{R}$ y $\mathbf{L} : \mathbb{R}^{l_L} \times \mathbb{R}^{l_L} \to \mathbb{R}$ analíticas, sea $\mathcal{L} : \mathbb{R}^{\mathfrak{d}} \to \mathbb{R}$ que satisface para todo $\theta \in \mathbb{R}^{\mathfrak{d}}$ que
+	\begin{equation}
+		\label{eq:9.296}
+		\mathcal{L}(\theta) = \frac{1}{M} \left[ \sum_{m=1}^M \mathbf{L} \left( \mathcal{N}_{\mathfrak{M}_{a, l_1}, \mathfrak{M}_{a, l_2}, \ldots, \mathfrak{M}_{a, l_{L-1}}, \mathrm{id}_{\mathbb{R}^{l_L}}}^{\theta, l_0}(x_m), y_m \right) \right],
+	\end{equation}
+	y sea $\Theta \in C([0, \infty), \mathbb{R}^{\mathfrak{d}})$ que satisface
+	\begin{equation}
+		\label{eq:9.297}
+		\liminf_{t \to \infty} \| \Theta_t \|_2 < \infty \qquad \text{y} \qquad \forall t \in [0, \infty) : \Theta_t = \Theta_0 - \int_0^t (\nabla \mathcal{L})(\Theta_s) \mathrm{d}s
+	\end{equation}
+	(cf. Definiciones~\ref{def:1.1.3},~\ref{def:1.2.1},~\ref{def:3.3.4} y~\ref{def:9.8.1}). Entonces existen $\theta \in \mathbb{R}^{\mathfrak{d}}$, $c, \beta \in (0, \infty)$ tales que para todo $t \in (0, \infty)$ se cumple que
+	\begin{equation}
+		\label{eq:9.298}
+		\| \Theta_t - \theta \|_2 \leq c t^{-\beta}, \quad 0 \leq \mathcal{L}(\Theta_t) - \mathcal{L}(\theta) \leq c t^{-1}, \qquad \text{y} \qquad (\nabla \mathcal{L})(\theta) = 0.
+	\end{equation}
+\end{thmbox}
+
+\begin{proof}[Demostración del Teorema~\ref{teo:9.15.1}]
+	Note que el Corolario~\ref{cor:9.14.5} demuestra que $\mathcal{L}$ es analítica. Combinando esto con el Corolario~\ref{cor:9.12.7} se establece~\eqref{eq:9.298}. La demostración del Teorema~\ref{teo:9.15.1} queda así completa. \qed
+\end{proof}
+
+\begin{thmbox}
+	\textbf{Lema 9.15.2.}
+	\label{lem:9.15.2}
+	Sea $a : \mathbb{R} \to \mathbb{R}$ la función de activación softplus (cf. Definición~\ref{def:1.2.11}). Entonces $a$ es analítica (cf. Definición~\ref{def:9.8.1}).
+\end{thmbox}
+
+\begin{proof}[Demostración del Lema~\ref{lem:9.15.2}]
+	A lo largo de esta demostración, sea $f : \mathbb{R} \to (0, \infty)$ que satisface para todo $x \in \mathbb{R}$ que $f(x) = 1 + \exp(x)$. Observe que el hecho de que $\mathbb{R} \ni x \mapsto \exp(x) \in \mathbb{R}$ es analítica implica que $f$ es analítica (cf. Definición~\ref{def:9.8.1}). Combinando esto y el hecho de que $(0, \infty) \ni x \mapsto \ln(x) \in \mathbb{R}$ es analítica con la Proposición~\ref{prop:9.14.1} y~\eqref{eq:1.49} se demuestra que $a$ es analítica. La demostración del Lema~\ref{lem:9.15.2} queda así completa. \qed
+\end{proof}
+
+\begin{thmbox}
+	\textbf{Lema 9.15.3.}
+	\label{lem:9.15.3}
+	Sean $d \in \mathbb{N}$ y sea $\mathbf{L}$ la función de pérdida de error cuadrático medio basada en $\mathbb{R}^d \ni x \mapsto \| x \|_2 \in [0, \infty)$ (cf. Definiciones~\ref{def:3.3.4} y~\ref{def:5.4.2}). Entonces $\mathbf{L}$ es analítica (cf. Definición~\ref{def:9.8.1}).
+\end{thmbox}
+
+\begin{proof}[Demostración del Lema~\ref{lem:9.15.3}]
+	Note que el Lema~\ref{lem:5.4.3} muestra que $\mathbf{L}$ es analítica (cf. Definición~\ref{def:9.8.1}). La demostración del Lema~\ref{lem:9.15.3} queda así completa. \qed
+\end{proof}
+
+\begin{thmbox}
+	\textbf{Corolario 9.15.4 (Minimización del riesgo empírico para RNA con activación softplus).}
+	\label{cor:9.15.4}
+	Sean $L, \emptyset \in \mathbb{N} \backslash \{1\}$, $M, l_0, l_1, \ldots, l_L \in \mathbb{N}$, $x_1, x_2, \ldots, x_M \in \mathbb{R}^{l_0}$, $y_1, y_2, \ldots, y_M \in \mathbb{R}^{l_L}$ que satisfacen $\mathfrak{d} = \sum_{k=1}^L l_k (l_{k-1} + 1)$, sea $a$ la función de activación softplus, sea $\mathcal{L} : \mathbb{R}^{\mathfrak{d}} \to \mathbb{R}$ que satisface para todo $\theta \in \mathbb{R}^{\mathfrak{d}}$ que
+	\begin{equation}
+		\label{eq:9.299}
+		\mathcal{L}(\theta) = \frac{1}{M} \left[ \sum_{m=1}^M \left\| \mathbf{y}_m - \mathcal{N}_{\mathfrak{M}_{a, l_1}, \mathfrak{M}_{a, l_2}, \ldots, \mathfrak{M}_{a, l_{L-1}}, \mathrm{id}_{\mathbb{R}^{l_L}}}^{\theta, l_0}(x_m) \right\|_2^2 \right],
+	\end{equation}
+	y sea $\Theta \in C([0, \infty), \mathbb{R}^{\mathfrak{d}})$ que satisface
+	\begin{equation}
+		\label{eq:9.300}
+		\liminf_{t \to \infty} \| \Theta_t \|_2 < \infty \qquad \text{y} \qquad \forall t \in [0, \infty) : \Theta_t = \Theta_0 - \int_0^t (\nabla \mathcal{L})(\Theta_s) \mathrm{d}s
+	\end{equation}
+	(cf. Definiciones~\ref{def:1.1.3},~\ref{def:1.2.1},~\ref{def:1.2.11} y~\ref{def:3.3.4}). Entonces existen $\theta \in \mathbb{R}^{\mathfrak{d}}$, $c, \beta \in (0, \infty)$ tales que para todo $t \in (0, \infty)$ se cumple que
+	\begin{equation}
+		\label{eq:9.301}
+		\| \Theta_t - \theta \|_2 \leq c t^{-\beta}, \quad 0 \leq \mathcal{L}(\Theta_t) - \mathcal{L}(\theta) \leq c t^{-1} \quad \text{y} \quad (\nabla \mathcal{L})(\theta) = 0.
+	\end{equation}
+\end{thmbox}
+
+\begin{proof}[Demostración del Corolario~\ref{cor:9.15.4}]
+	Observe que el Lema~\ref{lem:9.15.2}, el Lema~\ref{lem:9.15.3} y el Teorema~\ref{teo:9.15.1} aseguran~\eqref{eq:9.301}. La demostración del Corolario~\ref{cor:9.15.4} queda así completa. \qed
+\end{proof}
+
+\begin{thmbox}
+	\textbf{Observación 9.15.5 (Convergencia a un punto crítico subóptimo bueno cuyo valor de riesgo es cercano al valor de riesgo óptimo).}
+	\label{obs:9.15.5}
+	El Corolario~\ref{cor:9.15.4} establece la convergencia de una trayectoria GF no divergente en el entrenamiento de RNA feedforward totalmente conectadas a un punto crítico $\theta \in \mathbb{R}^{\mathfrak{d}}$ de la función objetivo. En varios escenarios en el entrenamiento de RNA, tales puntos críticos límite parecen ser con alta probabilidad no puntos mínimos globales sino puntos críticos subóptimos en los cuales el valor de la función objetivo está, sin embargo, no lejos del valor mínimo de la función objetivo (cf. Ibragimov et al. [227] y también [151, 430]). En vista de esto, ha habido un interés creciente en análisis de paisajes asociados a la función objetivo para recopilar más información sobre los puntos críticos de la función objetivo (cf., por ejemplo, [12, 75, 82, 83, 95, 119, 147, 226, 227, 253, 332, 378, 379, 386, 402–404, 421, 456, 457] y las referencias allí citadas).
+	
+	En general, en la mayoría de los casos sigue siendo un problema abierto probar rigurosamente que el valor de la función objetivo en el punto crítico límite es de hecho con alta probabilidad cercano al valor mínimo/infimo de la función objetivo y, por lo tanto, establecer un análisis de convergencia completo. Sin embargo, en el llamado régimen sobreparametrizado donde hay muchos más parámetros de RNA que pares de datos de entrada-salida de entrenamiento, se han logrado varios análisis de convergencia para el entrenamiento de RNA (cf., por ejemplo, [77, 78, 120, 229] y las referencias allí citadas).
+\end{thmbox}
+
+\begin{thmbox}
+	\textbf{Observación 9.15.6 (Exclusión casi segura de puntos silla estrictos).}
+	\label{obs:9.15.6}
+	También notamos que en varias situaciones se ha demostrado que el punto crítico límite de la trayectoria GF considerada con inicialización aleatoria o del proceso GD considerado con inicialización aleatoria es casi seguramente no un punto silla sino un minimizador local; cf., por ejemplo, [74, 279, 280, 342, 343].
+\end{thmbox}
+
+\begin{thmbox}
+	\textbf{Observación 9.15.7 (Cotas a priori y existencia de minimizadores).}
+	\label{obs:9.15.7}
+	Bajo la suposición de que la trayectoria GF considerada es no divergente en el sentido de que
+	\begin{equation}
+		\label{eq:9.302}
+		\liminf_{t \to \infty} \| \Theta_t \|_2 < \infty
+	\end{equation}
+	(véase~\eqref{eq:9.300} arriba) tenemos que el Corolario~\ref{cor:9.15.4} establece la convergencia de una trayectoria GF en el entrenamiento de RNA feedforward totalmente conectadas a un punto crítico $\theta \in \mathbb{R}^{\mathfrak{d}}$ de la función objetivo (véase~\eqref{eq:9.301} arriba). Este tipo de suposiciones de no divergencia y acotación ligeramente más fuertes, respectivamente, son hipótesis muy comunes en resultados de convergencia para métodos de optimización basados en gradientes en el entrenamiento de RNA (cf., por ejemplo, [2, 8, 46, 106, 107, 132, 236, 412], la Sección~\ref{sec:9.12.2} y el Teorema~\ref{teo:9.15.1} en el contexto del enfoque KL y [96, 107, 237, 315] en el contexto de otros enfoques).
+	
+	En la mayoría de los escenarios en el entrenamiento de RNA sigue siendo un problema abierto probar o refutar tales suposiciones de no divergencia y acotación. En Gallon et al. [148] la condición en~\eqref{eq:9.302} ha sido refutada y se ha establecido la divergencia de trayectorias GF en el entrenamiento de RNA feedforward totalmente conectadas poco profundas para funciones objetivo específicas; véase también Petersen et al. [352].
+	
+	La cuestión de la no divergencia de métodos de optimización basados en gradientes parece estar estrechamente relacionada con la cuestión de si existen minimizadores en el paisaje de optimización de la función objetivo. Remitimos a [105, 108, 236, 247] para resultados que prueban la existencia de minimizadores en paisajes de optimización para el entrenamiento de RNA y remitimos a [148, 352] para resultados que refutan la existencia de minimizadores en paisajes de optimización para el entrenamiento de RNA. También remitimos, por ejemplo, a [131, 227] para escenarios de entrenamiento de RNA fuertemente simplificados donde se han establecido condiciones de no divergencia y acotación de la forma~\eqref{eq:9.302}.
+\end{thmbox}
+
+% ==============================================================================
+\section{Desigualdades KL generalizadas}
+\label{sec:9.16}
+% ==============================================================================
+
+En esta sección presentamos y estudiamos gradientes generalizados adecuados (subgradientes de Fréchet y subgradientes de Fréchet límite) y presentamos brevemente desigualdades KL generalizadas que se basan en tales gradientes generalizados. La presentación específica de esta sección se basa en [234, Sección 3.8].
+
+\subsection{Subgradientes de Fréchet y subgradientes de Fréchet límite}
+\label{sec:9.16.1}
+
+\begin{defbox}
+	\textbf{Definición 9.16.1 (Subgradientes de Fréchet y subgradientes de Fréchet límite).}
+	\label{def:9.16.1}
+	Sean $\mathfrak{d} \in \mathbb{N}$, $\mathcal{L} \in C(\mathbb{R}^{\mathfrak{d}}, \mathbb{R})$, $\vartheta \in \mathbb{R}^{\mathfrak{d}}$. Entonces denotamos por $(\mathcal{D}\mathcal{L})(\vartheta) \subseteq \mathbb{R}^{\mathfrak{d}}$ el conjunto dado por
+	\begin{equation}
+		\label{eq:9.303}
+		(\mathcal{D}\mathcal{L})(\vartheta) = \left\{ v \in \mathbb{R}^{\mathfrak{d}} : \left[ \liminf_{\mathbb{R}^{\mathfrak{d}} \backslash \{0\} \ni h \to 0} \left( \frac{\mathcal{L}(\vartheta + h) - \mathcal{L}(\vartheta) - \langle v, h \rangle}{\| h \|_2} \right) \geq 0 \right] \right\},
+	\end{equation}
+	llamamos a $(\mathcal{D}\mathcal{L})(\vartheta)$ el conjunto de subgradientes de Fréchet de $f$ en $\vartheta$, denotamos por $(\mathcal{D}\mathcal{L})(\vartheta) \subseteq \mathbb{R}^{\mathfrak{d}}$ el conjunto dado por
+	\begin{equation}
+		\label{eq:9.304}
+		(\mathcal{D}\mathcal{L})(\vartheta) = \bigcap_{\epsilon \in (0, \infty)} \left[ \bigcup_{v \in \{z \in \mathbb{R}^{\mathfrak{d}} : \| \vartheta - z \|_2 < \epsilon\}} (\mathcal{D}\mathcal{L})(v) \right],
+	\end{equation}
+	y llamamos a $(\mathcal{D}\mathcal{L})(\vartheta)$ el conjunto de subgradientes de Fréchet límite de $f$ en $\vartheta$ (cf. Definiciones~\ref{def:1.4.7} y~\ref{def:3.3.4}).
+\end{defbox}
+
+\begin{thmbox}
+	\textbf{Lema 9.16.2 (Diferenciales convexos).}
+	\label{lem:9.16.2}
+	Sean $\mathfrak{d} \in \mathbb{N}$, $\mathcal{L} \in C(\mathbb{R}^{\mathfrak{d}}, \mathbb{R})$, $\vartheta, a \in \mathbb{R}^{\mathfrak{d}}$, $b \in \mathbb{R}$, $\epsilon \in (0, \infty)$ y sea $A : \mathbb{R}^{\mathfrak{d}} \to \mathbb{R}$ que satisface para todo $v \in \{w \in \mathbb{R}^{\mathfrak{d}} : \| w - \vartheta \|_2 < \epsilon\}$ que
+	\begin{equation}
+		\label{eq:9.305}
+		A(v) = \langle a, v \rangle + b \leq \mathcal{L}(v) \qquad \text{y} \qquad A(\vartheta) = \mathcal{L}(\vartheta)
+	\end{equation}
+	(cf. Definiciones~\ref{def:1.4.7} y~\ref{def:3.3.4}). Entonces
+	\begin{enumerate}
+		\item[(i)] se cumple para todo $v \in \{w \in \mathbb{R}^{\mathfrak{d}} : \| w - \vartheta \|_2 < \epsilon\}$ que $A(v) = \langle a, v - \vartheta \rangle + \mathcal{L}(\vartheta)$ y
+		\item[(ii)] se cumple que $a \in (\mathcal{D}\mathcal{L})(\vartheta)$
+	\end{enumerate}
+	(cf. Definición~\ref{def:9.16.1}).
+\end{thmbox}
+
+\begin{proof}[Demostración del Lema~\ref{lem:9.16.2}]
+	Note que~\eqref{eq:9.305} establece para todo $v \in \{w \in \mathbb{R}^{\mathfrak{d}} : \| w - \vartheta \|_2 < \epsilon\}$ que
+	\begin{align}
+		A(v) & = [A(v) - A(\vartheta)] + A(\vartheta) = [(\langle a, v \rangle + b) - (\langle a, \vartheta \rangle + b)] + A(\vartheta) \notag \\
+		& = \langle a, v - \vartheta \rangle + A(\vartheta) = \langle a, v - \vartheta \rangle + \mathcal{L}(\vartheta). \label{eq:9.306}
+	\end{align}
+	Esto establece el ítem (i). Observe que~\eqref{eq:9.305} y el ítem (i) aseguran para todo $h \in \{w \in \mathbb{R}^{\mathfrak{d}} : 0 < \| w \|_2 < \epsilon\}$ que
+	\begin{equation}
+		\label{eq:9.307}
+		\frac{\mathcal{L}(\vartheta + h) - \mathcal{L}(\vartheta) - \langle a, h \rangle}{\| h \|_2} = \frac{\mathcal{L}(\vartheta + h) - A(\vartheta + h)}{\| h \|_2} \geq 0.
+	\end{equation}
+	Esto y~\eqref{eq:9.303} establecen el ítem (ii). La demostración del Lema~\ref{lem:9.16.2} queda así completa. \qed
+\end{proof}
+
+\begin{thmbox}
+	\textbf{Lema 9.16.3 (Propiedades de los subgradientes de Fréchet).}
+	\label{lem:9.16.3}
+	Sean $\mathfrak{d} \in \mathbb{N}$, $\mathcal{L} \in C(\mathbb{R}^{\mathfrak{d}}, \mathbb{R})$. Entonces
+	\begin{enumerate}
+		\item[(i)] se cumple para todo $\vartheta \in \mathbb{R}^{\mathfrak{d}}$ que
+		\begin{align}
+			(\mathcal{D}\mathcal{L})(\vartheta) & = \{v \in \mathbb{R}^{\mathfrak{d}} : [\exists z = (z_1, z_2) : \mathbb{N} \to \mathbb{R}^{\mathfrak{d}} \times \mathbb{R}^{\mathfrak{d}} : ([\forall k \in \mathbb{N} : \notag \\
+			& \quad z_2(k) \in (\mathcal{D}\mathcal{L})(z_1(k))] \wedge [\limsup_{k \to \infty} (\| z_1(k) - \vartheta \|_2 + \| z_2(k) - v \|_2) = 0])]\}, \label{eq:9.308}
+		\end{align}
+		\item[(ii)] se cumple para todo $\vartheta \in \mathbb{R}^{\mathfrak{d}}$ que $(\mathcal{D}\mathcal{L})(\vartheta) \subseteq (\mathcal{D}\mathcal{L})(\vartheta)$,
+		\item[(iii)] se cumple para todo $\vartheta \in \{v \in \mathbb{R}^{\mathfrak{d}} : \mathcal{L} \text{ es diferenciable en } v\}$ que $(\mathcal{D}\mathcal{L})(\vartheta) = \{(\nabla \mathcal{L})(\vartheta)\}$,
+		\item[(iv)] se cumple para todo $\vartheta \in \bigcup_{U \subseteq \mathbb{R}^{\mathfrak{d}}, U \text{ abierto}, \mathcal{L}|_U \in C^1(U, \mathbb{R})} U$ que $(\mathcal{D}\mathcal{L})(\vartheta) = \{(\nabla \mathcal{L})(\vartheta)\}$, y
+		\item[(v)] se cumple para todo $\vartheta \in \mathbb{R}^{\mathfrak{d}}$ que $(\mathcal{D}\mathcal{L})(\vartheta)$ es cerrado.
+	\end{enumerate}
+	(cf. Definiciones~\ref{def:3.3.4} y~\ref{def:9.16.1}).
+\end{thmbox}
+
+\begin{proof}[Demostración del Lema~\ref{lem:9.16.3}]
+	A lo largo de esta demostración, para todo $\vartheta, v \in \mathbb{R}^{\mathfrak{d}}$ sea $Z^{\vartheta, v} = (Z_1^{\vartheta, v}, Z_2^{\vartheta, v}) : \mathbb{N} \to \mathbb{R}^{\mathfrak{d}} \times \mathbb{R}^{\mathfrak{d}}$ que satisface para todo $k \in \mathbb{N}$ que
+	\begin{equation}
+		\label{eq:9.309}
+		Z_1^{\vartheta, v}(k) = \vartheta \qquad \text{y} \qquad Z_2^{\vartheta, v}(k) = v.
+	\end{equation}
+	Note que~\eqref{eq:9.304} prueba que para todo $\vartheta \in \mathbb{R}^{\mathfrak{d}}$, $v \in (\mathcal{D}\mathcal{L})(\vartheta)$, $\epsilon \in (0, \infty)$ se cumple que
+	\begin{equation}
+		\label{eq:9.310}
+		v \in \left[ \bigcup_{w \in \{u \in \mathbb{R}^{\mathfrak{d}} : \| \vartheta - u \|_2 < \epsilon\}} (\mathcal{D}\mathcal{L})(w) \right].
+	\end{equation}
+	Esto implica que para todo $\vartheta \in \mathbb{R}^{\mathfrak{d}}$, $v \in (\mathcal{D}\mathcal{L})(\vartheta)$ y todos $\epsilon, \delta \in (0, \infty)$ existe $V \in (\bigcup_{w \in \{u \in \mathbb{R}^{\mathfrak{d}} : \| \vartheta - u \|_2 < \epsilon\}} (\mathcal{D}\mathcal{L})(w))$ tal que
+	\begin{equation}
+		\label{eq:9.311}
+		\| v - V \|_2 < \delta.
+	\end{equation}
+	Por lo tanto, obtenemos que para todo $\vartheta \in \mathbb{R}^{\mathfrak{d}}$, $v \in (\mathcal{D}\mathcal{L})(\vartheta)$, $\epsilon, \delta \in (0, \infty)$ existen $w \in \{u \in \mathbb{R}^{\mathfrak{d}} : \| \vartheta - u \|_2 < \epsilon\}$, $V \in (\mathcal{D}\mathcal{L})(w)$ tales que $\| v - V \|_2 < \delta$. Esto demuestra que para todo $\vartheta \in \mathbb{R}^{\mathfrak{d}}$, $v \in (\mathcal{D}\mathcal{L})(\vartheta)$, $\epsilon, \delta \in (0, \infty)$ existen $\Theta \in \mathbb{R}^{\mathfrak{d}}$, $V \in (\mathcal{D}\mathcal{L})(\Theta)$ tales que
+	\begin{equation}
+		\label{eq:9.312}
+		\| \vartheta - \Theta \|_2 < \epsilon \qquad \text{y} \qquad \| v - V \|_2 < \delta.
+	\end{equation}
+	Además, observe que para todo $\vartheta, v \in \mathbb{R}^{\mathfrak{d}}$, $\epsilon \in (0, \infty)$ y todo $z = (z_1, z_2) : \mathbb{N} \to \mathbb{R}^{\mathfrak{d}} \times \mathbb{R}^{\mathfrak{d}}$ con $\limsup_{k \to \infty} (\| z_1(k) - \vartheta \|_2 + \| z_2(k) - v \|_2) = 0$ y $\forall k \in \mathbb{N} : z_2(k) \in (\mathcal{D}\mathcal{L})(z_1(k))$ existe $\Theta, V \in \mathbb{R}^{\mathfrak{d}}$ tal que
+	\begin{equation}
+		\label{eq:9.313}
+		V \in (\mathcal{D}\mathcal{L})(\Theta) \qquad \text{y} \qquad \| \Theta - \vartheta \|_2 + \| V - v \|_2 < \epsilon.
+	\end{equation}
+	Por lo tanto, obtenemos que para todo $\vartheta, v \in \mathbb{R}^{\mathfrak{d}}$, $\epsilon, \delta \in (0, \infty)$ y todo $z = (z_1, z_2) : \mathbb{N} \to \mathbb{R}^{\mathfrak{d}} \times \mathbb{R}^{\mathfrak{d}}$ con $\limsup_{k \to \infty} (\| z_1(k) - \vartheta \|_2 + \| z_2(k) - v \|_2) = 0$ y $\forall k \in \mathbb{N} : z_2(k) \in (\mathcal{D}\mathcal{L})(z_1(k))$ existen $\Theta, V \in \mathbb{R}^{\mathfrak{d}}$ tales que
+	\begin{equation}
+		\label{eq:9.314}
+		V \in (\mathcal{D}\mathcal{L})(\Theta), \quad \| \vartheta - \Theta \|_2 < \epsilon, \quad \text{y} \quad \| v - V \|_2 < \delta.
+	\end{equation}
+	Esto muestra que para todo $\vartheta, v \in \mathbb{R}^{\mathfrak{d}}$, $\epsilon, \delta \in (0, \infty)$ y todo $z = (z_1, z_2) : \mathbb{N} \to \mathbb{R}^{\mathfrak{d}} \times \mathbb{R}^{\mathfrak{d}}$ con $\limsup_{k \to \infty} (\| z_1(k) - \vartheta \|_2 + \| z_2(k) - v \|_2) = 0$ y $\forall k \in \mathbb{N} : z_2(k) \in (\mathcal{D}\mathcal{L})(z_1(k))$ existen $w \in \{u \in \mathbb{R}^{\mathfrak{d}} : \| \vartheta - u \|_2 < \epsilon\}$, $V \in (\mathcal{D}\mathcal{L})(w)$ tales que $\| v - V \|_2 < \delta$. Por lo tanto, obtenemos que para todo $\vartheta, v \in \mathbb{R}^{\mathfrak{d}}$, $\epsilon, \delta \in (0, \infty)$ y todo $z = (z_1, z_2) : \mathbb{N} \to \mathbb{R}^{\mathfrak{d}} \times \mathbb{R}^{\mathfrak{d}}$ con $\limsup_{k \to \infty} (\| z_1(k) - \vartheta \|_2 + \| z_2(k) - v \|_2) = 0$ y $\forall k \in \mathbb{N} : z_2(k) \in (\mathcal{D}\mathcal{L})(z_1(k))$ existe $V \in [\bigcup_{w \in \{u \in \mathbb{R}^{\mathfrak{d}} : \| \vartheta - u \|_2 < \epsilon\}} (\mathcal{D}\mathcal{L})(w)]$ tal que
+	\begin{equation}
+		\label{eq:9.315}
+		\| v - V \|_2 < \delta.
+	\end{equation}
+	Esto asegura que para todo $\vartheta, v \in \mathbb{R}^{\mathfrak{d}}$, $\epsilon \in (0, \infty)$ y todo $z = (z_1, z_2) : \mathbb{N} \to \mathbb{R}^{\mathfrak{d}} \times \mathbb{R}^{\mathfrak{d}}$ con $\limsup_{k \to \infty} (\| z_1(k) - \vartheta \|_2 + \| z_2(k) - v \|_2) = 0$ y $\forall k \in \mathbb{N} : z_2(k) \in (\mathcal{D}\mathcal{L})(z_1(k))$ se cumple que
+	\begin{equation}
+		\label{eq:9.316}
+		v \in \left[ \bigcup_{w \in \{u \in \mathbb{R}^{\mathfrak{d}} : \| \vartheta - u \|_2 < \epsilon\}} (\mathcal{D}\mathcal{L})(w) \right].
+	\end{equation}
+	Esto y~\eqref{eq:9.304} establecen que para todo $\vartheta, v \in \mathbb{R}^{\mathfrak{d}}$ y todo $z = (z_1, z_2) : \mathbb{N} \to \mathbb{R}^{\mathfrak{d}} \times \mathbb{R}^{\mathfrak{d}}$ con $\limsup_{k \to \infty} (\| z_1(k) - \vartheta \|_2 + \| z_2(k) - v \|_2) = 0$ y $\forall k \in \mathbb{N} : z_2(k) \in (\mathcal{D}\mathcal{L})(z_1(k))$ se cumple que
+	\begin{equation}
+		\label{eq:9.317}
+		v \in (\mathcal{D}\mathcal{L})(\vartheta).
+	\end{equation}
+	Combinando esto con~\eqref{eq:9.313} se prueba el ítem (i). Note que~\eqref{eq:9.309} implica que para todo $\vartheta \in \mathbb{R}^{\mathfrak{d}}$, $v \in (\mathcal{D}\mathcal{L})(\vartheta)$ se cumple que
+	\begin{equation}
+		\label{eq:9.318}
+		[\forall k \in \mathbb{N} : (Z_2^{\vartheta, v}(k) \in (\mathcal{D}\mathcal{L})(Z_1^{\vartheta, v}(k)))] \wedge [\limsup_{k \to \infty} (\| Z_1^{\vartheta, v}(k) - \vartheta \|_2 + \| Z_2^{\vartheta, v}(k) - v \|_2) = 0]
+	\end{equation}
+	(cf. Definiciones~\ref{def:3.3.4} y~\ref{def:9.16.1}). Combinando esto con el ítem (i) se establece el ítem (ii). Observe que el hecho de que para todo $a \in \mathbb{R}$ se cumple que $-a \leq |a|$ demuestra que para todo $\vartheta \in \{v \in \mathbb{R}^{\mathfrak{d}} : \mathcal{L} \text{ es diferenciable en } v\}$ se cumple que
+	\begin{align}
+		& \liminf_{\mathbb{R}^{\mathfrak{d}} \backslash \{0\} \ni h \to 0} \left( \frac{\mathcal{L}(\vartheta + h) - \mathcal{L}(\vartheta) - \langle (\nabla \mathcal{L})(\vartheta), h \rangle}{\| h \|_2} \right) \notag \\
+		& \geq -\left| \liminf_{\mathbb{R}^{\mathfrak{d}} \backslash \{0\} \ni h \to 0} \left( \frac{\mathcal{L}(\vartheta + h) - \mathcal{L}(\vartheta) - \langle (\nabla \mathcal{L})(\vartheta), h \rangle}{\| h \|_2} \right) \right| \notag \\
+		& \geq -\left[ \limsup_{\mathbb{R}^{\mathfrak{d}} \backslash \{0\} \ni h \to 0} \left( \frac{|\mathcal{L}(\vartheta + h) - \mathcal{L}(\vartheta) - \langle (\nabla \mathcal{L})(\vartheta), h \rangle|}{\| h \|_2} \right) \right] = 0 \label{eq:9.319}
+	\end{align}
+	(cf. Definición~\ref{def:1.4.7}). Esto demuestra que para todo $\vartheta \in \{v \in \mathbb{R}^{\mathfrak{d}} : \mathcal{L} \text{ es diferenciable en } v\}$ se cumple que
+	\begin{equation}
+		\label{eq:9.320}
+		(\nabla \mathcal{L})(\vartheta) \in (\mathcal{D}\mathcal{L})(\vartheta).
+	\end{equation}
+	Además, note que para todo $w \in \mathbb{R}^{\mathfrak{d}} \backslash \{0\}$ se cumple que
+	\begin{align}
+		\liminf_{\mathbb{R}^{\mathfrak{d}} \backslash \{0\} \ni h \to 0} \left( \frac{\langle w, h \rangle}{\| h \|_2} \right) & = \sup_{t \in (0, \infty)} \inf_{h \in \{u \in \mathbb{R}^{\mathfrak{d}} : \| u \|_2 \leq t\}} \left( \frac{\langle w, h \rangle}{\| h \|_2} \right) \notag \\
+		& \leq \sup_{t \in (0, \infty)} \left( \frac{\langle w, -t \| w \|_2^{-1} w \rangle}{\| -t \| w \|_2^{-1} w \|_2} \right) = \sup_{t \in (0, \infty)} (\langle w, -\| w \|_2^{-1} w \rangle) = -\| w \|_2 < 0. \label{eq:9.321}
+	\end{align}
+	Por lo tanto, obtenemos para todo $\vartheta \in \{v \in \mathbb{R}^{\mathfrak{d}} : \mathcal{L} \text{ es diferenciable en } v\}$, $u \in (\mathcal{D}\mathcal{L})(\vartheta)$ que
+	\begin{align}
+		0 & \leq \liminf_{\mathbb{R}^{\mathfrak{d}} \backslash \{0\} \ni h \to 0} \left( \frac{\mathcal{L}(\vartheta + h) - \mathcal{L}(\vartheta) - \langle u, h \rangle}{\| h \|_2} \right) \notag \\
+		& = \liminf_{\mathbb{R}^{\mathfrak{d}} \backslash \{0\} \ni h \to 0} \left( \frac{\mathcal{L}(\vartheta + h) - \mathcal{L}(\vartheta) - \langle (\nabla \mathcal{L})(\vartheta), h \rangle - \langle u - (\nabla \mathcal{L})(\vartheta), h \rangle}{\| h \|_2} \right) \notag \\
+		& \leq \liminf_{\mathbb{R}^{\mathfrak{d}} \backslash \{0\} \ni h \to 0} \left( \frac{|\mathcal{L}(\vartheta + h) - \mathcal{L}(\vartheta) - \langle (\nabla \mathcal{L})(\vartheta), h \rangle| + \langle (\nabla \mathcal{L})(\vartheta) - u, h \rangle}{\| h \|_2} \right) \notag \\
+		& \leq \left[ \liminf_{\mathbb{R}^{\mathfrak{d}} \backslash \{0\} \ni h \to 0} \left( \frac{\langle (\nabla \mathcal{L})(\vartheta) - u, h \rangle}{\| h \|_2} \right) \right] + \left[ \limsup_{\mathbb{R}^{\mathfrak{d}} \backslash \{0\} \ni h \to 0} \left( \frac{|\mathcal{L}(\vartheta + h) - \mathcal{L}(\vartheta) - \langle (\nabla \mathcal{L})(\vartheta), h \rangle|}{\| h \|_2} \right) \right] \notag \\
+		& = \liminf_{\mathbb{R}^{\mathfrak{d}} \backslash \{0\} \ni h \to 0} \left( \frac{\langle (\nabla \mathcal{L})(\vartheta) - u, h \rangle}{\| h \|_2} \right) \leq -\| (\nabla \mathcal{L})(\vartheta) - u \|_2. \label{eq:9.322}
+	\end{align}
+	Combinando esto con~\eqref{eq:9.320} se prueba el ítem (iii). Observe que los ítems (ii) y (iii) muestran que para todo $U \subseteq \mathbb{R}^{\mathfrak{d}}$ abierto y todo $\vartheta \in U$ con $\mathcal{L}|_U \in C^1(U, \mathbb{R})$ se cumple que
+	\begin{equation}
+		\label{eq:9.323}
+		\{(\nabla \mathcal{L})(\vartheta)\} = (\mathcal{D}\mathcal{L})(\vartheta) \subseteq (\mathcal{D}\mathcal{L})(\vartheta).
+	\end{equation}
+	Además, note que para todo $U \subseteq \mathbb{R}^{\mathfrak{d}}$ abierto, todo $\vartheta \in U$, $v \in \mathbb{R}^{\mathfrak{d}}$ y todo $z = (z_1, z_2) : \mathbb{N} \to \mathbb{R}^{\mathfrak{d}} \times \mathbb{R}^{\mathfrak{d}}$ con $\limsup_{k \to \infty} (\| z_1(k) - \vartheta \|_2 + \| z_2(k) - v \|_2) = 0$ y $\forall k \in \mathbb{N} : z_2(k) \in (\mathcal{D}\mathcal{L})(z_1(k))$ existe $K \in \mathbb{N}$ tal que para todo $k \in \mathbb{N} \cap [K, \infty)$ se cumple que
+	\begin{equation}
+		\label{eq:9.324}
+		z_1(k) \in U.
+	\end{equation}
+	Combinando esto con el ítem (iii) se asegura que para todo $U \subseteq \mathbb{R}^{\mathfrak{d}}$ abierto, todo $\vartheta \in U$, $v \in \mathbb{R}^{\mathfrak{d}}$ y todo $z = (z_1, z_2) : \mathbb{N} \to \mathbb{R}^{\mathfrak{d}} \times \mathbb{R}^{\mathfrak{d}}$ con $\mathcal{L}|_U \in C^1(U, \mathbb{R})$, $\limsup_{k \to \infty} (\| z_1(k) - \vartheta \|_2 + \| z_2(k) - v \|_2) = 0$ y $\forall k \in \mathbb{N} : z_2(k) \in (\mathcal{D}\mathcal{L})(z_1(k))$ existe $K \in \mathbb{N}$ tal que para todo $k \in \mathbb{N} \cap [K, \infty)$ se cumple que
+	\begin{equation}
+		\label{eq:9.325}
+		z_2(k) \in \{(\nabla \mathcal{L})(z_1(k))\} \subseteq (\mathcal{D}\mathcal{L})(\vartheta).
+	\end{equation}
+	Esto y~\eqref{eq:9.304} establecen el ítem (iv). La demostración del Lema~\ref{lem:9.16.3} queda así completa. \qed
+\end{proof}
+
+\begin{thmbox}
+	\textbf{Ejercicio 9.16.1.}
+	\label{ejer:9.16.1}
+	Pruebe o refute el siguiente enunciado: Se cumple para todo $\mathfrak{d} \in \mathbb{N}$, $\mathcal{L} \in C^1(\mathbb{R}^{\mathfrak{d}}, \mathbb{R})$, $\vartheta \in \mathbb{R}^{\mathfrak{d}}$ que $(\mathcal{D}\mathcal{L})(\vartheta) = (\mathcal{D}\mathcal{L})(\vartheta)$ (cf. Definición~\ref{def:9.16.1}).
+\end{thmbox}
+
+\begin{thmbox}
+	\textbf{Ejercicio 9.16.2.}
+	\label{ejer:9.16.2}
+	Pruebe o refute el siguiente enunciado: Existe $\mathfrak{d} \in \mathbb{N}$ tal que para todo $\mathcal{L} \in C(\mathbb{R}^{\mathfrak{d}}, \mathbb{R})$, $\vartheta \in \mathbb{R}^{\mathfrak{d}}$ se cumple que $(\mathcal{D}\mathcal{L})(\vartheta) \subseteq (\mathcal{D}\mathcal{L})(\vartheta)$ (cf. Definición~\ref{def:9.16.1}).
+\end{thmbox}
+
+\begin{thmbox}
+	\textbf{Ejercicio 9.16.3.}
+	\label{ejer:9.16.3}
+	Pruebe o refute el siguiente enunciado: Se cumple para todo $\mathfrak{d} \in \mathbb{N}$, $\mathcal{L} \in C(\mathbb{R}^{\mathfrak{d}}, \mathbb{R})$, $\vartheta \in \mathbb{R}^{\mathfrak{d}}$ que $(\mathcal{D}\mathcal{L})(\vartheta)$ es convexo (cf. Definición~\ref{def:9.16.1}).
+\end{thmbox}
+
+\begin{thmbox}
+	\textbf{Ejercicio 9.16.4.}
+	\label{ejer:9.16.4}
+	Pruebe o refute el siguiente enunciado: Se cumple para todo $\mathfrak{d} \in \mathbb{N}$, $\mathcal{L} \in C(\mathbb{R}^{\mathfrak{d}}, \mathbb{R})$, $\vartheta \in \mathbb{R}^{\mathfrak{d}}$ que $(\mathcal{D}\mathcal{L})(\vartheta)$ es convexo (cf. Definición~\ref{def:9.16.1}).
+\end{thmbox}
+
+\begin{thmbox}
+	\textbf{Ejercicio 9.16.5.}
+	\label{ejer:9.16.5}
+	Para cada $\alpha \in (0, \infty)$, $s \in \{-1, 1\}$ sea $\mathcal{L}_{\alpha, s} : \mathbb{R} \to \mathbb{R}$ que satisface para todo $\theta \in \mathbb{R}$ que
+	\begin{equation}
+		\label{eq:9.326}
+		\mathcal{L}_{\alpha, s}(\theta) = \begin{cases}
+			\theta & : \theta > 0 \\
+			s |\theta|^{\alpha} & : \theta \leq 0.
+		\end{cases}
+	\end{equation}
+	Para cada $\alpha \in (0, \infty)$, $s \in \{-1, 1\}$, $\vartheta \in \mathbb{R}$ especifique $(\mathcal{D}\mathcal{L}_{\alpha, s})(\vartheta)$ y $(\mathcal{D}\mathcal{L}_{\alpha, s})(\vartheta)$ explícitamente y ¡pruebe que sus resultados son correctos (cf. Definición~\ref{def:9.16.1})!
+\end{thmbox}
+
+\subsection{Pendiente no suave}
+\label{sec:9.16.2}
+
+\begin{defbox}
+	\textbf{Definición 9.16.6 (Pendiente no suave).}
+	\label{def:9.16.6}
+	Sean $\mathfrak{d} \in \mathbb{N}$, $\mathcal{L} \in C(\mathbb{R}^{\mathfrak{d}}, \mathbb{R})$. Entonces denotamos por $\mathbb{S}_{\mathcal{L}} : \mathbb{R}^{\mathfrak{d}} \to [0, \infty]$ la función que satisface para todo $\vartheta \in \mathbb{R}^{\mathfrak{d}}$ que
+	\begin{equation}
+		\label{eq:9.339}
+		\mathbb{S}_{\mathcal{L}}(\vartheta) = \inf \left( \{r \in \mathbb{R} : (\exists v \in (\mathcal{D}\mathcal{L})(\vartheta) : r = \| v \|_2)\} \cup \{\infty\} \right)
+	\end{equation}
+	y llamamos a $\mathbb{S}_{\mathcal{L}}$ la pendiente no suave de $f$ (cf. Definiciones~\ref{def:3.3.4} y~\ref{def:9.16.1}).
+\end{defbox}
+
+\subsection{Funciones KL generalizadas}
+\label{sec:9.16.3}
+
+\begin{defbox}
+	\textbf{Definición 9.16.7 (Desigualdades KL generalizadas).}
+	\label{def:9.16.7}
+	Sean $\mathfrak{d} \in \mathbb{N}$, $c \in \mathbb{R}$, $\alpha \in (0, \infty)$, $\mathcal{L} \in C(\mathbb{R}^{\mathfrak{d}}, \mathbb{R})$, sea $U \subseteq \mathbb{R}^{\mathfrak{d}}$ un conjunto y sea $\vartheta \in U$. Entonces decimos que $\mathcal{L}$ satisface la desigualdad KL generalizada en $\vartheta$ sobre $U$ con exponente $\alpha$ y constante $c$ (decimos que $\mathcal{L}$ satisface la desigualdad KL generalizada en $\vartheta$) si y solo si para todo $\theta \in U$ se cumple que
+	\begin{equation}
+		\label{eq:9.340}
+		|\mathcal{L}(\theta) - \mathcal{L}(\vartheta)|^{\alpha} \leq c |\mathbb{S}_{\mathcal{L}}(\theta)|
+	\end{equation}
+	(cf. Definición~\ref{def:9.16.6}).
+\end{defbox}
+
+\begin{defbox}
+	\textbf{Definición 9.16.8 (Funciones KL generalizadas).}
+	\label{def:9.16.8}
+	Sean $\mathfrak{d} \in \mathbb{N}$, $\mathcal{L} \in C(\mathbb{R}^{\mathfrak{d}}, \mathbb{R})$. Entonces decimos que $\mathcal{L}$ es una función KL generalizada si y solo si para todo $\vartheta \in \mathbb{R}^{\mathfrak{d}}$ existen $\epsilon, c \in (0, \infty)$, $\alpha \in (0, 1)$ tales que para todo $\theta \in \{v \in \mathbb{R}^{\mathfrak{d}} : \| v - \vartheta \|_2 < \epsilon\}$ se cumple que
+	\begin{equation}
+		\label{eq:9.341}
+		|\mathcal{L}(\theta) - \mathcal{L}(\vartheta)|^{\alpha} \leq c |\mathbb{S}_{\mathcal{L}}(\theta)|
+	\end{equation}
+	(cf. Definiciones~\ref{def:3.3.4} y~\ref{def:9.16.6}).
+\end{defbox}
+
+\begin{thmbox}
+	\textbf{Observación 9.16.9 (Ejemplos y resultados de convergencia para funciones KL generalizadas).}
+	\label{obs:9.16.9}
+	En el Teorema~\ref{teo:9.10.1} y el Corolario~\ref{cor:9.14.5} anteriores hemos visto que en el caso de una función de activación analítica tenemos que la función de riesgo empírico asociada también es analítica y por lo tanto una función KL estándar. En los algoritmos de aprendizaje profundo a menudo se utilizan RNA profundas con funciones de activación no analíticas como la activación ReLU (cf. Sección~\ref{sec:1.2.3}) y la activación leaky ReLU (cf. Sección~\ref{sec:1.2.11}). En el caso de tales funciones de activación no diferenciables, la función de riesgo asociada típicamente no es una función KL estándar. Sin embargo, bajo suposiciones adecuadas sobre la función objetivo y la medida de probabilidad subyacente de los datos de entrada del problema de aprendizaje considerado, usando Bolte et al. [46, Teorema 3.1] se puede verificar en el caso de tales funciones de activación no diferenciables que la función de riesgo es una función KL generalizada en el sentido de la Definición~\ref{def:9.16.8} anterior; cf., por ejemplo, [132, 236]. Similar a como ocurre con las funciones KL estándar (cf., por ejemplo, Dereich \& Kassing [106] y las Secciones~\ref{sec:9.12} y~\ref{sec:9.13}) se puede entonces también desarrollar una teoría de convergencia para métodos de optimización basados en gradientes para funciones KL generalizadas (cf., por ejemplo, Bolte et al. [46, Sección 4] y el Corolario~\ref{cor:9.12.5}).
+\end{thmbox}
+
+\begin{thmbox}
+	\textbf{Observación 9.16.10 (Análisis de convergencia adicionales).}
+	\label{obs:9.16.10}
+	Remitimos, por ejemplo, a [2, 7, 8, 46, 106, 412] y las referencias allí citadas para análisis de convergencia bajo condiciones de tipo KL para métodos de optimización basados en gradientes en la literatura. Más allá del enfoque KL revisado en este capítulo también hay varios otros enfoques en la literatura con los que se puede concluir la convergencia de métodos de optimización basados en gradientes a puntos críticos generalizados adecuados; cf., por ejemplo, [47, 67, 96] y las referencias allí citadas.
+\end{thmbox}
+
+% ==============================================================================
+\section{No convergencia para el descenso de gradiente estocástico}
+\label{sec:9.17}
+% ==============================================================================
+
+En las Secciones~\ref{sec:9.12} y~\ref{sec:9.13} anteriores presentamos resultados de convergencia para procedimientos de optimización basados en gradientes a puntos críticos. En general no se puede esperar que estos puntos críticos límite sean minimizadores globales. Este es el tema del siguiente enunciado, el Teorema~\ref{teo:9.17.1} a continuación. El Teorema~\ref{teo:9.17.1} muestra en particular que la probabilidad de converger a un minimizador global converge a cero a medida que el número de parámetros de la arquitectura de RNA converge a infinito.
+
+\begin{thmbox}
+	\textbf{Teorema 9.17.1.}
+	\label{teo:9.17.1}
+	Sean $d \in \mathbb{N}$, $a \in \mathbb{R}$, $b \in (a, \infty)$, sea $(\Omega, \mathcal{F}, \mathbb{P})$ un espacio de probabilidad, para cada $m, n \in \mathbb{N}_0$ sean $X_n^m : \Omega \to [a, b]^d$ y $Y_n^m : \Omega \to \mathbb{R}$ variables aleatorias, supóngase para todo $i \in \mathbb{N}$, $j \in \mathbb{N} \backslash \{i\}$ que $\mathbb{P}(X_0^i = X_0^j) = 0$, sea $f : \mathbb{N} \to \mathbb{N}$ una función, para cada $k \in \mathbb{N}_0$ sean $\mathfrak{d}_k, L_k \in \mathbb{N}$, $\ell_k = (\ell_k^0, \ell_k^1, \ldots, \ell_k^{L_k}) \in \mathbb{N}^{L_k + 1}$ que satisfacen $\ell_k^0 = d$, $\ell_k^{L_k} = 1$, $\mathfrak{d}_k = \sum_{i=1}^{L_k} \ell_k^i (\ell_k^{i-1} + 1)$ y $\max\{\ell_k^1, \ell_k^2, \ldots, \ell_k^{L_k}\} \leq f(\ell_k^1)$, sean $\mathbb{A}_r : \mathbb{R} \to \mathbb{R}$, $r \in \mathbb{N}_0$, que satisfacen para todo $x \in \mathbb{R}$ que existe $m \in \mathbb{N}$ tal que $(\cup_{r=m}^{\infty} \{\mathbb{A}_r\}) \subseteq C^1(\mathbb{R}, \mathbb{R})$ y
+	\begin{equation}
+		\label{eq:9.342}
+		\sum_{r=m}^{\infty} (|\mathbb{A}_0(x) - \mathbb{A}_r(x)| + |\mathbb{1}_{(0, \infty)}(x) - (\mathbb{A}_r)'(x)| + |\max\{0, x\} - \mathbb{A}_0(x)|) = 0,
+	\end{equation}
+	para cada $r, k \in \mathbb{N}_0$, $v \in \{1, 2, \ldots, L_k\}$ sea $\Psi_v^{r, k} : \mathbb{R}^{\ell_k} \to \mathbb{R}^{\ell_k}$ que satisface
+	\begin{equation}
+		\label{eq:9.343}
+		\Psi_v^{r, k} = \begin{cases}
+			\mathfrak{M}_{\mathbb{A}_r, \ell_k^r} & : v < L_k \\
+			\mathrm{id}_{\mathbb{A}_k^{\ell_k^r}} & : v = L_k,
+		\end{cases}
+	\end{equation}
+	para cada $k, n \in \mathbb{N}_0$ sean $M_n^k \in \mathbb{N}$, $\gamma_n^k \in \mathbb{R}$, para cada $r, k, n \in \mathbb{N}_0$ sea $\mathcal{L}_n^{r, k} : \mathbb{R}^{\mathfrak{d}_k} \times \Omega \to \mathbb{R}$ que satisface para todo $\theta \in \mathbb{R}^{\mathfrak{d}_k}$ que
+	\begin{equation}
+		\label{eq:9.344}
+		\mathcal{L}_n^{r, k}(\theta) = \frac{1}{M_n^k} \left[ \sum_{m=1}^{M_n^k} \left| (\mathcal{N}_{\Psi_1^{r, k}, \Psi_2^{r, k}, \ldots, \Psi_k^{r, k}})(X_n^m) - Y_n^m \right|^2 \right],
+	\end{equation}
+	para cada $k, n \in \mathbb{N}_0$ sea $\mathfrak{G}_n^k : \mathbb{R}^{\mathfrak{d}_k} \times \Omega \to \mathbb{R}^{\mathfrak{d}_k}$ que satisface para todo $\omega \in \Omega$, $\theta \in \{v \in \mathbb{R}^{\mathfrak{d}_k} : (\nabla_v \mathcal{L}_n^{r, k}(v, \omega))_{r \in \mathbb{N}} \text{ es convergente}\}$ que
+	\begin{equation}
+		\label{eq:9.345}
+		\mathfrak{G}_n^k(\theta, \omega) = \lim_{r \to \infty} \left[ \nabla_{\theta} \mathcal{L}_n^{r, k}(\theta, \omega) \right]
+	\end{equation}
+	y sea $\Theta_n^k : \Omega \to \mathbb{R}^{\mathfrak{d}_k}$ una variable aleatoria, supóngase para todo $k, n \in \mathbb{N}$ que
+	\begin{equation}
+		\label{eq:9.346}
+		\Theta_n^k = \Theta_{n-1}^k - \gamma_n^k \mathfrak{G}_n^k(\Theta_{n-1}^k),
+	\end{equation}
+	supóngase que $\liminf_{k \to \infty} \mathfrak{d}_k = \infty$ y $\liminf_{k \to \infty} \mathbb{P}(\inf_{\theta \in \mathbb{R}^{\mathfrak{d}_k}} \mathcal{L}_0^{0, k}(\theta) > 0) = 1$, para cada $k \in \mathbb{N}$ sea $c_k \in (0, \infty)$, y supóngase para todo $k \in \mathbb{N}$ que $c_k \Theta_0^k$ es estándar normal (cf. Definiciones~\ref{def:1.1.3} y~\ref{def:1.2.1}). Entonces
+	\begin{equation}
+		\label{eq:9.347}
+		\liminf_{k \to \infty} \mathbb{P}\left( \inf_{n \in \mathbb{N}_0} \mathcal{L}_0^{0, k}(\Theta_n^k) > \inf_{\theta \in \mathbb{R}^{\mathfrak{d}_k}} \mathcal{L}_0^{0, k}(\theta) \right) = 1.
+	\end{equation}
+\end{thmbox}
+
+El Teorema~\ref{teo:9.17.1} es, en una forma ligeramente modificada, probado como [198, Teorema 1.1] (cf. también [102, Teorema 1.1]). También remitimos, por ejemplo, a [72, 103, 104, 148, 190, 239, 305, 372] para más cotas inferiores y resultados de no convergencia para métodos de optimización SGD.
+
+% ==============================================================================
+% FIN DEL CAPÍTULO 9
+% ==============================================================================

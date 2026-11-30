@@ -1,0 +1,103 @@
+% ==============================================================================
+\section{RNA recurrentes (RNNs)}
+\label{sec:1.6}
+% ==============================================================================
+
+En esta sección revisamos las RNN (por sus siglas en inglés, \textit{Recurrent Neural Networks}), un tipo de RNA diseñadas para tomar secuencias de puntos de datos como entradas. A grandes rasgos, a diferencia de las RNA \textit{feedforward} donde una entrada es procesada mediante la aplicación sucesiva de una serie de funciones paramétricas diferentes (cf. Definiciones~\ref{def:1.1.3},~\ref{def:1.3.4},~\ref{def:1.4.5} y~\ref{def:1.5.4} anteriores), en las RNN una secuencia de entrada es procesada mediante la aplicación repetida de la misma función paramétrica, por medio de la cual, después de la primera aplicación, cada aplicación subsiguiente de la función paramétrica toma como entrada un nuevo elemento de la secuencia de entrada y una salida parcial de la aplicación anterior de la función paramétrica. La salida de una RNN viene dada entonces por una secuencia de salidas parciales provenientes de las aplicaciones repetidas de la función paramétrica (ver la Definición~\ref{def:1.6.2} a continuación para una descripción precisa de las RNN y cf., por ejemplo, \cite{ref4, Sección 12.7}, \cite{ref62, Capítulo 17}, \cite{ref65, Capítulo 5}, y \cite{ref171, Capítulo 10} para otras introducciones a las RNN).
+
+La función paramétrica aplicada repetidamente en una RNN se llama típicamente nodo RNN y cualquier arquitectura de RNN está determinada especificando la arquitectura del nodo RNN correspondiente. Revisamos una variante simple de tales nodos RNN y las RNN correspondientes en la Sección~\ref{sec:1.6.2} en detalle y abordamos brevemente uno de los nodos RNN más comúnmente utilizados, el llamado nodo de memoria a corto-largo plazo (LSTM, por sus siglas en inglés), en la Sección~\ref{sec:1.6.3}.
+
+Existe una amplia gama de áreas de aplicación donde se consideran datos secuenciales y se emplean y desarrollan métodos de aprendizaje profundo basados en RNN. Ejemplos de tales áreas de aplicación son el NLP (procesamiento del lenguaje natural), que incluye la traducción automática (cf., por ejemplo, \cite{ref11, ref79, ref80, ref409} y las referencias allí citadas), la generación de lenguaje (cf., por ejemplo, \cite{ref53, ref176, ref252, ref361} y las referencias allí citadas), y el reconocimiento de voz (cf., por ejemplo, \cite{ref6, ref84, ref177, ref179, ref381} y las referencias allí citadas), el análisis de predicción de series temporales, incluyendo la predicción del mercado de valores (cf., por ejemplo, \cite{ref136, ref139, ref393, ref397} y las referencias allí citadas) y la predicción del clima (cf., por ejemplo, \cite{ref373, ref396, ref428} y las referencias allí citadas) y el análisis de video (cf., por ejemplo, \cite{ref114, ref249, ref327, ref422} y las referencias allí citadas).
+
+% ==============================================================================
+\subsection{Descripción de las RNN}
+\label{sec:1.6.1}
+% ==============================================================================
+
+\begin{defbox}
+	\textbf{Definición 1.6.1 (Desenrollado de función).}
+	\label{def:1.6.1}
+	Sean $X, Y, I$ conjuntos, sea $f \colon X \times I \to Y \times I$ una función, y sean $T \in \mathbb{N}, \mathbb{I} \in I$. Entonces denotamos por $\mathfrak{R}_{f, T, \mathbb{I}} \colon X^T \to Y^T$ a la función que satisface para todo $x_1, x_2, \dots, x_T \in X$, $y_1, y_2, \dots, y_T \in Y$, $i_0, i_1, \dots, i_T \in I$ con $i_0 = \mathbb{I}$ y $\forall t \in \{1, 2, \dots, T\} \colon (y_t, i_t) = f(x_t, i_{t-1})$ que
+	\begin{equation}
+		\label{eq:1.170}
+		\mathfrak{R}_{f, T, \mathbb{I}}(x_1, x_2, \dots, x_T) = (y_1, y_2, \dots, y_T)
+	\end{equation}
+	y llamamos a $\mathfrak{R}_{f, T, \mathbb{I}}$ la función $f$ desenrollada (\textit{unrolled}) $T$ veces con información inicial $\mathbb{I}$.
+\end{defbox}
+
+\begin{defbox}
+	\textbf{Definición 1.6.2 (Descripción de las RNN).}
+	\label{def:1.6.2}
+	Sean $X, Y, I$ conjuntos, sean $\mathfrak{d}, T \in \mathbb{N}$, $\theta \in \mathbb{R}^{\mathfrak{d}}$, $\mathbb{I} \in I$, y sea $\mathfrak{N} = (\mathfrak{N}_{\vartheta})_{\vartheta \in \mathbb{R}^{\mathfrak{d}}} \colon \mathbb{R}^{\mathfrak{d}} \times X \times I \to Y \times I$ una función. Entonces llamamos a $R$ la función de realización de la RNN desenrollada $T$ pasos con nodo RNN $\mathfrak{N}$, vector de parámetros $\theta$, e información inicial $\mathbb{I}$ (llamamos a $R$ la realización de la RNN desenrollada $T$ pasos con nodo RNN $\mathfrak{N}$, vector de parámetros $\theta$, e información inicial $\mathbb{I}$) si y solo si se cumple que
+	\begin{equation}
+		\label{eq:1.171}
+		R = \mathfrak{R}_{\mathfrak{N}_{\theta}, T, \mathbb{I}}
+	\end{equation}
+	(cf. Definición~\ref{def:1.6.1}).
+\end{defbox}
+
+% ==============================================================================
+\subsection{Descripción vectorizada de las RNN simples totalmente conectadas}
+\label{sec:1.6.2}
+% ==============================================================================
+
+\begin{defbox}
+	\textbf{Definición 1.6.3 (Descripción vectorizada de los nodos RNN simples totalmente conectados).}
+	\label{def:1.6.3}
+	Sean $x, y, i \in \mathbb{N}$, $\theta \in \mathbb{R}^{(x+i+1)i+(i+1)y}$ y sean $\Psi_1 \colon \mathbb{R}^i \to \mathbb{R}^i$ y $\Psi_2 \colon \mathbb{R}^y \to \mathbb{R}^y$ funciones. Entonces llamamos a $r$ la función de realización del nodo RNN simple totalmente conectado con vector de parámetros $\theta$ y funciones de activación $\Psi_1$ y $\Psi_2$ (llamamos a $r$ la realización del nodo RNN simple totalmente conectado con vector de parámetros $\theta$ y activaciones $\Psi_1$ y $\Psi_2$) si y solo si se cumple que $r \colon \mathbb{R}^x \times \mathbb{R}^i \to \mathbb{R}^y \times \mathbb{R}^i$ es la función de $\mathbb{R}^x \times \mathbb{R}^i$ a $\mathbb{R}^y \times \mathbb{R}^i$ que satisface para todo $\mathfrak{x} \in \mathbb{R}^x$, $\mathfrak{i} \in \mathbb{R}^i$ que
+	\begin{equation}
+		\label{eq:1.172}
+		r(\mathfrak{x}, \mathfrak{i}) = ((\mathcal{N}_{\Psi_1, \Psi_2}^{\theta, x+i})(\mathfrak{x}, \mathfrak{i}), (\mathcal{N}_{\Psi_1}^{\theta, x+i})(\mathfrak{x}, \mathfrak{i}))
+	\end{equation}
+	(cf. Definición~\ref{def:1.1.3}).
+\end{defbox}
+
+\begin{defbox}
+	\textbf{Definición 1.6.4 (Descripción vectorizada de las RNN simples totalmente conectadas).}
+	\label{def:1.6.4}
+	Sean $x, y, i, T \in \mathbb{N}$, $\theta \in \mathbb{R}^{(x+i+1)i+(i+1)y}$, $\mathbb{I} \in \mathbb{R}^i$ y sean $\Psi_1 \colon \mathbb{R}^i \to \mathbb{R}^i$ y $\Psi_2 \colon \mathbb{R}^y \to \mathbb{R}^y$ funciones. Entonces llamamos a $R$ la función de realización de la RNN simple totalmente conectada desenrollada $T$ pasos con vector de parámetros $\theta$, funciones de activación $\Psi_1$ y $\Psi_2$, e información inicial $\mathbb{I}$ (llamamos a $R$ la realización de la RNN simple totalmente conectada desenrollada $T$ pasos con vector de parámetros $\theta$, activaciones $\Psi_1$ y $\Psi_2$, e información inicial $\mathbb{I}$) si y solo si existe $r \colon \mathbb{R}^x \times \mathbb{R}^i \to \mathbb{R}^y \times \mathbb{R}^i$ tal que
+	\begin{enumerate}
+		\item[(i)] se cumple que $r$ es la realización del nodo RNN simple totalmente conectado con vector de parámetros $\theta$ y activaciones $\Psi_1$ y $\Psi_2$ y
+		\item[(ii)] se cumple que
+		\begin{equation}
+			\label{eq:1.173}
+			R = \mathfrak{R}_{r, T, \mathbb{I}}
+		\end{equation}
+	\end{enumerate}
+	(cf. Definiciones~\ref{def:1.6.1} y~\ref{def:1.6.3}).
+\end{defbox}
+
+\begin{thmbox}
+	\textbf{Lema 1.6.5.}
+	\label{lem:1.6.5}
+	Sean $x, y, i, d, T \in \mathbb{N}$, $\theta \in \mathbb{R}^d$, $\mathbb{I} \in \mathbb{R}^i$ que satisfacen $d = (x+i+1)i+(i+1)y$, sean $\Psi_1 \colon \mathbb{R}^i \to \mathbb{R}^i$ y $\Psi_2 \colon \mathbb{R}^y \to \mathbb{R}^y$ funciones, y sea $\mathfrak{N} = (\mathfrak{N}_{\vartheta})_{\vartheta \in \mathbb{R}^d} \colon \mathbb{R}^d \times \mathbb{R}^x \times \mathbb{R}^i \to \mathbb{R}^y \times \mathbb{R}^i$ que satisface para todo $\vartheta \in \mathbb{R}^d$ que $\mathfrak{N}_{\vartheta}$ es la realización del nodo RNN simple totalmente conectado con vector de parámetros $\vartheta$ y activaciones $\Psi_1$ y $\Psi_2$ (cf. Definición~\ref{def:1.6.3}). Entonces las tres siguientes afirmaciones son equivalentes:
+	\begin{enumerate}
+		\item[(i)] Se cumple que $R$ es la realización de la RNN simple totalmente conectada desenrollada $T$ pasos con vector de parámetros $\theta$, activaciones $\Psi_1$ y $\Psi_2$, e información inicial $\mathbb{I}$ (cf. Definición~\ref{def:1.6.4}).
+		\item[(ii)] Se cumple que $R$ es la realización de la RNN desenrollada $T$ pasos con nodo RNN $\mathfrak{N}$, vector de parámetros $\theta$, e información inicial $\mathbb{I}$ (cf. Definición~\ref{def:1.6.2}).
+		\item[(iii)] Se cumple que
+		\begin{equation}
+			\label{eq:1.174}
+			R = \mathfrak{R}_{\mathfrak{N}_{\theta}, T, \mathbb{I}}
+		\end{equation}
+		(cf. Definición~\ref{def:1.6.1}).
+	\end{enumerate}
+\end{thmbox}
+
+\begin{proof}[Demostración del Lema~\ref{lem:1.6.5}]
+	Observe que~\eqref{eq:1.171},~\eqref{eq:1.173} y~\eqref{eq:1.174} prueban que ((i) $\Leftrightarrow$ (ii) $\Leftrightarrow$ (iii)). La demostración del Lema~\ref{lem:1.6.5} queda así completa.
+\end{proof}
+
+\medskip
+
+\noindent \textbf{Ejercicio 1.6.1.}
+\label{ejr:1.6.1}
+Para cada $T \in \mathbb{N}$, $\alpha \in (0, 1)$ sea $R_{T, \alpha}$ la realización de la RNN simple totalmente conectada desenrollada $T$ pasos con vector de parámetros $(1, 0, 0, \alpha, 0, 1-\alpha, 0, 0, -1, 1, 0)$, activaciones $\mathfrak{R}_{2}$ e $\operatorname{id}_{\mathbb{R}}$, e información inicial $(0, 0)$ (cf. Definiciones~\ref{def:1.2.1},~\ref{def:1.2.5} y~\ref{def:1.6.4}). ¡Para cada $T \in \mathbb{N}$, $\alpha \in (0, 1)$ especifique $R_{T, \alpha}(1, 1, \dots, 1)$ explícitamente y pruebe que su resultado es correcto!
+
+% ==============================================================================
+\subsection{RNA con memoria a corto-largo plazo (LSTM)}
+\label{sec:1.6.3}
+% ==============================================================================
+
+En esta sección discutimos brevemente un tipo muy popular de nodos RNN llamados nodos LSTM y las RNN correspondientes llamadas redes LSTM, las cuales fueron introducidas en Hochreiter \& Schmidhuber~\cite{ref211}. A grandes rasgos, los nodos LSTM se inventaron para intentar abordar el problema de que la mayoría de las RNN basadas en nodos RNN simples, tales como los nodos RNN simples totalmente conectados de la Sección~\ref{sec:1.6.2} anterior, tienen dificultades para aprender a comprender las dependencias a largo plazo en secuencias de datos (cf., por ejemplo, \cite{ref30, ref348}). En términos generales, una RNN procesa una secuencia de entrada aplicando repetidamente un nodo RNN a una tupla que consiste en un nuevo elemento de la secuencia de entrada y una salida parcial de la aplicación anterior del nodo RNN (ver la Definición~\ref{def:1.6.2} anterior para una descripción precisa de las RNN). Por lo tanto, la única información sobre los elementos de la secuencia de entrada procesados previamente a la que tiene acceso cualquier aplicación de un nodo RNN, es la información codificada en la salida producida por la última aplicación del nodo RNN. Por esta razón, se puede considerar que las RNN solo tienen una memoria a corto plazo. La arquitectura LSTM, sin embargo, está diseñada con el objetivo de facilitar la transmisión de información a largo plazo dentro de esta memoria a corto plazo. Así, las redes LSTM pueden verse como si tuvieran una especie de memoria a corto-largo plazo.
+
+Para una definición precisa de las redes LSTM remitimos al artículo original Hochreiter \& Schmidhuber~\cite{ref211} y, por ejemplo, a las excelentes explicaciones en \cite{ref139, ref176, ref339}. Para algunas referencias seleccionadas sobre redes LSTM en la literatura remitimos, por ejemplo, a \cite{ref11, ref80, ref139, ref154, ref155, ref176, ref178, ref179, ref180, ref181, ref307, ref350, ref381, ref388, ref409, ref446} y las referencias allí citadas.
