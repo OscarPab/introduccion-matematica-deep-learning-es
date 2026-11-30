@@ -3,6 +3,7 @@
 # 📘 Introducción Matemática al Deep Learning
 ### *Métodos, Implementaciones y Teoría* — Edición completa en español
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24678887.svg)](https://doi.org/10.5281/zenodo.24678887)
 [![arXiv Original](https://img.shields.io/badge/arXiv%20Original-2310.20360-b31b1b.svg?style=for-the-badge)](https://arxiv.org/abs/2310.20360)
 [![Descargar PDF](https://img.shields.io/badge/Descargar%20PDF-690%20p%C3%A1ginas-blue?style=for-the-badge&logo=adobeacrobatreader&logoColor=white)](./Introduccion_Matematica_al_Deep_Learning_ES.pdf)
 [![Release](https://img.shields.io/github/v/release/OscarPab/introduccion-matematica-deep-learning-es?style=for-the-badge&color=brightgreen)](https://github.com/OscarPab/introduccion-matematica-deep-learning-es/releases)
@@ -13,8 +14,6 @@
 ![Figuras](https://img.shields.io/badge/Figuras-33%2F33-orange?style=flat-square)
 ![Códigos](https://img.shields.io/badge/C%C3%B3digos%20fuente-45%2F45-purple?style=flat-square)
 ![Capítulos](https://img.shields.io/badge/Cap%C3%ADtulos-18%20(6%20Partes)-informational?style=flat-square)
-
-<!-- ZENODO_DOI_BADGE: se añadirá aquí el badge oficial de Zenodo al generar el DOI -->
 
 ---
 
@@ -32,6 +31,7 @@
 | Recurso | Descripción | Enlace |
 | :--- | :--- | :--- |
 | 📄 **Libro completo (PDF)** | 690 páginas · Diseño académico `openright` · 0 errores de compilación | [Descargar PDF](./Introduccion_Matematica_al_Deep_Learning_ES.pdf) |
+| 🏛️ **Archivo permanente (Zenodo)** | Registro oficial con DOI citable | [10.5281/zenodo.24678887](https://doi.org/10.5281/zenodo.24678887) |
 | 🏷️ **Último Release** | Versión empaquetada con binarios y código fuente LaTeX | [Ver Releases](https://github.com/OscarPab/introduccion-matematica-deep-learning-es/releases) |
 | 📚 **Libro original (Inglés)** | Manuscrito original en arXiv (17 de julio de 2025) | [arXiv:2310.20360](https://arxiv.org/abs/2310.20360) |
 | 💻 **Repositorio oficial de código** | Scripts Python/PyTorch originales de los autores | [introdeeplearning/book](https://github.com/introdeeplearning/book) |
@@ -121,8 +121,9 @@
   author       = {Jentzen, Arnulf and Kuckuck, Benno and von Wurstemberger, Philippe},
   translator   = {Morales Zuñiga, Oscar Pablo},
   year         = {2026},
-  howpublished = {GitHub},
-  url          = {https://github.com/OscarPab/introduccion-matematica-deep-learning-es}
+  publisher    = {Zenodo},
+  doi          = {10.5281/zenodo.24678887},
+  url          = {https://doi.org/10.5281/zenodo.24678887}
 }
 ```
 
