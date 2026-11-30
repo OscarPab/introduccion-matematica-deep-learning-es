@@ -1,0 +1,45 @@
+cff-version: 1.2.0
+title: "Introducción Matemática al Deep Learning: Métodos, Implementaciones y Teoría (Edición completa en español)"
+message: "Si utilizas esta traducción al español, por favor cítala junto con la obra original (arXiv:2310.20360)."
+type: book
+authors:
+  - family-names: "Jentzen"
+    given-names: "Arnulf"
+    affiliation: "The Chinese University of Hong Kong, Shenzhen / University of Münster"
+  - family-names: "Kuckuck"
+    given-names: "Benno"
+    affiliation: "The Chinese University of Hong Kong, Shenzhen / University of Münster"
+  - family-names: "von Wurstemberger"
+    given-names: "Philippe"
+    affiliation: "The Chinese University of Hong Kong, Shenzhen / ETH Zurich"
+  - family-names: "Morales Zuñiga"
+    given-names: "Oscar Pablo"
+    orcid: "https://orcid.org/0009-0006-0860-2809"
+    affiliation: "Benemérita Universidad Autónoma de Puebla (BUAP)"
+  - family-names: "Fernandez Carreño"
+    given-names: "Kristofer Leon"
+    affiliation: "Universidad de las Américas Puebla (UDLAP)"
+doi: "10.5281/zenodo.24678887"
+version: "V1.0.1"
+date-released: "2026-11-30"
+url: "https://doi.org/10.5281/zenodo.24678887"
+repository-code: "https://github.com/OscarPab/introduccion-matematica-deep-learning-es"
+keywords:
+  - deep learning
+  - artificial neural networks
+  - stochastic gradient descent
+  - optimization
+  - spanish translation
+  - latex
+references:
+  - type: book
+    title: "Mathematical Introduction to Deep Learning: Methods, Implementations, and Theory"
+    authors:
+      - family-names: "Jentzen"
+        given-names: "Arnulf"
+      - family-names: "Kuckuck"
+        given-names: "Benno"
+      - family-names: "von Wurstemberger"
+        given-names: "Philippe"
+    year: 2025
+    url: "https://arxiv.org/abs/2310.20360"
