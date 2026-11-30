@@ -64,16 +64,26 @@ Además de minimizar una función objetivo a través de pasos iterativos de un m
 
 \begin{proof}[Demostración del Lema~\ref{lem:11.1.2}]
 	A lo largo de esta demostración, sea $Y : \Omega \to [0, \infty)$ que satisface para todo $\omega \in \Omega$ que $Y(\omega) = \min_{k \in \{1, 2, \ldots, K\}} [\delta(X_k(\omega), x)]^p$. Note que el hecho de que $Y$ es una variable aleatoria, la suposición de que $\forall y \in E$, $\omega \in \Omega : |\mathcal{R}(x, \omega) - \mathcal{R}(y, \omega)| \leq L \delta(x, y)$ y el Lema~\ref{lem:11.1.1} implican que
-	\begin{align}
-		\mathbb{E}\left[\min_{k \in \{1, 2, \ldots, K\}} |\mathcal{R}(X_k) - \mathcal{R}(x)|^p\right] & \leq L^p \mathbb{E}\left[\min_{k \in \{1, 2, \ldots, K\}} [\delta(X_k, x)]^p\right] \notag \\
-		& = L^p \mathbb{E}[Y] = L^p \int_0^{\infty} y \mathbb{P}_Y(\mathrm{d}y) = L^p \int_0^{\infty} \mathbb{P}_Y((\epsilon, \infty)) \mathrm{d}\epsilon \notag \\
-		& = L^p \int_0^{\infty} \mathbb{P}(Y > \epsilon) \mathrm{d}\epsilon = L^p \int_0^{\infty} \mathbb{P}\left(\min_{k \in \{1, 2, \ldots, K\}} [\delta(X_k, x)]^p > \epsilon\right) \mathrm{d}\epsilon. \label{eq:11.7}
-	\end{align}
+	\begin{equation}
+		\label{eq:11.7}
+		\adjustbox{max width=0.88\linewidth}{$\displaystyle
+		\begin{aligned}
+		\mathbb{E}\left[\min_{k \in \{1, 2, \ldots, K\}} |\mathcal{R}(X_k) - \mathcal{R}(x)|^p\right] & \leq L^p \mathbb{E}\left[\min_{k \in \{1, 2, \ldots, K\}} [\delta(X_k, x)]^p\right]  \\
+		& = L^p \mathbb{E}[Y] = L^p \int_0^{\infty} y \mathbb{P}_Y(\mathrm{d}y) = L^p \int_0^{\infty} \mathbb{P}_Y((\epsilon, \infty)) \mathrm{d}\epsilon  \\
+		& = L^p \int_0^{\infty} \mathbb{P}(Y > \epsilon) \mathrm{d}\epsilon = L^p \int_0^{\infty} \mathbb{P}\left(\min_{k \in \{1, 2, \ldots, K\}} [\delta(X_k, x)]^p > \epsilon\right) \mathrm{d}\epsilon.
+		\end{aligned}
+		$}
+	\end{equation}
 	Además, observe que la suposición de que $X_k$, $k \in \{1, 2, \ldots, K\}$, son variables aleatorias i.i.d. asegura que para todo $\epsilon \in (0, \infty)$ se cumple que
-	\begin{align}
-		\mathbb{P}\left(\min_{k \in \{1, 2, \ldots, K\}} [\delta(X_k, x)]^p > \epsilon\right) & = \mathbb{P}\left(\forall k \in \{1, 2, \ldots, K\} : [\delta(X_k, x)]^p > \epsilon\right) \notag \\
-		& = \prod_{k=1}^K \mathbb{P}([\delta(X_k, x)]^p > \epsilon) = [\mathbb{P}([\delta(X_1, x)]^p > \epsilon)]^K = [\mathbb{P}(\delta(X_1, x) > \epsilon^{1/p})]^K. \label{eq:11.8}
-	\end{align}
+	\begin{equation}
+		\label{eq:11.8}
+		\adjustbox{max width=0.88\linewidth}{$\displaystyle
+		\begin{aligned}
+		\mathbb{P}\left(\min_{k \in \{1, 2, \ldots, K\}} [\delta(X_k, x)]^p > \epsilon\right) & = \mathbb{P}\left(\forall k \in \{1, 2, \ldots, K\} : [\delta(X_k, x)]^p > \epsilon\right)  \\
+		& = \prod_{k=1}^K \mathbb{P}([\delta(X_k, x)]^p > \epsilon) = [\mathbb{P}([\delta(X_1, x)]^p > \epsilon)]^K = [\mathbb{P}(\delta(X_1, x) > \epsilon^{1/p})]^K.
+		\end{aligned}
+		$}
+	\end{equation}
 	Combinando esto con~\eqref{eq:11.7} se prueba~\eqref{eq:11.6}. La demostración del Lema~\ref{lem:11.1.2} queda así completa. \qed
 \end{proof}
 
@@ -533,14 +543,19 @@ Además de minimizar una función objetivo a través de pasos iterativos de un m
 
 \begin{proof}[Demostración del Lema~\ref{lem:11.3.1}]
 	Note que el hecho de que
-	\begin{align}
-		|\max\{x, a\} - \max\{y, a\}| & = |\max\{\max\{x, y\}, a\} - \max\{\min\{x, y\}, a\}| \notag \\
-		& = \max\{\max\{x, y\}, a\} - \max\{\min\{x, y\}, a\} \notag \\
-		& = \max\{\max\{x, y\} - \max\{\min\{x, y\}, a\}, a - \max\{\min\{x, y\}, a\}\} \notag \\
-		& \leq \max\{\max\{x, y\} - \max\{\min\{x, y\}, a\}, a - a\} \notag \\
-		& = \max\{\max\{x, y\} - \max\{\min\{x, y\}, a\}, 0\} \leq \max\{\max\{x, y\} - \min\{x, y\}, 0\} \notag \\
-		& = \max\{x, y\} - \min\{x, y\} = |\max\{x, y\} - \min\{x, y\}| = |x - y| \label{eq:11.70}
-	\end{align}
+	\begin{equation}
+		\label{eq:11.70}
+		\adjustbox{max width=0.88\linewidth}{$\displaystyle
+		\begin{aligned}
+		|\max\{x, a\} - \max\{y, a\}| & = |\max\{\max\{x, y\}, a\} - \max\{\min\{x, y\}, a\}|  \\
+		& = \max\{\max\{x, y\}, a\} - \max\{\min\{x, y\}, a\}  \\
+		& = \max\{\max\{x, y\} - \max\{\min\{x, y\}, a\}, a - \max\{\min\{x, y\}, a\}\}  \\
+		& \leq \max\{\max\{x, y\} - \max\{\min\{x, y\}, a\}, a - a\}  \\
+		& = \max\{\max\{x, y\} - \max\{\min\{x, y\}, a\}, 0\} \leq \max\{\max\{x, y\} - \min\{x, y\}, 0\}  \\
+		& = \max\{x, y\} - \min\{x, y\} = |\max\{x, y\} - \min\{x, y\}| = |x - y|
+		\end{aligned}
+		$}
+	\end{equation}
 	prueba~\eqref{eq:11.69}. La demostración del Lema~\ref{lem:11.3.1} queda así completa. \qed
 \end{proof}
 

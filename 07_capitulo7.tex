@@ -216,7 +216,9 @@ En el siguiente ejemplo aplicamos el método de optimización SGD en el contexto
 	Note que~\eqref{eq:7.20} implica el ítem (i). Observe que~\eqref{eq:7.21} prueba el ítem (ii). Note que~\eqref{eq:7.19},~\eqref{eq:7.18} y la suposición de que para todo $n, j \in \mathbb{N}$ se cumple que $m_{n,j}$ está uniformemente distribuida en $\{1, 2, \dots, M\}$ muestran que para todo $\theta \in \mathbb{R}^{\mathfrak{d}}$, $n \in \mathbb{N}$ se cumple que
 	\begin{equation}
 		\label{eq:7.23}
-		\mathbb{E}[(\nabla_{\theta} \ell)(\theta, (x_{m_{n,j}}, y_{m_{n,j}}))] = \frac{1}{M} \left( \sum_{m=1}^M (\nabla_{\theta} \ell)(\theta, (x_m, y_m)) \right) = \frac{1}{M} \left[ \sum_{m=1}^M \nabla_{\theta} \left| \left( \mathcal{N}_{\mathfrak{M}_{a,l_1}, \dots, \mathfrak{M}_{a,l_h}, \mathrm{id}_{\mathbb{R}}}^{\theta, d} \right) (x_m) - y_m \right|^2 \right] = (\nabla \mathcal{L})(\theta).
+	\adjustbox{max width=0.88\linewidth}{$\displaystyle
+	\mathbb{E}[(\nabla_{\theta} \ell)(\theta, (x_{m_{n,j}}, y_{m_{n,j}}))] = \frac{1}{M} \left( \sum_{m=1}^M (\nabla_{\theta} \ell)(\theta, (x_m, y_m)) \right) = \frac{1}{M} \left[ \sum_{m=1}^M \nabla_{\theta} \left| \left( \mathcal{N}_{\mathfrak{M}_{a,l_1}, \dots, \mathfrak{M}_{a,l_h}, \mathrm{id}_{\mathbb{R}}}^{\theta, d} \right) (x_m) - y_m \right|^2 \right] = (\nabla \mathcal{L})(\theta).
+	$}
 	\end{equation}
 	Por lo tanto, obtenemos para todo $n \in \mathbb{N}$, $\theta \in \mathbb{R}^{\mathfrak{d}}$ que
 	\begin{equation}
@@ -568,13 +570,15 @@ En esta sección presentamos el Lema~\ref{lem:7.2.11}, el Corolario~\ref{cor:7.2
 	Por lo tanto, obtenemos que
 	\begin{equation}
 		\label{eq:7.39}
-		\begin{aligned}
+	\adjustbox{max width=0.88\linewidth}{$\displaystyle
+	\begin{aligned}
 			\mathbb{E} \left[ \left\| \sum_{k=1}^n (X_k - \mathbb{E}[X_k]) \right\|^2 \right] &= \mathbb{E} \left[ \left\langle \sum_{k_1=1}^n (X_{k_1} - \mathbb{E}[X_{k_1}]), \sum_{k_2=1}^n (X_{k_2} - \mathbb{E}[X_{k_2}]) \right\rangle \right] \\
 			&= \mathbb{E} \left[ \sum_{k_1, k_2=1}^n \langle\langle X_{k_1} - \mathbb{E}[X_{k_1}], X_{k_2} - \mathbb{E}[X_{k_2}] \rangle\rangle \right] \\
 			&= \mathbb{E} \left[ \sum_{k=1}^n \|X_k - \mathbb{E}[X_k]\|^2 + \sum_{\substack{k_1, k_2 \in \{1, 2, \dots, n\} \\ k_1 \neq k_2}} \langle\langle X_{k_1} - \mathbb{E}[X_{k_1}], X_{k_2} - \mathbb{E}[X_{k_2}] \rangle\rangle \right] \\
 			&= \sum_{k=1}^n \mathbb{E}[\|X_k - \mathbb{E}[X_k]\|^2] + \sum_{\substack{k_1, k_2 \in \{1, 2, \dots, n\} \\ k_1 \neq k_2}} \mathbb{E}[\langle\langle X_{k_1} - \mathbb{E}[X_{k_1}], X_{k_2} - \mathbb{E}[X_{k_2}] \rangle\rangle] \\
 			&= \sum_{k=1}^n \mathbb{E}[\|X_k - \mathbb{E}[X_k]\|^2].
 		\end{aligned}
+	$}
 	\end{equation}
 	La demostración del Lema~\ref{lem:7.2.8} queda así completa.
 \end{proof}
@@ -848,7 +852,9 @@ En el siguiente resultado auxiliar, el Lema~\ref{lem:7.2.14} a continuación, re
 	Además, note que el teorema fundamental del cálculo demuestra que para todo $x \in (0, 1]$ se cumple que
 	\begin{equation}
 		\label{eq:7.76}
-		\ln(x) = \ln(x) - \ln(1) = -(\ln(1) - \ln(x)) = -\left( \int_x^1 \frac{1}{t} dt \right) = \int_x^1 \left( -\frac{1}{t} \right) dt \geq \int_x^1 \left( -\frac{1}{x} \right) dt = \frac{(x - 1)}{x}.
+	\adjustbox{max width=0.88\linewidth}{$\displaystyle
+	\ln(x) = \ln(x) - \ln(1) = -(\ln(1) - \ln(x)) = -\left( \int_x^1 \frac{1}{t} dt \right) = \int_x^1 \left( -\frac{1}{t} \right) dt \geq \int_x^1 \left( -\frac{1}{x} \right) dt = \frac{(x - 1)}{x}.
+	$}
 	\end{equation}
 	Esto y~\eqref{eq:7.75} prueban~\eqref{eq:7.74}. La demostración del Lema~\ref{lem:7.2.14} queda así completa.
 \end{proof}
@@ -929,7 +935,9 @@ En el siguiente resultado auxiliar, el Lema~\ref{lem:7.2.14} a continuación, re
 	Combinando esto con~\eqref{eq:7.85} se prueba que para todo $n \in \mathbb{N} \cap [m, \infty)$ se cumple que
 	\begin{equation}
 		\label{eq:7.88}
-		\prod_{k=1}^n |1 - \gamma_k\alpha| = \left( \prod_{k=1}^{m-1} |1 - \gamma_k\alpha| \right) \exp \left( \ln \left( \prod_{k=m}^n |1 - \gamma_k\alpha| \right) \right) \geq \left( \prod_{k=1}^{m-1} |1 - \gamma_k\alpha| \right) \exp \left( -2\alpha \left( \sum_{k=1}^\infty \gamma_k \right) \right) > 0.
+	\adjustbox{max width=0.88\linewidth}{$\displaystyle
+	\prod_{k=1}^n |1 - \gamma_k\alpha| = \left( \prod_{k=1}^{m-1} |1 - \gamma_k\alpha| \right) \exp \left( \ln \left( \prod_{k=m}^n |1 - \gamma_k\alpha| \right) \right) \geq \left( \prod_{k=1}^{m-1} |1 - \gamma_k\alpha| \right) \exp \left( -2\alpha \left( \sum_{k=1}^\infty \gamma_k \right) \right) > 0.
+	$}
 	\end{equation}
 	Por lo tanto, obtenemos que
 	\begin{equation}
@@ -939,7 +947,9 @@ En el siguiente resultado auxiliar, el Lema~\ref{lem:7.2.14} a continuación, re
 	Esto establece el ítem (ii). Observe que los ítems (i) y (ii) y la suposición de que $\xi \neq \vartheta$ implican que
 	\begin{equation}
 		\label{eq:7.90}
-		\liminf_{n \to \infty} \|\Theta_n - \vartheta\|_2 = \liminf_{n \to \infty} \left\| \left( \prod_{k=1}^n (1 - \gamma_k\alpha) \right)(\xi - \vartheta) \right\|_2 = \liminf_{n \to \infty} \left( \left| \prod_{k=1}^n (1 - \gamma_k\alpha) \right| \|\xi - \vartheta\|_2 \right) = \|\xi - \vartheta\|_2 \left( \liminf_{n \to \infty} \prod_{k=1}^n |1 - \gamma_k\alpha| \right) > 0.
+	\adjustbox{max width=0.88\linewidth}{$\displaystyle
+	\liminf_{n \to \infty} \|\Theta_n - \vartheta\|_2 = \liminf_{n \to \infty} \left\| \left( \prod_{k=1}^n (1 - \gamma_k\alpha) \right)(\xi - \vartheta) \right\|_2 = \liminf_{n \to \infty} \left( \left| \prod_{k=1}^n (1 - \gamma_k\alpha) \right| \|\xi - \vartheta\|_2 \right) = \|\xi - \vartheta\|_2 \left( \liminf_{n \to \infty} \prod_{k=1}^n |1 - \gamma_k\alpha| \right) > 0.
+	$}
 	\end{equation}
 	Esto prueba el ítem (iii). La demostración del Lema~\ref{lem:7.2.15} queda así completa.
 \end{proof}
@@ -1017,19 +1027,23 @@ El Ejemplo~\ref{ej:7.2.16} a continuación, en particular, proporciona un análi
 	La inducción por lo tanto implica~\eqref{eq:7.98}. Además, note que~\eqref{eq:7.98} prueba el ítem (ii). Observe que el Lema~\ref{lem:7.2.8}, el ítem (ii) y el hecho de que $(X_n)_{n \in \mathbb{N}}$ son variables aleatorias i.i.d. con $\mathbb{E}[\|X_1\|_2] < \infty$ muestran que para todo $n \in \mathbb{N}$ se cumple que
 	\begin{equation}
 		\label{eq:7.101}
-		\begin{aligned}
+	\adjustbox{max width=0.88\linewidth}{$\displaystyle
+	\begin{aligned}
 			\mathbb{E}[\|\Theta_n - \mathbb{E}[X_1]\|_2^2] &= \mathbb{E} \left[ \left\| \frac{1}{n}(X_1 + X_2 + \dots + X_n) - \mathbb{E}[X_1] \right\|_2^2 \right] \\
 			&= \mathbb{E} \left[ \left\| \frac{1}{n} \sum_{k=1}^n (X_k - \mathbb{E}[X_1]) \right\|_2^2 \right] = \frac{1}{n^2} \left( \mathbb{E} \left[ \left\| \sum_{k=1}^n (X_k - \mathbb{E}[X_k]) \right\|_2^2 \right] \right) \\
 			&= \frac{1}{n^2} \left( \sum_{k=1}^n \mathbb{E}[\|X_k - \mathbb{E}[X_k]\|_2^2] \right) = \frac{1}{n^2} (n \mathbb{E}[\|X_1 - \mathbb{E}[X_1]\|_2^2]) = \frac{\mathbb{E}[\|X_1 - \mathbb{E}[X_1]\|_2^2]}{n}.
 		\end{aligned}
+	$}
 	\end{equation}
 	Esto establece el ítem (iii). Queda por probar el ítem (iv). Para esto note que~\eqref{eq:7.95} y~\eqref{eq:7.101} aseguran que para todo $n \in \mathbb{N}$ se cumple que
 	\begin{equation}
 		\label{eq:7.102}
-		\begin{aligned}
+	\adjustbox{max width=0.88\linewidth}{$\displaystyle
+	\begin{aligned}
 			\mathbb{E}[\mathcal{L}(\Theta_n)] - \mathcal{L}(\mathbb{E}[X_1]) &= \mathbb{E} \left[ \frac{1}{2} (\mathbb{E}[\|\mathbb{E}[X_1] - X_1\|_2^2] + \|\Theta_n - \mathbb{E}[X_1]\|_2^2) \right] - \frac{1}{2} (\mathbb{E}[\|\mathbb{E}[X_1] - X_1\|_2^2] + \|\mathbb{E}[X_1] - \mathbb{E}[X_1]\|_2^2) \\
 			&= \frac{1}{2} \mathbb{E}[\|\Theta_n - \mathbb{E}[X_1]\|_2^2] = \frac{1}{2} \mathbb{E}[\|X_1 - \mathbb{E}[X_1]\|_2^2] n^{-1}.
 		\end{aligned}
+	$}
 	\end{equation}
 	Esto prueba el ítem (iv). La demostración para el Ejemplo~\ref{ej:7.2.16} queda así completa.
 \end{proof}
@@ -2925,19 +2939,6 @@ import torch.nn as nn
 import torch.utils.data as data
 import torch.optim as optim
 import matplotlib.pyplot as plt
-                                                                                    0.99
-                Training loss(left axis)
-                Test loss(left axis)
-                Accuracy(right axis)
-      100
-     10 1
-                                                                                    0.90
-     10 2
-     10 3 0.50
-            0 1000 2000 3000 4000
-    he average loss over each minibatch used during training(training loss) as well as
-    he average loss over the test set and the accuracy of the model's predictions over
-    he course of the training.
 from matplotlib.ticker import ScalarFormatter, NullFormatter
 import copy
 
@@ -3209,7 +3210,9 @@ En esta sección introducimos la versión estocástica del método de optimizaci
 	y
 	\begin{equation}
 		\label{eq:7.213}
-		\Theta_n^{(i)} = \Theta_{n-1}^{(i)} - \left( \varepsilon + \left( \frac{M_n^{(i)}}{1 - \prod_{l=1}^n \beta_l} \right)^{1/2} \right)^{-1} \left( \left( \frac{\gamma_n(1-\alpha_n)}{1 - \prod_{l=1}^n \alpha_l} \right) \left( \frac{1}{J_n} \sum_{j=1}^{J_n} g_i(\Theta_{n-1}, X_{n,j}) \right) + \left( \frac{\gamma_{n+1}\alpha_{n+1}}{1 - \prod_{l=1}^{n+1} \alpha_l} \right) m_n^{(i)} \right).
+	\adjustbox{max width=0.88\linewidth}{$\displaystyle
+	\Theta_n^{(i)} = \Theta_{n-1}^{(i)} - \left( \varepsilon + \left( \frac{M_n^{(i)}}{1 - \prod_{l=1}^n \beta_l} \right)^{1/2} \right)^{-1} \left( \left( \frac{\gamma_n(1-\alpha_n)}{1 - \prod_{l=1}^n \alpha_l} \right) \left( \frac{1}{J_n} \sum_{j=1}^{J_n} g_i(\Theta_{n-1}, X_{n,j}) \right) + \left( \frac{\gamma_{n+1}\alpha_{n+1}}{1 - \prod_{l=1}^{n+1} \alpha_l} \right) m_n^{(i)} \right).
+	$}
 	\end{equation}
 \end{defbox}
 
@@ -3260,7 +3263,9 @@ En esta sección introducimos la versión estocástica del método de optimizaci
 	y
 	\begin{equation}
 		\label{eq:7.218}
-		\Theta_n^{(i)} = \Theta_{n-1}^{(i)} - \gamma_n \left( \varepsilon + \left( \frac{M_n^{(i)}}{1 - \prod_{l=1}^n \beta_l} \right)^{1/2} \right)^{-1} \left( \left( \frac{1-\alpha_n}{1 - \prod_{l=1}^n \alpha_l} \right) \left( \frac{1}{J_n} \sum_{j=1}^{J_n} g_i(\Theta_{n-1}, X_{n,j}) \right) + \left( \frac{\alpha_{n+1}}{1 - \prod_{l=1}^{n+1} \alpha_l} \right) m_n^{(i)} \right).
+	\adjustbox{max width=0.88\linewidth}{$\displaystyle
+	\Theta_n^{(i)} = \Theta_{n-1}^{(i)} - \gamma_n \left( \varepsilon + \left( \frac{M_n^{(i)}}{1 - \prod_{l=1}^n \beta_l} \right)^{1/2} \right)^{-1} \left( \left( \frac{1-\alpha_n}{1 - \prod_{l=1}^n \alpha_l} \right) \left( \frac{1}{J_n} \sum_{j=1}^{J_n} g_i(\Theta_{n-1}, X_{n,j}) \right) + \left( \frac{\alpha_{n+1}}{1 - \prod_{l=1}^{n+1} \alpha_l} \right) m_n^{(i)} \right).
+	$}
 	\end{equation}
 \end{defbox}
 
@@ -3311,7 +3316,9 @@ En esta sección introducimos la versión estocástica del método de optimizaci
 	y
 	\begin{equation}
 		\label{eq:7.223}
-		\Theta_n^{(i)} = \Theta_{n-1}^{(i)} - \left( \varepsilon + M_n^{(i)} \right)^{-1} \left( \left( \frac{\gamma_n(1-\alpha_n)}{1 - \prod_{l=1}^n \alpha_l} \right) \left( \frac{1}{J_n} \sum_{j=1}^{J_n} g_i(\Theta_{n-1}, X_{n,j}) \right) + \left( \frac{\gamma_{n+1}\alpha_{n+1}}{1 - \prod_{l=1}^{n+1} \alpha_l} \right) m_n^{(i)} \right).
+	\adjustbox{max width=0.88\linewidth}{$\displaystyle
+	\Theta_n^{(i)} = \Theta_{n-1}^{(i)} - \left( \varepsilon + M_n^{(i)} \right)^{-1} \left( \left( \frac{\gamma_n(1-\alpha_n)}{1 - \prod_{l=1}^n \alpha_l} \right) \left( \frac{1}{J_n} \sum_{j=1}^{J_n} g_i(\Theta_{n-1}, X_{n,j}) \right) + \left( \frac{\gamma_{n+1}\alpha_{n+1}}{1 - \prod_{l=1}^{n+1} \alpha_l} \right) m_n^{(i)} \right).
+	$}
 	\end{equation}
 \end{defbox}
 

@@ -862,13 +862,18 @@ En la Sección~\ref{sec:9.7} anterior hemos visto que los polinomios unidimensio
 
 \begin{proof}[Demostración del Lema~\ref{lem:9.9.2}]
 	Note que el hecho de que para todo $k \in \mathbb{N} \cap [M, \infty)$ se cumple que $|a_k| \leq k |a_k| \leq (2\epsilon^{-1})^k$ asegura que para todo $\theta \in \mathbb{R}$ se cumple que
-	\begin{align}
-		\sum_{k=N+1}^{\infty} |a_k| |\theta|^k & = |\theta|^{N+1} \left[ \sum_{k=N+1}^{\infty} |a_k| |\theta|^{k-N-1} \right] \notag \\
-		& = |\theta|^{N+1} \left[ \left( \sum_{k=N+1}^M |a_k| |\theta|^{k-N-1} \right) + \left( \sum_{k=M+1}^{\infty} |a_k| |\theta|^{k-N-1} \right) \right] \notag \\
-		& \leq |\theta|^{N+1} \left[ \left( \max_{k \in \{1, 2, \ldots, M\}} |a_k| \right) \left( \sum_{k=N+1}^M |\theta|^{k-N-1} \right) + \left( \sum_{k=M+1}^{\infty} (2\epsilon^{-1})^k |\theta|^{k-N-1} \right) \right] \notag \\
-		& = |\theta|^{N+1} \left[ \left( \max_{k \in \{1, 2, \ldots, M\}} |a_k| \right) \left( \sum_{k=0}^{M-N-1} |\theta|^k \right) + (2\epsilon^{-1})^{N+1} \left( \sum_{k=M-N}^{\infty} (2\epsilon^{-1} |\theta|)^k \right) \right] \notag \\
-		& \leq |\theta|^{N+1} \left[ \left( \max_{k \in \{1, 2, \ldots, M\}} |a_k| \right) \left( \sum_{k=0}^{\infty} |\theta|^k \right) + (2\epsilon^{-1})^{N+1} \left( \sum_{k=M-N}^{\infty} (2\epsilon^{-1} |\theta|)^k \right) \right]. \label{eq:9.105}
-	\end{align}
+	\begin{equation}
+		\label{eq:9.105}
+		\adjustbox{max width=0.88\linewidth}{$\displaystyle
+		\begin{aligned}
+		\sum_{k=N+1}^{\infty} |a_k| |\theta|^k & = |\theta|^{N+1} \left[ \sum_{k=N+1}^{\infty} |a_k| |\theta|^{k-N-1} \right]  \\
+		& = |\theta|^{N+1} \left[ \left( \sum_{k=N+1}^M |a_k| |\theta|^{k-N-1} \right) + \left( \sum_{k=M+1}^{\infty} |a_k| |\theta|^{k-N-1} \right) \right]  \\
+		& \leq |\theta|^{N+1} \left[ \left( \max_{k \in \{1, 2, \ldots, M\}} |a_k| \right) \left( \sum_{k=N+1}^M |\theta|^{k-N-1} \right) + \left( \sum_{k=M+1}^{\infty} (2\epsilon^{-1})^k |\theta|^{k-N-1} \right) \right]  \\
+		& = |\theta|^{N+1} \left[ \left( \max_{k \in \{1, 2, \ldots, M\}} |a_k| \right) \left( \sum_{k=0}^{M-N-1} |\theta|^k \right) + (2\epsilon^{-1})^{N+1} \left( \sum_{k=M-N}^{\infty} (2\epsilon^{-1} |\theta|)^k \right) \right]  \\
+		& \leq |\theta|^{N+1} \left[ \left( \max_{k \in \{1, 2, \ldots, M\}} |a_k| \right) \left( \sum_{k=0}^{\infty} |\theta|^k \right) + (2\epsilon^{-1})^{N+1} \left( \sum_{k=M-N}^{\infty} (2\epsilon^{-1} |\theta|)^k \right) \right].
+		\end{aligned}
+		$}
+	\end{equation}
 	Por lo tanto, obtenemos para todo $\theta \in (-\frac{\epsilon}{4}, \frac{\epsilon}{4})$ que
 	\begin{align}
 		\sum_{k=N+1}^{\infty} |a_k| |\theta|^k & \leq |\theta|^{N+1} \left[ \left( \max_{k \in \{1, 2, \ldots, M\}} |a_k| \right) \left( \sum_{k=0}^{\infty} \left| \frac{1}{4} \right|^k \right) + (2\epsilon^{-1})^{N+1} \left( \sum_{k=1}^{\infty} \left| \frac{1}{2} \right|^k \right) \right] \notag \\
@@ -885,14 +890,19 @@ En la Sección~\ref{sec:9.7} anterior hemos visto que los polinomios unidimensio
 		|\mathcal{L}(\theta) - \mathcal{L}(0)| = \left| \sum_{k=N}^{\infty} a_k \theta^k \right| \leq |a_N| |\theta|^N + \left[ \sum_{k=N+1}^{\infty} |a_k| |\theta|^k \right] \leq 2|a_N| |\theta|^N.
 	\end{equation}
 	A continuación, observe que la suposición de que para todo $k \in \mathbb{N} \cap [M, \infty)$ se cumple que $k |a_k| \leq (2\epsilon^{-1})^k$ asegura que para todo $\theta \in (-\delta, \delta)$ se cumple que
-	\begin{align}
-		|\mathcal{L}'(\theta)| & = \left| \sum_{k=N}^{\infty} k a_k \theta^{k-1} \right| \geq N |a_N| |\theta|^{N-1} - \left| \sum_{k=N+1}^{\infty} k a_k \theta^{k-1} \right| \notag \\
-		& \geq N |a_N| |\theta|^{N-1} - \sum_{k=N+1}^{\infty} k |a_k| |\theta|^{k-1} \notag \\
-		& \geq N |a_N| |\theta|^{N-1} - \sum_{k=N+1}^M k |a_k| |\theta|^{k-1} - \sum_{k=M+1}^{\infty} (2\epsilon^{-1})^k |\theta|^{k-1} \notag \\
-		& \geq N |a_N| |\theta|^{N-1} - \left( \max_{k \in \{1, 2, \ldots, M\}} |k a_k| \right) \sum_{k=N+1}^M |\theta|^{k-1} - (2\epsilon^{-1})^{N+1} \sum_{k=M+1}^{\infty} (2\epsilon^{-1})^{k-N-1} |\theta|^{k-1} \notag \\
-		& \geq N |a_N| |\theta|^{N-1} - \left( \max_{k \in \{1, 2, \ldots, M\}} |k a_k| \right) \sum_{k=0}^{M-N-1} |\theta|^k - (2\epsilon^{-1})^{N+1} |\theta|^N \sum_{k=0}^{\infty} (2\epsilon^{-1} |\theta|)^k \notag \\
-		& \geq N |a_N| |\theta|^{N-1} - \left( \max_{k \in \{1, 2, \ldots, M\}} |k a_k| \right) \sum_{k=0}^{\infty} |\theta|^k - (2\epsilon^{-1})^{N+1} |\theta|^N \sum_{k=0}^{\infty} \left| \frac{1}{2} \right|^k. \label{eq:9.109}
-	\end{align}
+	\begin{equation}
+		\label{eq:9.109}
+		\adjustbox{max width=0.88\linewidth}{$\displaystyle
+		\begin{aligned}
+		|\mathcal{L}'(\theta)| & = \left| \sum_{k=N}^{\infty} k a_k \theta^{k-1} \right| \geq N |a_N| |\theta|^{N-1} - \left| \sum_{k=N+1}^{\infty} k a_k \theta^{k-1} \right|  \\
+		& \geq N |a_N| |\theta|^{N-1} - \sum_{k=N+1}^{\infty} k |a_k| |\theta|^{k-1}  \\
+		& \geq N |a_N| |\theta|^{N-1} - \sum_{k=N+1}^M k |a_k| |\theta|^{k-1} - \sum_{k=M+1}^{\infty} (2\epsilon^{-1})^k |\theta|^{k-1}  \\
+		& \geq N |a_N| |\theta|^{N-1} - \left( \max_{k \in \{1, 2, \ldots, M\}} |k a_k| \right) \sum_{k=N+1}^M |\theta|^{k-1} - (2\epsilon^{-1})^{N+1} \sum_{k=M+1}^{\infty} (2\epsilon^{-1})^{k-N-1} |\theta|^{k-1}  \\
+		& \geq N |a_N| |\theta|^{N-1} - \left( \max_{k \in \{1, 2, \ldots, M\}} |k a_k| \right) \sum_{k=0}^{M-N-1} |\theta|^k - (2\epsilon^{-1})^{N+1} |\theta|^N \sum_{k=0}^{\infty} (2\epsilon^{-1} |\theta|)^k  \\
+		& \geq N |a_N| |\theta|^{N-1} - \left( \max_{k \in \{1, 2, \ldots, M\}} |k a_k| \right) \sum_{k=0}^{\infty} |\theta|^k - (2\epsilon^{-1})^{N+1} |\theta|^N \sum_{k=0}^{\infty} \left| \frac{1}{2} \right|^k.
+		\end{aligned}
+		$}
+	\end{equation}
 	Por lo tanto, obtenemos para todo $\theta \in (-\delta, \delta)$ que
 	\begin{align}
 		|\mathcal{L}'(\theta)| & \geq N |a_N| |\theta|^{N-1} - \left( \max_{k \in \{1, 2, \ldots, M\}} |k a_k| \right) \left( \frac{1}{1 - \frac{1}{4}} \right) - (2\epsilon^{-1})^{N+1} |\theta|^N \left( \frac{1}{1 - \frac{1}{2}} \right) \notag \\
@@ -904,21 +914,33 @@ En la Sección~\ref{sec:9.7} anterior hemos visto que los polinomios unidimensio
 		|\theta| \leq \delta \leq \frac{\epsilon}{4} \quad \text{y} \quad |\theta| \leq \delta \leq |a_N| \left[ (2\epsilon^{-1})^{N+1} + \left( \max_{k \in \{1, 2, \ldots, M\}} |2k a_k| \right) \right]^{-1}.
 	\end{equation}
 	Combinando~\eqref{eq:9.110} y~\eqref{eq:9.111} se demuestra que para todo $\theta \in (-\delta, \delta)$ se cumple que
-	\begin{align}
-		|\mathcal{L}'(\theta)| & \geq N |a_N| |\theta|^{N-1} - \frac{4}{3} \left( \max_{k \in \{1, 2, \ldots, M\}} |k a_k| \right) - 2 (2\epsilon^{-1})^{N+1} |\theta|^N \notag \\
-		& \geq N |a_N| |\theta|^{N-1} - \frac{4}{3} \left( \max_{k \in \{1, 2, \ldots, M\}} |k a_k| \right) - 2 |a_N| \left( \frac{(2\epsilon^{-1})^{N+1}}{(2\epsilon^{-1})^{N+1} + \max_{k \in \{1, 2, \ldots, M\}} |2k a_k|} \right) |\theta|^{N-1} |\theta| \notag \\
-		& \geq N |a_N| |\theta|^{N-1} - \frac{4}{3} \left( \max_{k \in \{1, 2, \ldots, M\}} |k a_k| \right) - 2 |a_N| \left( \frac{(2\epsilon^{-1})^{N+1}}{(2\epsilon^{-1})^{N+1} + \max_{k \in \{1, 2, \ldots, M\}} |2k a_k|} \right) |\theta|^{N-1} \delta. \label{eq:9.112}
-	\end{align}
+	\begin{equation}
+		\label{eq:9.112}
+		\adjustbox{max width=0.88\linewidth}{$\displaystyle
+		\begin{aligned}
+		|\mathcal{L}'(\theta)| & \geq N |a_N| |\theta|^{N-1} - \frac{4}{3} \left( \max_{k \in \{1, 2, \ldots, M\}} |k a_k| \right) - 2 (2\epsilon^{-1})^{N+1} |\theta|^N  \\
+		& \geq N |a_N| |\theta|^{N-1} - \frac{4}{3} \left( \max_{k \in \{1, 2, \ldots, M\}} |k a_k| \right) - 2 |a_N| \left( \frac{(2\epsilon^{-1})^{N+1}}{(2\epsilon^{-1})^{N+1} + \max_{k \in \{1, 2, \ldots, M\}} |2k a_k|} \right) |\theta|^{N-1} |\theta|  \\
+		& \geq N |a_N| |\theta|^{N-1} - \frac{4}{3} \left( \max_{k \in \{1, 2, \ldots, M\}} |k a_k| \right) - 2 |a_N| \left( \frac{(2\epsilon^{-1})^{N+1}}{(2\epsilon^{-1})^{N+1} + \max_{k \in \{1, 2, \ldots, M\}} |2k a_k|} \right) |\theta|^{N-1} \delta.
+		\end{aligned}
+		$}
+	\end{equation}
 	Además, observe que la suposición de que $N \geq 2$ asegura que para todo $\theta \in (-\delta, \delta)$ con $\theta \neq 0$ se cumple que $|\theta|^{N-1} \leq |\theta|$. Combinando esto con~\eqref{eq:9.112} se implica que para todo $\theta \in (-\delta, \delta)$ con $\theta \neq 0$ se cumple que
-	\begin{align}
-		|\mathcal{L}'(\theta)| & \geq N |a_N| |\theta|^{N-1} - \frac{4}{3} \left( \max_{k \in \{1, 2, \ldots, M\}} |k a_k| \right) - 2 |a_N| \left( \frac{(2\epsilon^{-1})^{N+1}}{(2\epsilon^{-1})^{N+1} + \max_{k \in \{1, 2, \ldots, M\}} |2k a_k|} \right) |\theta|^{N-1} \delta \notag \\
-		& \geq N |a_N| |\theta|^{N-1} - \frac{4}{3} \left( \max_{k \in \{1, 2, \ldots, M\}} |k a_k| \right) |\theta|^{N-1} - 2 |a_N| \left( \frac{(2\epsilon^{-1})^{N+1}}{(2\epsilon^{-1})^{N+1} + \max_{k \in \{1, 2, \ldots, M\}} |2k a_k|} \right) |\theta|^{N-1} \delta \notag \\
-		& = |\theta|^{N-1} \left[ N |a_N| - \frac{4}{3} \left( \max_{k \in \{1, 2, \ldots, M\}} |k a_k| \right) - 2 |a_N| \left( \frac{(2\epsilon^{-1})^{N+1} \delta}{(2\epsilon^{-1})^{N+1} + \max_{k \in \{1, 2, \ldots, M\}} |2k a_k|} \right) \right]. \label{eq:9.113}
-	\end{align}
+	\begin{equation}
+		\label{eq:9.113}
+		\adjustbox{max width=0.88\linewidth}{$\displaystyle
+		\begin{aligned}
+		|\mathcal{L}'(\theta)| & \geq N |a_N| |\theta|^{N-1} - \frac{4}{3} \left( \max_{k \in \{1, 2, \ldots, M\}} |k a_k| \right) - 2 |a_N| \left( \frac{(2\epsilon^{-1})^{N+1}}{(2\epsilon^{-1})^{N+1} + \max_{k \in \{1, 2, \ldots, M\}} |2k a_k|} \right) |\theta|^{N-1} \delta  \\
+		& \geq N |a_N| |\theta|^{N-1} - \frac{4}{3} \left( \max_{k \in \{1, 2, \ldots, M\}} |k a_k| \right) |\theta|^{N-1} - 2 |a_N| \left( \frac{(2\epsilon^{-1})^{N+1}}{(2\epsilon^{-1})^{N+1} + \max_{k \in \{1, 2, \ldots, M\}} |2k a_k|} \right) |\theta|^{N-1} \delta  \\
+		& = |\theta|^{N-1} \left[ N |a_N| - \frac{4}{3} \left( \max_{k \in \{1, 2, \ldots, M\}} |k a_k| \right) - 2 |a_N| \left( \frac{(2\epsilon^{-1})^{N+1} \delta}{(2\epsilon^{-1})^{N+1} + \max_{k \in \{1, 2, \ldots, M\}} |2k a_k|} \right) \right].
+		\end{aligned}
+		$}
+	\end{equation}
 	Además, note que~\eqref{eq:9.103} asegura que
 	\begin{equation}
 		\label{eq:9.114}
-		2 |a_N| \left( \frac{(2\epsilon^{-1})^{N+1} \delta}{(2\epsilon^{-1})^{N+1} + \max_{k \in \{1, 2, \ldots, M\}} |2k a_k|} \right) \leq 2 |a_N| \left( \frac{(2\epsilon^{-1})^{N+1} |a_N| [(2\epsilon^{-1})^{N+1} + \max_{k \in \{1, 2, \ldots, M\}} |2k a_k|]^{-1}}{(2\epsilon^{-1})^{N+1} + \max_{k \in \{1, 2, \ldots, M\}} |2k a_k|} \right) \leq \frac{|a_N|}{2}.
+	\adjustbox{max width=0.88\linewidth}{$\displaystyle
+	2 |a_N| \left( \frac{(2\epsilon^{-1})^{N+1} \delta}{(2\epsilon^{-1})^{N+1} + \max_{k \in \{1, 2, \ldots, M\}} |2k a_k|} \right) \leq 2 |a_N| \left( \frac{(2\epsilon^{-1})^{N+1} |a_N| [(2\epsilon^{-1})^{N+1} + \max_{k \in \{1, 2, \ldots, M\}} |2k a_k|]^{-1}}{(2\epsilon^{-1})^{N+1} + \max_{k \in \{1, 2, \ldots, M\}} |2k a_k|} \right) \leq \frac{|a_N|}{2}.
+	$}
 	\end{equation}
 	Combinando~\eqref{eq:9.113} y~\eqref{eq:9.114} se demuestra que para todo $\theta \in (-\delta, \delta)$ con $\theta \neq 0$ se cumple que
 	\begin{equation}
@@ -938,7 +960,9 @@ En la Sección~\ref{sec:9.7} anterior hemos visto que los polinomios unidimensio
 	Combinando~\eqref{eq:9.115} y~\eqref{eq:9.117} se implica que para todo $\theta \in (-\delta, \delta)$ con $\theta \neq 0$ se cumple que
 	\begin{equation}
 		\label{eq:9.118}
-		|\mathcal{L}'(\theta)| \geq |\theta|^{N-1} \left[ N |a_N| - \frac{2}{3} |a_N| - \frac{1}{2} |a_N| \right] \geq |\theta|^{N-1} \left[ 2 |a_N| - \frac{2}{3} |a_N| - \frac{1}{2} |a_N| \right] = \frac{5}{6} |a_N| |\theta|^{N-1}.
+	\adjustbox{max width=0.88\linewidth}{$\displaystyle
+	|\mathcal{L}'(\theta)| \geq |\theta|^{N-1} \left[ N |a_N| - \frac{2}{3} |a_N| - \frac{1}{2} |a_N| \right] \geq |\theta|^{N-1} \left[ 2 |a_N| - \frac{2}{3} |a_N| - \frac{1}{2} |a_N| \right] = \frac{5}{6} |a_N| |\theta|^{N-1}.
+	$}
 	\end{equation}
 	Combinando esto y~\eqref{eq:9.108} se demuestra que para todo $\theta \in (-\delta, \delta)$ se cumple que
 	\begin{equation}
@@ -984,7 +1008,11 @@ En la Sección~\ref{sec:9.7} anterior hemos visto que los polinomios unidimensio
 		\label{eq:9.120}
 		k |a_k| \leq (2\epsilon^{-1})^k.
 	\end{equation}
-	El Lema~\ref{lem:9.9.2} por lo tanto muestra que para todo $\theta \in \{w \in \mathbb{R} : |w| < \min\{\frac{\epsilon}{4}, |a_N| [(\max_{k \in \{1, 2, \ldots, M\}} |2k a_k|) + (2\epsilon^{-1})^{N+1}]^{-1}\}\}$ se cumple que
+	El Lema~\ref{lem:9.9.2} por lo tanto muestra que para todo $\theta \in \mathbb{R}$ con
+	\[
+		|\theta| < \min\left\{\frac{\epsilon}{4}, |a_N| \left[\left(\max_{k \in \{1, 2, \ldots, M\}} |2k a_k|\right) + (2\epsilon^{-1})^{N+1}\right]^{-1}\right\}
+	\]
+	se cumple que
 	\begin{equation}
 		\label{eq:9.121}
 		|\mathcal{L}(\theta) - \mathcal{L}(0)|^{\frac{N-1}{N}} \leq 2|a_N|^{-\frac{1}{N}} |\mathcal{L}'(\theta)|.
@@ -1306,10 +1334,15 @@ En esta sección empleamos desigualdades KL estándar para establecer la converg
 		\Theta_t \in \mathbb{B}.
 	\end{equation}
 	Para esto, observe que~\eqref{eq:9.149}, la desigualdad triangular y la suposición de que para todo $t \in [0, \infty)$ se cumple que $\Theta_t = \Theta_0 - \int_0^t \mathcal{G}(\Theta_s) \mathrm{d}s$ establecen que para todo $t \in [0, \infty)$ se cumple que
-	\begin{align}
-		\| \Theta_t - \vartheta \|_2 & \leq \| \Theta_t - \Theta_0 \|_2 + \| \Theta_0 - \vartheta \|_2 \leq \left\| \int_0^t \mathcal{G}(\Theta_s) \mathrm{d}s \right\|_2 + \| \Theta_0 - \vartheta \|_2 \notag \\
-		& \leq \int_0^t \| \mathcal{G}(\Theta_s) \|_2 \mathrm{d}s + \| \Theta_0 - \vartheta \|_2 < \int_0^t \| \mathcal{G}(\Theta_s) \|_2 \mathrm{d}s - \mathfrak{C}(1 - \alpha)^{-1} |\mathcal{L}(\Theta_0) - \mathcal{L}(\vartheta)|^{1 - \alpha} + \epsilon. \label{eq:9.156}
-	\end{align}
+	\begin{equation}
+		\label{eq:9.156}
+		\adjustbox{max width=0.88\linewidth}{$\displaystyle
+		\begin{aligned}
+		\| \Theta_t - \vartheta \|_2 & \leq \| \Theta_t - \Theta_0 \|_2 + \| \Theta_0 - \vartheta \|_2 \leq \left\| \int_0^t \mathcal{G}(\Theta_s) \mathrm{d}s \right\|_2 + \| \Theta_0 - \vartheta \|_2  \\
+		& \leq \int_0^t \| \mathcal{G}(\Theta_s) \|_2 \mathrm{d}s + \| \Theta_0 - \vartheta \|_2 < \int_0^t \| \mathcal{G}(\Theta_s) \|_2 \mathrm{d}s - \mathfrak{C}(1 - \alpha)^{-1} |\mathcal{L}(\Theta_0) - \mathcal{L}(\vartheta)|^{1 - \alpha} + \epsilon.
+		\end{aligned}
+		$}
+	\end{equation}
 	Para establecer~\eqref{eq:9.155}, es suficiente probar que $\int_0^T \| \mathcal{G}(\Theta_s) \|_2 \mathrm{d}s \leq \mathfrak{C}(1 - \alpha)^{-1} |\mathcal{L}(\Theta_0) - \mathcal{L}(\vartheta)|^{1 - \alpha}$. Lograremos esto empleando una desigualdad diferencial adecuada para una potencia fraccionaria de la función $\mathbf{L}$ en~\eqref{eq:9.151} (véase~\eqref{eq:9.161} a continuación para más detalles). Para esto necesitamos varias preparaciones técnicas. Más formalmente, note que~\eqref{eq:9.151} y la suposición de que para todo $t \in [0, \infty)$ se cumple que
 	\begin{equation}
 		\label{eq:9.157}

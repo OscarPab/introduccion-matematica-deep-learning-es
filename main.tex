@@ -29,22 +29,26 @@
 \usepackage{geometry}
 \geometry{
 	paper=a4paper,
-	inner=3.7cm,
-	outer=3.3cm,
-	top=3.45cm,
-	bottom=3.45cm,
+	inner=3.1cm,
+	outer=2.6cm,
+	top=3.1cm,
+	bottom=3.1cm,
 	headheight=15pt
 }
 
 \usepackage{emptypage}
+\usepackage{microtype}
 \usepackage{graphicx}
+\usepackage{adjustbox}
 \usepackage[font=small,labelfont=bf]{caption}
 \usepackage{xcolor}
 \usepackage{enumitem}
 \usepackage{multicol}
 \usepackage{setspace}
-\setstretch{1.15}
+\setstretch{1.13}
 \setlength{\parskip}{3pt plus 1pt minus 1pt}
+\allowdisplaybreaks[1]
+\emergencystretch=3em
 
 % ===================================================
 % ENCABEZADOS Y PIES DE PÁGINA
@@ -53,11 +57,29 @@
 \setlength{\headheight}{15pt}
 \renewcommand{\chaptermark}[1]{\markboth{#1}{}}
 
+% Marca discreta de traducción en páginas seleccionadas
+\newcommand{\opwatermark}{%
+	\ifnum\value{page}=41 OP \textperiodcentered\ Traducción al español: O.\,P.\ Morales Zuñiga\fi
+	\ifnum\value{page}=97 OP \textperiodcentered\ Traducción al español: O.\,P.\ Morales Zuñiga\fi
+	\ifnum\value{page}=151 OP \textperiodcentered\ Traducción al español: O.\,P.\ Morales Zuñiga\fi
+	\ifnum\value{page}=209 OP \textperiodcentered\ Traducción al español: O.\,P.\ Morales Zuñiga\fi
+	\ifnum\value{page}=263 OP \textperiodcentered\ Traducción al español: O.\,P.\ Morales Zuñiga\fi
+	\ifnum\value{page}=317 OP \textperiodcentered\ Traducción al español: O.\,P.\ Morales Zuñiga\fi
+	\ifnum\value{page}=379 OP \textperiodcentered\ Traducción al español: O.\,P.\ Morales Zuñiga\fi
+	\ifnum\value{page}=433 OP \textperiodcentered\ Traducción al español: O.\,P.\ Morales Zuñiga\fi
+	\ifnum\value{page}=487 OP \textperiodcentered\ Traducción al español: O.\,P.\ Morales Zuñiga\fi
+	\ifnum\value{page}=541 OP \textperiodcentered\ Traducción al español: O.\,P.\ Morales Zuñiga\fi
+	\ifnum\value{page}=599 OP \textperiodcentered\ Traducción al español: O.\,P.\ Morales Zuñiga\fi
+	\ifnum\value{page}=647 OP \textperiodcentered\ Traducción al español: O.\,P.\ Morales Zuñiga\fi
+	\ifnum\value{page}=691 OP \textperiodcentered\ Traducción al español: O.\,P.\ Morales Zuñiga\fi
+}
+
 \pagestyle{fancy}
 \fancyhf{}
 \fancyhead[LE,RO]{\thepage}
 \fancyhead[LO]{\nouppercase{\rightmark}}
 \fancyhead[RE]{\nouppercase{\leftmark}}
+\fancyfoot[C]{\tiny\textcolor{gray!55}{\opwatermark}}
 \renewcommand{\headrulewidth}{0.4pt}
 
 \fancypagestyle{plain}{
@@ -150,8 +172,6 @@
 	\input{00_portada}
 	\clearpage
 	\input{00_autores}
-	\clearpage
-	\input{00_traduccion}
 	
 	% INICIO DEL FORMATO DEL LIBRO
 	\clearpage

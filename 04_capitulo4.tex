@@ -956,7 +956,9 @@ Pruebe o refute la siguiente afirmación: Para todo espacio métrico acotado $(E
 	Esto establece que para todo $p \in [1, \infty)$, $x = (x_1, \dots, x_d) \in [a, b]^d$ existe $y = (y_1, \dots, y_d) \in A_p$ tal que
 	\begin{equation}
 		\label{eq:4.106}
-		\delta_p(x, y) = \|x - y\|_p = \left( \sum_{i=1}^d |x_i - y_i|^p \right)^{1/p} \le \left( \sum_{i=1}^d \frac{(b-a)^p}{(2\mathfrak{N}_p)^p} \right)^{1/p} = \frac{d^{1/p}(b-a)}{2\mathfrak{N}_p} \le \frac{d^{1/p}(b-a)2r}{2d^{1/p}(b-a)} = r.
+	\adjustbox{max width=0.88\linewidth}{$\displaystyle
+	\delta_p(x, y) = \|x - y\|_p = \left( \sum_{i=1}^d |x_i - y_i|^p \right)^{1/p} \le \left( \sum_{i=1}^d \frac{(b-a)^p}{(2\mathfrak{N}_p)^p} \right)^{1/p} = \frac{d^{1/p}(b-a)}{2\mathfrak{N}_p} \le \frac{d^{1/p}(b-a)2r}{2d^{1/p}(b-a)} = r.
+	$}
 	\end{equation}
 	Combinando esto con~\eqref{eq:4.93},~\eqref{eq:4.102},~\eqref{eq:4.100}, y el hecho de que $\forall x \in [0, \infty) \colon \lceil x \rceil \le \mathbb{1}_{(0,1]}(x) + 2x\mathbb{1}_{(1,\infty)}(x) = \mathbb{1}_{(0,r]}(rx) + 2x\mathbb{1}_{(r,\infty)}(rx)$ se obtiene que para todo $p \in [1, \infty)$ se cumple que
 	\begin{equation}
@@ -1223,10 +1225,12 @@ Pruebe o refute la siguiente afirmación: Para todo espacio métrico acotado $(E
 	Además, observe que el ítem (VI) asegura que
 	\begin{equation}
 		\label{eq:4.132}
-		\begin{split}
+	\adjustbox{max width=0.88\linewidth}{$\displaystyle
+	\begin{split}
 			\mathcal{P}(\mathbf{F}) &\le 9(3d\max\{L(b-a), 1\}/\epsilon)^{2d}d^2 \mathbb{1}_{(0, d/4)}(\epsilon/(2L(b-a))) + (d+1)\mathbb{1}_{[d/4, \infty)}(\epsilon/(2L(b-a))) \\
 			&\le \epsilon^{-2d}9(3d\max\{L(b-a), 1\})^{2d}d^2.
 		\end{split}
+	$}
 	\end{equation}
 	Combinando esto,~\eqref{eq:4.129},~\eqref{eq:4.130} y~\eqref{eq:4.131} con los ítems (I), (II), (VII) y (VIII) se establecen los ítems (i), (ii), (iii), (iv), (v), (vi), (vii) y (viii). La demostración de la Proposición~\ref{prop:4.3.11} queda así completa.
 \end{proof}
@@ -1421,18 +1425,22 @@ Esta sección está específicamente adaptada a los requisitos del análisis del
 	(cf. Definición~\ref{def:1.3.4}). Además, observe que la suposición de que para todo $k \in \{1, 2, \dots, L\}$, $i \in \{1, 2, \dots, l_k\}$, $j \in \mathbb{N} \cap (l_{k-1}, \mathfrak{l}_{k-1} + 1)$ se cumple que $\mathcal{W}_{k,i,j} = 0$ muestra que para todo $k \in \{1, 2, \dots, L\}$, $x = (x_1, \dots, x_{\mathfrak{l}_{k-1}}) \in \mathbb{R}^{\mathfrak{l}_{k-1}}$ se cumple que
 	\begin{equation}
 		\label{eq:4.155}
-		\begin{split}
+	\adjustbox{max width=0.88\linewidth}{$\displaystyle
+	\begin{split}
 			\pi_k(\mathcal{W}_k x + \mathcal{B}_k) &= \left( \left[ \sum_{i=1}^{\mathfrak{l}_{k-1}} \mathcal{W}_{k,1,i}x_i \right] + \mathcal{B}_{k,1}, \left[ \sum_{i=1}^{\mathfrak{l}_{k-1}} \mathcal{W}_{k,2,i}x_i \right] + \mathcal{B}_{k,2}, \dots, \left[ \sum_{i=1}^{\mathfrak{l}_{k-1}} \mathcal{W}_{k,l_k,i}x_i \right] + \mathcal{B}_{k,l_k} \right) \\
 			&= \left( \left[ \sum_{i=1}^{l_{k-1}} \mathcal{W}_{k,1,i}x_i \right] + \mathcal{B}_{k,1}, \left[ \sum_{i=1}^{l_{k-1}} \mathcal{W}_{k,2,i}x_i \right] + \mathcal{B}_{k,2}, \dots, \left[ \sum_{i=1}^{l_{k-1}} \mathcal{W}_{k,l_k,i}x_i \right] + \mathcal{B}_{k,l_k} \right).
 		\end{split}
+	$}
 	\end{equation}
 	Combinando esto con la suposición de que para todo $k \in \{1, 2, \dots, L\}$, $i \in \{1, 2, \dots, l_k\}$, $j \in \mathbb{N} \cap (0, l_{k-1}]$ se cumple que $\mathcal{W}_{k,i,j} = W_{k,i,j}$ y $\mathcal{B}_{k,i} = B_{k,i}$ se demuestra que para todo $k \in \{1, 2, \dots, L\}$, $x = (x_1, \dots, x_{\mathfrak{l}_{k-1}}) \in \mathbb{R}^{\mathfrak{l}_{k-1}}$ se cumple que
 	\begin{equation}
 		\label{eq:4.156}
-		\begin{split}
+	\adjustbox{max width=0.88\linewidth}{$\displaystyle
+	\begin{split}
 			\pi_k(\mathcal{W}_k x + \mathcal{B}_k) &= \left( \left[ \sum_{i=1}^{l_{k-1}} W_{k,1,i}x_i \right] + B_{k,1}, \left[ \sum_{i=1}^{l_{k-1}} W_{k,2,i}x_i \right] + B_{k,2}, \dots, \left[ \sum_{i=1}^{l_{k-1}} W_{k,l_k,i}x_i \right] + B_{k,l_k} \right) \\
 			&= W_k \pi_{k-1}(x) + B_k.
 		\end{split}
+	$}
 	\end{equation}
 	Por lo tanto, obtenemos que para todo $x_0 \in \mathbb{R}^{\mathfrak{l}_0}$, $x_1 \in \mathbb{R}^{\mathfrak{l}_1}, \dots, x_{L-1} \in \mathbb{R}^{\mathfrak{l}_{L-1}}$, $k \in \mathbb{N} \cap (0, L)$ con $\forall m \in \mathbb{N} \cap (0, L) \colon x_m = \mathfrak{M}_{a, \mathfrak{l}_m}(\mathcal{W}_m x_{m-1} + \mathcal{B}_m)$ se cumple que
 	\begin{equation}
@@ -1559,7 +1567,9 @@ Esta sección está específicamente adaptada a los requisitos del análisis del
 	Además, note que~\eqref{eq:2.44},~\eqref{eq:2.70},~\eqref{eq:2.71},~\eqref{eq:2.2} y~\eqref{eq:2.41} prueban que para todo $k \in \mathbb{N} \cap (1, L-\mathcal{L}(\Phi)+1)$ se cumple que
 	\begin{equation}
 		\label{eq:4.172}
-		W_k = \begin{pmatrix} 1 & 0 & \dots & 0 \\ -1 & 0 & \dots & 0 \\ 0 & 1 & \dots & 0 \\ 0 & -1 & \dots & 0 \\ \vdots & \vdots & \ddots & \vdots \\ 0 & 0 & \dots & 1 \\ 0 & 0 & \dots & -1 \end{pmatrix} \begin{pmatrix} 1 & -1 & 0 & 0 & \dots & 0 & 0 \\ 0 & 0 & 1 & -1 & \dots & 0 & 0 \\ \vdots & \vdots & \vdots & \vdots & \ddots & \vdots & \vdots \\ 0 & 0 & 0 & 0 & \dots & 1 & -1 \end{pmatrix} = \begin{pmatrix} 1 & -1 & 0 & 0 & \dots & 0 & 0 \\ -1 & 1 & 0 & 0 & \dots & 0 & 0 \\ 0 & 0 & 1 & -1 & \dots & 0 & 0 \\ 0 & 0 & -1 & 1 & \dots & 0 & 0 \\ \vdots & \vdots & \vdots & \vdots & \ddots & \vdots & \vdots \\ 0 & 0 & 0 & 0 & \dots & 1 & -1 \\ 0 & 0 & 0 & 0 & \dots & -1 & 1 \end{pmatrix} \in \mathbb{R}^{(2d) \times (2d)}.
+	\adjustbox{max width=0.88\linewidth}{$\displaystyle
+	W_k = \begin{pmatrix} 1 & 0 & \dots & 0 \\ -1 & 0 & \dots & 0 \\ 0 & 1 & \dots & 0 \\ 0 & -1 & \dots & 0 \\ \vdots & \vdots & \ddots & \vdots \\ 0 & 0 & \dots & 1 \\ 0 & 0 & \dots & -1 \end{pmatrix} \begin{pmatrix} 1 & -1 & 0 & 0 & \dots & 0 & 0 \\ 0 & 0 & 1 & -1 & \dots & 0 & 0 \\ \vdots & \vdots & \vdots & \vdots & \ddots & \vdots & \vdots \\ 0 & 0 & 0 & 0 & \dots & 1 & -1 \end{pmatrix} = \begin{pmatrix} 1 & -1 & 0 & 0 & \dots & 0 & 0 \\ -1 & 1 & 0 & 0 & \dots & 0 & 0 \\ 0 & 0 & 1 & -1 & \dots & 0 & 0 \\ 0 & 0 & -1 & 1 & \dots & 0 & 0 \\ \vdots & \vdots & \vdots & \vdots & \ddots & \vdots & \vdots \\ 0 & 0 & 0 & 0 & \dots & 1 & -1 \\ 0 & 0 & 0 & 0 & \dots & -1 & 1 \end{pmatrix} \in \mathbb{R}^{(2d) \times (2d)}.
+	$}
 	\end{equation}
 	Además, observe que~\eqref{eq:2.70},~\eqref{eq:2.71},~\eqref{eq:2.44},~\eqref{eq:2.41} y~\eqref{eq:2.2} establecen que para todo $k \in \mathbb{N} \cap [1, L-\mathcal{L}(\Phi)]$ se cumple que
 	\begin{equation}
@@ -1913,10 +1923,12 @@ Esta sección está específicamente adaptada a los requisitos del análisis del
 	Además, observe que~\eqref{eq:4.228},~\eqref{eq:4.222},~\eqref{eq:4.226}, y el hecho de que para todo $k \in \mathbb{N}$ se cumple que $2k \le 2(2^{k-1}) = 2^k$ demuestran que
 	\begin{equation}
 		\label{eq:4.230}
-		\begin{split}
+	\adjustbox{max width=0.88\linewidth}{$\displaystyle
+	\begin{split}
 			\sup_{x \in [a,b]^d} |\mathcal{M}_{u,v}^{\vartheta, \mathbf{l}}(x) - f(x)| &\le 2L \left[ \sup_{x \in [a,b]^d} \left( \inf_{k \in \{1,2,\dots,K\}} \delta(x, \mathfrak{r}_k) \right) \right] \\
 			&\le 2Lr = \frac{dL(b-a)}{\mathfrak{z}} \le \frac{dL(b-a)}{\frac{2}{3}\left( \frac{A}{2d} \right)^{1/d}} = \frac{(2d)^{1/d} 3dL(b-a)}{2A^{1/d}} \le \frac{3dL(b-a)}{A^{1/d}}.
 		\end{split}
+	$}
 	\end{equation}
 	Combinando esto con~\eqref{eq:4.229} se asegura~\eqref{eq:4.221}. La demostración de la Proposición~\ref{prop:4.4.12} queda así completa.
 \end{proof}

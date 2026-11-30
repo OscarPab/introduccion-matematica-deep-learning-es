@@ -492,11 +492,16 @@ En la literatura, se pueden encontrar estimaciones relacionadas del error de gen
 		\mathbb{M}_{X_n - \mathbb{E}[X_n]}(\lambda) \leq \exp\left( \frac{\lambda^2 [(b_n - \mathbb{E}[X_n]) - (a_n - \mathbb{E}[X_n])]^2}{8} \right) = \exp\left( \frac{\lambda^2 (b_n - a_n)^2}{8} \right).
 	\end{equation}
 	Combinando esto con~\eqref{eq:12.53} y el Lema~\ref{lem:12.1.17} se asegura que
-	\begin{align}
-		\mathbb{P}\left( \left[ \sum_{n=1}^N (X_n - \mathbb{E}[X_n]) \right] \geq \epsilon \right) & \leq \inf_{\lambda \in [0, \infty)} \left( \exp\left( \left[ \sum_{n=1}^N \left( \frac{\lambda^2 (b_n - a_n)^2}{8} \right) \right] - \lambda \epsilon \right) \right) \notag \\
-		& = \inf_{\lambda \in [0, \infty)} \left[ \exp\left( \lambda^2 \left[ \frac{\sum_{n=1}^N (b_n - a_n)^2}{8} \right] - \lambda \epsilon \right) \right] = \exp\left( \inf_{\lambda \in [0, \infty)} [\beta \lambda^2 - \epsilon \lambda] \right) \notag \\
-		& = \exp\left( \frac{-\epsilon^2}{4\beta} \right) = \exp\left( \frac{-2\epsilon^2}{\sum_{n=1}^N (b_n - a_n)^2} \right). \label{eq:12.55}
-	\end{align}
+	\begin{equation}
+		\label{eq:12.55}
+		\adjustbox{max width=0.88\linewidth}{$\displaystyle
+		\begin{aligned}
+		\mathbb{P}\left( \left[ \sum_{n=1}^N (X_n - \mathbb{E}[X_n]) \right] \geq \epsilon \right) & \leq \inf_{\lambda \in [0, \infty)} \left( \exp\left( \left[ \sum_{n=1}^N \left( \frac{\lambda^2 (b_n - a_n)^2}{8} \right) \right] - \lambda \epsilon \right) \right)  \\
+		& = \inf_{\lambda \in [0, \infty)} \left[ \exp\left( \lambda^2 \left[ \frac{\sum_{n=1}^N (b_n - a_n)^2}{8} \right] - \lambda \epsilon \right) \right] = \exp\left( \inf_{\lambda \in [0, \infty)} [\beta \lambda^2 - \epsilon \lambda] \right)  \\
+		& = \exp\left( \frac{-\epsilon^2}{4\beta} \right) = \exp\left( \frac{-2\epsilon^2}{\sum_{n=1}^N (b_n - a_n)^2} \right).
+		\end{aligned}
+		$}
+	\end{equation}
 	La demostración del Corolario~\ref{cor:12.1.18} queda así completa. \qed
 \end{proof}
 
@@ -668,10 +673,12 @@ En la literatura, se pueden encontrar estimaciones relacionadas del error de gen
 	Sea $(X, d)$ un espacio métrico y sea $n \in \mathbb{N}$. Entonces
 	\begin{equation}
 		\label{eq:12.69}
-		\mathcal{C}_{(X, d), n} = \begin{cases}
+	\adjustbox{max width=0.88\linewidth}{$\displaystyle
+	\mathcal{C}_{(X, d), n} = \begin{cases}
 			0 & : X = \emptyset \\
 			\inf\left( \left\{ r \in [0, \infty) : \left( \exists x_1, x_2, \ldots, x_n \in X : X \subseteq \left[ \bigcup_{m=1}^n \{v \in X : d(x_m, v) \leq r\} \right] \right) \right\} \cup \{\infty\} \right) & : X \neq \emptyset
 		\end{cases}
+	$}
 	\end{equation}
 	(cf. Definición~\ref{def:12.2.1}).
 \end{thmbox}

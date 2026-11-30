@@ -858,7 +858,9 @@ En el Capítulo~\ref{cap:6} a continuación introducimos y estudiamos métodos d
 	Además, observe que~\eqref{eq:5.65} y la suposición de que $\sum_{i=1}^d x_i = \sum_{i=1}^d y_i$ implican que
 	\begin{equation}
 		\label{eq:5.70}
-		g'(0) = -\sum_{i \in J} \frac{y_i(x_i - y_i)}{y_i} = \sum_{i \in J} (y_i - x_i) = \left( \sum_{i \in J} y_i \right) - \left( \sum_{i \in J} x_i \right) = \left( \sum_{i \in \{1, 2, \dots, d\}} y_i \right) - \left( \sum_{i \in J} x_i \right) = \left( \sum_{i \in \{1, 2, \dots, d\}} x_i \right) - \left( \sum_{i \in J} x_i \right) = \sum_{i \in \{1, 2, \dots, d\} \setminus J} x_i \ge 0.
+	\adjustbox{max width=0.88\linewidth}{$\displaystyle
+	g'(0) = -\sum_{i \in J} \frac{y_i(x_i - y_i)}{y_i} = \sum_{i \in J} (y_i - x_i) = \left( \sum_{i \in J} y_i \right) - \left( \sum_{i \in J} x_i \right) = \left( \sum_{i \in \{1, 2, \dots, d\}} y_i \right) - \left( \sum_{i \in J} x_i \right) = \left( \sum_{i \in \{1, 2, \dots, d\}} x_i \right) - \left( \sum_{i \in J} x_i \right) = \sum_{i \in \{1, 2, \dots, d\} \setminus J} x_i \ge 0.
+	$}
 	\end{equation}
 	Combinando esto y~\eqref{eq:5.69} se establece que para todo $h \in (0, 1)$ se cumple que
 	\begin{equation}
@@ -1027,7 +1029,9 @@ En el Capítulo~\ref{cap:6} a continuación introducimos y estudiamos métodos d
 	Note que el Lema~\ref{lem:5.4.11} implica que para todo $a, b \in [0, \infty)$ se cumple que
 	\begin{equation}
 		\label{eq:5.88}
-		\lim_{a \searrow a} \lim_{b \searrow b} \left( \ln\left( \frac{a}{b} \right)b \right) = \lim_{a \searrow a} \lim_{b \searrow b} \left( \ln(a)b - \ln(b)b \right) = \lim_{a \searrow a} \left( \ln(a)b - \lim_{b \searrow b}[\ln(b)b] \right) = \left( \lim_{a \searrow a}[\ln(a)b] \right) - \left( \lim_{b \searrow b}[\ln(b)b] \right).
+	\adjustbox{max width=0.88\linewidth}{$\displaystyle
+	\lim_{a \searrow a} \lim_{b \searrow b} \left( \ln\left( \frac{a}{b} \right)b \right) = \lim_{a \searrow a} \lim_{b \searrow b} \left( \ln(a)b - \ln(b)b \right) = \lim_{a \searrow a} \left( \ln(a)b - \lim_{b \searrow b}[\ln(b)b] \right) = \left( \lim_{a \searrow a}[\ln(a)b] \right) - \left( \lim_{b \searrow b}[\ln(b)b] \right).
+	$}
 	\end{equation}
 	Esto y~\eqref{eq:5.86} aseguran que para todo $x = (x_1, \dots, x_d)$, $y = (y_1, \dots, y_d) \in [0, \infty)^d$ se cumple que
 	\begin{equation}
@@ -1243,7 +1247,9 @@ sea $\xi \in \mathbb{R}^{\mathfrak{d}}$, y para cada $i \in \{1, 2\}$ sea $\Thet
 	Por lo tanto, obtenemos que para todo $t \in (0, \delta)$ se cumple que
 	\begin{equation}
 		\label{eq:5.110}
-		\left| \left( \frac{\mathcal{L}(t) - \mathcal{L}(0)}{t} \right) + \frac{\|v\|_2^2}{2} \right| = \left| \left( \frac{\mathcal{L}(\vartheta + tv) - \mathcal{L}(\vartheta)}{t} \right) - \mathcal{L}'(\vartheta)v \right| = \left| \frac{\mathcal{L}(\vartheta + tv) - \mathcal{L}(\vartheta) - \mathcal{L}'(\vartheta)tv}{t} \right| = \frac{|\mathcal{L}(\vartheta + tv) - \mathcal{L}(\vartheta) - \mathcal{L}'(\vartheta)tv|}{t}.
+	\adjustbox{max width=0.88\linewidth}{$\displaystyle
+	\left| \left( \frac{\mathcal{L}(t) - \mathcal{L}(0)}{t} \right) + \frac{\|v\|_2^2}{2} \right| = \left| \left( \frac{\mathcal{L}(\vartheta + tv) - \mathcal{L}(\vartheta)}{t} \right) - \mathcal{L}'(\vartheta)v \right| = \left| \frac{\mathcal{L}(\vartheta + tv) - \mathcal{L}(\vartheta) - \mathcal{L}'(\vartheta)tv}{t} \right| = \frac{|\mathcal{L}(\vartheta + tv) - \mathcal{L}(\vartheta) - \mathcal{L}'(\vartheta)tv|}{t}.
+	$}
 	\end{equation}
 	La suposición de que $\mathcal{L}$ es diferenciable en $\vartheta$ demuestra por lo tanto que
 	\begin{equation}
@@ -1393,7 +1399,9 @@ En esta sección discutimos diferentes suposiciones comunes de la literatura cie
 	Note que~\eqref{eq:5.125} prueba que para todo $v, w \in \mathbb{R}^d$ se cumple que
 	\begin{equation}
 		\label{eq:5.126}
-		\mathcal{L}(v) + \mathcal{L}(w) \ge \mathcal{L}(w) + \langle (\nabla \mathcal{L})(w), v - w \rangle + \mathcal{L}(v) + \langle (\nabla \mathcal{L})(v), w - v \rangle = \mathcal{L}(v) + \mathcal{L}(w) - \langle (\nabla \mathcal{L})(v) - (\nabla \mathcal{L})(w), v - w \rangle.
+	\adjustbox{max width=0.88\linewidth}{$\displaystyle
+	\mathcal{L}(v) + \mathcal{L}(w) \ge \mathcal{L}(w) + \langle (\nabla \mathcal{L})(w), v - w \rangle + \mathcal{L}(v) + \langle (\nabla \mathcal{L})(v), w - v \rangle = \mathcal{L}(v) + \mathcal{L}(w) - \langle (\nabla \mathcal{L})(v) - (\nabla \mathcal{L})(w), v - w \rangle.
+	$}
 	\end{equation}
 	Esto implica que para todo $v, w \in \mathbb{R}^d$ se cumple que
 	\begin{equation}
@@ -1603,7 +1611,9 @@ Entonces
 	Primero probamos que ((i) $\to$ (ii)). Para esto, suponga que $G$ es $c$-generalizada monótonamente creciente (cf. Definición~\ref{def:5.7.12}). Observe que~\eqref{eq:5.138} y el hecho de que $G$ es diferenciable muestran que para todo $v, w \in \mathbb{R}^d$ se cumple que
 	\begin{equation}
 		\label{eq:5.141}
-		\langle G'(v)w, w \rangle = \limsup_{t \to 0} \left( \left\langle \frac{G(v + tw) - G(v)}{t}, w \right\rangle \right) = \limsup_{t \to 0} \left( \frac{1}{t^2}\langle G(v + tw) - G(v), tw \rangle \right) \ge \limsup_{t \to 0} \left( \frac{c}{t^2}\|tw\|_2^2 \right) = c\|w\|_2^2
+	\adjustbox{max width=0.88\linewidth}{$\displaystyle
+	\langle G'(v)w, w \rangle = \limsup_{t \to 0} \left( \left\langle \frac{G(v + tw) - G(v)}{t}, w \right\rangle \right) = \limsup_{t \to 0} \left( \frac{1}{t^2}\langle G(v + tw) - G(v), tw \rangle \right) \ge \limsup_{t \to 0} \left( \frac{c}{t^2}\|tw\|_2^2 \right) = c\|w\|_2^2
+	$}
 	\end{equation}
 	(cf. Definiciones~\ref{def:1.4.7} y~\ref{def:3.3.4}). Esto prueba que ((i) $\to$ (ii)).
 	
@@ -1615,7 +1625,9 @@ Entonces
 	Note que~\eqref{eq:5.142} y el teorema fundamental del cálculo demuestran que para todo $v, w \in \mathbb{R}^d$ se cumple que
 	\begin{equation}
 		\label{eq:5.143}
-		\langle G(v) - G(w), v - w \rangle = \left\langle \int_0^1 G'(w + t(v - w))(v - w) \, dt, v - w \right\rangle = \int_0^1 \langle G'(w + t(v - w))(v - w), v - w \rangle \, dt \ge \int_0^1 c\|v - w\|_2^2 \, dt = c\|v - w\|_2^2.
+	\adjustbox{max width=0.88\linewidth}{$\displaystyle
+	\langle G(v) - G(w), v - w \rangle = \left\langle \int_0^1 G'(w + t(v - w))(v - w) \, dt, v - w \right\rangle = \int_0^1 \langle G'(w + t(v - w))(v - w), v - w \rangle \, dt \ge \int_0^1 c\|v - w\|_2^2 \, dt = c\|v - w\|_2^2.
+	$}
 	\end{equation}
 	Esto prueba que ((ii) $\to$ (i)). La demostración del Lema~\ref{lem:5.7.15} queda así completa.
 \end{proof}
@@ -1771,12 +1783,16 @@ Entonces
 	Esto establece que para todo $v \in \mathbb{R}^d \setminus B_1$ se cumple que
 	\begin{equation}
 		\label{eq:5.158}
-		\mathcal{L}(v) \ge \mathcal{L}(0) + \|v\|_2\left( \mathcal{L}\left( \frac{1}{\|v\|_2}v \right) - \mathcal{L}(0) \right) + \frac{c}{2}\left( 1 - \frac{1}{\|v\|_2} \right)\|v\|_2^2 \ge \mathcal{L}(0) + \left( \left( \inf_{\theta \in S} \mathcal{L}(\theta) \right) - \mathcal{L}(0) - \frac{c}{2} \right)\|v\|_2 + \frac{c}{2}\|v\|_2^2 = \mathcal{L}(0) + C\|v\|_2 + \frac{c}{2}\|v\|_2^2.
+	\adjustbox{max width=0.88\linewidth}{$\displaystyle
+	\mathcal{L}(v) \ge \mathcal{L}(0) + \|v\|_2\left( \mathcal{L}\left( \frac{1}{\|v\|_2}v \right) - \mathcal{L}(0) \right) + \frac{c}{2}\left( 1 - \frac{1}{\|v\|_2} \right)\|v\|_2^2 \ge \mathcal{L}(0) + \left( \left( \inf_{\theta \in S} \mathcal{L}(\theta) \right) - \mathcal{L}(0) - \frac{c}{2} \right)\|v\|_2 + \frac{c}{2}\|v\|_2^2 = \mathcal{L}(0) + C\|v\|_2 + \frac{c}{2}\|v\|_2^2.
+	$}
 	\end{equation}
 	Por lo tanto, obtenemos que
 	\begin{equation}
 		\label{eq:5.159}
-		\limsup_{r \to \infty} \left( \inf_{v \in \mathbb{R}^d \setminus B_r} \mathcal{L}(v) \right) \ge \limsup_{r \to \infty} \left( \inf_{v \in \mathbb{R}^d \setminus B_r} \left( \mathcal{L}(0) + C\|v\|_2 + \frac{c}{2}\|v\|_2^2 \right) \right) = \limsup_{r \to \infty} \left( \inf_{s \in (r, \infty)} \left( \mathcal{L}(0) + Cs + \frac{cs^2}{2} \right) \right) = \infty.
+	\adjustbox{max width=0.88\linewidth}{$\displaystyle
+	\limsup_{r \to \infty} \left( \inf_{v \in \mathbb{R}^d \setminus B_r} \mathcal{L}(v) \right) \ge \limsup_{r \to \infty} \left( \inf_{v \in \mathbb{R}^d \setminus B_r} \left( \mathcal{L}(0) + C\|v\|_2 + \frac{c}{2}\|v\|_2^2 \right) \right) = \limsup_{r \to \infty} \left( \inf_{s \in (r, \infty)} \left( \mathcal{L}(0) + Cs + \frac{cs^2}{2} \right) \right) = \infty.
+	$}
 	\end{equation}
 	Esto asegura que existe $r \in (0, \infty)$ que satisface que
 	\begin{equation}
@@ -1829,7 +1845,9 @@ Entonces
 	Combinando esto y la suposición de que $\mathcal{L}$ es diferenciable se implica que para todo $v, w \in \mathbb{R}^d$ se cumple que
 	\begin{equation}
 		\label{eq:5.166}
-		\mathcal{L}(v) \ge \mathcal{L}(w) + \limsup_{t \to 0} \left( \frac{\mathcal{L}(w + t(v - w)) - \mathcal{L}(w)}{t} + \frac{c}{2}\left( (1-t)\|v - w\|_2^2 \right) \right) = \mathcal{L}(w) + \langle (\nabla \mathcal{L})(w), v - w \rangle + \frac{c}{2}\|v - w\|_2^2.
+	\adjustbox{max width=0.88\linewidth}{$\displaystyle
+	\mathcal{L}(v) \ge \mathcal{L}(w) + \limsup_{t \to 0} \left( \frac{\mathcal{L}(w + t(v - w)) - \mathcal{L}(w)}{t} + \frac{c}{2}\left( (1-t)\|v - w\|_2^2 \right) \right) = \mathcal{L}(w) + \langle (\nabla \mathcal{L})(w), v - w \rangle + \frac{c}{2}\|v - w\|_2^2.
+	$}
 	\end{equation}
 	(cf. Definición~\ref{def:1.4.7}). Esto prueba que ((i) $\to$ (ii)).
 	
@@ -1841,10 +1859,12 @@ Entonces
 	Note que~\eqref{eq:5.167} establece que para todo $v, w \in \mathbb{R}^d$ se cumple que
 	\begin{equation}
 		\label{eq:5.168}
-		\begin{split}
+	\adjustbox{max width=0.88\linewidth}{$\displaystyle
+	\begin{split}
 			\mathcal{L}(v) + \mathcal{L}(w) &\ge \mathcal{L}(w) + \langle (\nabla \mathcal{L})(w), v - w \rangle + \frac{c}{2}\|v - w\|_2^2 + \mathcal{L}(v) + \langle (\nabla \mathcal{L})(v), w - v \rangle + \frac{c}{2}\|w - v\|_2^2 \\
 			&= \mathcal{L}(v) + \mathcal{L}(w) - \langle (\nabla \mathcal{L})(v) - (\nabla \mathcal{L})(w), v - w \rangle + c\|w - v\|_2^2.
 		\end{split}
+	$}
 	\end{equation}
 	Esto asegura que para todo $v, w \in \mathbb{R}^d$ se cumple que
 	\begin{equation}
@@ -1861,10 +1881,12 @@ Entonces
 	Observe que~\eqref{eq:5.170} muestra que para todo $\theta, v \in \mathbb{R}^d$, $\alpha, \beta \in \mathbb{R}$ con $\alpha > \beta$ se cumple que
 	\begin{equation}
 		\label{eq:5.171}
-		\begin{split}
+	\adjustbox{max width=0.88\linewidth}{$\displaystyle
+	\begin{split}
 			&\langle (\nabla \mathcal{L})(\theta + \alpha v) - (\nabla \mathcal{L})(\theta + \beta v), v \rangle \\
 			&= (\alpha - \beta)^{-1}\langle (\nabla \mathcal{L})(\theta + \alpha v) - (\nabla \mathcal{L})(\theta + \beta v), (\alpha - \beta)v \rangle \ge (\alpha - \beta)^{-1}c\|(\alpha - \beta)v\|_2^2 = (\alpha - \beta)c\|v\|_2^2.
 		\end{split}
+	$}
 	\end{equation}
 	Combinando esto y el teorema fundamental del cálculo se prueba que para todo $\theta, v \in \mathbb{R}^d$, $t \in (0, 1)$ se cumple que
 	\begin{equation}
@@ -2243,7 +2265,9 @@ En el siguiente resultado, el Corolario~\ref{cor:5.8.5} a continuación, estable
 	Observe que el Lema~\ref{lem:5.8.4} y~\eqref{eq:5.208} aseguran que para todo $\theta \in O$ se cumple que $V \in C^1(O, \mathbb{R})$ y
 	\begin{equation}
 		\label{eq:5.212}
-		V'(\theta)G(\theta) = \langle (\nabla V)(\theta), G(\theta) \rangle = \langle 2(\theta - \vartheta), G(\theta) \rangle = -2\langle \theta - \vartheta, (\nabla \mathcal{L})(\theta) \rangle \le -2c\|\theta - \vartheta\|_2^2 = -2cV(\theta).
+	\adjustbox{max width=0.88\linewidth}{$\displaystyle
+	V'(\theta)G(\theta) = \langle (\nabla V)(\theta), G(\theta) \rangle = \langle 2(\theta - \vartheta), G(\theta) \rangle = -2\langle \theta - \vartheta, (\nabla \mathcal{L})(\theta) \rangle \le -2c\|\theta - \vartheta\|_2^2 = -2cV(\theta).
+	$}
 	\end{equation}
 	El Corolario~\ref{cor:5.8.3} prueba por lo tanto que para todo $t \in [0, T]$ se cumple que
 	\begin{equation}
@@ -2603,7 +2627,9 @@ En el siguiente resultado, el Corolario~\ref{cor:5.8.5} a continuación, estable
 	Esto implica que
 	\begin{equation}
 		\label{eq:5.266}
-		\liminf_{s \nearrow \tau} \|\Theta_s\|_2 \le \left( \liminf_{s \nearrow \tau} \|\Theta_s - \vartheta\|_2 \right) + \|\vartheta\|_2 \le \left( \liminf_{s \nearrow \tau} e^{-cs}\|\xi - \vartheta\|_2 \right) + \|\vartheta\|_2 \le \|\xi - \vartheta\|_2 + \|\vartheta\|_2 < \infty.
+	\adjustbox{max width=0.88\linewidth}{$\displaystyle
+	\liminf_{s \nearrow \tau} \|\Theta_s\|_2 \le \left( \liminf_{s \nearrow \tau} \|\Theta_s - \vartheta\|_2 \right) + \|\vartheta\|_2 \le \left( \liminf_{s \nearrow \tau} e^{-cs}\|\xi - \vartheta\|_2 \right) + \|\vartheta\|_2 \le \|\xi - \vartheta\|_2 + \|\vartheta\|_2 < \infty.
+	$}
 	\end{equation}
 	Esto y~\eqref{eq:5.264} demuestran que
 	\begin{equation}

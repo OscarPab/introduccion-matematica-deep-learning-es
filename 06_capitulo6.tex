@@ -942,7 +942,9 @@ Un ingrediente crucial en nuestro análisis de error para el método de optimiza
 	Combinando esto y~\eqref{eq:6.110} se establece el ítem (ii). Queda por probar el ítem (iii). Para ello, note que~\eqref{eq:6.106} asegura que para todo $v = (v_1, v_2, \dots, v_d) \in \mathbb{R}^d$ se cumple que
 	\begin{equation}
 		\label{eq:6.113}
-		\langle v, \Lambda v \rangle = \sum_{i=1}^d \Lambda_{i,i}|v_i|^2 \le \sum_{i=1}^d \max\{\Lambda_{1,1}, \dots, \Lambda_{d,d}\}|v_i|^2 = \max\{\Lambda_{1,1}, \dots, \Lambda_{d,d}\}\|v\|_2^2 = \max(S)\|v\|_2^2
+	\adjustbox{max width=0.88\linewidth}{$\displaystyle
+	\langle v, \Lambda v \rangle = \sum_{i=1}^d \Lambda_{i,i}|v_i|^2 \le \sum_{i=1}^d \max\{\Lambda_{1,1}, \dots, \Lambda_{d,d}\}|v_i|^2 = \max\{\Lambda_{1,1}, \dots, \Lambda_{d,d}\}\|v\|_2^2 = \max(S)\|v\|_2^2
+	$}
 	\end{equation}
 	(cf. Definición~\ref{def:1.4.7}). El hecho de que $O$ es una matriz ortogonal y el hecho de que $A = O\Lambda O^*$ por lo tanto demuestra que para todo $v \in \mathbb{R}^d$ se cumple que
 	\begin{equation}
@@ -952,7 +954,9 @@ Un ingrediente crucial en nuestro análisis de error para el método de optimiza
 	Además, observe que~\eqref{eq:6.106} implica que para todo $v = (v_1, v_2, \dots, v_d) \in \mathbb{R}^d$ se cumple que
 	\begin{equation}
 		\label{eq:6.115}
-		\langle v, \Lambda v \rangle = \sum_{i=1}^d \Lambda_{i,i}|v_i|^2 \ge \sum_{i=1}^d \min\{\Lambda_{1,1}, \dots, \Lambda_{d,d}\}|v_i|^2 = \min\{\Lambda_{1,1}, \dots, \Lambda_{d,d}\}\|v\|_2^2 = \min(S)\|v\|_2^2.
+	\adjustbox{max width=0.88\linewidth}{$\displaystyle
+	\langle v, \Lambda v \rangle = \sum_{i=1}^d \Lambda_{i,i}|v_i|^2 \ge \sum_{i=1}^d \min\{\Lambda_{1,1}, \dots, \Lambda_{d,d}\}|v_i|^2 = \min\{\Lambda_{1,1}, \dots, \Lambda_{d,d}\}\|v\|_2^2 = \min(S)\|v\|_2^2.
+	$}
 	\end{equation}
 	El hecho de que $O$ es una matriz ortogonal y el hecho de que $A = O\Lambda O^*$ por lo tanto demuestran que para todo $v \in \mathbb{R}^d$ se cumple que
 	\begin{equation}
@@ -1026,12 +1030,14 @@ Ahora presentamos la prometida Proposición~\ref{prop:6.1.17} que revela condici
 	Combinando esto con~\eqref{eq:6.122} y~\eqref{eq:6.117} se muestra que para todo $\theta \in B$ se cumple que
 	\begin{equation}
 		\label{eq:6.125}
-		\begin{aligned}
+	\adjustbox{max width=0.88\linewidth}{$\displaystyle
+	\begin{aligned}
 			\langle\theta - \vartheta, (\nabla \mathcal{L})(\theta) \rangle &\ge \alpha\|\theta - \vartheta\|_2^2 - \int_0^1 \|\theta - \vartheta\|_2 \|(\operatorname{Hess} \mathcal{L})(\vartheta + t(\theta - \vartheta)) - (\operatorname{Hess} \mathcal{L})(\vartheta)\| \|\theta - \vartheta\|_2 \mathrm{d}t \\
 			&\ge \alpha\|\theta - \vartheta\|_2^2 - \left( \int_0^1 \lambda\|\vartheta + t(\theta - \vartheta) - \vartheta\|_2 \mathrm{d}t \right) \|\theta - \vartheta\|_2^2 \\
 			&= \left( \alpha - \left( \int_0^1 t \mathrm{d}t \right) \lambda\|\theta - \vartheta\|_2 \right) \|\theta - \vartheta\|_2^2 = \left( \alpha - \frac{\lambda}{2}\|\theta - \vartheta\|_2 \right) \|\theta - \vartheta\|_2^2 \\
 			&\ge \left( \alpha - \frac{\lambda\alpha}{2\lambda} \right) \|\theta - \vartheta\|_2^2 = \frac{\alpha}{2}\|\theta - \vartheta\|_2^2.
 		\end{aligned}
+	$}
 	\end{equation}
 	Además, observe que~\eqref{eq:6.117},~\eqref{eq:6.122},~\eqref{eq:6.123}, el hecho de que $(\operatorname{Hess} \mathcal{L})(\vartheta) \in \mathbb{R}^{d \times d}$ es una matriz simétrica, el ítem (ii) del Lema~\ref{lem:6.1.16}, la desigualdad de Cauchy-Schwarz, y la suposición de que $\alpha \le \beta$ aseguran que para todo $\theta \in B$, $w \in \mathbb{R}^d$ con $\|w\|_2 = 1$ se cumple que
 	\begin{equation}
@@ -1126,7 +1132,9 @@ El siguiente resultado, el Corolario~\ref{cor:6.1.18} a continuación, combina l
 	Entonces se cumple para todo $\theta \in B$ que
 	\begin{equation}
 		\label{eq:6.136}
-		\langle\langle\theta - \vartheta, G(\theta)\rangle\rangle \ge \max\left\{ \left( \frac{1-\varepsilon^2}{2\gamma} \right)\|\theta - \vartheta\|^2, \frac{\gamma}{2}\|G(\theta)\|^2 \right\} \ge \min\left\{ \frac{1-\varepsilon^2}{2\gamma}, \frac{\gamma}{2} \right\}\max\{\|\theta - \vartheta\|^2, \|G(\theta)\|^2\}.
+	\adjustbox{max width=0.88\linewidth}{$\displaystyle
+	\langle\langle\theta - \vartheta, G(\theta)\rangle\rangle \ge \max\left\{ \left( \frac{1-\varepsilon^2}{2\gamma} \right)\|\theta - \vartheta\|^2, \frac{\gamma}{2}\|G(\theta)\|^2 \right\} \ge \min\left\{ \frac{1-\varepsilon^2}{2\gamma}, \frac{\gamma}{2} \right\}\max\{\|\theta - \vartheta\|^2, \|G(\theta)\|^2\}.
+	$}
 	\end{equation}
 \end{thmbox}
 
@@ -1238,13 +1246,15 @@ El siguiente resultado, el Corolario~\ref{cor:6.1.18} a continuación, combina l
 	Observe que~\eqref{eq:6.148} asegura que para todo $s \in (0, r] \cap \mathbb{R}$, $\theta \in \mathbb{R}^d \setminus \{\vartheta\}$ con $\|\theta - \vartheta\|_2 < s$ se cumple que
 	\begin{equation}
 		\label{eq:6.150}
-		\begin{aligned}
+	\adjustbox{max width=0.88\linewidth}{$\displaystyle
+	\begin{aligned}
 			\langle\theta - \vartheta, (\nabla \mathcal{L})(\theta)\rangle &= \mathcal{L}'(\theta)(\theta - \vartheta) = \lim_{h \searrow 0} \left( \frac{1}{h}(\mathcal{L}(\theta + h(\theta - \vartheta)) - \mathcal{L}(\theta)) \right) \\
 			&= \lim_{h \searrow 0} \left( \frac{1}{h}\left( \mathcal{L}\left( \vartheta + (1+h)\frac{\|\theta - \vartheta\|_2}{s}\frac{s}{\|\theta - \vartheta\|_2}(\theta - \vartheta) \right) - \mathcal{L}\left( \vartheta + \frac{\|\theta - \vartheta\|_2}{s}\frac{s}{\|\theta - \vartheta\|_2}(\theta - \vartheta) \right) \right) \right) \\
 			&\ge \lim_{h \searrow 0} \left( \frac{c}{h}\left( \left( (1+h)\frac{\|\theta - \vartheta\|_2}{s} \right)^2 - \left( \frac{\|\theta - \vartheta\|_2}{s} \right)^2 \right) \left\| \frac{s}{\|\theta - \vartheta\|_2}(\theta - \vartheta) \right\|_2^2 \right) \\
 			&= c\left( \lim_{h \searrow 0} \left( \frac{(1+h)^2 - 1}{h} \right) \right) \left( \frac{\|\theta - \vartheta\|_2}{s} \right)^2 \left\| \frac{s}{\|\theta - \vartheta\|_2}(\theta - \vartheta) \right\|_2^2 \\
 			&= c\left( \lim_{h \searrow 0} \left( \frac{2h + h^2}{h} \right) \right) \|\theta - \vartheta\|_2^2 = c\left( \lim_{h \searrow 0} (2 + h) \right) \|\theta - \vartheta\|_2^2 = 2c\|\theta - \vartheta\|_2^2
 		\end{aligned}
+	$}
 	\end{equation}
 	(cf. Definición~\ref{def:1.4.7}). Por lo tanto, obtenemos que para todo $\theta \in \mathbb{R}^d \setminus \{\vartheta\}$ con $\|\theta - \vartheta\|_2 < r$ se cumple que
 	\begin{equation}
@@ -1789,11 +1799,13 @@ En esta sección discutimos relaciones entre las diferentes versiones del métod
 	Observe que~\eqref{eq:6.196},~\eqref{eq:6.198},~\eqref{eq:6.202} y~\eqref{eq:6.207} muestran que
 	\begin{equation}
 		\label{eq:6.208}
-		\begin{aligned}
+	\adjustbox{max width=0.88\linewidth}{$\displaystyle
+	\begin{aligned}
 			c_{n+1}^{(1)}m_{n+1}^{(1)} &= c_{n+1}^{(1)}(a_{n+1}^{(1)}m_n^{(1)} + b_{n+1}^{(1)}G(\Theta_n^{(1)})) \\
 			&= c_{n+1}^{(1)}a_{n+1}^{(1)}\frac{c_n^{(2)}}{c_n^{(1)}}m_n^{(2)} + c_{n+1}^{(1)}b_{n+1}^{(1)}G(\Theta_n^{(2)}) \\
 			&= c_{n+1}^{(2)}a_{n+1}^{(2)}m_n^{(2)} + c_{n+1}^{(2)}b_{n+1}^{(2)}G(\Theta_n^{(2)}) = c_{n+1}^{(2)}(a_{n+1}^{(2)}m_n^{(2)} + b_{n+1}^{(2)}G(\Theta_n^{(2)})) = c_{n+1}^{(2)}m_{n+1}^{(2)}.
 		\end{aligned}
+	$}
 	\end{equation}
 	Esto,~\eqref{eq:6.199} y~\eqref{eq:6.207} demuestran que
 	\begin{equation}
@@ -2345,7 +2357,9 @@ En~\eqref{eq:6.184},~\eqref{eq:6.185} y~\eqref{eq:6.186} anteriores, el método 
 	Esto prueba el ítem (ii). Note que~\eqref{eq:6.282},~\eqref{eq:6.283},~\eqref{eq:6.284},~\eqref{eq:6.285},~\eqref{eq:6.288},~\eqref{eq:6.289} y~\eqref{eq:6.290} demuestran que para todo $n \in \mathbb{N}$ se cumple que
 	\begin{equation}
 		\label{eq:6.291}
-		\Theta_n = \Theta_{n-1} - \frac{\gamma_n m_n}{1 - \prod_{l=1}^n \alpha_l} = \Theta_{n-1} - \gamma_n\left( \sum_{k=0}^{n-1} \frac{b_{n,k}}{1 - \prod_{l=1}^n \alpha_l}(\nabla \mathcal{L})(\Theta_k) \right) = \Theta_{n-1} - \gamma_n\left( \sum_{k=0}^{n-1} a_{n,k}(\nabla \mathcal{L})(\Theta_k) \right).
+	\adjustbox{max width=0.88\linewidth}{$\displaystyle
+	\Theta_n = \Theta_{n-1} - \frac{\gamma_n m_n}{1 - \prod_{l=1}^n \alpha_l} = \Theta_{n-1} - \gamma_n\left( \sum_{k=0}^{n-1} \frac{b_{n,k}}{1 - \prod_{l=1}^n \alpha_l}(\nabla \mathcal{L})(\Theta_k) \right) = \Theta_{n-1} - \gamma_n\left( \sum_{k=0}^{n-1} a_{n,k}(\nabla \mathcal{L})(\Theta_k) \right).
+	$}
 	\end{equation}
 	Esto establece el ítem (iii). La demostración del Corolario~\ref{cor:6.3.21} queda así completa.
 \end{proof}
@@ -2455,7 +2469,9 @@ El Lema~\ref{lem:6.3.22} anterior establece, en términos generales, la tasa de 
 	Entonces se cumple para todo $n \in \mathbb{N}_0$ que
 	\begin{equation}
 		\label{eq:6.305}
-		\|\Theta_n - \vartheta\|_2 \ge (\max\{\gamma K - 1, 1 - \gamma\kappa\})^n (\min\{|\xi_1 - \vartheta_1|, \dots, |\xi_d - \vartheta_d|\}) \ge \left( \frac{K-\kappa}{K+\kappa} \right)^n (\min\{|\xi_1 - \vartheta_1|, \dots, |\xi_d - \vartheta_d|\})
+	\adjustbox{max width=0.88\linewidth}{$\displaystyle
+	\|\Theta_n - \vartheta\|_2 \ge (\max\{\gamma K - 1, 1 - \gamma\kappa\})^n (\min\{|\xi_1 - \vartheta_1|, \dots, |\xi_d - \vartheta_d|\}) \ge \left( \frac{K-\kappa}{K+\kappa} \right)^n (\min\{|\xi_1 - \vartheta_1|, \dots, |\xi_d - \vartheta_d|\})
+	$}
 	\end{equation}
 	(cf. Definición~\ref{def:3.3.4}).
 \end{thmbox}
@@ -2493,7 +2509,9 @@ El Lema~\ref{lem:6.3.22} anterior establece, en términos generales, la tasa de 
 	(cf. Definición~\ref{def:3.3.4}). Además, note que
 	\begin{equation}
 		\label{eq:6.310}
-		\max\{|1 - \gamma\lambda_1|, \dots, |1 - \gamma\lambda_d|\} \ge \max\{|1 - \gamma\lambda_I|, |1 - \gamma\lambda_\iota|\} = \max\{|1 - \gamma K|, |1 - \gamma\kappa|\} = \max\{\gamma K - 1, 1 - \gamma\kappa\}.
+	\adjustbox{max width=0.88\linewidth}{$\displaystyle
+	\max\{|1 - \gamma\lambda_1|, \dots, |1 - \gamma\lambda_d|\} \ge \max\{|1 - \gamma\lambda_I|, |1 - \gamma\lambda_\iota|\} = \max\{|1 - \gamma K|, |1 - \gamma\kappa|\} = \max\{\gamma K - 1, 1 - \gamma\kappa\}.
+	$}
 	\end{equation}
 	Además, observe que para todo $\alpha \in (-\infty, \frac{2}{K+\kappa}]$ se cumple que
 	\begin{equation}
@@ -2564,12 +2582,16 @@ En esta subsección proporcionamos en la Proposición~\ref{prop:6.3.26} a contin
 	(cf., por ejemplo, Petersen~\cite{ref351}) implican que para todo $x \in \mathbb{C}$ se cumple que
 	\begin{equation}
 		\label{eq:6.319}
-		\det\left( \begin{pmatrix} A & B \\ C & D_x \end{pmatrix}\begin{pmatrix} D_x & 0 \\ -C & I_d \end{pmatrix} \right) = \det\begin{pmatrix} (AD_x - BC) & B \\ (CD_x - D_xC) & D_x \end{pmatrix} = \det\begin{pmatrix} (AD_x - BC) & B \\ 0 & D_x \end{pmatrix} = \det(AD_x - BC)\det(D_x).
+	\adjustbox{max width=0.88\linewidth}{$\displaystyle
+	\det\left( \begin{pmatrix} A & B \\ C & D_x \end{pmatrix}\begin{pmatrix} D_x & 0 \\ -C & I_d \end{pmatrix} \right) = \det\begin{pmatrix} (AD_x - BC) & B \\ (CD_x - D_xC) & D_x \end{pmatrix} = \det\begin{pmatrix} (AD_x - BC) & B \\ 0 & D_x \end{pmatrix} = \det(AD_x - BC)\det(D_x).
+	$}
 	\end{equation}
 	Además, note que~\eqref{eq:6.318} y la propiedad multiplicativa del determinante (véase, por ejemplo, Petersen~\cite{ref351}) implican que para todo $x \in \mathbb{C}$ se cumple que
 	\begin{equation}
 		\label{eq:6.320}
-		\det\left( \begin{pmatrix} A & B \\ C & D_x \end{pmatrix}\begin{pmatrix} D_x & 0 \\ -C & I_d \end{pmatrix} \right) = \det\begin{pmatrix} A & B \\ C & D_x \end{pmatrix}\det\begin{pmatrix} D_x & 0 \\ -C & I_d \end{pmatrix} = \det\begin{pmatrix} A & B \\ C & D_x \end{pmatrix}\det(D_x)\det(I_d) = \det\begin{pmatrix} A & B \\ C & D_x \end{pmatrix}\det(D_x).
+	\adjustbox{max width=0.88\linewidth}{$\displaystyle
+	\det\left( \begin{pmatrix} A & B \\ C & D_x \end{pmatrix}\begin{pmatrix} D_x & 0 \\ -C & I_d \end{pmatrix} \right) = \det\begin{pmatrix} A & B \\ C & D_x \end{pmatrix}\det\begin{pmatrix} D_x & 0 \\ -C & I_d \end{pmatrix} = \det\begin{pmatrix} A & B \\ C & D_x \end{pmatrix}\det(D_x)\det(I_d) = \det\begin{pmatrix} A & B \\ C & D_x \end{pmatrix}\det(D_x).
+	$}
 	\end{equation}
 	Combinando esto y~\eqref{eq:6.319} se demuestra que para todo $x \in \mathbb{C}$ se cumple que
 	\begin{equation}
@@ -2670,12 +2692,15 @@ Ahora estamos en posición de formular y demostrar el prometido análisis de err
 	(cf. Definición~\ref{def:1.5.5}). Observe que~\eqref{eq:6.329},~\eqref{eq:6.332} y el hecho de que
 	\begin{equation}
 		\label{eq:6.337}
-		\frac{(\sqrt{K} + \sqrt{\kappa})^2 - (\sqrt{K} - \sqrt{\kappa})^2}{4} = \frac{1}{4}\left( (\sqrt{K} + \sqrt{\kappa} + \sqrt{K} - \sqrt{\kappa})(\sqrt{K} + \sqrt{\kappa} - [\sqrt{K} - \sqrt{\kappa}]) \right) = \frac{1}{4}(2\sqrt{K})(2\sqrt{\kappa}) = \sqrt{K\kappa}
+	\adjustbox{max width=0.88\linewidth}{$\displaystyle
+	\frac{(\sqrt{K} + \sqrt{\kappa})^2 - (\sqrt{K} - \sqrt{\kappa})^2}{4} = \frac{1}{4}\left( (\sqrt{K} + \sqrt{\kappa} + \sqrt{K} - \sqrt{\kappa})(\sqrt{K} + \sqrt{\kappa} - [\sqrt{K} - \sqrt{\kappa}]) \right) = \frac{1}{4}(2\sqrt{K})(2\sqrt{\kappa}) = \sqrt{K\kappa}
+	$}
 	\end{equation}
 	aseguran que para todo $n \in \mathbb{N}$ se cumple que
 	\begin{equation}
 		\label{eq:6.338}
-		\begin{aligned}
+	\adjustbox{max width=0.88\linewidth}{$\displaystyle
+	\begin{aligned}
 			m_n &= -\sqrt{K\kappa}(\Theta_n - \Theta_{n-1}) \\
 			&= -\sqrt{K\kappa}\left( \Theta_{n-1} - \left( \frac{4}{(\sqrt{K} + \sqrt{\kappa})^2} \right)(\nabla \mathcal{L})(\Theta_{n-1}) + \left( \frac{\sqrt{K} - \sqrt{\kappa}}{\sqrt{K} + \sqrt{\kappa}} \right)^2(\Theta_{n-1} - \Theta_{n-2}) - \Theta_{n-1} \right) \\
 			&= \sqrt{K\kappa}\left( \left( \frac{4}{(\sqrt{K} + \sqrt{\kappa})^2} \right)(\nabla \mathcal{L})(\Theta_{n-1}) - \left( \frac{\sqrt{K} - \sqrt{\kappa}}{\sqrt{K} + \sqrt{\kappa}} \right)^2(\Theta_{n-1} - \Theta_{n-2}) \right) \\
@@ -2683,6 +2708,7 @@ Ahora estamos en posición de formular y demostrar el prometido análisis de err
 			&= \left( 1 - \frac{(\sqrt{K} - \sqrt{\kappa})^2}{(\sqrt{K} + \sqrt{\kappa})^2} \right)(\nabla \mathcal{L})(\Theta_{n-1}) + \left( \frac{\sqrt{K} - \sqrt{\kappa}}{\sqrt{K} + \sqrt{\kappa}} \right)^2(-\sqrt{K\kappa}(\Theta_{n-1} - \Theta_{n-2})) \\
 			&= \left( 1 - \left( \frac{\sqrt{K} - \sqrt{\kappa}}{\sqrt{K} + \sqrt{\kappa}} \right)^2 \right)(\nabla \mathcal{L})(\Theta_{n-1}) + \left( \frac{\sqrt{K} - \sqrt{\kappa}}{\sqrt{K} + \sqrt{\kappa}} \right)^2 m_{n-1}.
 		\end{aligned}
+	$}
 	\end{equation}
 	Además, note que~\eqref{eq:6.332} implica que para todo $n \in \mathbb{N}_0$ se cumple que
 	\begin{equation}
@@ -2750,7 +2776,9 @@ Ahora estamos en posición de formular y demostrar el prometido análisis de err
 	Además, note que para todo $n \in \mathbb{N} \cap [0, m)$ se cumple que
 	\begin{equation}
 		\label{eq:6.350}
-		\|A^n\| = \left( \varepsilon + \max_{\mu \in S \cup \{0\}} |\mu| \right)^n\left( \frac{\|A^n\|}{(\varepsilon + \max_{\mu \in S \cup \{0\}} |\mu|)^n} \right) \le \left( \varepsilon + \max_{\mu \in S \cup \{0\}} |\mu| \right)^n\left( \max\left\{ \frac{\|A^k\|}{(\varepsilon + \max_{\mu \in S \cup \{0\}} |\mu|)^k} \colon k \in \mathbb{N}_0 \cap [0, m) \right\} \right).
+	\adjustbox{max width=0.88\linewidth}{$\displaystyle
+	\|A^n\| = \left( \varepsilon + \max_{\mu \in S \cup \{0\}} |\mu| \right)^n\left( \frac{\|A^n\|}{(\varepsilon + \max_{\mu \in S \cup \{0\}} |\mu|)^n} \right) \le \left( \varepsilon + \max_{\mu \in S \cup \{0\}} |\mu| \right)^n\left( \max\left\{ \frac{\|A^k\|}{(\varepsilon + \max_{\mu \in S \cup \{0\}} |\mu|)^k} \colon k \in \mathbb{N}_0 \cap [0, m) \right\} \right).
+	$}
 	\end{equation}
 	Combinando esto y~\eqref{eq:6.349} se prueba que para todo $n \in \mathbb{N}_0$ se cumple que
 	\begin{equation}
@@ -2760,30 +2788,38 @@ Ahora estamos en posición de formular y demostrar el prometido análisis de err
 	A continuación, observe que el Lema~\ref{lem:6.3.25},~\eqref{eq:6.335} y el hecho de que para todo $\mu \in \mathbb{C}$ se cumple que $I_d(-\mu I_d) = -\mu I_d = (-\mu I_d)I_d$ aseguran que para todo $\mu \in \mathbb{C}$ se cumple que
 	\begin{equation}
 		\label{eq:6.352}
-		\det(A - \mu I_{2d}) = \det\begin{pmatrix} (M - \mu I_d) & (-\alpha I_d) \\ I_d & -\mu I_d \end{pmatrix} = \det((M - \mu I_d)(-\mu I_d) - (-\alpha I_d)I_d) = \det((M - \mu I_d)(-\mu I_d) + \alpha I_d).
+	\adjustbox{max width=0.88\linewidth}{$\displaystyle
+	\det(A - \mu I_{2d}) = \det\begin{pmatrix} (M - \mu I_d) & (-\alpha I_d) \\ I_d & -\mu I_d \end{pmatrix} = \det((M - \mu I_d)(-\mu I_d) - (-\alpha I_d)I_d) = \det((M - \mu I_d)(-\mu I_d) + \alpha I_d).
+	$}
 	\end{equation}
 	Esto y~\eqref{eq:6.334} demuestran que para todo $\mu \in \mathbb{C}$ se cumple que
 	\begin{equation}
 		\label{eq:6.353}
-		\det(A - \mu I_{2d}) = \det\begin{pmatrix} ((1 - \varrho\lambda_1 + \alpha - \mu)(-\mu) + \alpha) & & 0 \\ & \ddots & \\ 0 & & ((1 - \varrho\lambda_d + \alpha - \mu)(-\mu) + \alpha) \end{pmatrix} = \prod_{i=1}^d (\mu^2 - (1 - \varrho\lambda_i + \alpha)\mu + \alpha).
+	\adjustbox{max width=0.88\linewidth}{$\displaystyle
+	\det(A - \mu I_{2d}) = \det\begin{pmatrix} ((1 - \varrho\lambda_1 + \alpha - \mu)(-\mu) + \alpha) & & 0 \\ & \ddots & \\ 0 & & ((1 - \varrho\lambda_d + \alpha - \mu)(-\mu) + \alpha) \end{pmatrix} = \prod_{i=1}^d (\mu^2 - (1 - \varrho\lambda_i + \alpha)\mu + \alpha).
+	$}
 	\end{equation}
 	Además, note que para todo $\mu \in \mathbb{C}$, $i \in \{1, 2, \dots, d\}$ se cumple que
 	\begin{equation}
 		\label{eq:6.354}
-		\begin{aligned}
+	\adjustbox{max width=0.88\linewidth}{$\displaystyle
+	\begin{aligned}
 			\mu^2 - (1 - \varrho\lambda_i + \alpha)\mu + \alpha &= \mu^2 - 2\mu\left( \frac{1 - \varrho\lambda_i + \alpha}{2} \right) + \left( \frac{1 - \varrho\lambda_i + \alpha}{2} \right)^2 + \alpha - \left( \frac{1 - \varrho\lambda_i + \alpha}{2} \right)^2 \\
 			&= \left( \mu - \frac{1 - \varrho\lambda_i + \alpha}{2} \right)^2 + \alpha - \frac{1}{4}[1 - \varrho\lambda_i + \alpha]^2 \\
 			&= \left( \mu - \frac{1 - \varrho\lambda_i + \alpha}{2} \right)^2 - \frac{1}{4}([1 - \varrho\lambda_i + \alpha]^2 - 4\alpha).
 		\end{aligned}
+	$}
 	\end{equation}
 	Por lo tanto, obtenemos que para todo $i \in \{1, 2, \dots, d\}$ se cumple que
 	\begin{equation}
 		\label{eq:6.355}
-		\begin{aligned}
+	\adjustbox{max width=0.88\linewidth}{$\displaystyle
+	\begin{aligned}
 			\{\mu \in \mathbb{C} \colon \mu^2 - (1 - \varrho\lambda_i + \alpha)\mu + \alpha = 0\} &= \left\{ \mu \in \mathbb{C} \colon \left( \mu - \frac{1 - \varrho\lambda_i + \alpha}{2} \right)^2 = \frac{1}{4}([1 - \varrho\lambda_i + \alpha]^2 - 4\alpha) \right\} \\
 			&= \left\{ \frac{(1 - \varrho\lambda_i + \alpha) + \sqrt{[1 - \varrho\lambda_i + \alpha]^2 - 4\alpha}}{2}, \frac{(1 - \varrho\lambda_i + \alpha) - \sqrt{[1 - \varrho\lambda_i + \alpha]^2 - 4\alpha}}{2} \right\} \\
 			&= \left\{ s \in \{-1, 1\} \colon \frac{1}{2}\left( 1 - \varrho\lambda_i + \alpha + s\sqrt{(1 - \varrho\lambda_i + \alpha)^2 - 4\alpha} \right) \right\}.
 		\end{aligned}
+	$}
 	\end{equation}
 	Combinando esto,~\eqref{eq:6.336} y~\eqref{eq:6.353} se demuestra que
 	\begin{equation}
@@ -2797,20 +2833,24 @@ Ahora estamos en posición de formular y demostrar el prometido análisis de err
 	Además, observe que el hecho de que para todo $i \in \{1, 2, \dots, d\}$ se cumple que $\lambda_i \ge \kappa$ y~\eqref{eq:6.333} aseguran que para todo $i \in \{1, 2, \dots, d\}$ se cumple que
 	\begin{equation}
 		\label{eq:6.357}
-		\begin{aligned}
+	\adjustbox{max width=0.88\linewidth}{$\displaystyle
+	\begin{aligned}
 			1 - \varrho\lambda_i + \alpha &\le 1 - \varrho\kappa + \alpha = 1 - \left( \frac{4}{(\sqrt{K} + \sqrt{\kappa})^2} \right)\kappa + \frac{(\sqrt{K} - \sqrt{\kappa})^2}{(\sqrt{K} + \sqrt{\kappa})^2} \\
 			&= \frac{(\sqrt{K} + \sqrt{\kappa})^2 - 4\kappa + (\sqrt{K} - \sqrt{\kappa})^2}{(\sqrt{K} + \sqrt{\kappa})^2} = \frac{K + 2\sqrt{K}\sqrt{\kappa} + \kappa - 4\kappa + K - 2\sqrt{K}\sqrt{\kappa} + \kappa}{(\sqrt{K} + \sqrt{\kappa})^2} \\
 			&= \frac{2K - 2\kappa}{(\sqrt{K} + \sqrt{\kappa})^2} = \frac{2(\sqrt{K} - \sqrt{\kappa})(\sqrt{K} + \sqrt{\kappa})}{(\sqrt{K} + \sqrt{\kappa})^2} = 2\left( \frac{\sqrt{K} - \sqrt{\kappa}}{\sqrt{K} + \sqrt{\kappa}} \right) \ge 0.
 		\end{aligned}
+	$}
 	\end{equation}
 	Además, note que el hecho de que para todo $i \in \{1, 2, \dots, d\}$ se cumple que $\lambda_i \le K$ y~\eqref{eq:6.333} aseguran que para todo $i \in \{1, 2, \dots, d\}$ se cumple que
 	\begin{equation}
 		\label{eq:6.358}
-		\begin{aligned}
+	\adjustbox{max width=0.88\linewidth}{$\displaystyle
+	\begin{aligned}
 			1 - \varrho\lambda_i + \alpha &\ge 1 - \varrho K + \alpha = 1 - \left( \frac{4}{(\sqrt{K} + \sqrt{\kappa})^2} \right)K + \frac{(\sqrt{K} - \sqrt{\kappa})^2}{(\sqrt{K} + \sqrt{\kappa})^2} \\
 			&= \frac{(\sqrt{K} + \sqrt{\kappa})^2 - 4K + (\sqrt{K} - \sqrt{\kappa})^2}{(\sqrt{K} + \sqrt{\kappa})^2} = \frac{K + 2\sqrt{K}\sqrt{\kappa} + \kappa - 4K + K - 2\sqrt{K}\sqrt{\kappa} + \kappa}{(\sqrt{K} + \sqrt{\kappa})^2} \\
 			&= \frac{-2K + 2\kappa}{(\sqrt{K} + \sqrt{\kappa})^2} = -2\left( \frac{K - \kappa}{(\sqrt{K} + \sqrt{\kappa})^2} \right) = -2\left( \frac{(\sqrt{K} - \sqrt{\kappa})(\sqrt{K} + \sqrt{\kappa})}{(\sqrt{K} + \sqrt{\kappa})^2} \right) = -2\left( \frac{\sqrt{K} - \sqrt{\kappa}}{\sqrt{K} + \sqrt{\kappa}} \right) \le 0.
 		\end{aligned}
+	$}
 	\end{equation}
 	Combinando esto,~\eqref{eq:6.357} y~\eqref{eq:6.333} se implica que para todo $i \in \{1, 2, \dots, d\}$ se cumple que
 	\begin{equation}
@@ -2820,22 +2860,26 @@ Ahora estamos en posición de formular y demostrar el prometido análisis de err
 	Esto y~\eqref{eq:6.356} demuestran que
 	\begin{equation}
 		\label{eq:6.360}
-		\begin{aligned}
+	\adjustbox{max width=0.88\linewidth}{$\displaystyle
+	\begin{aligned}
 			\max_{\mu \in S \cup \{0\}} |\mu| &= \max_{\mu \in S} |\mu| = \max_{i \in \{1, 2, \dots, d\}} \max_{s \in \{-1, 1\}} \left| \frac{1}{2}\left( 1 - \varrho\lambda_i + \alpha + s\sqrt{(1 - \varrho\lambda_i + \alpha)^2 - 4\alpha} \right) \right| \\
 			&= \frac{1}{2}\left( \max_{i \in \{1, 2, \dots, d\}} \max_{s \in \{-1, 1\}} \left| 1 - \varrho\lambda_i + \alpha + s\sqrt{(-1)(4\alpha - [1 - \varrho\lambda_i + \alpha]^2)} \right| \right) \\
 			&= \frac{1}{2}\left( \max_{i \in \{1, 2, \dots, d\}} \max_{s \in \{-1, 1\}} \left| 1 - \varrho\lambda_i + \alpha + si\sqrt{4\alpha - (1 - \varrho\lambda_i + \alpha)^2} \right| \right) \\
 			&= \frac{1}{2}\left( \max_{i \in \{1, 2, \dots, d\}} \max_{s \in \{-1, 1\}} \sqrt{(1 - \varrho\lambda_i + \alpha)^2 + \left( s\sqrt{4\alpha - (1 - \varrho\lambda_i + \alpha)^2} \right)^2} \right) \\
 			&= \frac{1}{2}\left( \max_{i \in \{1, 2, \dots, d\}} \max_{s \in \{-1, 1\}} \sqrt{(1 - \varrho\lambda_i + \alpha)^2 + 4\alpha - (1 - \varrho\lambda_i + \alpha)^2} \right) = \frac{1}{2}[4\alpha]^{1/2} = \sqrt{\alpha}.
 		\end{aligned}
+	$}
 	\end{equation}
 	Combinando~\eqref{eq:6.346} y~\eqref{eq:6.351} se asegura que para todo $n \in \mathbb{N}_0$ se cumple que
 	\begin{equation}
 		\label{eq:6.361}
-		\begin{aligned}
+	\adjustbox{max width=0.88\linewidth}{$\displaystyle
+	\begin{aligned}
 			\|\Theta_n - \vartheta\|_2 &\le \sqrt{2}\|\xi - \vartheta\|_2\|A^n\| \\
 			&\le \sqrt{2}\|\xi - \vartheta\|_2\left( \varepsilon + \max_{\mu \in S \cup \{0\}} |\mu| \right)^n\left( \max\left\{ \left\{ \frac{\|A^k\|}{(\varepsilon + \max_{\mu \in S \cup \{0\}} |\mu|)^k} \in \mathbb{R} \colon k \in \mathbb{N}_0 \cap [0, m) \right\} \cup \{1\} \right\} \right) \\
 			&= \sqrt{2}\|\xi - \vartheta\|_2\left( \varepsilon + \frac{\sqrt{K} - \sqrt{\kappa}}{\sqrt{K} + \sqrt{\kappa}} \right)^n\left( \max\left\{ \left\{ \frac{\|A^k\|}{(\varepsilon + \alpha^{1/2})^k} \in \mathbb{R} \colon k \in \mathbb{N}_0 \cap [0, m) \right\} \cup \{1\} \right\} \right).
 		\end{aligned}
+	$}
 	\end{equation}
 	Esto establece el ítem (ii). La demostración de la Proposición~\ref{prop:6.3.26} queda así completa.
 \end{proof}
@@ -4353,7 +4397,9 @@ En esta sección revisamos el método de optimización GD por propagación de ra
 	Esto prueba el ítem (ii). Más aún, note que~\eqref{eq:6.536},~\eqref{eq:6.537},~\eqref{eq:6.542} y~\eqref{eq:6.543} aseguran que para todo $n \in \mathbb{N}$, $i \in \{1, 2, \dots, d\}$ se cumple que
 	\begin{equation}
 		\label{eq:6.544}
-		\Theta_n^{(i)} = \Theta_{n-1}^{(i)} - \gamma_n(\varepsilon + [M_n^{(i)}]^{1/2})^{-1}G_i(\Theta_{n-1}) = \Theta_{n-1}^{(i)} - \gamma_n\left[ \varepsilon + \left( \sum_{k=0}^{n-1} b_{n,k}|G_i(\Theta_k)|^2 \right)^{1/2} \right]^{-1}G_i(\Theta_{n-1}).
+	\adjustbox{max width=0.88\linewidth}{$\displaystyle
+	\Theta_n^{(i)} = \Theta_{n-1}^{(i)} - \gamma_n(\varepsilon + [M_n^{(i)}]^{1/2})^{-1}G_i(\Theta_{n-1}) = \Theta_{n-1}^{(i)} - \gamma_n\left[ \varepsilon + \left( \sum_{k=0}^{n-1} b_{n,k}|G_i(\Theta_k)|^2 \right)^{1/2} \right]^{-1}G_i(\Theta_{n-1}).
+	$}
 	\end{equation}
 	Esto establece el ítem (iii). La demostración del Lema~\ref{lem:6.6.4} queda así completa.
 \end{proof}
@@ -4642,7 +4688,9 @@ En esta sección revisamos el método de optimización GD por estimación adapta
 	y
 	\begin{equation}
 		\label{eq:6.575}
-		\Theta_n^{(i)} = \Theta_{n-1}^{(i)} - \left( \varepsilon + \left( \frac{M_n^{(i)}}{1 - \prod_{l=1}^n \beta_l} \right)^{1/2} \right)^{-1}\left( \left( \frac{\gamma_n(1-\alpha_n)}{1 - \prod_{l=1}^n \alpha_l} \right)G_i(\Theta_{n-1}) + \left( \frac{\gamma_{n+1}\alpha_{n+1}}{1 - \prod_{l=1}^{n+1} \alpha_l} \right)m_n^{(i)} \right).
+	\adjustbox{max width=0.88\linewidth}{$\displaystyle
+	\Theta_n^{(i)} = \Theta_{n-1}^{(i)} - \left( \varepsilon + \left( \frac{M_n^{(i)}}{1 - \prod_{l=1}^n \beta_l} \right)^{1/2} \right)^{-1}\left( \left( \frac{\gamma_n(1-\alpha_n)}{1 - \prod_{l=1}^n \alpha_l} \right)G_i(\Theta_{n-1}) + \left( \frac{\gamma_{n+1}\alpha_{n+1}}{1 - \prod_{l=1}^{n+1} \alpha_l} \right)m_n^{(i)} \right).
+	$}
 	\end{equation}
 \end{defbox}
 
@@ -4693,7 +4741,9 @@ Por razones de simplicidad algorítmica, en Dozat~\cite{ref117, ref118} se ha pr
 	y
 	\begin{equation}
 		\label{eq:6.580}
-		\Theta_n^{(i)} = \Theta_{n-1}^{(i)} - \gamma_n\left( \varepsilon + \left( \frac{M_n^{(i)}}{1 - \prod_{l=1}^n \beta_l} \right)^{1/2} \right)^{-1}\left( \left( \frac{1-\alpha_n}{1 - \prod_{l=1}^n \alpha_l} \right)G_i(\Theta_{n-1}) + \left( \frac{\alpha_{n+1}}{1 - \prod_{l=1}^{n+1} \alpha_l} \right)m_n^{(i)} \right).
+	\adjustbox{max width=0.88\linewidth}{$\displaystyle
+	\Theta_n^{(i)} = \Theta_{n-1}^{(i)} - \gamma_n\left( \varepsilon + \left( \frac{M_n^{(i)}}{1 - \prod_{l=1}^n \beta_l} \right)^{1/2} \right)^{-1}\left( \left( \frac{1-\alpha_n}{1 - \prod_{l=1}^n \alpha_l} \right)G_i(\Theta_{n-1}) + \left( \frac{\alpha_{n+1}}{1 - \prod_{l=1}^{n+1} \alpha_l} \right)m_n^{(i)} \right).
+	$}
 	\end{equation}
 \end{defbox}
 
@@ -5020,11 +5070,13 @@ Para comprender mejor el objetivo del método de optimización GD Muon, primero 
 	Sean $a, b, c \in \mathbb{R}$, $\varepsilon \in (0, \infty)$, $n, m \in \mathbb{N}$, $A \in \mathbb{R}^{n \times m}$. Entonces denotamos por $(NS_{a,b,c,\varepsilon}(A, k))_{k \in \mathbb{N}_0} \subseteq \mathbb{R}^{n \times m}$ a las matrices que satisfacen para todo $k \in \mathbb{N}$ que $NS_{a,b,c,\varepsilon}(A, 0) = (\|A\|_{HS} + \varepsilon)^{-1}A$ y
 	\begin{equation}
 		\label{eq:6.608}
-		\begin{aligned}
+	\adjustbox{max width=0.88\linewidth}{$\displaystyle
+	\begin{aligned}
 			NS_{a,b,c,\varepsilon}(A, k) &= aNS_{a,b,c,\varepsilon}(A, k-1) \\
 			&\quad + bNS_{a,b,c,\varepsilon}(A, k-1)(NS_{a,b,c,\varepsilon}(A, k-1))^*NS_{a,b,c,\varepsilon}(A, k-1) \\
 			&\quad + cNS_{a,b,c,\varepsilon}(A, k-1)(NS_{a,b,c,\varepsilon}(A, k-1))^*NS_{a,b,c,\varepsilon}(A, k-1)(NS_{a,b,c,\varepsilon}(A, k-1))^*NS_{a,b,c,\varepsilon}(A, k-1)
 		\end{aligned}
+	$}
 	\end{equation}
 	y para cada $k \in \mathbb{N}$ llamamos a $NS_{a,b,c,\varepsilon}(A, k)$ la $k$-ésima iteración del método de Newton-Schulz aplicado a $A$ con coeficientes polinómicos $a, b, c$ y parámetro de regularización $\varepsilon$ (cf. Definición~\ref{def:6.12.1}).
 \end{defbox}

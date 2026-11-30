@@ -10,7 +10,7 @@ Traducción completa al español en acceso abierto del libro:
 
 ## Descarga del PDF
 
-- El PDF compilado completo (**747 páginas**, 6 partes, 18 capítulos, **33 figuras** y **45 códigos fuente en Python**) está disponible en la raíz del repositorio como [`Introduccion_Matematica_al_Deep_Learning_ES.pdf`](./Introduccion_Matematica_al_Deep_Learning_ES.pdf) y en la sección de [Releases](https://github.com/OscarPab/introduccion-matematica-deep-learning-es/releases).
+- El PDF compilado completo (**690 páginas**, 6 partes, 18 capítulos, **33 figuras** y **45 códigos fuente en Python**) está disponible en la raíz del repositorio como [`Introduccion_Matematica_al_Deep_Learning_ES.pdf`](./Introduccion_Matematica_al_Deep_Learning_ES.pdf) y en la sección de [Releases](https://github.com/OscarPab/introduccion-matematica-deep-learning-es/releases).
 
 ## Créditos
 

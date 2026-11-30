@@ -238,11 +238,16 @@ Se puede encontrar material adicional sobre el método de retropropagación, por
 
 \begin{proof}[Demostración del Corolario~\ref{cor:8.2.2}]
 	A lo largo de esta demostración, para cada $k \in \{1, 2, \ldots, L\}$ sea
-	\begin{align}
-		F_k & = (F_k^{(m)})_{m \in \{1, 2, \ldots, l_k\}} \notag \\
-		& = (F_k(((W_{k, i, j})_{(i, j) \in \{1, 2, \ldots, l_k\} \times \{1, 2, \ldots, l_{k-1}\}}, B_k), x_{k-1}))_{((W_{k, i, j})_{(i, j) \in \{1, 2, \ldots, l_k\} \times \{1, 2, \ldots, l_{k-1}\}}, B_k), x_{k-1}) \in (\mathbb{R}^{l_k \times l_{k-1}} \times \mathbb{R}^{l_k}) \times \mathbb{R}^{l_{k-1}}} \notag \\
-		& : (\mathbb{R}^{l_k \times l_{k-1}} \times \mathbb{R}^{l_k}) \times \mathbb{R}^{l_{k-1}} \to \mathbb{R}^{l_k} \label{eq:8.33}
-	\end{align}
+	\begin{equation}
+		\label{eq:8.33}
+		\adjustbox{max width=0.88\linewidth}{$\displaystyle
+		\begin{aligned}
+		F_k & = (F_k^{(m)})_{m \in \{1, 2, \ldots, l_k\}}  \\
+		& = (F_k(((W_{k, i, j})_{(i, j) \in \{1, 2, \ldots, l_k\} \times \{1, 2, \ldots, l_{k-1}\}}, B_k), x_{k-1}))_{((W_{k, i, j})_{(i, j) \in \{1, 2, \ldots, l_k\} \times \{1, 2, \ldots, l_{k-1}\}}, B_k), x_{k-1}) \in (\mathbb{R}^{l_k \times l_{k-1}} \times \mathbb{R}^{l_k}) \times \mathbb{R}^{l_{k-1}}}  \\
+		& : (\mathbb{R}^{l_k \times l_{k-1}} \times \mathbb{R}^{l_k}) \times \mathbb{R}^{l_{k-1}} \to \mathbb{R}^{l_k}
+		\end{aligned}
+		$}
+	\end{equation}
 	que satisface para todo $(W_k, B_k) \in \mathbb{R}^{l_k \times l_{k-1}} \times \mathbb{R}^{l_k}$, $x_{k-1} \in \mathbb{R}^{l_{k-1}}$ que
 	\begin{equation}
 		\label{eq:8.34}
@@ -321,13 +326,18 @@ Se puede encontrar material adicional sobre el método de retropropagación, por
 		\left( \frac{\partial F_k^{(m)}}{\partial W_{k, i, j}} \right)((\mathbf{W}_k, \mathbf{B}_k), \mathbf{r}_{k-1}) = \mathbb{1}_{\{m\}}(i) a'(\langle \mathbf{e}_i^{(l_k)}, \mathbf{W}_k \mathbf{r}_{k-1} + \mathbf{B}_k \rangle) \langle \mathbf{e}_j^{(l_{k-1})}, \mathbf{r}_{k-1} \rangle.
 	\end{equation}
 	Combinando esto con~\eqref{eq:8.41} se demuestra que para todo $k \in \{1, 2, \ldots, L-1\}$ se cumple que
-	\begin{align}
-		& (\nabla_{W_k} \mathcal{L})(\Phi) \notag \\
-		& = \left( \sum_{m=1}^{l_k} \left[ \left( \frac{\partial F_k^{(m)}}{\partial W_{k, i, j}} \right)((\mathbf{W}_k, \mathbf{B}_k), \mathbf{r}_{k-1}) \right] \langle \mathbf{e}_m^{(l_k)}, D_{k+1} \rangle \right)_{(i, j) \in \{1, 2, \ldots, l_k\} \times \{1, 2, \ldots, l_{k-1}\}} \notag \\
-		& = \left( \sum_{m=1}^{l_k} \mathbb{1}_{\{m\}}(i) a'(\langle \mathbf{e}_i^{(l_k)}, \mathbf{W}_k \mathbf{r}_{k-1} + \mathbf{B}_k \rangle) \langle \mathbf{e}_j^{(l_{k-1})}, \mathbf{r}_{k-1} \rangle \langle \mathbf{e}_m^{(l_k)}, D_{k+1} \rangle \right)_{(i, j) \in \{1, 2, \ldots, l_k\} \times \{1, 2, \ldots, l_{k-1}\}} \notag \\
-		& = \left( a'(\langle \mathbf{e}_i^{(l_k)}, \mathbf{W}_k \mathbf{r}_{k-1} + \mathbf{B}_k \rangle) \langle \mathbf{e}_j^{(l_{k-1})}, \mathbf{r}_{k-1} \rangle \langle \mathbf{e}_i^{(l_k)}, D_{k+1} \rangle \right)_{(i, j) \in \{1, 2, \ldots, l_k\} \times \{1, 2, \ldots, l_{k-1}\}} \notag \\
-		& = [\mathrm{diag}(\mathfrak{M}_{a', l_k}(\mathbf{W}_k \mathbf{r}_{k-1} + \mathbf{B}_k))] D_{k+1} [\mathbf{r}_{k-1}]^*. \label{eq:8.49}
-	\end{align}
+	\begin{equation}
+		\label{eq:8.49}
+		\adjustbox{max width=0.88\linewidth}{$\displaystyle
+		\begin{aligned}
+		& (\nabla_{W_k} \mathcal{L})(\Phi)  \\
+		& = \left( \sum_{m=1}^{l_k} \left[ \left( \frac{\partial F_k^{(m)}}{\partial W_{k, i, j}} \right)((\mathbf{W}_k, \mathbf{B}_k), \mathbf{r}_{k-1}) \right] \langle \mathbf{e}_m^{(l_k)}, D_{k+1} \rangle \right)_{(i, j) \in \{1, 2, \ldots, l_k\} \times \{1, 2, \ldots, l_{k-1}\}}  \\
+		& = \left( \sum_{m=1}^{l_k} \mathbb{1}_{\{m\}}(i) a'(\langle \mathbf{e}_i^{(l_k)}, \mathbf{W}_k \mathbf{r}_{k-1} + \mathbf{B}_k \rangle) \langle \mathbf{e}_j^{(l_{k-1})}, \mathbf{r}_{k-1} \rangle \langle \mathbf{e}_m^{(l_k)}, D_{k+1} \rangle \right)_{(i, j) \in \{1, 2, \ldots, l_k\} \times \{1, 2, \ldots, l_{k-1}\}}  \\
+		& = \left( a'(\langle \mathbf{e}_i^{(l_k)}, \mathbf{W}_k \mathbf{r}_{k-1} + \mathbf{B}_k \rangle) \langle \mathbf{e}_j^{(l_{k-1})}, \mathbf{r}_{k-1} \rangle \langle \mathbf{e}_i^{(l_k)}, D_{k+1} \rangle \right)_{(i, j) \in \{1, 2, \ldots, l_k\} \times \{1, 2, \ldots, l_{k-1}\}}  \\
+		& = [\mathrm{diag}(\mathfrak{M}_{a', l_k}(\mathbf{W}_k \mathbf{r}_{k-1} + \mathbf{B}_k))] D_{k+1} [\mathbf{r}_{k-1}]^*.
+		\end{aligned}
+		$}
+	\end{equation}
 	Esto establece el ítem (v). La demostración del Corolario~\ref{cor:8.2.2} queda así completa. \qed
 \end{proof}
 
